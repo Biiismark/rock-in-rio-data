@@ -32,16 +32,16 @@ API.zoom = zoomBy; API.jump = pular;`],
   const bx = map.w <= vw ? map.w / 2 : clamp(me.rx + 0.5, vw / 2, map.w - vw / 2), by = map.h <= vh ? map.h / 2 : clamp(me.ry + 0.5, vh / 2 - 1, map.h - vh / 2 + 2);
   const cx = map.w <= vw ? bx : clamp(bx + pan.x, vw / 2, map.w - vw / 2), cy = map.h <= vh ? by : clamp(by + pan.y, vh / 2 - 1, map.h - vh / 2 + 2);
   pan.x = cx - bx; pan.y = cy - by;`],
-// ---- alcance da voz: sem disco nem brilho. Só um fio bem leve, e só quando tem alguém por perto; em conversa fica verde ----
+// ---- alcance da voz: um fio fino com uma névoa leve na borda; discreto sozinho, mais firme com alguém perto, verde em conversa ----
 [R`    c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 0.035; c.setLineDash([0.16, 0.16]);
     c.beginPath(); c.arc(me.rx + 0.5, me.ry + 0.5, R_IN, 0, 7); c.stroke(); c.setLineDash([]);`,
  R`    let conv = false, perto = 99;
     for (const q of peers.values()) { if (!q.known) continue; if (q.linked) conv = true; const d = Math.hypot(q.rx - me.rx, q.ry - me.ry); if (d < perto) perto = d; }
-    ringA += ((conv ? 1 : perto < R_IN + 2.5 ? 0.7 : 0) - ringA) * 0.08;
-    if (ringA > 0.02) {
-      c.strokeStyle = 'rgba(' + (conv ? '95,211,156' : '255,255,255') + ',' + (0.2 * ringA).toFixed(3) + ')'; c.lineWidth = 0.03;
-      c.beginPath(); c.arc(me.rx + 0.5, me.ry + 0.5, R_IN, 0, 7); c.stroke();
-    }`],
+    ringA += ((conv ? 1 : perto < R_IN + 2.5 ? 0.72 : 0.38) - ringA) * 0.08;
+    const gx = me.rx + 0.5, gy = me.ry + 0.5, cor = conv ? '95,211,156' : '255,255,255', gr = c.createRadialGradient(gx, gy, R_IN * 0.78, gx, gy, R_IN);
+    gr.addColorStop(0, 'rgba(' + cor + ',0)'); gr.addColorStop(1, 'rgba(' + cor + ',' + (0.09 * ringA).toFixed(3) + ')');
+    c.fillStyle = gr; c.beginPath(); c.arc(gx, gy, R_IN, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(' + cor + ',' + (0.5 * ringA).toFixed(3) + ')'; c.lineWidth = 0.04; c.beginPath(); c.arc(gx, gy, R_IN, 0, 7); c.stroke();`],
 // ---- marcador de destino: brilho no chão, anéis pulsando e uma setinha quicando ----
 [R`  if (me.goal) { c.fillStyle = 'rgba(242,184,75,' + (0.35 + 0.2 * Math.sin(now / 150)) + ')'; c.beginPath(); c.ellipse(me.goal[0] + 0.5, me.goal[1] + 0.6, 0.3, 0.2, 0, 0, 7); c.fill(); }`,
  R`  if (me.goal) {

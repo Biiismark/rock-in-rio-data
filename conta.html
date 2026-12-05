@@ -31,7 +31,7 @@ button,.bt{font:inherit;cursor:pointer;border:0}
 .bt:disabled{opacity:.6}
 .bt.branco{background:#fff;color:#1f1f1f;box-shadow:0 5px 0 #b9bcc8;margin-top:0}
 .bt.branco:active{box-shadow:0 1px 0 #b9bcc8}
-.bt.calmo{background:transparent;color:var(--creme);box-shadow:inset 0 0 0 2px var(--linha)}
+.bt.calmo{background:transparent;color:var(--creme);box-shadow:inset 0 0 0 2px var(--linha);margin-top:14px}
 .ou{display:flex;align-items:center;gap:12px;color:var(--fraco);font-size:14px;margin:18px 0 0}
 .ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--linha)}
 .lnk{background:none;color:var(--ambar);font-weight:700;padding:0;text-decoration:underline;text-underline-offset:3px}
@@ -83,8 +83,9 @@ input:focus-visible{outline:0}
       <h1 id="ola">Olá</h1>
       <p class="sub" id="quem"></p>
       <p id="teste"></p>
-      <a class="bt" href="/app">Abrir a Salinha</a>
-      <button class="bt calmo" id="btSair" type="button">Sair da conta</button>
+      <a class="bt" href="/app">Criar ou abrir um prédio</a>
+      <a class="bt calmo" href="/#planos">Ver planos</a>
+      <p class="pe" style="text-align:center"><button class="lnk" id="btSair" type="button">Sair da conta</button></p>
     </section>
     <div id="msg" role="status" hidden></div>
   </div>
@@ -101,10 +102,19 @@ input:focus-visible{outline:0}
 
   if (!window.supabase || !CFG.supabaseUrl) { msg('Não foi possível falar com o servidor de contas. Confira sua internet e recarregue a página.'); return; }
   var sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { storageKey: 'salinha-conta', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-  var aqui = location.origin + '/conta';
+  // de onde a pessoa veio (um convite, por exemplo): depois de entrar ela volta para lá. Só aceita endereços do próprio app.
+  var voltar = '';
+  try {
+    var q = /[?&]voltar=([^&#]+)/.exec(location.search), v = q ? decodeURIComponent(q[1]) : '';
+    if (!v) { var g = JSON.parse(localStorage.getItem('salinha-voltar') || 'null'); if (g && Date.now() - g.t < 36e5) v = g.u; }
+    if (/^\/app(\?[\w=&%.-]*)?$/.test(v)) { voltar = v; localStorage.setItem('salinha-voltar', JSON.stringify({ u: v, t: Date.now() })); }
+  } catch (e) {}
+  function seguir() { try { localStorage.removeItem('salinha-voltar'); } catch (e) {} location.replace(voltar || '/app'); }
+  var convite = (/[?&]p=([^&#]+)/.exec(voltar) || [])[1] || '', predio = '';
+  var aqui = location.origin + '/conta' + (voltar ? '?voltar=' + encodeURIComponent(voltar) : '');
   var voltou = /access_token=|[?&]code=|type=signup|type=magiclink/.test(location.hash + location.search);
   var erroUrl = /error_description=([^&]+)/.exec(location.hash + location.search);
-  var criar = /[?&]criar=1/.test(location.search), esqueci = false, recuperando = false;
+  var criar = /[?&]criar=1/.test(location.search) || (!!convite && !/[?&]entrar=1/.test(location.search)), esqueci = false, recuperando = false;
 
   var ERROS = [
     [/invalid login credentials/i, 'E-mail ou senha incorretos.'],
@@ -116,13 +126,15 @@ input:focus-visible{outline:0}
     [/signups? not allowed|signup is disabled/i, 'A criação de contas está fechada no momento.'],
     [/provider is not enabled|unsupported provider/i, 'A entrada com Google ainda não foi ligada.'],
     [/expired|invalid.*link|otp/i, 'Este link já venceu. Peça um novo.'],
+    [/not authorized|error sending/i, 'Não conseguimos enviar o e-mail de confirmação agora. Use o botão do Google ou tente de novo mais tarde.'],
     [/failed to fetch|network/i, 'Sem conexão com o servidor de contas. Confira sua internet.']
   ];
   function traduz(e) { var m = (e && (e.message || e.error_description)) || String(e || ''); for (var i = 0; i < ERROS.length; i++) if (ERROS[i][0].test(m)) return ERROS[i][1]; return 'Não deu certo: ' + m; }
 
   function pinta() {
     $('#titulo').textContent = esqueci ? 'Recuperar senha' : criar ? 'Criar conta' : 'Entrar';
-    $('#subt').textContent = esqueci ? 'Enviamos um link para você escolher outra senha.' : criar ? '7 dias grátis, sem cartão. Seus convidados não precisam de conta.' : 'Entre para abrir os seus prédios.';
+    var onde = predio ? 'o prédio ' + predio : 'um prédio';
+    $('#subt').textContent = esqueci ? 'Enviamos um link para você escolher outra senha.' : convite ? (criar ? 'Você foi convidado para ' + onde + '. A conta é grátis e, com ela, você também pode criar o seu próprio prédio.' : 'Entre para ir para ' + onde + '.') : criar ? 'Grátis por 7 dias, sem cartão. Crie seu prédio e convide o time.' : 'Entre para abrir os seus prédios.';
     $('#lNome').hidden = !criar || esqueci; $('#lSenha').hidden = esqueci;
     $('#senha').autocomplete = criar ? 'new-password' : 'current-password';
     $('#btIr').textContent = esqueci ? 'Enviar link' : criar ? 'Criar conta' : 'Entrar';
@@ -135,6 +147,7 @@ input:focus-visible{outline:0}
   $('#lnkTroca').onclick = function () { criar = !criar; msg(''); pinta(); };
   $('#lnkEsqueci').onclick = function () { esqueci = !esqueci; if (esqueci) criar = false; msg(''); pinta(); };
   pinta();
+  if (convite) Promise.resolve(sb.rpc('salinha_info', { p_id: convite })).then(function (r) { if (r.data && r.data.nome) { predio = r.data.nome; pinta(); } }).catch(function () {});
   if (erroUrl) msg(traduz(decodeURIComponent(erroUrl[1].replace(/\+/g, ' '))));
 
   // o botão do Google só aparece quando a entrada com Google estiver ligada no servidor
@@ -160,7 +173,7 @@ input:focus-visible{outline:0}
     if (ev === 'PASSWORD_RECOVERY') { recuperando = true; msg(''); ver('vNova'); return; }
     if (recuperando) return;
     if (sessao && sessao.user) {
-      if (voltou) { location.replace('/app'); return; }
+      if (voltou || voltar) { seguir(); return; }
       dentro(sessao.user);
     } else if (ev === 'SIGNED_OUT') { ver('vForm'); }
   });
@@ -181,14 +194,14 @@ input:focus-visible{outline:0}
       sb.auth.signUp({ email: email, password: senha, options: { data: { nome: nome }, emailRedirectTo: aqui } }).then(function (r) {
         fim(); if (r.error) return msg(traduz(r.error));
         var u = r.data && r.data.user;
-        if (r.data && r.data.session) { location.replace('/app'); return; }
+        if (r.data && r.data.session) { seguir(); return; }
         if (u && u.identities && u.identities.length === 0) { criar = false; pinta(); return msg('Este e-mail já tem conta. Entre com ele.'); }
         msg('Enviamos um link de confirmação para ' + email + '. Abra o e-mail para ativar a conta.', true);
       });
     } else {
       sb.auth.signInWithPassword({ email: email, password: senha }).then(function (r) {
         fim(); if (r.error) return msg(traduz(r.error));
-        location.replace('/app');
+        seguir();
       });
     }
   };

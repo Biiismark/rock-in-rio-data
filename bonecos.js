@@ -83,7 +83,7 @@ S.on('person', (p) => {
     if (!S.punch) return;
     const b = el('button', 'ghost', 'Dar um soquinho'); b.type = 'button';
     b.onclick = () => {
-      if (Math.hypot(p.rx - me.rx, p.ry - me.ry) > 1.8) { S.toast('Chegue mais perto para dar o soquinho.'); return; }
+      if (Math.hypot(p.rx - me.rx, p.ry - me.ry) > 1.25) { S.toast('Chegue bem pertinho, coladinho, para dar o soquinho.'); return; }
       if (S.punch(p)) pop.remove(); else S.toast('Espere um pouquinho antes do próximo.');
     };
     pop.insertBefore(b, pop.lastElementChild); return;
@@ -134,4 +134,7 @@ S.on('enter', () => {
   }))).observe(game, { childList: true });
   if (!S.store.get('dicaBoneco', 0)) { S.store.set('dicaBoneco', 1); setTimeout(() => S.toast('Dica: clique no seu boneco para trocar o nome e o personagem. A tecla F dá um soquinho em quem estiver do lado.', 7000), 12000); }
 });
+
+// sala de jogos e música do lounge moram em outro arquivo
+{ const sj = document.createElement('script'); sj.src = 'jogos.js'; document.head.append(sj); }
 })();

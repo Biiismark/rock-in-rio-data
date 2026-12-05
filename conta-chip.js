@@ -110,3 +110,20 @@ sb.auth.getSession().then(({ data }) => {
   }
 }).catch(() => {});
 })();
+
+// Versão nova no ar: quem está com a página aberta há tempo recebe um convite para atualizar (as novidades só entram ao recarregar).
+(() => {
+  const ARQ = ['app.js', 'bonecos.js', 'cenario.js', 'jogos.js', 'config.js', 'conta-chip.js']; let base = null, avisou = false;
+  const marca = () => Promise.all(ARQ.map((f) => fetch(f, { method: 'HEAD', cache: 'no-store' }).then((r) => (r.ok ? r.headers.get('etag') || r.headers.get('last-modified') || '' : '')).catch(() => null))).then((l) => (l.includes(null) ? null : l.join('|')));
+  function mostra() {
+    avisou = true;
+    const st = document.createElement('style');
+    st.textContent = '#novaVersao{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:10px;padding:9px 10px 9px 16px;border-radius:999px;background:rgba(20,22,31,.96);border:1.5px solid #f2b84b;box-shadow:0 0 0 5px rgba(242,184,75,.14),0 16px 36px rgba(0,0,0,.5);color:#f3f1ea;font:800 14px Nunito,system-ui,sans-serif;white-space:nowrap;animation:nvCai .5s cubic-bezier(.2,1.4,.4,1) both}#novaVersao button{border-radius:999px;padding:8px 14px;background:linear-gradient(160deg,#ffd066,#f2a23c);color:#231a05;font:900 13.5px Nunito,system-ui,sans-serif}#novaVersao button.x{background:none;color:#9aa0b8;padding:6px 8px}@keyframes nvCai{from{opacity:0;transform:translate(-50%,-40px)}to{opacity:1;transform:translate(-50%,0)}}';
+    const b = document.createElement('div'), t = document.createElement('span'), ok = document.createElement('button'), x = document.createElement('button');
+    b.id = 'novaVersao'; t.textContent = 'Tem novidade na Salinha'; ok.type = x.type = 'button'; ok.textContent = 'Atualizar agora'; x.textContent = '✕'; x.className = 'x'; x.title = 'Depois';
+    ok.onclick = () => location.reload(); x.onclick = () => b.remove(); b.append(t, ok, x); document.head.append(st); document.body.append(b);
+  }
+  const confere = () => { if (avisou || document.hidden) return; marca().then((m) => { if (m == null) return; if (base == null) base = m; else if (m !== base) mostra(); }); };
+  setTimeout(confere, 5000); setInterval(confere, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(confere, 800); });
+  window.SALINHA_VERSAO = { confere, mostra };
+})();

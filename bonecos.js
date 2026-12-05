@@ -33,10 +33,20 @@ const ready = fetch('bonecos.json').then((r) => r.json()).then((j) => new Promis
   i.onerror = () => res(false); i.src = 'bonecos.webp';
 })).catch(() => false);
 
+function ordem() {
+  const d = new Date(), natal = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
+  return M.ids.map((id, n) => [id, n]).sort((a, b) => natal ? (b[0][0] === 'n') - (a[0][0] === 'n') : (a[0][0] === 'n') - (b[0][0] === 'n'));
+}
 const css = el('style');
 css.textContent = '.prontos{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}.prontos[hidden]{display:none}.prontos p{grid-column:1/-1;margin:0 0 2px;color:var(--mute);font-size:13px}'
   + '.pb{background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:14px;padding:4px 2px 2px;cursor:pointer;transition:transform .15s,border-color .15s,background .2s}.pb:hover{transform:translateY(-2px);background:rgba(255,255,255,.1)}'
   + '#lobby .stage #avPrev{image-rendering:auto}'
+  + '.prontos.mini{grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px;max-height:150px;overflow-y:auto;padding:3px;margin:6px 0 14px}.meuBoneco .swl{margin-top:2px}'
+  + '#game #aviso{top:118px;width:max-content;max-width:min(580px,calc(100vw - 24px));padding:16px 14px 16px 76px;border-radius:22px;background:linear-gradient(160deg,rgba(36,40,62,.97),rgba(20,22,31,.97));color:#f3f1ea;border:2px solid #f2b84b;box-shadow:0 0 0 6px rgba(242,184,75,.16),0 0 60px rgba(242,184,75,.38),0 24px 50px rgba(0,0,0,.55);font-size:18px;font-weight:700;line-height:1.35;gap:10px;flex-wrap:wrap;animation:avisoCai .6s cubic-bezier(.2,1.4,.4,1) both,avisoPulsa 1.6s ease-in-out .6s 3}'
+  + '#game #aviso::before{content:"";position:absolute;left:15px;top:50%;width:46px;height:46px;margin-top:-23px;border-radius:14px;background:#f2b84b url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23231a05%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11%22/%3E%3C/svg%3E") center/27px no-repeat;animation:avisoToca .5s ease-in-out .5s 6}'
+  + '#game #aviso span{flex:1 1 220px}#game #aviso small{font-size:12.5px;opacity:1;color:#f2b84b;font-weight:900;margin-bottom:3px}#game #aviso button{background:#f2b84b;color:#231a05;border-radius:12px;padding:10px 14px;box-shadow:0 4px 0 #b97f1c}#game #aviso button.x{background:transparent;color:#9aa0b8;box-shadow:none;padding:8px}'
+  + '#avisoLuz{position:absolute;inset:0;z-index:19;pointer-events:none;background:radial-gradient(ellipse at 50% 0,rgba(242,184,75,.34),rgba(242,184,75,0) 62%);animation:avisoLuz 2s ease-out both}'
+  + '@keyframes avisoCai{from{opacity:0;transform:translate(-50%,-70px) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}@keyframes avisoPulsa{50%{box-shadow:0 0 0 13px rgba(242,184,75,.1),0 0 95px rgba(242,184,75,.6),0 24px 50px rgba(0,0,0,.55)}}@keyframes avisoToca{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}@keyframes avisoLuz{from{opacity:1}to{opacity:0}}@media (max-width:760px){#game #aviso{top:92px;font-size:16px;padding-left:70px}}'
   + '#canto{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:9} #canto button{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#f3f1ea;background:rgba(22,25,36,.82);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 6px 16px rgba(0,0,0,.3);transition:transform .12s,background .15s} #canto button:hover{background:rgba(50,56,85,.92);transform:translateY(-1px)} #canto button:active{transform:scale(.94)} #canto svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round} #bPulo{display:none!important} #joy.corre i{background:linear-gradient(160deg,#f7c661,#f2a23c)} #game:has(.pop:not([hidden])) #canto,#game:has(#mapa) #canto{opacity:0;pointer-events:none} @media (pointer:coarse){#canto #bPulo{display:grid!important;width:52px;height:52px;border-radius:50%;background:rgba(242,184,75,.92);color:#231a05;border-color:transparent}#canto{right:10px;top:auto;bottom:230px;transform:none}}'
   + '.pb.on{border-color:var(--acc);background:rgba(242,184,75,.16);box-shadow:0 0 0 3px rgba(242,184,75,.2)}.pb canvas{width:100%;height:auto;display:block}';
 document.head.append(css);
@@ -52,8 +62,7 @@ S.on('lobby', () => setTimeout(async () => {
   b.onclick = show;
   g.append(el('p', null, 'Escolha um boneco pronto, ou monte o seu nas outras abas.'));
   // na época de Natal os personagens natalinos aparecem primeiro
-  const d = new Date(), natal = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
-  M.ids.map((id, n) => [id, n]).sort((a, b) => natal ? (b[0][0] === 'n') - (a[0][0] === 'n') : (a[0][0] === 'n') - (b[0][0] === 'n')).forEach(([id, n]) => {
+  ordem().forEach(([id, n]) => {
     const t = el('button', 'pb'), cv = el('canvas'); t.type = 'button'; t.dataset.id = id; t.title = 'Usar este boneco'; cv.width = M.cw; cv.height = M.ch;
     cv.getContext('2d').drawImage(img, 0, n * M.ch, M.cw, M.ch, 0, 0, M.cw, M.ch);
     t.append(cv); t.onclick = () => { S.look(Object.assign({}, S.look(), { pre: id })); mark(); }; g.append(t);
@@ -65,4 +74,64 @@ S.on('lobby', () => setTimeout(async () => {
   const rnd = $('#rnd'); if (rnd) rnd.addEventListener('click', () => setTimeout(mark, 0));
   tabs.append(b); opts.append(g); mark(); show();
 }, 40));
+
+// Dentro do mapa: clicar no próprio boneco deixa trocar o nome e o personagem; no cartão dos outros entra o soquinho.
+S.on('person', (p) => {
+  const pop = $('#pcard'), head = pop && pop.querySelector('.ph2'); if (!head) return;
+  const me = S.me();
+  if (p !== me) {
+    if (!S.punch) return;
+    const b = el('button', 'ghost', 'Dar um soquinho'); b.type = 'button';
+    b.onclick = () => {
+      if (Math.hypot(p.rx - me.rx, p.ry - me.ry) > 1.8) { S.toast('Chegue mais perto para dar o soquinho.'); return; }
+      if (S.punch(p)) pop.remove(); else S.toast('Espere um pouquinho antes do próximo.');
+    };
+    pop.insertBefore(b, pop.lastElementChild); return;
+  }
+  const box = el('div', 'meuBoneco'), lab = el('label', 'f', 'Nome'), inp = el('input'); let espera = 0;
+  inp.maxLength = 18; inp.value = me.name; inp.autocomplete = 'off'; lab.style.marginBottom = '12px'; lab.append(inp); box.append(lab);
+  inp.oninput = () => {
+    const v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 18); if (!v) return;
+    me.name = v; S.store.set('name', v); const st = head.querySelector('strong'); if (st) st.textContent = v + ' (você)';
+    clearTimeout(espera); espera = setTimeout(() => S.retrack(), 600);
+  };
+  if (img && M) {
+    const g = el('div', 'prontos mini'), cv0 = head.querySelector('canvas');
+    const pinta = () => {
+      [...g.children].forEach((q) => q.classList.toggle('on', q.dataset.id === (me.look && me.look.pre)));
+      if (cv0) { cv0.width = 192; cv0.height = 240; const c = cv0.getContext('2d'); c.setTransform(96, 0, 0, 96, 96, 212); window.SALINHA_AVATAR.draw(c, 0, 0, me.look, 'down', 0, false); }
+    };
+    ordem().forEach(([id, n]) => {
+      const t = el('button', 'pb'), cv = el('canvas'); t.type = 'button'; t.dataset.id = id; t.title = 'Usar este boneco'; cv.width = M.cw; cv.height = M.ch;
+      cv.getContext('2d').drawImage(img, 0, n * M.ch, M.cw, M.ch, 0, 0, M.cw, M.ch); t.append(cv);
+      t.onclick = () => { const L = Object.assign({}, me.look, { pre: id }); me.look = L; if (S.look) S.look(L); S.store.set('look', L); pinta(); S.retrack(); };
+      g.append(t);
+    });
+    box.append(el('div', 'swl', 'Personagem'), g); pinta();
+  }
+  head.after(box);
+});
+
+// Aviso do dono do prédio: chega com som de sino e um clarão no topo da tela.
+function sino() {
+  try {
+    const A = window.AudioContext || window.webkitAudioContext, a = sino.a || (sino.a = new A()); if (a.state === 'suspended') a.resume();
+    [[784, 0], [1047, 0.16], [1319, 0.32]].forEach(([f, t]) => {
+      const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + t; o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55);
+      o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + 0.6);
+    });
+  } catch (e) {}
+}
+S.on('enter', () => {
+  const game = $('#game');
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
+    if (n.id !== 'aviso') return;
+    sino(); const luz = el('div'); luz.id = 'avisoLuz'; game.append(luz); setTimeout(() => luz.remove(), 2100);
+    const sm = n.querySelector('small'), nome = sm ? sm.textContent.replace(/^Aviso de /, '') : '';      // mostra o cargo de quem chamou (ex.: CEO)
+    const quem = [S.me(), ...S.peers.values()].find((q) => q && q.name === nome), pf = quem && (quem === S.me() ? S.store.get('perfil', null) : quem.meta && quem.meta.perfil);
+    if (sm && pf && pf.cargo) sm.textContent = 'Aviso de ' + nome + ' · ' + String(pf.cargo).slice(0, 40);
+  }))).observe(game, { childList: true });
+  if (!S.store.get('dicaBoneco', 0)) { S.store.set('dicaBoneco', 1); setTimeout(() => S.toast('Dica: clique no seu boneco para trocar o nome e o personagem. A tecla F dá um soquinho em quem estiver do lado.', 7000), 12000); }
+});
 })();

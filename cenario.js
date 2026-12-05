@@ -59,7 +59,7 @@ function sede(m) {
   E.floor('rteal', 35, 4, 5, 4, { nine: 1 }); E.put('pool', 36, 6, 3, 2);
   E.floor('rcoral', 41, 4, 4, 3, { nine: 1 }); E.put('foos', 42, 5, 2);
   E.put('chess', 44, 9, 2);
-  E.wall('darts', 40, 0); E.wall('neon', 43, 0); E.wall('clock', 34, 0); E.hang(37, 5); E.hang(43, 5);
+  E.wall('darts', 40, 0); E.wall('retrato', 41, 0, { x: 41.95 }); E.wall('neon', 43, 0, { x: 43.7 }); E.wall('clock', 34, 0); E.hang(37, 5); E.hang(43, 5);   // o retrato é uma surpresa: a foto do dono no "hall da fama" da sala de jogos
   // Recepção: elevador, balcão com atendente, sala de espera
   E.put('elev_F', 50, 1, 2); E.put('coat_F', 55, 1); E.put('umb', 54, 1);
   E.wall('wmap', 53, 0, { x: 53.5 }); E.wall('clock', 56, 0);
@@ -342,8 +342,9 @@ function compose(m, P, isWall) {
   sc.floors.forEach((p) => floorPiece(c, p));
   sc.walls.forEach((o) => {
     const r = AT[NATAL && o.k === 'clock' ? 'xclock' : o.k]; if (!r) return;
-    let w = o.w || r[2] / D, h = w * r[3] / r[2]; if (h > 0.9) { w *= 0.9 / h; h = 0.9; }
-    c.drawImage(img, r[0], r[1], r[2], r[3], o.x - w / 2, o.y + 0.52 - h / 2, w, h);
+    const teto = NATAL && o.k === 'retrato' ? 0.62 : 0.9;      // no Natal a guirlanda cobre o alto da parede: o retrato desce e encolhe para aparecer inteiro
+    let w = o.w || r[2] / D, h = w * r[3] / r[2]; if (h > teto) { w *= teto / h; h = teto; }
+    c.drawImage(img, r[0], r[1], r[2], r[3], o.x - w / 2, o.y + (teto < 0.9 ? 0.67 : 0.52) - h / 2, w, h);
   });
   sc.xt = []; if (NATAL) natalParedes(c, sc, m);
   sc.tables.forEach((t) => table(c, t));

@@ -16,7 +16,14 @@ function install() {
     const k = TALL / M.body, w = M.cw * k, h = M.ch * k, fr = moving ? [1, 0, 2, 0][Math.floor(t / 150) % 4] : 0;
     const sx = ((COL[dir] || 0) + fr) * M.cw, sy = i * M.ch;
     c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-    if (sit) { const cut = Math.round(M.ch - 2 - M.body * 0.24); c.drawImage(img, sx, sy, M.cw, cut, x - w / 2, y - h + 0.23, w, cut * k); } // sentado: sem as pernas e um pouco mais baixo
+    if (sit) {
+      // sentado: o tronco desce e as pernas aparecem dobradas (mais curtas e um pouco para a frente), sem cortar o boneco
+      const pe = M.ch * (1 - 2 / 124), hip = Math.round(pe - M.body * 0.3), legs = Math.round(pe) - hip, drop = 0.17, lado = dir === 'left' ? -0.07 : dir === 'right' ? 0.07 : 0;
+      // de lado só aparece a perna da frente (a de trás some atrás do corpo); de frente e de costas, as duas
+      const a0 = dir === 'left' ? 0 : dir === 'right' ? 0.42 : 0, a1 = dir === 'left' ? 0.58 : 1, lw = Math.round(M.cw * (a1 - a0)), lx = Math.round(M.cw * a0);
+      c.drawImage(img, sx + lx, sy + hip, lw, legs, x - w / 2 + lx * k + lado, y - h + drop + hip * k - 0.01, lw * k, legs * k * 0.55);
+      c.drawImage(img, sx, sy, M.cw, hip, x - w / 2, y - h + drop, w, hip * k);
+    }
     else c.drawImage(img, sx, sy, M.cw, M.ch, x - w / 2, y - h + 0.03, w, h);
   };
 }
@@ -29,6 +36,8 @@ const ready = fetch('bonecos.json').then((r) => r.json()).then((j) => new Promis
 const css = el('style');
 css.textContent = '.prontos{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}.prontos[hidden]{display:none}.prontos p{grid-column:1/-1;margin:0 0 2px;color:var(--mute);font-size:13px}'
   + '.pb{background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:14px;padding:4px 2px 2px;cursor:pointer;transition:transform .15s,border-color .15s,background .2s}.pb:hover{transform:translateY(-2px);background:rgba(255,255,255,.1)}'
+  + '#lobby .stage #avPrev{image-rendering:auto}'
+  + '#canto{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:9} #canto button{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#f3f1ea;background:rgba(22,25,36,.82);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 6px 16px rgba(0,0,0,.3);transition:transform .12s,background .15s} #canto button:hover{background:rgba(50,56,85,.92);transform:translateY(-1px)} #canto button:active{transform:scale(.94)} #canto svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round} #bPulo{display:none!important} #joy.corre i{background:linear-gradient(160deg,#f7c661,#f2a23c)} #game:has(.pop:not([hidden])) #canto,#game:has(#mapa) #canto{opacity:0;pointer-events:none} @media (pointer:coarse){#canto #bPulo{display:grid!important;width:52px;height:52px;border-radius:50%;background:rgba(242,184,75,.92);color:#231a05;border-color:transparent}#canto{right:10px;top:auto;bottom:230px;transform:none}}'
   + '.pb.on{border-color:var(--acc);background:rgba(242,184,75,.16);box-shadow:0 0 0 3px rgba(242,184,75,.2)}.pb canvas{width:100%;height:auto;display:block}';
 document.head.append(css);
 

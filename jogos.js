@@ -111,8 +111,8 @@ function pontos() {
 }
 function ronda() {
   const me = eu(), game = $('#game'); if (!me || !game || game.hidden) { if (botao) { botao.remove(); botao = null; perto = null; } return; }
-  let best = null, bd = 2.4;
-  for (const p of pontos()) { const d = Math.hypot(p.x - (me.rx + 0.5), p.y - (me.ry + 0.5)); if (d < bd) { bd = d; best = p; } }
+  let best = null, bd = 0;
+  for (const p of pontos()) { const d = Math.hypot(p.x - (me.rx + 0.5), p.y - (me.ry + 0.5)) - (TIPOS[p.k].raio || 2.4); if (d < bd) { bd = d; best = p; } }
   if (aberto) best = null;
   if ((best && best.id) !== (perto && perto.id)) {
     perto = best; if (botao) { botao.remove(); botao = null; }

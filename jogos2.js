@@ -1,0 +1,329 @@
+// Sinuca e totó da sala de jogos. Usa a base de jogos.js (mesas, lugares, janela). Física própria, escrita aqui.
+(() => {
+const S = window.SALINHA, J = window.SALINHA_JOGOS; if (!S || !J || J.TIPOS.pool) return;
+const { el } = S, { TIPOS, publica, manda, faixa, bt, sentar, vivo, lugar } = J;
+const eu = () => S.me(), raiz = Math.sqrt;
+const css = el('style');
+css.textContent = `
+.jg-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.jg-duo .jg-jog{min-width:0}
+.jg-mesa{position:relative;align-self:center;width:min(100%,calc((100dvh - 300px)*var(--prop,1.7)));min-width:min(100%,300px);border-radius:18px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none;line-height:0}
+.jg-mesa canvas{width:100%;display:block}
+.jg-jog .jg-placar{font:900 24px "Bricolage Grotesque",Nunito,system-ui,sans-serif;color:#f3f1ea}
+.jg-bolas{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:92px}.jg-bolas s{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 -2px 0 rgba(0,0,0,.28)}
+.tt-chute{align-self:center;display:none}@media (pointer:coarse){.tt-chute{display:block;padding:15px 34px;font-size:17px}}
+@media (max-width:560px){.jg-duo{gap:6px}.jg-jog{padding:6px 8px}.jg-jog canvas,.jg-jog .pc{display:none}}
+`;
+document.head.append(css);
+// canvas nítido: devolve o contexto já na escala lógica (lw x lh)
+function tela(cv, lw, lh) {
+  const w = cv.clientWidth || 300, d = Math.min(2, window.devicePixelRatio || 1), pw = Math.round(w * d), ph = Math.round(w * lh / lw * d);
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  const c = cv.getContext('2d'); c.setTransform(pw / lw, 0, 0, pw / lw, 0, 0); return c;
+}
+const ponto = (cv, e, lw) => { const r = cv.getBoundingClientRect(), k = lw / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; };
+function madeira(c, lw, lh, raio) {
+  const g = c.createLinearGradient(0, 0, 0, lh); g.addColorStop(0, '#6b4226'); g.addColorStop(0.5, '#4f2f1a'); g.addColorStop(1, '#3a2112');
+  c.fillStyle = g; c.beginPath(); c.roundRect(0, 0, lw, lh, raio); c.fill();
+}
+
+// =====================================================================================================
+// SINUCA — 7 amarelas, 7 vermelhas e a preta. Encaçape as suas e depois a preta.
+// =====================================================================================================
+const W = 200, H = 100, R = 3.1, P = 13, LW = W + 2 * P, LH = H + 2 * P;
+const CACA = [[1.2, 1.2, 6.2], [W / 2, 0, 5.6], [W - 1.2, 1.2, 6.2], [1.2, H - 1.2, 6.2], [W / 2, H, 5.6], [W - 1.2, H - 1.2, 6.2]];
+const BOCA = [[0, 0, 6.3], [W / 2, -2, 5.2], [W, 0, 6.3], [0, H, 6.3], [W / 2, H + 2, 5.2], [W, H, 6.3]];
+const COR = { c: ['#ffffff', '#cfd3dc'], a: ['#ffd24a', '#c98a12'], b: ['#f0504f', '#a3211f'], k: ['#3a3d4a', '#0e0f14'] };
+const grupo = (i) => (i === 0 ? 'c' : i <= 7 ? 'a' : i <= 14 ? 'b' : 'k'), NOME = { a: 'amarelas', b: 'vermelhas' };
+function arruma() {
+  const ordem = 'ABAAKBBABAABABB', A = [], B = []; let K = null, n = 0;
+  for (let i = 0; i < 5; i++) for (let q = 0; q <= i; q++) { const p = [146 + i * R * 1.76, 50 + (q - i / 2) * (R * 2 + 0.3)], t = ordem[n++]; if (t === 'A') A.push(p); else if (t === 'B') B.push(p); else K = p; }
+  return [[50, 50]].concat(A, B, [K]);
+}
+// um tique da física (120 por segundo); devolve se ainda tem bola rolando. Só usa + - * / e raiz, para dar igual em todo aparelho.
+function passo(s) {
+  for (let sub = 0; sub < 2; sub++) {
+    for (let i = 0; i < 16; i++) {
+      const q = s.b[i]; if (!q) continue; q[0] += q[2] * 0.5; q[1] += q[3] * 0.5;
+      let caiu = false; for (const k of CACA) { const dx = q[0] - k[0], dy = q[1] - k[1]; if (dx * dx + dy * dy < k[2] * k[2]) { caiu = true; break; } }
+      if (caiu) { s.b[i] = null; s.caiu.push(i); continue; }
+      if (q[0] < R) { q[0] = R; if (q[2] < 0) q[2] = -q[2] * 0.8; } else if (q[0] > W - R) { q[0] = W - R; if (q[2] > 0) q[2] = -q[2] * 0.8; }
+      if (q[1] < R) { q[1] = R; if (q[3] < 0) q[3] = -q[3] * 0.8; } else if (q[1] > H - R) { q[1] = H - R; if (q[3] > 0) q[3] = -q[3] * 0.8; }
+    }
+    for (let i = 0; i < 16; i++) { const a = s.b[i]; if (!a) continue; for (let j = i + 1; j < 16; j++) {
+      const b = s.b[j]; if (!b) continue; const dx = b[0] - a[0], dy = b[1] - a[1], d2 = dx * dx + dy * dy; if (d2 >= 4 * R * R || d2 === 0) continue;
+      const d = raiz(d2), nx = dx / d, ny = dy / d, sob = (2 * R - d) / 2; a[0] -= nx * sob; a[1] -= ny * sob; b[0] += nx * sob; b[1] += ny * sob;
+      const rel = (a[2] - b[2]) * nx + (a[3] - b[3]) * ny; if (rel > 0) { const imp = rel * 0.98; a[2] -= nx * imp; a[3] -= ny * imp; b[2] += nx * imp; b[3] += ny * imp; if (i === 0 && s.prim == null) s.prim = j; }
+    } }
+  }
+  let mexe = false;
+  for (const q of s.b) { if (!q) continue; q[2] *= 0.9905; q[3] *= 0.9905; if (q[2] * q[2] + q[3] * q[3] < 0.0009) { q[2] = 0; q[3] = 0; } else mexe = true; }
+  return mexe;
+}
+// resultado da tacada, pelas regras simples da casa
+function apura(st, s, quem) {
+  const nome = st.j[quem] ? st.j[quem].n : 'Alguém', outro = 1 - quem, falta = s.caiu.includes(0), cores = s.caiu.filter((i) => i >= 1 && i <= 14);
+  st.b = s.b.map((q) => (q ? [q[0], q[1]] : 0));
+  if (falta) { let x = 50; while (st.b.some((q, i) => i && q && (q[0] - x) * (q[0] - x) + (q[1] - 50) * (q[1] - 50) < 4 * R * R + 1)) x += 1.5; st.b[0] = [x, 50]; }
+  if (!st.g[quem] && cores.length && !falta) { st.g[quem] = grupo(cores[0]); st.g[outro] = st.g[quem] === 'a' ? 'b' : 'a'; }
+  const meu = st.g[quem], restam = meu ? st.b.filter((q, i) => q && grupo(i) === meu).length : 7, minhas = cores.filter((i) => !meu || grupo(i) === meu).length;
+  if (s.caiu.includes(15)) { const ganhou = !falta && meu && restam === 0; st.fim = ganhou ? quem : outro; st.msg = ganhou ? nome + ' encaçapou a preta e venceu!' : nome + ' derrubou a preta antes da hora e perdeu.'; return; }
+  if (falta) st.msg = 'Falta: a branca caiu. ' + (cores.length ? 'As bolas encaçapadas valem.' : '');
+  else if (minhas) st.msg = nome + ' encaçapou ' + minhas + (minhas > 1 ? ' bolas' : ' bola') + ' e continua.';
+  else st.msg = cores.length ? nome + ' encaçapou bola do adversário.' : s.prim == null ? nome + ' não acertou nenhuma bola.' : '';
+  if (falta || !minhas) st.vez = outro;
+}
+// tacada do computador: procura a bola e a caçapa com o corte mais fácil
+function miraCpu(st, quem) {
+  const cue = st.b[0], meu = st.g[quem], alvoOk = (i) => { if (!st.b[i] || i === 0) return false; const g = grupo(i); if (g === 'k') return !!meu && !st.b.some((q, n) => q && grupo(n) === meu); return !meu || g === meu; };
+  let melhor = null, nota = 1e9;
+  for (let i = 1; i < 16; i++) { if (!alvoOk(i)) continue; const b = st.b[i];
+    for (const k of BOCA) {
+      const tx = k[0] - b[0], ty = k[1] - b[1], td = raiz(tx * tx + ty * ty) || 1, gx = b[0] - tx / td * 2 * R, gy = b[1] - ty / td * 2 * R, cx = gx - cue[0], cy = gy - cue[1], cd = raiz(cx * cx + cy * cy) || 1;
+      const cos = (cx * tx + cy * ty) / (cd * td); if (cos < 0.35) continue;
+      let livre = true; for (let n = 1; n < 16 && livre; n++) { const o = st.b[n]; if (!o || n === i) continue; const t = Math.max(0, Math.min(cd, ((o[0] - cue[0]) * cx + (o[1] - cue[1]) * cy) / cd)), px = cue[0] + cx / cd * t - o[0], py = cue[1] + cy / cd * t - o[1]; if (px * px + py * py < 4 * R * R) livre = false; }
+      const v = (1 - cos) * 220 + cd * 0.25 + td * 0.35 + (livre ? 0 : 400); if (v < nota) { nota = v; melhor = [cx / cd, cy / cd, Math.min(2.7, 1.15 + (cd + td) / 150)]; }
+    } }
+  if (!melhor) { let i = 1; while (i < 16 && !alvoOk(i)) i++; const b = st.b[i] || [150, 50], cx = b[0] - cue[0], cy = b[1] - cue[1], cd = raiz(cx * cx + cy * cy) || 1; melhor = [cx / cd, cy / cd, 1.8]; }
+  const erro = (Math.random() - 0.5) * 0.035, c = Math.cos(erro), s = Math.sin(erro);
+  return [(melhor[0] * c - melhor[1] * s) * melhor[2], (melhor[0] * s + melhor[1] * c) * melhor[2]];
+}
+TIPOS.pool = {
+  nome: 'Sinuca', icone: '🎱', acao: 'Jogar sinuca', sub: 'Arraste para trás e solte para dar a tacada. Encaçape as suas e depois a preta.', largura: 900, raio: 3.1,
+  novo: () => ({ j: [null, null], b: arruma(), vez: 0, g: [null, null], fim: -1, msg: '', n: 0 }),
+  msg(m, d) { const a = J.aberto(); if (d.t === 'tiro' && a && a.m === m && a.ui.tiro) a.ui.tiro(d); },
+  monta(corpo, m) {
+    const duo = el('div', 'jg-duo'), box = el('div', 'jg-mesa'), cv = el('canvas'), status = el('div', 'jg-status'), acoes = el('div', 'jg-acoes');
+    box.append(cv); box.style.setProperty('--prop', String(LW / LH)); corpo.append(duo, box, status, acoes);
+    let sim = null, mira = null, vivoUI = true, cpuT = 0, antes = 0, resto = 0, chave = '';
+    const st = () => m.st, jog = () => st().j.map((q) => (vivo(q) ? q : null));
+    const minhaVez = () => { const j = jog(); return st().fim < 0 && !sim && j[0] && j[1] && j[st().vez].id === eu().id; };
+    function atira(vx, vy) {
+      const s0 = st(), quem = s0.vez; manda(m, { t: 'tiro', v: m.v, vx, vy });
+      sim = { b: s0.b.map((q) => (q ? [q[0], q[1], 0, 0] : null)), caiu: [], prim: null, meu: true, quem, v: m.v }; sim.b[0][2] = vx; sim.b[0][3] = vy;
+    }
+    function tiro(d) {            // tacada de outra pessoa: repete a mesma física aqui
+      if (sim || d.v !== m.v || !st().b[0] || !isFinite(d.vx) || !isFinite(d.vy) || d.vx * d.vx + d.vy * d.vy > 12) return;
+      sim = { b: st().b.map((q) => (q ? [q[0], q[1], 0, 0] : null)), caiu: [], prim: null, meu: false, v: m.v }; sim.b[0][2] = d.vx; sim.b[0][3] = d.vy;
+    }
+    function acabou() {
+      if (sim.meu) { const s = sim; sim = null; if (m.v === s.v) { apura(m.st, s, s.quem); m.st.n++; publica(m); } }
+      else if (sim.sai) sim = null; else sim.fim = true;          // espera o resultado oficial de quem deu a tacada (ou já chegou)
+    }
+    function cpu() {
+      clearTimeout(cpuT); const s0 = st(), j = jog(); if (sim || s0.fim >= 0 || !j[0] || !j[1] || j[s0.vez].id !== 'cpu' || j[1 - s0.vez].id !== eu().id) return;
+      const v = m.v; cpuT = setTimeout(() => { if (vivoUI && !sim && m.v === v) { const t = miraCpu(m.st, m.st.vez); atira(t[0], t[1]); } }, 1100);
+    }
+    // ---- mira: arrasta para trás (estilingue) em qualquer lugar da mesa ----
+    cv.onpointerdown = (e) => { if (!minhaVez() || !st().b[0]) return; cv.setPointerCapture(e.pointerId); const p = ponto(cv, e, LW); mira = { x0: p[0], y0: p[1], dx: 0, dy: 0 }; };
+    cv.onpointermove = (e) => { if (!mira) return; const p = ponto(cv, e, LW); mira.dx = mira.x0 - p[0]; mira.dy = mira.y0 - p[1]; };
+    cv.onpointerup = cv.onpointercancel = (e) => {
+      if (!mira) return; const a = mira; mira = null; const d = raiz(a.dx * a.dx + a.dy * a.dy); if (e.type === 'pointercancel' || d < 5 || !minhaVez()) return;
+      const f = Math.min(1, (d - 3) / 62) * 3; atira(a.dx / d * f, a.dy / d * f);
+    };
+    function bola(c, x, y, g) {
+      c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(x + 0.7, y + 1.1, R, R * 0.9, 0, 0, 7); c.fill();
+      const gr = c.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.15, x, y, R * 1.05); gr.addColorStop(0, COR[g][0]); gr.addColorStop(1, COR[g][1]);
+      c.fillStyle = gr; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.arc(x - R * 0.36, y - R * 0.42, R * 0.2, 0, 7); c.fill();
+    }
+    function desenha() {
+      const c = tela(cv, LW, LH), bs = sim ? sim.b : st().b;
+      madeira(c, LW, LH, 9);
+      c.fillStyle = '#e6c06a'; for (let i = 1; i < 8; i++) { if (i === 4) continue; for (const y of [P * 0.42, LH - P * 0.42]) { c.beginPath(); c.arc(P + W * i / 8, y, 0.9, 0, 7); c.fill(); } }
+      for (let i = 1; i < 4; i++) for (const x of [P * 0.42, LW - P * 0.42]) { c.beginPath(); c.arc(x, P + H * i / 4, 0.9, 0, 7); c.fill(); }
+      c.translate(P, P);
+      const g = c.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * 0.62); g.addColorStop(0, '#1f9a6c'); g.addColorStop(1, '#0d6146');
+      c.fillStyle = '#0a4a36'; c.beginPath(); c.roundRect(-3.2, -3.2, W + 6.4, H + 6.4, 3); c.fill(); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.strokeStyle = 'rgba(255,255,255,.13)'; c.lineWidth = 0.5; c.beginPath(); c.moveTo(50, 0); c.lineTo(50, H); c.stroke(); c.beginPath(); c.arc(50, 50, 9, Math.PI / 2, Math.PI * 1.5); c.stroke();
+      for (const k of BOCA) { c.fillStyle = '#07090c'; c.beginPath(); c.arc(k[0], k[1], k[2], 0, 7); c.fill(); c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 1; c.stroke(); }
+      if (mira && bs[0]) {          // linha de mira, bola-fantasma e taco
+        const d = raiz(mira.dx * mira.dx + mira.dy * mira.dy);
+        if (d >= 5) {
+          const ux = mira.dx / d, uy = mira.dy / d, q = bs[0]; let t = 400, alvo = null;
+          if (ux > 0) t = Math.min(t, (W - R - q[0]) / ux); else if (ux < 0) t = Math.min(t, (R - q[0]) / ux);
+          if (uy > 0) t = Math.min(t, (H - R - q[1]) / uy); else if (uy < 0) t = Math.min(t, (R - q[1]) / uy);
+          for (let i = 1; i < 16; i++) { const b = bs[i]; if (!b) continue; const ox = b[0] - q[0], oy = b[1] - q[1], pr = ox * ux + oy * uy; if (pr <= 0) continue; const h2 = ox * ox + oy * oy - pr * pr; if (h2 >= 4 * R * R) continue; const tt = pr - raiz(4 * R * R - h2); if (tt < t) { t = tt; alvo = b; } }
+          const gx = q[0] + ux * t, gy = q[1] + uy * t, f = Math.min(1, (d - 3) / 62);
+          c.setLineDash([2.2, 2.2]); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 0.6; c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(gx, gy); c.stroke(); c.setLineDash([]);
+          c.strokeStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.arc(gx, gy, R, 0, 7); c.stroke();
+          if (alvo) { const ax = alvo[0] - gx, ay = alvo[1] - gy, ad = raiz(ax * ax + ay * ay) || 1; c.strokeStyle = 'rgba(255,214,102,.9)'; c.beginPath(); c.moveTo(alvo[0], alvo[1]); c.lineTo(alvo[0] + ax / ad * 16, alvo[1] + ay / ad * 16); c.stroke(); }
+          const rec = R + 2 + f * 16; c.lineCap = 'round'; c.strokeStyle = '#2a1a0e'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(q[0] - ux * rec, q[1] - uy * rec); c.lineTo(q[0] - ux * (rec + 62), q[1] - uy * (rec + 62)); c.stroke();
+          c.strokeStyle = '#e2b56a'; c.lineWidth = 1.7; c.stroke(); c.strokeStyle = '#f4f1e8'; c.beginPath(); c.moveTo(q[0] - ux * rec, q[1] - uy * rec); c.lineTo(q[0] - ux * (rec + 4), q[1] - uy * (rec + 4)); c.stroke(); c.lineCap = 'butt';
+          c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.roundRect(W / 2 - 31, H + 4.4, 62, 3.6, 1.8); c.fill(); c.fillStyle = f > 0.8 ? '#f0504f' : '#ffd24a'; c.beginPath(); c.roundRect(W / 2 - 31, H + 4.4, 62 * f, 3.6, 1.8); c.fill();
+        }
+      }
+      for (let i = 15; i >= 0; i--) { const q = bs[i]; if (q) bola(c, q[0], q[1], grupo(i)); }
+    }
+    function quadro(t) {
+      if (!vivoUI) return; requestAnimationFrame(quadro);
+      const dt = Math.min(0.1, (t - (antes || t)) / 1000); antes = t;
+      if (sim && !sim.fim) { resto += dt * 120; let n = Math.min(40, Math.floor(resto)); resto -= Math.floor(resto); while (n-- > 0) { if (!passo(sim)) { acabou(); break; } } }
+      desenha();
+      const k = m.v + '|' + (sim ? 1 : 0) + '|' + st().j.map((q) => (vivo(q) ? q.id : '')).join(); if (k !== chave) { chave = k; hud(); }
+    }
+    function hud() {
+      const s0 = st(), j = jog(), meu = lugar(s0);
+      duo.textContent = '';
+      [0, 1].forEach((i) => {
+        const g0 = s0.g[i], bolas = el('div', 'jg-bolas'); if (g0) s0.b.forEach((q, n) => { if (q && grupo(n) === g0) { const p = el('s'); p.style.background = COR[g0][0]; bolas.append(p); } });
+        duo.append(faixa(j[i], s0.fim < 0 && !!j[0] && !!j[1] && s0.vez === i, g0 ? 'Bolas ' + NOME[g0] : 'Mesa aberta', bolas));
+      });
+      status.className = 'jg-status' + (s0.fim >= 0 ? ' forte' : '');
+      if (s0.fim >= 0) status.textContent = s0.msg || 'Fim de jogo.';
+      else if (!j[0] || !j[1]) status.textContent = !j[0] && !j[1] ? 'Sente para jogar: chame alguém, treine sozinho ou enfrente o computador.' : 'Falta um jogador. Quem estiver na sala pode sentar.';
+      else status.textContent = (s0.msg ? s0.msg + ' ' : '') + (sim ? '' : j[s0.vez].id === eu().id ? 'Sua vez.' : 'Vez de ' + j[s0.vez].n + '.');
+      acoes.textContent = '';
+      if (meu < 0) { const livre = j.findIndex((q) => !q); if (livre >= 0) acoes.append(bt('Sentar para jogar', 'ouro', () => sentar(m, livre))); }
+      else {
+        const livre = j.findIndex((q) => !q);
+        if (livre >= 0) acoes.append(bt('Contra o computador', 'ouro', () => { m.st.j[livre] = { id: 'cpu', n: 'Computador' }; publica(m); }), bt('Treinar sozinho', '', () => { m.st.j[livre] = { id: eu().id, n: eu().name }; publica(m); }));
+        if (s0.n > 0 || s0.fim >= 0) acoes.append(bt('Arrumar as bolas', s0.fim >= 0 ? 'ouro' : '', () => { const jj = m.st.j; m.st = TIPOS.pool.novo(); m.st.j = jj; publica(m); }));
+        acoes.append(bt('Levantar', 'verm', () => { m.st.j = m.st.j.map((q) => (q && (q.id === eu().id || q.id === 'cpu') ? null : q)); publica(m); }));
+      }
+      cpu();
+    }
+    requestAnimationFrame(quadro);
+    return { tiro, pinta() { if (sim && !sim.meu && sim.v !== m.v) { if (sim.fim) sim = null; else sim.sai = true; } chave = ''; }, fecha() { vivoUI = false; clearTimeout(cpuT); } };
+  }
+};
+
+// =====================================================================================================
+// TOTÓ — quem senta à esquerda comanda a física; o outro lado manda só a posição das barras.
+// =====================================================================================================
+const FW = 200, FH = 110, FP = 10, FLW = FW + 2 * FP, FLH = FH + 2 * FP, BR = 2.7, GOL0 = 37, GOL1 = 73, MW = 2.6, MH = 5.2;
+// barras: [x, time, quantidade de bonecos]
+const BARRAS = [[14, 0, 1], [40, 0, 2], [66, 1, 3], [92, 0, 4], [108, 1, 4], [134, 0, 3], [160, 1, 2], [186, 1, 1]];
+const folga = (n) => (n === 1 ? 17 : FH / (n + 1) - MH - 1.5), baseY = (n, i) => (n === 1 ? FH / 2 : FH * (i + 1) / (n + 1));
+const CORT = [['#4d9bff', '#1f5fc4'], ['#ff6b5e', '#c2352b']];
+function saida(f, para) { f.b = [FW / 2, FH / 2, (para ? 1 : -1) * 0.9, (Math.random() - 0.5) * 1.4]; f.pausa = 55; f.parada = 0; }
+// um tique (60 por segundo) da física do totó
+function tique(f) {
+  if (f.pausa > 0) { f.pausa--; return 0; }
+  const b = f.b; let gol = 0;
+  for (let sub = 0; sub < 2; sub++) {
+    b[0] += b[2] * 0.5; b[1] += b[3] * 0.5;
+    if (b[1] < BR) { b[1] = BR; b[3] = Math.abs(b[3]) * 0.9; } else if (b[1] > FH - BR) { b[1] = FH - BR; b[3] = -Math.abs(b[3]) * 0.9; }
+    const naBoca = b[1] > GOL0 + BR * 0.4 && b[1] < GOL1 - BR * 0.4;
+    if (b[0] < BR) { if (naBoca) { if (b[0] < -BR) { gol = 2; break; } } else { b[0] = BR; b[2] = Math.abs(b[2]) * 0.9; } }
+    else if (b[0] > FW - BR) { if (naBoca) { if (b[0] > FW + BR) { gol = 1; break; } } else { b[0] = FW - BR; b[2] = -Math.abs(b[2]) * 0.9; } }
+    for (const [x, time, n] of BARRAS) {
+      if (Math.abs(b[0] - x) > MW + BR + 0.2) continue; const dir = time ? -1 : 1, des = f.u[time] * folga(n), chute = f.k[time] > 0;
+      for (let i = 0; i < n; i++) {
+        const my = baseY(n, i) + des, cx = Math.max(x - MW, Math.min(x + MW, b[0])), cy = Math.max(my - MH, Math.min(my + MH, b[1])), dx = b[0] - cx, dy = b[1] - cy, d2 = dx * dx + dy * dy;
+        if (d2 >= BR * BR) continue;
+        const forca = chute ? 3.3 : Math.max(1.25, Math.abs(b[2]) * 0.92);
+        b[2] = dir * forca; b[3] = b[3] * 0.4 + (b[1] - my) * 0.16 + (f.vu[time] || 0) * folga(n) * 0.5; b[0] = x + dir * (MW + BR + 0.1);
+        if (b[3] > 2.6) b[3] = 2.6; else if (b[3] < -2.6) b[3] = -2.6; f.toque = 6; break;
+      }
+    }
+  }
+  if (gol) return gol;
+  b[2] *= 0.996; b[3] *= 0.996;
+  if (b[2] * b[2] + b[3] * b[3] < 0.02) { if (++f.parada > 70) { b[2] = (Math.random() - 0.5) * 1.6; b[3] = (Math.random() - 0.5) * 1.6; f.parada = 0; } } else f.parada = 0;
+  if (f.k[0] > 0) f.k[0]--; if (f.k[1] > 0) f.k[1]--; if (f.toque > 0) f.toque--;
+  return 0;
+}
+TIPOS.foos = {
+  nome: 'Totó', icone: '⚽', acao: 'Jogar totó', sub: 'Mova as barras com o mouse, o dedo ou W/S. Espaço dá o chute forte. Vence quem fizer 5.', largura: 900, raio: 2.7,
+  novo: () => ({ j: [null, null], g: [0, 0], fim: -1 }),
+  msg(m, d) { const a = J.aberto(); if (a && a.m === m && a.ui.rede) a.ui.rede(d); },
+  monta(corpo, m) {
+    const duo = el('div', 'jg-duo'), box = el('div', 'jg-mesa'), cv = el('canvas'), status = el('div', 'jg-status'), chute = bt('Chutar', 'ouro tt-chute', () => chuta()), acoes = el('div', 'jg-acoes');
+    box.append(cv); box.style.setProperty('--prop', String(FLW / FLH)); corpo.append(duo, box, chute, status, acoes);
+    const f = { b: [FW / 2, FH / 2, 0, 0], u: [0, 0], vu: [0, 0], k: [0, 0], pausa: 0, parada: 0, toque: 0 };
+    let vivoUI = true, antes = 0, resto = 0, chave = '', meuU = 0, tecl = 0, envio = 0, alvoU = [0, 0], festa = 0;
+    const st = () => m.st, jog = () => st().j.map((q) => (vivo(q) ? q : null));
+    const souHost = () => { const j = jog(); return !!j[0] && j[0].id === eu().id; };
+    const valendo = () => { const j = jog(); return st().fim < 0 && !!j[0] && !!j[1]; };
+    function chuta() { const i = lugar(st()); if (i < 0 || !valendo()) return; f.k[i] = 12; if (!souHost()) manda(m, { t: 'u', u: meuU, k: 1 }); if (souHost() && st().j[1] && st().j[1].id === eu().id) f.k[1] = 12; }
+    function rede(d) {
+      if (d.t === 'u' && souHost()) { if (isFinite(d.u)) alvoU[1] = Math.max(-1, Math.min(1, d.u)); if (d.k) f.k[1] = 12; }
+      else if (d.t === 'f' && !souHost() && Array.isArray(d.b) && d.b.length === 4 && d.b.every(isFinite)) {
+        const meu = lugar(st());
+        f.b[0] += (d.b[0] - f.b[0]) * 0.65; f.b[1] += (d.b[1] - f.b[1]) * 0.65; f.b[2] = d.b[2]; f.b[3] = d.b[3]; f.pausa = d.p | 0;
+        if (Math.abs(d.b[0] - f.b[0]) > 30) { f.b[0] = d.b[0]; f.b[1] = d.b[1]; }
+        alvoU[0] = d.u[0]; if (meu !== 1) alvoU[1] = d.u[1]; if (d.k) { if (d.k[0]) f.k[0] = 10; if (d.k[1] && meu !== 1) f.k[1] = 10; }
+      }
+    }
+    cv.onpointerdown = cv.onpointermove = (e) => { if (lugar(st()) < 0) return; if (e.type === 'pointerdown') { try { cv.setPointerCapture(e.pointerId); } catch (x) {} } const p = ponto(cv, e, FLW); meuU = Math.max(-1, Math.min(1, ((p[1] - FP) / FH - 0.5) * 2.5)); };
+    function tecla(e) {
+      const on = e.type === 'keydown';
+      if (e.code === 'KeyW' || e.code === 'ArrowUp') { tecl = on ? -1 : tecl === -1 ? 0 : tecl; e.preventDefault(); }
+      else if (e.code === 'KeyS' || e.code === 'ArrowDown') { tecl = on ? 1 : tecl === 1 ? 0 : tecl; e.preventDefault(); }
+      else if (e.code === 'Space') { e.preventDefault(); if (on && !e.repeat) chuta(); }
+    }
+    function cpu() {          // o computador leva a barra mais próxima da bola até ela, sem pressa
+      let melhor = null, bd = 1e9; for (const [x, time, n] of BARRAS) { if (time !== 1) continue; const d = Math.abs(x - f.b[0]) + (f.b[0] > x ? 12 : 0); if (d < bd) { bd = d; melhor = [x, n]; } }
+      const [x, n] = melhor; let alvo = 0, md = 1e9; for (let i = 0; i < n; i++) { const d = f.b[1] - baseY(n, i); if (Math.abs(d) < Math.abs(md)) md = d; } alvo = Math.max(-1, Math.min(1, md / folga(n)));
+      alvoU[1] += Math.max(-0.045, Math.min(0.045, alvo - alvoU[1])); if (Math.abs(f.b[0] - x) < 9 && f.b[0] < x + 2 && Math.random() < 0.08) f.k[1] = 12;
+    }
+    function desenha() {
+      const c = tela(cv, FLW, FLH); madeira(c, FLW, FLH, 9); c.translate(FP, FP);
+      for (let i = 0; i < 10; i++) { c.fillStyle = i % 2 ? '#2f9a54' : '#37a85d'; c.fillRect(i * FW / 10, 0, FW / 10 + 0.3, FH); }
+      c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 0.8; c.strokeRect(0.4, 0.4, FW - 0.8, FH - 0.8); c.beginPath(); c.moveTo(FW / 2, 0); c.lineTo(FW / 2, FH); c.stroke(); c.beginPath(); c.arc(FW / 2, FH / 2, 13, 0, 7); c.stroke();
+      c.strokeRect(0.4, GOL0 - 10, 24, GOL1 - GOL0 + 20); c.strokeRect(FW - 24.4, GOL0 - 10, 24, GOL1 - GOL0 + 20);
+      c.fillStyle = '#0c0e14'; c.fillRect(-FP + 2.5, GOL0, FP - 2.5, GOL1 - GOL0); c.fillRect(FW, GOL0, FP - 2.5, GOL1 - GOL0);
+      c.fillStyle = CORT[0][0]; c.fillRect(-1.2, GOL0, 1.2, GOL1 - GOL0); c.fillStyle = CORT[1][0]; c.fillRect(FW, GOL0, 1.2, GOL1 - GOL0);
+      const b = f.b; c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(b[0] + 0.8, b[1] + 1.2, BR, BR * 0.9, 0, 0, 7); c.fill();
+      const gb = c.createRadialGradient(b[0] - 1, b[1] - 1, 0.4, b[0], b[1], BR); gb.addColorStop(0, '#ffffff'); gb.addColorStop(1, '#cfd3dc'); c.fillStyle = gb; c.beginPath(); c.arc(b[0], b[1], BR, 0, 7); c.fill();
+      for (const [x, time, n] of BARRAS) {
+        const des = f.u[time] * folga(n), dir = time ? -1 : 1, kk = f.k[time] > 0 ? 2.2 : 0;
+        const gm = c.createLinearGradient(x - 1, 0, x + 1, 0); gm.addColorStop(0, '#f1f3f8'); gm.addColorStop(1, '#8e94a6'); c.fillStyle = gm; c.fillRect(x - 0.9, -FP, 1.8, FLH);
+        c.fillStyle = '#20232e'; c.beginPath(); c.roundRect(x - 1.8, time ? FH + 3 : -FP + 0.5, 3.6, FP - 3.5, 1.4); c.fill();
+        for (let i = 0; i < n; i++) {
+          const y = baseY(n, i) + des;
+          c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.roundRect(x - MW + 0.9, y - MH + 1.2, MW * 2, MH * 2, 2); c.fill();
+          c.fillStyle = CORT[time][1]; c.beginPath(); c.roundRect(x - MW + dir * kk, y - MH, MW * 2, MH * 2, 2); c.fill();
+          c.fillStyle = CORT[time][0]; c.beginPath(); c.roundRect(x - MW + dir * kk, y - MH, MW * 2, MH * 2 - 1.6, 2); c.fill();
+          c.fillStyle = '#f2d2b0'; c.beginPath(); c.arc(x + dir * kk * 0.4, y, 1.9, 0, 7); c.fill();
+        }
+      }
+      if (festa > 0) { c.fillStyle = 'rgba(12,14,24,' + Math.min(0.55, festa / 40) + ')'; c.fillRect(0, 0, FW, FH); c.fillStyle = '#ffd24a'; c.font = '900 26px "Bricolage Grotesque", Nunito, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('GOOOL!', FW / 2, FH / 2); }
+    }
+    function quadro(t) {
+      if (!vivoUI) return; requestAnimationFrame(quadro);
+      const dt = Math.min(0.1, (t - (antes || t)) / 1000); antes = t; resto += dt * 60; let n = Math.min(8, Math.floor(resto)); resto -= Math.floor(resto);
+      const meu = lugar(st()), host = souHost(), joga = valendo();
+      while (n-- > 0) {
+        if (tecl) meuU = Math.max(-1, Math.min(1, meuU + tecl * 0.06));
+        if (host) { alvoU[0] = meuU; const j1 = st().j[1]; if (j1 && j1.id === 'cpu') cpu(); else if (j1 && j1.id === eu().id) alvoU[1] = meuU; } else if (meu === 1) alvoU[1] = meuU;
+        for (const i of [0, 1]) { const a = f.u[i]; f.u[i] += Math.max(-0.11, Math.min(0.11, alvoU[i] - a)); f.vu[i] = f.u[i] - a; }
+        if (festa > 0) festa--;
+        if (!joga) continue;
+        const gol = tique(f);
+        if (gol && host) { const s0 = m.st; s0.g[gol - 1]++; festa = 50; if (s0.g[gol - 1] >= 5) s0.fim = gol - 1; saida(f, gol === 2); publica(m); }
+        else if (gol) { f.b[0] = Math.max(-BR, Math.min(FW + BR, f.b[0])); f.b[2] = 0; f.b[3] = 0; }
+      }
+      if (joga && t - envio > 115) { envio = t; if (host) manda(m, { t: 'f', b: f.b.map((v) => Math.round(v * 100) / 100), u: [Math.round(f.u[0] * 100) / 100, Math.round(alvoU[1] * 100) / 100], k: [f.k[0] > 6 ? 1 : 0, f.k[1] > 6 ? 1 : 0], p: f.pausa }); else if (meu === 1) manda(m, { t: 'u', u: Math.round(meuU * 100) / 100 }); }
+      desenha();
+      const k = m.v + '|' + st().j.map((q) => (vivo(q) ? q.id : '')).join(); if (k !== chave) { if (chave && m.v && !host) festa = st().g[0] + st().g[1] > 0 && st().fim < 0 ? 40 : festa; chave = k; hud(); }
+    }
+    function hud() {
+      const s0 = st(), j = jog(), meu = lugar(s0);
+      duo.textContent = '';
+      [0, 1].forEach((i) => { const cor = el('span', 'cor'), pl = el('span', 'jg-placar', String(s0.g[i])); cor.style.background = CORT[i][0]; duo.append(faixa(j[i], false, i ? 'Vermelho, ataca para a esquerda' : 'Azul, ataca para a direita', [cor, pl])); });
+      status.className = 'jg-status' + (s0.fim >= 0 ? ' forte' : '');
+      if (s0.fim >= 0) status.textContent = (j[s0.fim] ? j[s0.fim].n : s0.fim ? 'Vermelho' : 'Azul') + ' venceu por ' + s0.g[s0.fim] + ' a ' + s0.g[1 - s0.fim] + '!';
+      else if (!j[0] && !j[1]) status.textContent = 'Sente para jogar: chame alguém ou enfrente o computador.';
+      else if (!j[0] || !j[1]) status.textContent = 'Falta um jogador. Quem estiver na sala pode sentar.';
+      else status.textContent = meu < 0 ? 'Assistindo a partida.' : 'Valendo! Primeiro a fazer 5 gols.';
+      acoes.textContent = '';
+      if (meu < 0) { const livre = j.findIndex((q) => !q); if (livre >= 0) acoes.append(bt('Sentar para jogar', 'ouro', () => { if (livre === 1 && !j[0]) sentar(m, 0); else sentar(m, livre); })); }
+      else {
+        if (!j[1] && meu === 0) acoes.append(bt('Contra o computador', 'ouro', () => { m.st.j[1] = { id: 'cpu', n: 'Computador' }; m.st.g = [0, 0]; m.st.fim = -1; saida(f, Math.random() < 0.5); publica(m); }));
+        if (s0.fim >= 0 || s0.g[0] + s0.g[1] > 0) acoes.append(bt('Nova partida', s0.fim >= 0 ? 'ouro' : '', () => { m.st.g = [0, 0]; m.st.fim = -1; saida(f, Math.random() < 0.5); publica(m); }));
+        acoes.append(bt('Levantar', 'verm', sair));
+      }
+      if (souHost() && valendo() && f.b[2] === 0 && f.b[3] === 0 && !f.pausa) saida(f, Math.random() < 0.5);
+    }
+    // quem levanta ou fecha a janela libera o lugar; se era quem comandava a física, o outro passa para a esquerda
+    function sair() {
+      const s0 = m.st, i = lugar(s0); if (i < 0) return;
+      s0.j = s0.j.map((q) => (q && (q.id === eu().id || q.id === 'cpu') ? null : q)); if (!s0.j[0] && s0.j[1]) { s0.j = [s0.j[1], null]; s0.g = [0, 0]; s0.fim = -1; }
+      publica(m);
+    }
+    requestAnimationFrame(quadro);
+    return { rede, tecla, pinta() { chave = ''; }, fecha() { vivoUI = false; sair(); } };
+  }
+};
+})();

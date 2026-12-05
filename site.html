@@ -38,12 +38,20 @@ p{margin:0}
 .noite :focus-visible{outline-color:var(--ambar)}
 
 /* botão com "altura", como tecla de jogo */
-.bt{display:inline-block;font:inherit;font-weight:900;font-size:18px;text-decoration:none;text-align:center;cursor:pointer;border:0;border-radius:14px;padding:15px 24px;background:var(--ambar);color:#231a05;box-shadow:0 5px 0 var(--ambar-fundo);transition:transform .08s,box-shadow .08s}
-.bt:hover{filter:brightness(1.05)}
+.bt{display:inline-block;font:inherit;font-weight:900;font-size:18px;text-decoration:none;text-align:center;cursor:pointer;border:0;border-radius:14px;padding:15px 24px;background:var(--ambar);color:#231a05;box-shadow:0 5px 0 var(--ambar-fundo);transition:transform .1s,box-shadow .1s,filter .15s}
+.bt{position:relative;overflow:hidden}
+.bt:hover{filter:brightness(1.05);transform:translateY(-2px);box-shadow:0 7px 0 var(--ambar-fundo)}
 .bt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ambar-fundo)}
+/* brilho que atravessa qualquer botão quando o mouse passa, e a onda do clique */
+.bt::before{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);pointer-events:none}
+.anima .bt:hover::before{left:130%;transition:left .55s ease}
+.onda{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:onda-bt .55s ease-out forwards;pointer-events:none}
+@keyframes onda-bt{to{transform:scale(1);opacity:0}}
 .bt.calmo{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.bt.calmo:hover{box-shadow:inset 0 0 0 2px currentColor;background:rgba(128,128,128,.18)}
 .bt.calmo:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px currentColor}
 .bt.pequeno{font-size:16px;padding:10px 16px;border-radius:12px;box-shadow:0 4px 0 var(--ambar-fundo)}
+.bt.pequeno:hover{box-shadow:0 6px 0 var(--ambar-fundo)}
 
 /* ---------- lado de fora do prédio (noite) ---------- */
 .noite{background:var(--noite);color:var(--creme);overflow-x:clip}
@@ -76,7 +84,7 @@ header.noite{position:relative}
 .anima .brilho::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);animation:brilho 4.5s ease-in-out infinite}
 @keyframes brilho{0%,70%{left:-60%}100%{left:130%}}
 /* gente passando na calçada, embaixo da capa */
-.calcada{position:relative;z-index:1;height:104px;overflow:hidden}
+.calcada{position:relative;z-index:1;height:112px;overflow:hidden}
 .passa{position:absolute;left:0;bottom:12px;width:60px;height:78px;background:url(/site-gente.webp) 0 0/1980px 78px no-repeat;image-rendering:pixelated;cursor:pointer;will-change:transform}
 .passa::before{content:attr(data-n);position:absolute;top:-17px;left:50%;transform:translateX(-50%);background:rgba(243,241,234,.14);color:var(--creme);font-size:11px;font-weight:700;line-height:1;padding:3px 7px;border-radius:7px;white-space:nowrap;transition:background .25s,color .25s}
 .passa::after{content:"";position:absolute;left:8px;right:8px;bottom:-3px;height:12px;border-radius:50%;border:3px solid transparent;transition:border-color .25s}
@@ -208,6 +216,7 @@ header.noite{position:relative}
 .plano.ouro li{border-top-color:rgba(20,22,31,.22)}
 .plano.ouro li::before{border-color:var(--tinta)}
 .plano.ouro .bt{background:var(--tinta);color:var(--creme);box-shadow:0 5px 0 #000}
+.plano.ouro .bt:hover{box-shadow:0 7px 0 #000}
 .plano.ouro .bt:active{box-shadow:0 1px 0 #000}
 .selo{position:absolute;top:-16px;left:22px;background:var(--ambar);color:#231a05;font-weight:900;font-size:14px;line-height:1;padding:7px 13px;border-radius:999px;border:3px solid var(--tinta)}
 /* entrada dos blocos ao rolar a página (só com movimento permitido) */
@@ -281,7 +290,7 @@ header.noite{position:relative}
         <a href="#duvidas">Dúvidas</a>
       </nav>
       <a class="entrar" id="lnkEntrar" href="/conta">Entrar</a>
-      <a class="bt pequeno" id="lnkCriar" href="/conta?criar=1">Criar conta</a>
+      <a class="bt pequeno brilho" id="lnkCriar" href="/conta?criar=1">Criar conta</a>
     </div>
     <div class="capa">
       <div>
@@ -402,7 +411,7 @@ header.noite{position:relative}
           <li>Personagens básicos, montados peça por peça</li>
           <li>Senha na porta</li>
         </ul>
-        <a class="bt" href="/conta?criar=1">Começar 7 dias grátis</a>
+        <a class="bt brilho" href="/conta?criar=1">Começar 7 dias grátis</a>
       </div>
       <div class="plano cheio">
         <span class="selo">Recomendado</span>
@@ -434,7 +443,7 @@ header.noite{position:relative}
           <li>Atendimento prioritário</li>
           <li>Novidades antes de todo mundo</li>
         </ul>
-        <a class="bt" href="/conta?criar=1">Começar 7 dias grátis</a>
+        <a class="bt brilho" href="/conta?criar=1">Começar 7 dias grátis</a>
       </div>
     </div>
     <p class="nota">Nos 7 dias de teste tudo fica liberado e ninguém pede cartão. Depois você escolhe o plano que faz sentido.</p>
@@ -648,6 +657,13 @@ header.noite{position:relative}
       document.querySelectorAll(sel).forEach(function (n, i) { n.classList.add('rev'); if (/li|div|plano|details/.test(sel)) n.style.transitionDelay = (i % 6) * 70 + 'ms'; obs.observe(n); });
     });
   }
+
+  // onda no ponto do clique, em qualquer botão
+  if (!calmo) document.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest && e.target.closest('.bt'); if (!b) return;
+    var r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, o = document.createElement('span');
+    o.className = 'onda'; o.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px'; b.append(o); setTimeout(function () { o.remove(); }, 600);
+  });
 
   // instalar como aplicativo
   var pedido = null, bt = document.getElementById('instalar');

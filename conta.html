@@ -8,30 +8,73 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icone-192.png">
 <link rel="apple-touch-icon" href="/icone-180.png">
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('anima');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--noite:#14161f;--painel:#1e2231;--linha:#343a55;--creme:#f3f1ea;--fraco:#9aa0b8;--ambar:#f2b84b;--ambar-fundo:#b97f1c;--ruim:#ef7b7b;--bom:#5fd39c}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-body{background:var(--noite);color:var(--creme);font-family:Nunito,system-ui,sans-serif;font-weight:500;font-size:17px;line-height:1.5;display:grid;place-items:center;padding:28px 16px}
+html,body{margin:0}
+body{background:var(--noite);color:var(--creme);font-family:Nunito,system-ui,sans-serif;font-weight:500;font-size:17px;line-height:1.5;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}
+/* tudo no centro da tela, no computador e no celular */
+.centro{flex:1;display:grid;place-items:center;padding:28px 16px 10px;position:relative;z-index:1}
 main{width:100%;max-width:420px}
-.marca{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px;text-decoration:none;color:inherit;margin-bottom:22px}
+.marca{display:flex;align-items:center;justify-content:center;gap:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:26px;text-decoration:none;color:inherit;margin-bottom:22px}
+/* fundo: luzes que flutuam, piso que desliza, janelas que piscam e gente passando */
+.fundo{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.fundo::before,.fundo::after{content:"";position:absolute;width:56vmax;height:56vmax;border-radius:50%;filter:blur(90px);opacity:.22}
+.fundo::before{background:#f2b84b;left:-22vmax;top:-26vmax}
+.fundo::after{background:#5b6ee8;right:-22vmax;bottom:-28vmax}
+.grade{position:absolute;inset:-64px;background-image:linear-gradient(rgba(243,241,234,.05) 2px,transparent 2px),linear-gradient(90deg,rgba(243,241,234,.05) 2px,transparent 2px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 0,transparent 80%);mask-image:radial-gradient(ellipse at 50% 45%,#000 0,transparent 80%)}
+.luz{position:absolute;width:5px;height:5px;border-radius:1px;background:var(--creme);opacity:0}
+.anima .fundo::before,.anima .fundo::after{animation:flutua 16s ease-in-out infinite alternate}
+.anima .fundo::after{animation-delay:-8s}
+.anima .grade{animation:desliza 10s linear infinite}
+.anima .luz{animation:brilha 5s ease-in-out infinite}
+@keyframes flutua{to{transform:translate(7vmax,5vmax) scale(1.15)}}
+@keyframes desliza{to{transform:translate(64px,64px)}}
+@keyframes brilha{0%,100%{opacity:0}50%{opacity:.75}}
+@keyframes sobe{from{opacity:0;translate:0 24px}}
+.anima .marca{animation:sobe .6s cubic-bezier(.2,.7,.2,1) both}
+.anima .cartao{animation:sobe .7s .1s cubic-bezier(.2,.7,.2,1) both}
+.calcada{position:relative;z-index:1;height:114px;overflow:hidden;flex:none}
+.passa{position:absolute;left:0;bottom:12px;width:60px;height:78px;background:url(/site-gente.webp) 0 0/1980px 78px no-repeat;image-rendering:pixelated;cursor:pointer;will-change:transform}
+.passa::before{content:attr(data-n);position:absolute;top:-17px;left:50%;transform:translateX(-50%);background:rgba(243,241,234,.14);color:var(--creme);font-size:11px;font-weight:700;line-height:1;padding:3px 7px;border-radius:7px;white-space:nowrap;transition:background .25s,color .25s}
+.passa::after{content:"";position:absolute;left:8px;right:8px;bottom:-3px;height:12px;border-radius:50%;border:3px solid transparent;transition:border-color .25s}
+.passa.junta::after{border-color:#3fbf8a}
+.passa.junta::before{background:#2e9a6e}
+.passa.oi::before{content:"Oi!";background:var(--ambar);color:#231a05;font-size:13px;font-weight:900}
+@media (max-width:600px){.calcada{height:96px}.passa{width:48px;height:62px;background-size:1584px 62px}}
 .marca img{width:36px;height:36px;border-radius:10px}
-.cartao{background:var(--painel);border:1px solid var(--linha);border-top:6px solid #454d7a;border-radius:18px;padding:26px}
+.cartao{background:rgba(30,34,49,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.09);border-top:6px solid #454d7a;border-radius:20px;padding:28px 26px;box-shadow:0 30px 70px rgba(0,0,0,.45)}
 h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:32px;letter-spacing:-.02em;line-height:1.1;margin:0}
 .sub{color:var(--fraco);margin:6px 0 20px}
 label{display:block;font-weight:700;font-size:14px;color:var(--fraco);margin-top:14px}
 input{display:block;width:100%;margin-top:6px;padding:13px 14px;border-radius:12px;border:1px solid var(--linha);background:var(--noite);color:var(--creme);font:inherit;font-size:17px;font-weight:700;outline:0}
 input:focus{border-color:var(--ambar);box-shadow:0 0 0 4px rgba(242,184,75,.16)}
 button,.bt{font:inherit;cursor:pointer;border:0}
-.bt{display:block;width:100%;text-align:center;text-decoration:none;font-weight:900;font-size:18px;border-radius:14px;padding:14px 20px;background:var(--ambar);color:#231a05;box-shadow:0 5px 0 var(--ambar-fundo);margin-top:20px;transition:transform .08s,box-shadow .08s}
+.bt{display:block;width:100%;text-align:center;text-decoration:none;font-weight:900;font-size:18px;border-radius:14px;padding:14px 20px;background:var(--ambar);color:#231a05;box-shadow:0 5px 0 var(--ambar-fundo);margin-top:20px;transition:transform .1s,box-shadow .1s,filter .15s;position:relative;overflow:hidden}
+.bt:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--ambar-fundo);filter:brightness(1.05)}
 .bt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ambar-fundo)}
-.bt:disabled{opacity:.6}
+.bt:disabled{opacity:.6;cursor:wait}
+/* brilho que atravessa o botão: sozinho no principal, e em qualquer um quando o mouse passa */
+.bt::before{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);pointer-events:none}
+.anima .bt:hover::before{left:130%;transition:left .55s ease}
+.anima #btIr::before{animation:brilho 4.5s ease-in-out infinite}
+@keyframes brilho{0%,70%{left:-70%}100%{left:130%}}
+.onda{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:onda .55s ease-out forwards;pointer-events:none}
+@keyframes onda{to{transform:scale(1);opacity:0}}
 .bt.branco{background:#fff;color:#1f1f1f;box-shadow:0 5px 0 #b9bcc8;margin-top:0}
+.bt.branco:hover{box-shadow:0 7px 0 #b9bcc8}
 .bt.branco:active{box-shadow:0 1px 0 #b9bcc8}
 .bt.calmo{background:transparent;color:var(--creme);box-shadow:inset 0 0 0 2px var(--linha);margin-top:14px}
+.bt.calmo:hover{box-shadow:inset 0 0 0 2px var(--ambar);background:rgba(242,184,75,.08)}
+.bt.calmo:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px var(--ambar)}
+.campo{position:relative;display:block}
+.campo input{padding-right:92px}
+.olho{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin-top:3px;background:transparent;color:var(--fraco);font-weight:700;font-size:13px;padding:8px 10px;border-radius:8px}
+.olho:hover{color:var(--creme);background:rgba(255,255,255,.06)}
 .ou{display:flex;align-items:center;gap:12px;color:var(--fraco);font-size:14px;margin:18px 0 0}
 .ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--linha)}
 .lnk{background:none;color:var(--ambar);font-weight:700;padding:0;text-decoration:underline;text-underline-offset:3px}
@@ -45,6 +88,8 @@ input:focus-visible{outline:0}
 </style>
 </head>
 <body>
+<div class="fundo" id="fundo" aria-hidden="true"><div class="grade"></div></div>
+<div class="centro">
 <main>
   <a class="marca" href="/"><img src="/icone-192.png" alt="" width="36" height="36">Salinha</a>
   <div class="cartao">
@@ -61,7 +106,7 @@ input:focus-visible{outline:0}
       <form id="form" novalidate>
         <label id="lNome" hidden>Seu nome<input id="nome" maxlength="40" autocomplete="name"></label>
         <label>E-mail<input id="email" type="email" autocomplete="email" inputmode="email" required></label>
-        <label id="lSenha">Senha<input id="senha" type="password" autocomplete="current-password" minlength="6" required></label>
+        <label id="lSenha">Senha<span class="campo"><input id="senha" type="password" autocomplete="current-password" minlength="6" required><button class="olho" id="olho" type="button" aria-label="Mostrar a senha">Mostrar</button></span></label>
         <button class="bt" id="btIr" type="submit">Entrar</button>
       </form>
       <div class="pe">
@@ -90,8 +135,51 @@ input:focus-visible{outline:0}
     <div id="msg" role="status" hidden></div>
   </div>
 </main>
+</div>
+<div class="calcada" id="calcada" aria-hidden="true"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/config.js"></script>
+<script>
+// cenário da página: janelas piscando, gente passando e os efeitos dos botões
+(function () {
+  var calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, fundo = document.getElementById('fundo'), faixa = document.getElementById('calcada'), i;
+  for (i = 0; i < (innerWidth < 600 ? 12 : 26); i++) { var l = document.createElement('i'); l.className = 'luz'; l.style.cssText = 'left:' + (Math.random() * 100) + '%;top:' + (Math.random() * 90) + '%;animation-delay:' + (-Math.random() * 5) + 's;animation-duration:' + (3.5 + Math.random() * 4) + 's'; fundo.append(l); }
+  var G = [[0, 1, 'Beto', 46], [9, -1, 'Kai', 52], [3, 1, 'Duda', 64], [12, -1, 'Tonho', 34], [6, 1, 'Léo', 38], [15, -1, 'Rafa', 58]];
+  var L = faixa.clientWidth, W = L <= 600 ? 48 : 60; if (L <= 600) G.length = 4;
+  var gente = G.map(function (g, k) {
+    var e = document.createElement('div'); e.className = 'passa'; e.dataset.n = g[2]; faixa.append(e);
+    var o = { e: e, c: g[0], d: g[1], v: g[3], x: (k + .5) / G.length * L + (Math.random() - .5) * 60, para: 0 };
+    e.addEventListener('pointerenter', function () { o.para = performance.now() + 1700; e.classList.add('oi'); });
+    return o;
+  });
+  function desenha(now) {
+    gente.forEach(function (o, k) {
+      var parado = now < o.para, f = parado ? 0 : Math.floor(now / 170 + k) % 3;
+      if (!parado) o.e.classList.remove('oi');
+      o.e.style.backgroundPosition = -(o.c + f) * W + 'px 0'; o.e.style.transform = 'translateX(' + o.x + 'px)'; o.junto = false;
+    });
+    for (var a = 0; a < gente.length; a++) for (var b = a + 1; b < gente.length; b++) if (Math.abs(gente[a].x - gente[b].x) < 84) gente[a].junto = gente[b].junto = true;
+    gente.forEach(function (o) { o.e.classList.toggle('junta', o.junto); });
+  }
+  if (calmo) desenha(0);
+  else {
+    var antes = performance.now();
+    addEventListener('resize', function () { L = faixa.clientWidth; });
+    (function passo(now) {
+      requestAnimationFrame(passo); var dt = Math.min(.05, (now - antes) / 1000); antes = now; if (document.hidden) return;
+      gente.forEach(function (o) { if (now >= o.para) o.x += o.d * o.v * dt; if (o.d > 0 && o.x > L + 30) o.x = -90; else if (o.d < 0 && o.x < -90) o.x = L + 30; });
+      desenha(now);
+    })(antes);
+    document.addEventListener('pointerdown', function (e) {
+      var b = e.target.closest && e.target.closest('.bt'); if (!b) return;
+      var r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, o = document.createElement('span');
+      o.className = 'onda'; o.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px'; b.append(o); setTimeout(function () { o.remove(); }, 600);
+    });
+  }
+  var olho = document.getElementById('olho'), senha = document.getElementById('senha');
+  olho.onclick = function () { var ver = senha.type === 'password'; senha.type = ver ? 'text' : 'password'; olho.textContent = ver ? 'Ocultar' : 'Mostrar'; olho.setAttribute('aria-label', ver ? 'Ocultar a senha' : 'Mostrar a senha'); senha.focus(); };
+})();
+</script>
 <script>
 (function () {
   'use strict';

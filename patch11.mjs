@@ -5,7 +5,7 @@ export const app = [
 // ---- estado ----
 [R`let map, mapCv, prePx = 0, cv, ctx, dpr = 1, S = 48, cam = { ox: 0, oy: 0 }, mm = null;`,
  R`let map, mapCv, prePx = 0, cv, ctx, dpr = 1, S = 48, cam = { ox: 0, oy: 0 }, mm = null;
-let zoomN = null, runKey = false, joyRun = false, dragging = false;
+let zoomN = null, runKey = false, joyRun = false, dragging = false, ringA = 0;
 const pan = { x: 0, y: 0 }, ZOOMS = [32, 48, 64, 96, 144], RUN_MS = 85;
 const digitando = () => { const a = document.activeElement; return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable); };
 const correndo = () => (runKey && !digitando()) || joyRun;
@@ -32,17 +32,16 @@ API.zoom = zoomBy; API.jump = pular;`],
   const bx = map.w <= vw ? map.w / 2 : clamp(me.rx + 0.5, vw / 2, map.w - vw / 2), by = map.h <= vh ? map.h / 2 : clamp(me.ry + 0.5, vh / 2 - 1, map.h - vh / 2 + 2);
   const cx = map.w <= vw ? bx : clamp(bx + pan.x, vw / 2, map.w - vw / 2), cy = map.h <= vh ? by : clamp(by + pan.y, vh / 2 - 1, map.h - vh / 2 + 2);
   pan.x = cx - bx; pan.y = cy - by;`],
-// ---- círculo do alcance da voz: disco suave, borda que respira e um brilho girando; fica verde em conversa ----
+// ---- alcance da voz: sem disco nem brilho. Só um fio bem leve, e só quando tem alguém por perto; em conversa fica verde ----
 [R`    c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 0.035; c.setLineDash([0.16, 0.16]);
     c.beginPath(); c.arc(me.rx + 0.5, me.ry + 0.5, R_IN, 0, 7); c.stroke(); c.setLineDash([]);`,
- R`    let conv = false; for (const q of peers.values()) if (q.linked) { conv = true; break; }
-    const gx = me.rx + 0.5, gy = me.ry + 0.5, cor = conv ? '95,211,156' : '190,205,255', gr = c.createRadialGradient(gx, gy, R_IN * 0.5, gx, gy, R_IN);
-    gr.addColorStop(0, 'rgba(' + cor + ',0)'); gr.addColorStop(0.8, 'rgba(' + cor + ',.06)'); gr.addColorStop(1, 'rgba(' + cor + ',.17)');
-    c.fillStyle = gr; c.beginPath(); c.arc(gx, gy, R_IN, 0, 7); c.fill();
-    c.strokeStyle = 'rgba(' + cor + ',' + (0.42 + 0.14 * Math.sin(now / 800)).toFixed(3) + ')'; c.lineWidth = 0.035; c.beginPath(); c.arc(gx, gy, R_IN, 0, 7); c.stroke();
-    const a0 = (now / 1500) % 6.2832; c.lineCap = 'round'; c.lineWidth = 0.06;
-    c.strokeStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.arc(gx, gy, R_IN, a0, a0 + 0.55); c.stroke();
-    c.strokeStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.arc(gx, gy, R_IN, a0 + 3.1416, a0 + 3.5); c.stroke(); c.lineCap = 'butt';`],
+ R`    let conv = false, perto = 99;
+    for (const q of peers.values()) { if (!q.known) continue; if (q.linked) conv = true; const d = Math.hypot(q.rx - me.rx, q.ry - me.ry); if (d < perto) perto = d; }
+    ringA += ((conv ? 1 : perto < R_IN + 2.5 ? 0.7 : 0) - ringA) * 0.08;
+    if (ringA > 0.02) {
+      c.strokeStyle = 'rgba(' + (conv ? '95,211,156' : '255,255,255') + ',' + (0.2 * ringA).toFixed(3) + ')'; c.lineWidth = 0.03;
+      c.beginPath(); c.arc(me.rx + 0.5, me.ry + 0.5, R_IN, 0, 7); c.stroke();
+    }`],
 // ---- marcador de destino: brilho no chão, anéis pulsando e uma setinha quicando ----
 [R`  if (me.goal) { c.fillStyle = 'rgba(242,184,75,' + (0.35 + 0.2 * Math.sin(now / 150)) + ')'; c.beginPath(); c.ellipse(me.goal[0] + 0.5, me.goal[1] + 0.6, 0.3, 0.2, 0, 0, 7); c.fill(); }`,
  R`  if (me.goal) {

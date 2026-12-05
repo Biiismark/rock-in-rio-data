@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sua conta na Salinha</title>
+<meta name="theme-color" content="#14161f">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icone-192.png">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--noite:#14161f;--painel:#1e2231;--linha:#343a55;--creme:#f3f1ea;--fraco:#9aa0b8;--ambar:#f2b84b;--ambar-fundo:#b97f1c;--ruim:#ef7b7b;--bom:#5fd39c}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--noite);color:var(--creme);font-family:Nunito,system-ui,sans-serif;font-weight:500;font-size:17px;line-height:1.5;display:grid;place-items:center;padding:28px 16px}
+main{width:100%;max-width:420px}
+.marca{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px;text-decoration:none;color:inherit;margin-bottom:22px}
+.marca img{width:36px;height:36px;border-radius:10px}
+.cartao{background:var(--painel);border:1px solid var(--linha);border-top:6px solid #454d7a;border-radius:18px;padding:26px}
+h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:32px;letter-spacing:-.02em;line-height:1.1;margin:0}
+.sub{color:var(--fraco);margin:6px 0 20px}
+label{display:block;font-weight:700;font-size:14px;color:var(--fraco);margin-top:14px}
+input{display:block;width:100%;margin-top:6px;padding:13px 14px;border-radius:12px;border:1px solid var(--linha);background:var(--noite);color:var(--creme);font:inherit;font-size:17px;font-weight:700;outline:0}
+input:focus{border-color:var(--ambar);box-shadow:0 0 0 4px rgba(242,184,75,.16)}
+button,.bt{font:inherit;cursor:pointer;border:0}
+.bt{display:block;width:100%;text-align:center;text-decoration:none;font-weight:900;font-size:18px;border-radius:14px;padding:14px 20px;background:var(--ambar);color:#231a05;box-shadow:0 5px 0 var(--ambar-fundo);margin-top:20px;transition:transform .08s,box-shadow .08s}
+.bt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ambar-fundo)}
+.bt:disabled{opacity:.6}
+.bt.branco{background:#fff;color:#1f1f1f;box-shadow:0 5px 0 #b9bcc8;margin-top:0}
+.bt.branco:active{box-shadow:0 1px 0 #b9bcc8}
+.bt.calmo{background:transparent;color:var(--creme);box-shadow:inset 0 0 0 2px var(--linha)}
+.ou{display:flex;align-items:center;gap:12px;color:var(--fraco);font-size:14px;margin:18px 0 0}
+.ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--linha)}
+.lnk{background:none;color:var(--ambar);font-weight:700;padding:0;text-decoration:underline;text-underline-offset:3px}
+.pe{margin-top:18px;color:var(--fraco);font-size:15px}
+.pe p{margin:6px 0 0}
+#msg{margin-top:16px;padding:12px 14px;border-radius:12px;font-weight:700;font-size:15px;background:rgba(239,123,123,.12);color:var(--ruim)}
+#msg.bom{background:rgba(95,211,156,.12);color:var(--bom)}
+:focus-visible{outline:3px solid var(--ambar);outline-offset:3px}
+input:focus-visible{outline:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <a class="marca" href="/"><img src="/icone-192.png" alt="" width="36" height="36">Salinha</a>
+  <div class="cartao">
+    <!-- entrar ou criar -->
+    <section id="vForm">
+      <h1 id="titulo">Entrar</h1>
+      <p class="sub" id="subt">Entre para abrir os seus prédios.</p>
+      <div id="blocoGoogle" hidden>
+        <button class="bt branco" id="btGoogle" type="button">
+          <span id="txtGoogle">Entrar com o Google</span>
+        </button>
+        <div class="ou">ou com e-mail</div>
+      </div>
+      <form id="form" novalidate>
+        <label id="lNome" hidden>Seu nome<input id="nome" maxlength="40" autocomplete="name"></label>
+        <label>E-mail<input id="email" type="email" autocomplete="email" inputmode="email" required></label>
+        <label id="lSenha">Senha<input id="senha" type="password" autocomplete="current-password" minlength="6" required></label>
+        <button class="bt" id="btIr" type="submit">Entrar</button>
+      </form>
+      <div class="pe">
+        <p id="pTroca">Ainda não tem conta? <button class="lnk" id="lnkTroca" type="button">Criar conta</button></p>
+        <p id="pEsqueci"><button class="lnk" id="lnkEsqueci" type="button">Esqueci a senha</button></p>
+      </div>
+    </section>
+    <!-- nova senha (veio do e-mail de recuperação) -->
+    <section id="vNova" hidden>
+      <h1>Nova senha</h1>
+      <p class="sub">Escolha a senha que você vai usar daqui para frente.</p>
+      <form id="formNova" novalidate>
+        <label>Nova senha<input id="senhaNova" type="password" autocomplete="new-password" minlength="6" required></label>
+        <button class="bt" type="submit">Salvar senha</button>
+      </form>
+    </section>
+    <!-- já está dentro -->
+    <section id="vDentro" hidden>
+      <h1 id="ola">Olá</h1>
+      <p class="sub" id="quem"></p>
+      <p id="teste"></p>
+      <a class="bt" href="/app">Abrir a Salinha</a>
+      <button class="bt calmo" id="btSair" type="button">Sair da conta</button>
+    </section>
+    <div id="msg" role="status" hidden></div>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var CFG = window.SALINHA_CONFIG || {}, msgEl = $('#msg');
+  function msg(t, bom) { msgEl.hidden = !t; msgEl.textContent = t || ''; msgEl.classList.toggle('bom', !!bom); }
+  function ver(id) { ['vForm', 'vNova', 'vDentro'].forEach(function (v) { $('#' + v).hidden = v !== id; }); }
+
+  if (!window.supabase || !CFG.supabaseUrl) { msg('Não foi possível falar com o servidor de contas. Confira sua internet e recarregue a página.'); return; }
+  var sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { storageKey: 'salinha-conta', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  var aqui = location.origin + '/conta';
+  var voltou = /access_token=|[?&]code=|type=signup|type=magiclink/.test(location.hash + location.search);
+  var erroUrl = /error_description=([^&]+)/.exec(location.hash + location.search);
+  var criar = /[?&]criar=1/.test(location.search), esqueci = false, recuperando = false;
+
+  var ERROS = [
+    [/invalid login credentials/i, 'E-mail ou senha incorretos.'],
+    [/already registered|already been registered/i, 'Este e-mail já tem conta. Entre com ele.'],
+    [/email not confirmed/i, 'Abra o link de confirmação que enviamos para o seu e-mail antes de entrar.'],
+    [/password should be at least|weak password/i, 'A senha precisa ter pelo menos 6 caracteres.'],
+    [/rate limit|too many|security purposes/i, 'Muitas tentativas agora. Espere alguns minutos e tente de novo.'],
+    [/unable to validate email|invalid.*email/i, 'Confira o e-mail: ele parece incompleto.'],
+    [/signups? not allowed|signup is disabled/i, 'A criação de contas está fechada no momento.'],
+    [/provider is not enabled|unsupported provider/i, 'A entrada com Google ainda não foi ligada.'],
+    [/expired|invalid.*link|otp/i, 'Este link já venceu. Peça um novo.'],
+    [/failed to fetch|network/i, 'Sem conexão com o servidor de contas. Confira sua internet.']
+  ];
+  function traduz(e) { var m = (e && (e.message || e.error_description)) || String(e || ''); for (var i = 0; i < ERROS.length; i++) if (ERROS[i][0].test(m)) return ERROS[i][1]; return 'Não deu certo: ' + m; }
+
+  function pinta() {
+    $('#titulo').textContent = esqueci ? 'Recuperar senha' : criar ? 'Criar conta' : 'Entrar';
+    $('#subt').textContent = esqueci ? 'Enviamos um link para você escolher outra senha.' : criar ? '7 dias grátis, sem cartão. Seus convidados não precisam de conta.' : 'Entre para abrir os seus prédios.';
+    $('#lNome').hidden = !criar || esqueci; $('#lSenha').hidden = esqueci;
+    $('#senha').autocomplete = criar ? 'new-password' : 'current-password';
+    $('#btIr').textContent = esqueci ? 'Enviar link' : criar ? 'Criar conta' : 'Entrar';
+    $('#txtGoogle').textContent = criar ? 'Criar conta com o Google' : 'Entrar com o Google';
+    $('#pTroca').firstChild.textContent = criar ? 'Já tem conta? ' : 'Ainda não tem conta? ';
+    $('#lnkTroca').textContent = criar ? 'Entrar' : 'Criar conta';
+    $('#lnkEsqueci').textContent = esqueci ? 'Voltar' : 'Esqueci a senha';
+    $('#pTroca').hidden = esqueci; $('#pEsqueci').hidden = criar && !esqueci;
+  }
+  $('#lnkTroca').onclick = function () { criar = !criar; msg(''); pinta(); };
+  $('#lnkEsqueci').onclick = function () { esqueci = !esqueci; if (esqueci) criar = false; msg(''); pinta(); };
+  pinta();
+  if (erroUrl) msg(traduz(decodeURIComponent(erroUrl[1].replace(/\+/g, ' '))));
+
+  // o botão do Google só aparece quando a entrada com Google estiver ligada no servidor
+  fetch(CFG.supabaseUrl + '/auth/v1/settings', { headers: { apikey: CFG.supabaseKey } })
+    .then(function (r) { return r.json(); })
+    .then(function (s) { if (s && s.external && s.external.google) $('#blocoGoogle').hidden = false; })
+    .catch(function () {});
+  $('#btGoogle').onclick = function () {
+    msg('');
+    sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: aqui } }).then(function (r) { if (r.error) msg(traduz(r.error)); });
+  };
+
+  function dentro(user) {
+    var meta = user.user_metadata || {}, nome = meta.nome || meta.full_name || meta.name || '';
+    var fim = new Date(new Date(user.created_at).getTime() + 7 * 864e5), dias = Math.ceil((fim - Date.now()) / 864e5);
+    $('#ola').textContent = nome ? 'Olá, ' + nome.split(' ')[0] : 'Olá';
+    $('#quem').textContent = 'Você entrou como ' + user.email + '.';
+    $('#teste').textContent = dias > 0 ? 'Seu teste grátis vai até ' + fim.toLocaleDateString('pt-BR') + ' (' + dias + (dias === 1 ? ' dia).' : ' dias).') : 'Seu teste grátis terminou em ' + fim.toLocaleDateString('pt-BR') + '.';
+    ver('vDentro');
+  }
+
+  sb.auth.onAuthStateChange(function (ev, sessao) {
+    if (ev === 'PASSWORD_RECOVERY') { recuperando = true; msg(''); ver('vNova'); return; }
+    if (recuperando) return;
+    if (sessao && sessao.user) {
+      if (voltou) { location.replace('/app'); return; }
+      dentro(sessao.user);
+    } else if (ev === 'SIGNED_OUT') { ver('vForm'); }
+  });
+
+  $('#form').onsubmit = function (e) {
+    e.preventDefault(); msg('');
+    var email = $('#email').value.trim(), senha = $('#senha').value, nome = $('#nome').value.trim(), bt = $('#btIr');
+    if (!email) { msg('Escreva seu e-mail.'); $('#email').focus(); return; }
+    if (!esqueci && senha.length < 6) { msg('A senha precisa ter pelo menos 6 caracteres.'); $('#senha').focus(); return; }
+    bt.disabled = true;
+    var fim = function () { bt.disabled = false; };
+    if (esqueci) {
+      sb.auth.resetPasswordForEmail(email, { redirectTo: aqui }).then(function (r) {
+        fim(); if (r.error) return msg(traduz(r.error));
+        msg('Enviamos um link para ' + email + '. Abra o e-mail para escolher outra senha.', true);
+      });
+    } else if (criar) {
+      sb.auth.signUp({ email: email, password: senha, options: { data: { nome: nome }, emailRedirectTo: aqui } }).then(function (r) {
+        fim(); if (r.error) return msg(traduz(r.error));
+        var u = r.data && r.data.user;
+        if (r.data && r.data.session) { location.replace('/app'); return; }
+        if (u && u.identities && u.identities.length === 0) { criar = false; pinta(); return msg('Este e-mail já tem conta. Entre com ele.'); }
+        msg('Enviamos um link de confirmação para ' + email + '. Abra o e-mail para ativar a conta.', true);
+      });
+    } else {
+      sb.auth.signInWithPassword({ email: email, password: senha }).then(function (r) {
+        fim(); if (r.error) return msg(traduz(r.error));
+        location.replace('/app');
+      });
+    }
+  };
+
+  $('#formNova').onsubmit = function (e) {
+    e.preventDefault(); msg('');
+    var s = $('#senhaNova').value;
+    if (s.length < 6) { msg('A senha precisa ter pelo menos 6 caracteres.'); return; }
+    sb.auth.updateUser({ password: s }).then(function (r) {
+      if (r.error) return msg(traduz(r.error));
+      recuperando = false; msg('Senha salva.', true);
+      sb.auth.getUser().then(function (g) { if (g.data && g.data.user) dentro(g.data.user); });
+    });
+  };
+
+  $('#btSair').onclick = function () { sb.auth.signOut().then(function () { msg(''); ver('vForm'); }); };
+})();
+</script>
+</body>
+</html>

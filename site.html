@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salinha: o escritório virtual do seu time</title>
+<meta name="description" content="Um prédio desenhado onde cada pessoa anda com um boneco. Chegou perto, a voz liga. Voz, câmera, tela e chat no navegador, no computador e no celular.">
+<meta property="og:title" content="Salinha: o escritório virtual do seu time">
+<meta property="og:description" content="Chegou perto, a voz liga. Entrou na sala, a conversa é de quem está lá dentro.">
+<meta property="og:image" content="/site-predio.webp">
+<meta name="theme-color" content="#14161f">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icone-192.png">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<script>if(/[?&]p=/.test(location.search))location.replace('/app'+location.search);</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --noite:#14161f;--parede:#2c3252;--parede-topo:#454d7a;--papel:#fbf7ee;--tinta:#14161f;--creme:#f3f1ea;
+  --ambar:#f2b84b;--ambar-fundo:#b97f1c;--verde-voz:#3fbf8a;
+  --azul:#b6c6e8;--verde:#bcdcb9;--lilas:#cdc2ee;--areia:#ecdcbb;--cinza:#d3d8df;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--noite);color:var(--tinta);font-family:Nunito,system-ui,sans-serif;font-weight:500;font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:"Bricolage Grotesque",Nunito,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,5vw,62px)}
+h2{font-size:clamp(30px,4.2vw,50px)}
+h3{font-size:22px;letter-spacing:-.01em;line-height:1.2}
+p{margin:0}
+.miolo{max-width:1120px;margin:0 auto;padding:0 22px}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px;border-radius:6px}
+.noite :focus-visible{outline-color:var(--ambar)}
+
+/* botão com "altura", como tecla de jogo */
+.bt{display:inline-block;font:inherit;font-weight:900;font-size:18px;text-decoration:none;text-align:center;cursor:pointer;border:0;border-radius:14px;padding:15px 24px;background:var(--ambar);color:#231a05;box-shadow:0 5px 0 var(--ambar-fundo);transition:transform .08s,box-shadow .08s}
+.bt:hover{filter:brightness(1.05)}
+.bt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ambar-fundo)}
+.bt.calmo{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.bt.calmo:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px currentColor}
+.bt.pequeno{font-size:16px;padding:10px 16px;border-radius:12px;box-shadow:0 4px 0 var(--ambar-fundo)}
+
+/* ---------- lado de fora do prédio (noite) ---------- */
+.noite{background:var(--noite);color:var(--creme);overflow-x:clip}
+.topo{display:flex;align-items:center;gap:22px;padding:18px 0}
+.marca{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px;text-decoration:none;margin-right:auto}
+.marca img{width:36px;height:36px;border-radius:10px}
+.topo nav{display:flex;gap:22px}
+.topo nav a{text-decoration:none;font-weight:700;font-size:16px;opacity:.82}
+.topo nav a:hover{opacity:1}
+.topo .entrar{text-decoration:none;font-weight:700;font-size:16px}
+.capa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;padding:34px 0 84px}
+.capa p.sub{font-size:20px;line-height:1.5;margin:20px 0 26px;max-width:30em;color:#c9cbd8}
+.acoes{display:flex;flex-wrap:wrap;gap:14px}
+.fatos{list-style:none;margin:30px 0 0;padding:0;font-size:16px;color:#c9cbd8}
+.fatos li{padding-left:28px;position:relative;margin-bottom:6px}
+.fatos li::before{content:"";position:absolute;left:2px;top:.42em;width:14px;height:8px;border-left:3px solid var(--verde-voz);border-bottom:3px solid var(--verde-voz);transform:rotate(-45deg)}
+.planta{border:10px solid var(--parede);border-top-color:var(--parede-topo);border-radius:18px;background:var(--parede);box-shadow:0 30px 70px rgba(0,0,0,.5);margin-right:-120px}
+.planta img{border-radius:8px;width:100%}
+
+/* ---------- salas ---------- */
+.sala{position:relative;padding:92px 0 96px;background-color:var(--piso);
+  background-image:linear-gradient(rgba(20,22,31,.045) 2px,transparent 2px),linear-gradient(90deg,rgba(20,22,31,.045) 2px,transparent 2px);background-size:56px 56px}
+/* parede de cima, com o vão da porta */
+.sala::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;
+  background:linear-gradient(90deg,var(--parede) 0,var(--parede) calc(var(--porta) - 70px),transparent calc(var(--porta) - 70px),transparent calc(var(--porta) + 70px),var(--parede) calc(var(--porta) + 70px));
+  border-top:6px solid var(--parede-topo);border-image:linear-gradient(90deg,var(--parede-topo) 0,var(--parede-topo) calc(var(--porta) - 70px),transparent calc(var(--porta) - 70px),transparent calc(var(--porta) + 70px),var(--parede-topo) calc(var(--porta) + 70px)) 1}
+/* capacho na porta */
+.sala::after{content:"";position:absolute;top:30px;left:calc(var(--porta) - 46px);width:92px;height:26px;border-radius:5px;background:repeating-linear-gradient(90deg,#8a5a2b 0 6px,#9c6a35 6px 12px);box-shadow:0 2px 0 rgba(20,22,31,.2)}
+.sala h2{max-width:16em}
+.sala .abre{font-size:20px;max-width:34em;margin-top:16px}
+#como{--piso:var(--azul);--porta:22%}
+#recursos{--piso:var(--verde);--porta:74%}
+#bonecos{--piso:var(--lilas);--porta:30%}
+#planos{--piso:var(--areia);--porta:68%}
+#duvidas{--piso:var(--cinza);--porta:24%}
+
+/* demonstração: chegar perto liga a voz */
+.perto{position:relative;height:190px;margin:44px 0 10px;border-radius:16px;overflow:hidden;background:#d9b98a;
+  background-image:linear-gradient(rgba(90,60,30,.16) 2px,transparent 2px),linear-gradient(90deg,rgba(90,60,30,.16) 2px,transparent 2px);background-size:40px 20px;border:6px solid var(--parede)}
+.bon{position:absolute;bottom:26px;width:72px;height:93px;background:url(/site-duo.webp) 0 0/648px 93px no-repeat;image-rendering:pixelated}
+.bon::after{content:"";position:absolute;left:8px;right:8px;bottom:-4px;height:14px;border-radius:50%;border:3px solid transparent;transition:border-color .3s}
+#bonB{right:22%;background-position:-504px 0}
+#bonA{left:0}
+.perto.junto .bon::after{border-color:var(--verde-voz)}
+.raio{position:absolute;right:calc(22% - 104px);bottom:-74px;width:280px;height:280px;border-radius:50%;border:3px dashed rgba(255,255,255,.75)}
+.fala{position:absolute;left:16px;top:14px;display:flex;align-items:center;gap:10px;background:rgba(20,22,31,.9);color:var(--creme);border-radius:12px;padding:8px 14px;font-weight:700;font-size:15px}
+.fala i{display:flex;gap:3px;align-items:flex-end;height:16px}
+.fala i b{width:4px;border-radius:2px;background:#6b7087;height:4px}
+.perto.junto .fala i b{background:var(--verde-voz);animation:onda .7s ease-in-out infinite alternate}
+.perto.junto .fala i b:nth-child(2){animation-delay:.15s}.perto.junto .fala i b:nth-child(3){animation-delay:.3s}.perto.junto .fala i b:nth-child(4){animation-delay:.45s}
+@keyframes onda{to{height:16px}}
+.passos{list-style:none;counter-reset:p;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin:44px 0 0;padding:0}
+.passos li{counter-increment:p;position:relative;padding-top:58px}
+.passos li::before{content:counter(p);position:absolute;top:0;left:0;width:44px;height:44px;border-radius:12px;background:var(--tinta);color:var(--azul);display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px}
+.passos p{margin-top:8px}
+
+/* recursos */
+.dupla{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:48px;align-items:start;margin-top:44px}
+.tela{border:8px solid var(--parede);border-radius:16px;background:var(--parede);box-shadow:0 18px 0 -8px rgba(20,22,31,.18)}
+.tela img{border-radius:8px;width:100%}
+.lista{margin:0}
+.lista div{padding:16px 0;border-top:2px solid rgba(20,22,31,.16)}
+.lista div:first-child{border-top:0;padding-top:0}
+.lista dt{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:21px}
+.lista dd{margin:4px 0 0}
+
+/* bonecos e celular */
+.trio{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,5fr) minmax(0,3fr);gap:36px;align-items:start;margin-top:44px}
+.trio .cel{border-radius:26px;border-width:8px}
+.trio .cel img{border-radius:18px}
+.trio h3{margin-bottom:8px}
+.trio .txt p+h3{margin-top:26px}
+
+/* planos */
+.troca{display:inline-flex;gap:4px;margin-top:30px;padding:5px;border-radius:14px;background:rgba(20,22,31,.12)}
+.troca button{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:10px;padding:9px 16px;background:transparent;color:var(--tinta);cursor:pointer}
+.troca button[aria-pressed=true]{background:var(--tinta);color:var(--areia)}
+.precos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:26px;max-width:860px}
+.plano{background:var(--papel);border:3px solid var(--tinta);border-radius:18px;padding:28px;box-shadow:8px 8px 0 var(--tinta);display:flex;flex-direction:column}
+.plano.cheio{background:var(--tinta);color:var(--creme);box-shadow:8px 8px 0 var(--ambar-fundo)}
+.plano .para{margin-top:6px;min-height:3.1em}
+.plano .valor{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:56px;line-height:1;margin-top:20px}
+.plano .valor small{font-family:Nunito,sans-serif;font-weight:700;font-size:17px;letter-spacing:0}
+.plano .obs{font-size:15px;opacity:.75;margin-top:6px;min-height:1.6em}
+.plano ul{list-style:none;margin:20px 0 26px;padding:0}
+.plano li{padding:7px 0 7px 26px;position:relative;border-top:1px solid rgba(128,128,128,.28)}
+.plano li::before{content:"";position:absolute;left:2px;top:1em;width:12px;height:7px;border-left:3px solid var(--verde-voz);border-bottom:3px solid var(--verde-voz);transform:rotate(-45deg)}
+.plano .bt{margin-top:auto}
+.nota{margin-top:30px;max-width:40em}
+
+/* dúvidas */
+.faq{max-width:780px;margin-top:36px}
+.faq details{border-top:2px solid rgba(20,22,31,.2)}
+.faq details:last-child{border-bottom:2px solid rgba(20,22,31,.2)}
+.faq summary{cursor:pointer;list-style:none;padding:18px 40px 18px 0;position:relative;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:21px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:6px;top:12px;font-size:30px;font-weight:600;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 0 20px;max-width:38em}
+
+/* rodapé */
+.saida{position:relative;padding:96px 0 40px}
+.saida::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:var(--parede);border-top:6px solid var(--parede-topo)}
+.saida h2{max-width:14em}
+.saida .acoes{margin-top:30px}
+.saida .dica{margin-top:16px;font-size:15px;color:#9aa0b8;max-width:36em}
+.fim{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:70px;padding-top:22px;border-top:1px solid #2c3252;font-size:15px;color:#9aa0b8}
+.fim a{text-decoration:none}
+.fim a:hover{color:var(--creme)}
+.fim span{margin-right:auto}
+
+@media (max-width:900px){
+  body{font-size:17px}
+  .topo nav{display:none}
+  .capa{grid-template-columns:minmax(0,1fr);padding:18px 0 60px;gap:34px}
+  .planta{margin-right:0;border-width:7px}
+  .sala{padding:76px 0 70px}
+  .passos,.dupla,.precos{grid-template-columns:minmax(0,1fr)}
+  .trio{grid-template-columns:minmax(0,1fr);gap:28px}
+  .trio .cel{max-width:230px}
+  .perto{height:170px}
+  #bonB{right:14%}.raio{right:calc(14% - 104px)}
+  .plano{box-shadow:6px 6px 0 var(--tinta)}.plano.cheio{box-shadow:6px 6px 0 var(--ambar-fundo)}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.perto.junto .fala i b{animation:none;height:12px}}
+</style>
+</head>
+<body>
+
+<header class="noite">
+  <div class="miolo">
+    <div class="topo">
+      <a class="marca" href="/"><img src="/icone-192.png" alt="" width="36" height="36">Salinha</a>
+      <nav aria-label="Seções">
+        <a href="#como">Como funciona</a>
+        <a href="#recursos">Recursos</a>
+        <a href="#planos">Planos</a>
+        <a href="#duvidas">Dúvidas</a>
+      </nav>
+      <a class="entrar" id="lnkEntrar" href="/conta">Entrar</a>
+      <a class="bt pequeno" id="lnkCriar" href="/conta?criar=1">Criar conta</a>
+    </div>
+    <div class="capa">
+      <div>
+        <h1>O escritório do seu time cabe numa aba do navegador.</h1>
+        <p class="sub">Na Salinha cada pessoa anda com um boneco por um prédio desenhado. Chegou perto de alguém, a voz liga. Entrou numa sala, a conversa fica entre quem está lá dentro.</p>
+        <div class="acoes">
+          <a class="bt" href="/conta?criar=1">Criar meu escritório</a>
+          <a class="bt calmo" href="#planos">Ver planos</a>
+        </div>
+        <ul class="fatos">
+          <li>7 dias grátis, sem cartão</li>
+          <li>Abre no computador e no celular, sem instalar</li>
+          <li>Convidado entra pelo link, sem criar conta</li>
+        </ul>
+      </div>
+      <div class="planta"><img src="/site-predio.webp" width="1452" height="968" alt="Planta do prédio da Salinha vista de cima: escritórios, salas de reunião, auditório, café, lounge e um jardim no meio, com os nomes das pessoas em cima de cada boneco."></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="sala" id="como">
+  <div class="miolo">
+    <h2>Conversar é andar até a pessoa.</h2>
+    <p class="abre">Ninguém marca reunião para tirar uma dúvida de dois minutos. Você vê quem está no prédio, leva o boneco até lá e fala.</p>
+    <div class="perto" id="perto" aria-hidden="true">
+      <div class="raio"></div>
+      <div class="bon" id="bonA"></div>
+      <div class="bon" id="bonB"></div>
+      <div class="fala"><i><b></b><b></b><b></b><b></b></i><span id="falaTxt">Longe demais para ouvir</span></div>
+    </div>
+    <ol class="passos">
+      <li><h3>Crie seu prédio</h3><p>Escolha um mapa, dê um nome e, se quiser, ponha senha na porta.</p></li>
+      <li><h3>Mande o link</h3><p>Quem recebe escolhe um boneco e entra. Só você precisa de conta.</p></li>
+      <li><h3>Ande e fale</h3><p>A voz liga quando dois bonecos se aproximam e desliga quando se afastam.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sala" id="recursos">
+  <div class="miolo">
+    <h2>O que tem dentro do prédio.</h2>
+    <div class="dupla">
+      <div class="tela"><img src="/site-jogo.webp" width="1280" height="760" loading="lazy" alt="Tela da Salinha: três bonecos conversando no saguão, com os quadros de vídeo de cada um no alto e a barra de microfone, câmera, tela, chat e mapa embaixo."></div>
+      <dl class="lista">
+        <div><dt>Voz por proximidade</dt><dd>Você ouve quem está perto, como num escritório de verdade. Afastou, o som some.</dd></div>
+        <div><dt>Salas com porta</dt><dd>Reunião, auditório, café. O que se fala lá dentro só ouve quem entrou.</dd></div>
+        <div><dt>Câmera e tela</dt><dd>Ligue a câmera ou compartilhe a tela com quem está na conversa.</dd></div>
+        <div><dt>Chat da sala</dt><dd>Para mandar um link ou avisar que já volta.</dd></div>
+        <div><dt>Mapa do prédio</dt><dd>Veja quem está em cada sala e vá até lá com um toque.</dd></div>
+        <div><dt>Senha na porta</dt><dd>Deixe o prédio aberto para quem tem o link ou feche com senha.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="sala" id="bonecos">
+  <div class="miolo">
+    <h2>Cada um chega com a sua cara.</h2>
+    <div class="trio">
+      <div class="tela"><img src="/site-bonecos.webp" width="724" height="604" loading="lazy" alt="Tela de escolha de personagem, com uma grade de bonecos prontos e abas para montar pele, cabelo, roupa e acessório."></div>
+      <div class="txt">
+        <h3>Pronto ou montado peça por peça</h3>
+        <p>Pegue um personagem pronto ou escolha pele, cabelo, roupa e acessório. O nome fica em cima do boneco para todo mundo saber quem é quem.</p>
+        <h3>No celular também</h3>
+        <p>Um controle na tela leva o boneco. Microfone, câmera, chat e mapa ficam na barra de baixo, ao alcance do dedão.</p>
+        <h3>O prédio acompanha o calendário</h3>
+        <p>Em dezembro ele amanhece com árvore, luzinhas e neve no jardim.</p>
+      </div>
+      <div class="tela cel"><img src="/site-cel.webp" width="520" height="1013" loading="lazy" alt="A Salinha aberta no celular, com o controle redondo para andar e a barra de botões embaixo."></div>
+    </div>
+  </div>
+</section>
+
+<section class="sala" id="planos">
+  <div class="miolo">
+    <h2>Um preço por prédio, não por pessoa.</h2>
+    <p class="abre">Só quem cria o prédio paga. O time inteiro entra pelo link.</p>
+    <div class="troca" role="group" aria-label="Forma de pagamento">
+      <button type="button" id="pMes" aria-pressed="true">Mensal</button>
+      <button type="button" id="pAno" aria-pressed="false">Anual, 20% a menos</button>
+    </div>
+    <div class="precos">
+      <div class="plano">
+        <h3>Time</h3>
+        <p class="para">Para equipes pequenas que querem se esbarrar durante o dia.</p>
+        <p class="valor">R$ <span data-mes="49" data-ano="39">49</span> <small>por mês</small></p>
+        <p class="obs" data-mes="" data-ano="R$ 468 cobrados uma vez por ano"></p>
+        <ul>
+          <li>1 prédio</li>
+          <li>Até 10 pessoas ao mesmo tempo</li>
+          <li>Voz, câmera, tela e chat</li>
+          <li>Todos os mapas e personagens</li>
+          <li>Senha na porta</li>
+        </ul>
+        <a class="bt" href="/conta?criar=1">Começar 7 dias grátis</a>
+      </div>
+      <div class="plano cheio">
+        <h3>Empresa</h3>
+        <p class="para">Para quem tem mais gente ou quer um prédio para cada área ou cliente.</p>
+        <p class="valor">R$ <span data-mes="99" data-ano="79">99</span> <small>por mês</small></p>
+        <p class="obs" data-mes="" data-ano="R$ 948 cobrados uma vez por ano"></p>
+        <ul>
+          <li>Até 3 prédios</li>
+          <li>Até 30 pessoas ao mesmo tempo em cada um</li>
+          <li>Voz, câmera, tela e chat</li>
+          <li>Todos os mapas e personagens</li>
+          <li>Senha na porta</li>
+        </ul>
+        <a class="bt" href="/conta?criar=1">Começar 7 dias grátis</a>
+      </div>
+    </div>
+    <p class="nota">Nos 7 dias de teste tudo fica liberado e ninguém pede cartão. Depois você escolhe o plano que faz sentido.</p>
+  </div>
+</section>
+
+<section class="sala" id="duvidas">
+  <div class="miolo">
+    <h2>Dúvidas de quem está chegando.</h2>
+    <div class="faq">
+      <details><summary>Precisa instalar alguma coisa?</summary><p>Não. A Salinha abre no navegador do computador e do celular. Quem preferir pode instalar como aplicativo pelo próprio Chrome ou Edge, e ela ganha ícone e janela próprios.</p></details>
+      <details><summary>Meus convidados precisam criar conta?</summary><p>Não. Só quem cria o prédio tem conta. Os outros recebem o link, escolhem um boneco e entram.</p></details>
+      <details><summary>Funciona no celular?</summary><p>Funciona. Aparece um controle na tela para andar, e a voz, a câmera e o chat funcionam do mesmo jeito.</p></details>
+      <details><summary>Quantas pessoas cabem num prédio?</summary><p>Até 10 ao mesmo tempo no plano Time e até 30 no Empresa. Como a voz é por proximidade e por sala, cada conversa acontece só entre quem está junto.</p></details>
+      <details><summary>Dá para deixar o prédio fechado?</summary><p>Dá. Você põe uma senha na porta e só entra quem souber. Sem senha, entra quem tiver o link.</p></details>
+      <details><summary>Como funciona o teste grátis?</summary><p>São 7 dias com tudo liberado, sem cartão. No fim você escolhe um plano para continuar, ou simplesmente para de usar.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="noite saida">
+  <div class="miolo">
+    <h2>O prédio fica pronto em dois minutos.</h2>
+    <div class="acoes">
+      <a class="bt" href="/conta?criar=1">Criar meu escritório</a>
+      <button class="bt calmo" id="instalar" type="button" hidden>Instalar o aplicativo</button>
+    </div>
+    <p class="dica" id="instDica">Quer a Salinha com ícone e janela próprios? No Chrome ou no Edge, abra o menu do navegador e escolha "Instalar Salinha". No iPhone, use Compartilhar e depois "Adicionar à Tela de Início".</p>
+    <div class="fim">
+      <span>© 2026 Salinha</span>
+      <a href="#planos">Planos</a>
+      <a href="#duvidas">Dúvidas</a>
+      <a href="/conta">Entrar</a>
+      <a href="/app">Abrir a Salinha</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // quem já tem sessão vê "Abrir a Salinha" no lugar de "Entrar"
+  try {
+    if (localStorage.getItem('salinha-conta')) {
+      var e = document.getElementById('lnkEntrar'), c = document.getElementById('lnkCriar');
+      e.textContent = 'Minha conta'; c.textContent = 'Abrir a Salinha'; c.href = '/app';
+    }
+  } catch (err) {}
+
+  // planos: mensal ou anual
+  var mes = document.getElementById('pMes'), ano = document.getElementById('pAno');
+  function modo(m) {
+    mes.setAttribute('aria-pressed', m === 'mes'); ano.setAttribute('aria-pressed', m === 'ano');
+    document.querySelectorAll('[data-mes]').forEach(function (n) { n.textContent = n.getAttribute('data-' + m); });
+  }
+  mes.onclick = function () { modo('mes'); }; ano.onclick = function () { modo('ano'); };
+
+  // demonstração: o boneco anda até o outro, a voz liga, ele volta
+  var box = document.getElementById('perto'), a = document.getElementById('bonA'), b = document.getElementById('bonB'), txt = document.getElementById('falaTxt');
+  var W = 72, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function quadro(i) { a.style.backgroundPosition = (-i * W) + 'px 0'; }
+  function junto(s) {
+    if (box.classList.contains('junto') === s) return;
+    box.classList.toggle('junto', s); txt.textContent = s ? 'Ana e Carla estão conversando' : 'Longe demais para ouvir';
+    b.style.backgroundPosition = (s ? -8 : -7) * W + 'px 0';
+  }
+  function alvo() { return b.offsetLeft - W - 14; }
+  if (calmo) { a.style.left = alvo() + 'px'; quadro(0); junto(true); }
+  else {
+    var t0 = performance.now(), visivel = true;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visivel = es[0].isIntersecting; }).observe(box);
+    (function passo(now) {
+      requestAnimationFrame(passo); if (!visivel) return;
+      var t = ((now - t0) / 1000) % 13, fim = alvo(), ini = 10, x, f = Math.floor(now / 160) % 3;
+      if (t < 3.5) { x = ini + (fim - ini) * (t / 3.5); quadro(f); }
+      else if (t < 8.5) { x = fim; quadro(0); }
+      else if (t < 12) { x = fim - (fim - ini) * ((t - 8.5) / 3.5); quadro(3 + f); }
+      else { x = ini; quadro(6); }
+      a.style.left = x + 'px'; junto(fim - x < 150);
+    })(t0);
+  }
+
+  // instalar como aplicativo
+  var pedido = null, bt = document.getElementById('instalar');
+  window.addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); pedido = ev; bt.hidden = false; document.getElementById('instDica').hidden = true; });
+  bt.onclick = function () { if (pedido) { pedido.prompt(); pedido = null; bt.hidden = true; } };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>

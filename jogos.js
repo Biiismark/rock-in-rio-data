@@ -43,13 +43,30 @@ css.textContent = `
 .jg-jog .dir{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:900}
 .jg-jog .cor{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
 .jg-status{text-align:center;font-weight:800;font-size:14.5px;color:#cfd3e4;min-height:21px}
-.jg-status.forte{color:#ffd066;font-size:17px}
-.xq-tab{align-self:center;width:min(100%,47vh,460px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:12px;overflow:hidden;border:7px solid #2a1c12;box-shadow:0 0 0 2px #c9963c,0 16px 34px rgba(0,0,0,.5);container-type:inline-size;touch-action:manipulation}
+.jg-status.forte{color:#ffd066;font-size:18px;font-weight:900}
+.jg-status.minha{align-self:center;padding:10px 30px;border-radius:999px;background:linear-gradient(160deg,#8dffca,#3fbf86);color:#06281a;font:900 23px/1.1 "Bricolage Grotesque",Nunito,system-ui,sans-serif;box-shadow:0 5px 0 #23855a,0 0 44px rgba(95,211,156,.5);animation:jgPulsa 1.3s ease-in-out infinite}
+.jg-status.dele{align-self:center;padding:9px 22px;border-radius:999px;background:rgba(255,255,255,.08);color:#f3f1ea;font-size:17px;font-weight:900}
+@keyframes jgPulsa{50%{transform:scale(1.045);box-shadow:0 5px 0 #23855a,0 0 70px rgba(95,211,156,.8)}}
+.jg-nota{text-align:center;font-weight:800;font-size:14px;color:#cfd3e4;min-height:19px}
+.jg-anuncio{position:absolute;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;border-radius:inherit;text-align:center;background:radial-gradient(ellipse at center,rgba(6,34,22,.72),rgba(6,34,22,0) 72%);font:900 clamp(34px,9vw,76px)/1 "Bricolage Grotesque",Nunito,system-ui,sans-serif;color:#fff;text-shadow:0 4px 0 #23855a,0 0 44px rgba(95,211,156,.95);animation:jgAnuncia 1.5s ease both}
+@keyframes jgAnuncia{0%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:scale(1.08)}30%{transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+.jg-fim{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;text-align:center;overflow:hidden;pointer-events:none;border-radius:inherit;background:rgba(8,9,14,.76);animation:jgFundo .35s ease both}
+.jg-fim i{font-style:normal;font-size:clamp(46px,12vw,86px);line-height:1;animation:jgTrofeu .9s cubic-bezier(.2,1.5,.4,1) both}
+.jg-fim b{font:900 clamp(26px,7vw,50px)/1.05 "Bricolage Grotesque",Nunito,system-ui,sans-serif;color:#ffd066;text-shadow:0 0 30px rgba(255,208,102,.55)}
+.jg-fim.perdeu b{color:#f3f1ea;text-shadow:none}
+.jg-fim span{font-weight:800;color:#cfd3e4;font-size:16px}
+.jg-fim s{position:absolute;top:-16px;width:9px;height:15px;border-radius:2px;animation:jgConfete linear infinite}
+@keyframes jgTrofeu{from{opacity:0;transform:scale(.3) rotate(-18deg)}to{opacity:1;transform:none}}
+@keyframes jgConfete{to{transform:translateY(560px) rotate(540deg)}}
+.xq-palco{position:relative;align-self:center;width:min(100%,47vh,460px);border-radius:12px}
+.xq-tab{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:12px;overflow:hidden;border:7px solid #2a1c12;box-shadow:0 0 0 2px #c9963c,0 16px 34px rgba(0,0,0,.5);container-type:inline-size;touch-action:manipulation}
 .xq-tab button{position:relative;display:grid;place-items:center;padding:0;border-radius:0;font:400 9.6cqw/1 "Segoe UI Symbol","Noto Sans Symbols2","Apple Symbols","DejaVu Sans",sans-serif;background:#f1e3c4;color:#fffaf0;cursor:default}
 .xq-tab button.e{background:#a9794c}
 .xq-tab button.w{color:#fffaf0;text-shadow:0 0 1px #1c130b,1px 0 0 #1c130b,-1px 0 0 #1c130b,0 1px 0 #1c130b,0 -1px 0 #1c130b,0 3px 3px rgba(0,0,0,.35)}
 .xq-tab button.b{color:#20232e;text-shadow:0 0 1px rgba(255,255,255,.55),0 3px 3px rgba(0,0,0,.3)}
 .xq-tab button.pode{cursor:pointer}
+.xq-tab button img{width:90%;height:90%;pointer-events:none;filter:drop-shadow(0 .5cqw .4cqw rgba(0,0,0,.32));transition:transform .12s}
+.xq-tab button.sel img{transform:scale(1.12) translateY(-3%)}
 .xq-tab button.ult{background:#f0cf6b}.xq-tab button.ult.e{background:#d4a63f}
 .xq-tab button.sel{background:#8fd9b4!important}
 .xq-tab button.xeque{background:radial-gradient(circle,#ff6b5e 15%,#c93b30 80%)!important}
@@ -57,7 +74,8 @@ css.textContent = `
 .xq-tab button.alvo.w::after,.xq-tab button.alvo.b::after{width:86%;height:86%;background:none;border:.9cqw solid rgba(28,40,34,.4)}
 .xq-tab button em{position:absolute;font:900 2.3cqw Nunito,system-ui,sans-serif;font-style:normal;color:rgba(42,28,18,.55);text-shadow:none;pointer-events:none}
 .xq-tab button em.l{left:3%;top:3%}.xq-tab button em.c{right:4%;bottom:2%}
-.xq-cap{font:400 15px/1 "Segoe UI Symbol","Noto Sans Symbols2","Apple Symbols","DejaVu Sans",sans-serif;color:#cfd3e4;letter-spacing:-1px}
+.xq-cap{display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:132px;font:400 15px/1 "Segoe UI Symbol","Noto Sans Symbols2","Apple Symbols","DejaVu Sans",sans-serif;color:#cfd3e4;letter-spacing:-1px}
+.xq-cap img{width:17px;height:17px;margin-left:-4px}
 .rd-toca{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(120deg,rgba(242,184,75,.18),rgba(95,211,156,.12));border:1px solid rgba(242,184,75,.35)}
 .rd-toca .eq{display:flex;align-items:flex-end;gap:3px;height:26px;flex:none}
 .rd-toca .eq s{width:5px;border-radius:3px;background:#ffd066;animation:rdEq .9s ease-in-out infinite}
@@ -76,6 +94,18 @@ css.textContent = `
 .rd-lista i{font-style:normal;flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#2c3352;font-size:15px}
 .rd-lista b{display:block;font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rd-lista span{color:#9aa0b8;font-size:12px;font-weight:700}
 .rd-lista div{min-width:0}.rd-vazio{color:#9aa0b8;text-align:center;font-weight:700;padding:18px 6px;font-size:14px}
+.rd-abas{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:rgba(0,0,0,.28)}
+.rd-abas button{border-radius:11px;padding:9px;font:900 14px Nunito,system-ui,sans-serif;background:none;color:#9aa0b8}.rd-abas button.on{background:#f2b84b;color:#231a05}
+.rd-pag{display:flex;flex-direction:column;gap:12px}.rd-pag[hidden]{display:none}
+.rd-linha{display:flex;gap:8px}.rd-linha input{flex:1;min-width:0}.rd-linha button{flex:none}
+.rd-nota{margin:0;color:#9aa0b8;font-size:13px;font-weight:700;line-height:1.45}
+#spDoca{position:absolute;left:12px;bottom:96px;z-index:16;width:min(340px,calc(100vw - 24px));border-radius:16px;overflow:hidden;background:#14161f;border:1px solid rgba(30,215,96,.5);box-shadow:0 14px 34px rgba(0,0,0,.5);animation:jgSobe2 .3s ease both}
+@keyframes jgSobe2{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#spDoca>div{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;font:800 12.5px Nunito,system-ui,sans-serif;color:#f3f1ea}
+#spDoca>div b{color:#1ed760;white-space:nowrap}#spDoca>div span{flex:1;min-width:0;color:#9aa0b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#spDoca>div button{flex:none;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.08);color:#cfd3e4;font-size:13px}
+#spDoca iframe{display:block;width:100%;height:152px;border:0}
+@media (max-width:760px){#spDoca{left:8px;right:8px;width:auto;bottom:auto;top:104px}#spDoca iframe{height:80px}}
 #rdChip{position:absolute;left:12px;top:64px;z-index:15;display:flex;align-items:center;gap:8px;max-width:min(260px,60vw);padding:7px 12px;border-radius:999px;background:rgba(20,22,31,.86);border:1px solid rgba(242,184,75,.4);color:#f3f1ea;font:800 12.5px Nunito,system-ui,sans-serif}
 #rdChip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rdChip i{font-style:normal;color:#ffd066}
 @media (prefers-reduced-motion:reduce){#jogo,.jg,#jgPerto,.rd-toca .eq s{animation:none}}
@@ -165,16 +195,44 @@ function faixa(j, vez, sub, dir) {
 }
 const bt = (txt, cls, fn) => { const b = el('button', 'jg-bt' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; b.onclick = fn; return b; };
 const sentar = (m, i) => { m.st.j[i] = { id: eu().id, n: eu().name }; publica(m); };
+// sons curtinhos (sua vez, vitória, derrota)
+let ctxSom = null;
+function toca(notas) {
+  try {
+    const A = window.AudioContext || window.webkitAudioContext, a = ctxSom || (ctxSom = new A()); if (a.state === 'suspended') a.resume();
+    notas.forEach(([f, t, d]) => { const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + t; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.13, t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + d + 0.05); });
+  } catch (e) {}
+}
+// linha de status: modo 'minha' (bem grande, verde), 'dele', 'forte' ou vazio
+function vezTxt(elm, modo, txt) { const c = 'jg-status' + (modo ? ' ' + modo : ''); if (elm.className !== c) elm.className = c; if (elm.textContent !== txt) elm.textContent = txt; }
+// aviso grande e rápido por cima do tabuleiro ou da mesa ("Sua vez")
+function anuncia(box, txt, mudo) { const v = box.querySelector(':scope > .jg-anuncio'); if (v) v.remove(); const a = el('div', 'jg-anuncio', txt); box.append(a); setTimeout(() => a.remove(), 1550); if (!mudo) toca([[880, 0, 0.13], [1175, 0.11, 0.24]]); }
+// tela de fim de jogo por cima do tabuleiro ou da mesa; info nulo tira
+function final(box, info, comSom) {
+  let f = box.querySelector(':scope > .jg-fim'); if (!info) { if (f) f.remove(); return; }
+  const k = info.titulo + '|' + (info.sub || ''); if (f && f.dataset.k === k) return; if (f) f.remove();
+  f = el('div', 'jg-fim' + (info.venceu ? ' venceu' : info.perdeu ? ' perdeu' : '')); f.dataset.k = k;
+  f.append(el('i', null, info.venceu ? '🏆' : info.empate ? '🤝' : info.perdeu ? '😵' : '🏁'), el('b', null, info.titulo), el('span', null, info.sub || ''));
+  if (info.venceu) { const cores = ['#ffd066', '#5fd39c', '#ff6b5e', '#4d9bff', '#f3f1ea']; for (let i = 0; i < 28; i++) { const c = el('s'); c.style.left = (Math.random() * 100).toFixed(1) + '%'; c.style.background = cores[i % 5]; c.style.animationDelay = (Math.random() * 1.4).toFixed(2) + 's'; c.style.animationDuration = (1.9 + Math.random() * 1.6).toFixed(2) + 's'; f.append(c); } }
+  box.append(f);
+  if (comSom) toca(info.venceu ? [[784, 0, 0.14], [988, 0.13, 0.14], [1175, 0.26, 0.14], [1568, 0.4, 0.6]] : info.perdeu ? [[523, 0, 0.2], [440, 0.18, 0.2], [349, 0.36, 0.5]] : [[660, 0, 0.18], [660, 0.22, 0.4]]);
+}
 
-window.SALINHA_JOGOS = { TIPOS, mesa, publica, manda, abrir, fechar, vivo, lugar, quem, faixa, bt, sentar, rosto, aberto: () => aberto };
+window.SALINHA_JOGOS = { TIPOS, mesa, publica, manda, abrir, fechar, vivo, lugar, quem, faixa, bt, sentar, rosto, toca, vezTxt, anuncia, final, aberto: () => aberto };
 
 // =====================================================================================================
-// XADREZ — regras pela biblioteca chess.js (BSD), tabuleiro e adversário de computador feitos aqui
+// XADREZ — regras pela biblioteca chess.js (BSD), peças Chessnut (Apache 2.0), tabuleiro e adversário de computador feitos aqui
 // =====================================================================================================
 const INICIO = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const PECA = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }, VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
 let Chess = null, cpuT = 0;
 const regras = () => Chess ? Promise.resolve() : import(new URL('xadrez-regras.js', document.baseURI).href).then((L) => { Chess = L.Chess; });
+// desenho de uma peça: imagem vetorial quando o arquivo de peças já chegou, senão o símbolo de texto
+function peca(cor, tipo) {
+  const P = window.SALINHA_PECAS, src = P && P[cor + tipo.toUpperCase()];
+  if (!src) return document.createTextNode(PECA[tipo] + '︎');
+  const i = el('img'); i.src = src; i.alt = ''; i.draggable = false; return i;
+}
 function avalia(g) {
   let s = 0; const B = g.board();
   for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
@@ -216,19 +274,19 @@ TIPOS.chess = {
   novo: () => ({ fen: INICIO, ult: null, n: 0, j: [null, null] }),
   chegou(m) { regras().then(() => cpuPensa(m)).catch(() => {}); },
   monta(corpo, m) {
-    const topo = el('div'), tab = el('div', 'xq-tab'), base = el('div'), status = el('div', 'jg-status'), acoes = el('div', 'jg-acoes');
-    corpo.append(topo, tab, base, status, acoes);
-    let sel = null, alvos = [];
+    const topo = el('div'), palco = el('div', 'xq-palco'), tab = el('div', 'xq-tab'), base = el('div'), status = el('div', 'jg-status'), acoes = el('div', 'jg-acoes');
+    palco.append(tab); corpo.append(topo, palco, base, status, acoes);
+    let sel = null, alvos = [], eraMinha = false, fimVisto = false;
     regras().then(() => { pinta(); cpuPensa(m); }).catch(() => { status.textContent = 'Não consegui carregar as regras do xadrez. Feche e abra de novo.'; });
     function capturadas(g, cor) {           // peças da cor "cor" que já saíram do tabuleiro
       const tem = { p: 0, n: 0, b: 0, r: 0, q: 0 }; g.board().forEach((row) => row.forEach((c) => { if (c && c.color === cor && tem[c.type] != null) tem[c.type]++; }));
-      const ini = { q: 1, r: 2, b: 2, n: 2, p: 8 }; let s = ''; for (const t in ini) for (let i = tem[t]; i < ini[t]; i++) s += PECA[t] + '︎';
-      return s;
+      const ini = { q: 1, r: 2, b: 2, n: 2, p: 8 }, box = el('span', 'xq-cap'); for (const t in ini) for (let i = tem[t]; i < ini[t]; i++) box.append(peca(cor, t));
+      return box;
     }
     function pinta() {
       if (!Chess) { status.textContent = 'Arrumando as peças…'; return; }
       const st = m.st, g = new Chess(st.fen), meu = lugar(st), viro = meu === 1 && !(st.j[0] && st.j[0].id === eu().id), vez = g.turn() === 'w' ? 0 : 1;
-      const j = st.j.map((q) => (vivo(q) ? q : null)), fim = g.isGameOver(), minhaVez = !fim && j[vez] && j[vez].id === eu().id;
+      const j = st.j.map((q) => (vivo(q) ? q : null)), fim = g.isGameOver(), minhaVez = !fim && j[0] && j[1] && j[vez].id === eu().id, solo = j[0] && j[1] && j[0].id === j[1].id;
       if (sel && (!minhaVez || !g.get(sel))) { sel = null; alvos = []; }
       const rei = g.inCheck() ? g.board().flat().find((c) => c && c.type === 'k' && c.color === g.turn()) : null;
       tab.textContent = '';
@@ -237,7 +295,7 @@ TIPOS.chess = {
         let cl = (f + rk) % 2 ? '' : 'e'; if (pc) cl += ' ' + pc.color; if (st.ult && st.ult.includes(sq)) cl += ' ult'; if (sel === sq) cl += ' sel';
         if (alvos.includes(sq)) cl += ' alvo'; if (rei && rei.square === sq) cl += ' xeque';
         if (minhaVez && ((pc && pc.color === g.turn()) || alvos.includes(sq))) cl += ' pode';
-        b.className = cl.trim(); if (pc) b.append(PECA[pc.type] + '︎');
+        b.className = cl.trim(); if (pc) b.append(peca(pc.color, pc.type));
         if (c === 0) b.append(el('em', 'l', String(rk))); if (r === 7) b.append(el('em', 'c', 'abcdefgh'[f]));
         b.onclick = () => {
           if (!minhaVez) return;
@@ -247,14 +305,22 @@ TIPOS.chess = {
         };
         tab.append(b);
       }
-      const linha = (i) => { const cap = el('span', 'xq-cap', capturadas(g, i === 0 ? 'b' : 'w')), cor = el('span', 'cor'); cor.style.background = i === 0 ? '#fffaf0' : '#20232e'; return faixa(j[i], !fim && vez === i && !!j[i], i === 0 ? 'Brancas' : 'Pretas', [cap, cor]); };
+      const linha = (i) => { const cor = el('span', 'cor'); cor.style.background = i === 0 ? '#fffaf0' : '#20232e'; return faixa(j[i], !fim && vez === i && !!j[0] && !!j[1], i === 0 ? 'Brancas' : 'Pretas', [capturadas(g, i === 0 ? 'b' : 'w'), cor]); };
       topo.textContent = ''; base.textContent = ''; topo.append(linha(viro ? 0 : 1)); base.append(linha(viro ? 1 : 0));
-      status.className = 'jg-status' + (fim ? ' forte' : '');
-      if (g.isCheckmate()) status.textContent = 'Xeque-mate! ' + (j[1 - vez] ? j[1 - vez].n : (vez ? 'Brancas' : 'Pretas')) + ' venceu.';
-      else if (fim) status.textContent = 'Empate.';
-      else if (!j[0] && !j[1]) status.textContent = 'Sente para jogar: chame alguém ou enfrente o computador.';
-      else if (!j[0] || !j[1]) status.textContent = 'Falta um jogador. Quem estiver na sala pode sentar.';
-      else status.textContent = (minhaVez ? 'Sua vez' : 'Vez de ' + j[vez].n) + (g.inCheck() ? ' — xeque!' : '');
+      // fim de jogo: aviso grande por cima do tabuleiro
+      if (fim) {
+        const mate = g.isCheckmate(), ganhou = 1 - vez, nome = j[ganhou] ? j[ganhou].n : (ganhou ? 'Pretas' : 'Brancas'), euGanhei = mate && meu >= 0 && !solo && st.j[ganhou] && st.j[ganhou].id === eu().id, euPerdi = mate && meu >= 0 && !solo && !euGanhei;
+        final(palco, mate ? { titulo: euGanhei ? 'Você venceu!' : nome + ' venceu!', sub: 'Xeque-mate' + (euPerdi ? '. Peça a revanche!' : '.'), venceu: euGanhei, perdeu: euPerdi } : { titulo: 'Empate', sub: g.isStalemate() ? 'Rei afogado: ninguém pode mexer.' : 'A partida terminou empatada.', empate: true }, !fimVisto);
+        fimVisto = true; vezTxt(status, 'forte', mate ? 'Xeque-mate! ' + nome + ' venceu.' : 'Empate.');
+      } else {
+        final(palco, null); fimVisto = false;
+        if (!j[0] && !j[1]) vezTxt(status, '', 'Sente para jogar: chame alguém ou enfrente o computador.');
+        else if (!j[0] || !j[1]) vezTxt(status, '', 'Falta um jogador. Quem estiver na sala pode sentar.');
+        else if (minhaVez) vezTxt(status, 'minha', solo ? 'Vez das ' + (vez ? 'pretas' : 'brancas') : 'Sua vez' + (g.inCheck() ? ' · xeque!' : ''));
+        else vezTxt(status, 'dele', 'Vez de ' + j[vez].n + (g.inCheck() ? ' · xeque!' : ''));
+        if (minhaVez && !eraMinha && !solo && st.n > 0) anuncia(palco, g.inCheck() ? 'Xeque! Sua vez' : 'Sua vez');
+      }
+      eraMinha = !!minhaVez;
       acoes.textContent = '';
       if (meu < 0) {
         if (!j[0]) acoes.append(bt('Sentar de brancas', 'ouro', () => sentar(m, 0)));
@@ -271,12 +337,28 @@ TIPOS.chess = {
 };
 
 // =====================================================================================================
-// MÚSICA DO LOUNGE — rádios do catálogo aberto Radio Browser; toca só para quem está na sala da jukebox
+// MÚSICA DO LOUNGE — rádios do catálogo aberto Radio Browser ou um link do Spotify; vale para quem está na sala da jukebox
 // =====================================================================================================
 const ESTILOS = [['Lo-fi', 'lofi', ''], ['MPB', 'mpb', 'BR'], ['Sertanejo', 'sertanejo', 'BR'], ['Pagode e samba', 'samba', 'BR'], ['Pop', 'pop', 'BR'], ['Rock', 'rock', 'BR'], ['Funk', 'funk', 'BR'], ['Gospel', 'gospel', 'BR'], ['Eletrônica', 'electronic', ''], ['Jazz', 'jazz', ''], ['Clássica', 'classical', ''], ['Relax', 'chillout', '']];
+const SUGESTOES = [['Lo-fi para trabalhar', 'playlist/37i9dQZF1DWWQRwui0ExPn'], ['Top 50 Brasil', 'playlist/37i9dQZEVXbMXbN3EUUhlg'], ['Hits do momento', 'playlist/37i9dQZF1DXcBWIGoYBM5M'], ['Piano tranquilo', 'playlist/37i9dQZF1DX4sWSpwq3LiO']];
 const som = new Audio(); som.preload = 'none';
-let srvs = null, vol = Math.min(1, Math.max(0, Number(store.get('radioVol', 0.4)) || 0)), tocando = '', travado = false, chip = null, falhou = '';
+let srvs = null, vol = Math.min(1, Math.max(0, Number(store.get('radioVol', 0.4)) || 0)), tocando = '', travado = false, chip = null, falhou = '', situacao = '', tentou = 0, vigia = 0, painelRd = null, spAtual = '', spFechado = '', doca = null;
 const cacheRd = new Map();
+// liga uma rádio agora (chamado direto do clique, para o navegador liberar o som na hora)
+function liga(u, denovo) {
+  tocando = u; travado = false; situacao = 'carregando'; if (!denovo) { falhou = ''; tentou = 0; }
+  try { som.src = u; som.volume = vol; const p = som.play(); if (p && p.catch) p.catch((e) => { if (tocando === u && e && e.name === 'NotAllowedError') { travado = true; situacao = 'travado'; if (painelRd) painelRd(); } }); } catch (e) {}
+  clearTimeout(vigia); vigia = setTimeout(() => { if (tocando === u && situacao === 'carregando' && tentou < 1) { tentou++; liga(u, true); } }, 7000);
+  if (painelRd) painelRd();
+}
+function desliga() { tocando = ''; travado = false; situacao = ''; clearTimeout(vigia); try { som.pause(); som.removeAttribute('src'); som.load(); } catch (e) {} if (painelRd) painelRd(); }
+som.addEventListener('playing', () => { situacao = 'tocando'; travado = false; if (painelRd) painelRd(); });
+som.addEventListener('waiting', () => { if (tocando && situacao !== 'travado') { situacao = 'carregando'; if (painelRd) painelRd(); } });
+som.addEventListener('error', () => {
+  if (!tocando) return; const u = tocando;
+  if (tentou < 1) { tentou++; setTimeout(() => { if (tocando === u) liga(u, true); }, 900); return; }
+  situacao = 'erro'; if (falhou !== u) { falhou = u; S.toast('Essa rádio não respondeu. Escolha outra na jukebox.', 5000); } if (painelRd) painelRd();
+});
 async function servidores() {
   if (srvs) return srvs;
   try { const r = await fetch('https://all.api.radio-browser.info/json/servers'); const l = await r.json(); srvs = [...new Set(l.map((x) => x.name).filter((n) => /^[a-z0-9.-]+\.radio-browser\.info$/.test(n)))].sort(() => Math.random() - 0.5); } catch (e) { srvs = []; }
@@ -296,28 +378,54 @@ async function radios(q) {
   }
   throw new Error('sem rádio');
 }
+// aceita link (open.spotify.com/...), código spotify:tipo:id ou tipo/id; devolve "tipo/id" ou ''
+function linkSpotify(t) {
+  const s = String(t || '').trim(), a = s.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]{10,40})/) || s.match(/^spotify:(track|album|playlist|artist|episode|show):([A-Za-z0-9]{10,40})$/) || s.match(/^(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]{10,40})$/);
+  return a ? a[1] + '/' + a[2] : '';
+}
 const naSala = (p, me) => { const z = S.zoneOf(p.tx, p.ty), mz = S.zoneOf(me.x, me.y); return z ? z === mz : Math.hypot(p.x - me.rx, p.y - me.ry) < 7; };
-som.addEventListener('error', () => { if (tocando && falhou !== tocando) { falhou = tocando; S.toast('Essa rádio não respondeu. Escolha outra na jukebox.', 5000); } });
 TIPOS.juke = {
-  nome: 'Música do lounge', icone: '♫', acao: 'Escolher a música', sub: 'O que você escolher toca para todo mundo que estiver na sala.', largura: 480,
-  novo: () => ({ u: '', n: '', por: '' }),
-  chegou(m) { if (m.st.u && m.de !== (eu() && eu().id) && m.avisei !== m.st.u) { m.avisei = m.st.u; const p = pontos().find((q) => q.id === m.id); if (p && eu() && naSala(p, eu())) S.toast('♫ ' + (m.st.por || 'Alguém') + ' colocou ' + m.st.n, 4500); } },
+  nome: 'Música do lounge', icone: '♫', acao: 'Escolher a música', sub: 'O que você escolher vale para todo mundo que estiver na sala.', largura: 480,
+  novo: () => ({ u: '', n: '', por: '', sp: '' }),
+  chegou(m) { const marca = m.st.u || m.st.sp; if (marca && m.de !== (eu() && eu().id) && m.avisei !== marca) { m.avisei = marca; const p = pontos().find((q) => q.id === m.id); if (p && eu() && naSala(p, eu())) S.toast('♫ ' + (m.st.por || 'Alguém') + ' colocou ' + (m.st.sp ? 'uma seleção do Spotify' : m.st.n), 4500); } },
   // liga e desliga o som conforme a pessoa entra e sai da sala
   ronda(me) {
-    let alvo = null; for (const p of pontos()) if (p.k === 'juke') { const m = mesas.get(p.id); if (m && m.st.u && /^https:\/\//.test(m.st.u) && naSala(p, me)) alvo = m; }
-    const u = alvo ? alvo.st.u : '';
-    if (u !== tocando) { tocando = u; falhou = ''; travado = false; if (u) { som.src = u; som.volume = 0; som.play().catch(() => { travado = true; }); } else { som.pause(); som.removeAttribute('src'); som.load(); } }
-    if (u) { const d = vol - som.volume; som.volume = Math.max(0, Math.min(1, Math.abs(d) < 0.05 ? vol : som.volume + Math.sign(d) * 0.05)); }
+    let alvo = null; for (const p of pontos()) if (p.k === 'juke') { const m = mesas.get(p.id); if (m && (m.st.sp || (m.st.u && /^https:\/\//.test(m.st.u))) && naSala(p, me)) alvo = m; }
+    const u = alvo && !alvo.st.sp ? alvo.st.u : '', sp = alvo && alvo.st.sp ? linkSpotify(alvo.st.sp) : '';
+    if (u !== tocando) { if (u) liga(u); else desliga(); }
+    if (u && som.volume !== vol) som.volume = vol;
     const game = $('#game');
-    if (u && !chip && game) { chip = el('button'); chip.id = 'rdChip'; chip.type = 'button'; chip.append(el('i', null, '♫'), el('span')); chip.onclick = () => { if (travado) { som.play().then(() => { travado = false; }).catch(() => {}); } else { const p = pontos().find((q) => q.k === 'juke'); if (p) abrir(p); } }; game.append(chip); }
+    if (u && !chip && game) { chip = el('button'); chip.id = 'rdChip'; chip.type = 'button'; chip.append(el('i', null, '♫'), el('span')); chip.onclick = () => { if (travado) { som.play().catch(() => {}); } else { const p = pontos().find((q) => q.k === 'juke'); if (p) abrir(p); } }; game.append(chip); }
     if (!u && chip) { chip.remove(); chip = null; }
     if (chip) chip.lastChild.textContent = travado ? 'Toque aqui para ouvir a música' : alvo.st.n;
+    // Spotify: um tocador no canto para quem está na sala; cada pessoa dá o play no dela
+    if (sp !== spAtual) { spAtual = sp; spFechado = ''; if (doca) { doca.remove(); doca = null; } }
+    if (sp && !doca && game && spFechado !== sp) {
+      doca = el('div'); doca.id = 'spDoca'; const topo = el('div'), x = el('button', null, '✕'), f = document.createElement('iframe');
+      x.type = 'button'; x.title = 'Esconder'; x.onclick = () => { spFechado = sp; doca.remove(); doca = null; };
+      topo.append(el('b', null, '♫ Spotify do lounge'), el('span', null, alvo.st.por ? 'por ' + alvo.st.por : ''), x);
+      f.src = 'https://open.spotify.com/embed/' + sp + '?utm_source=generator&theme=0'; f.loading = 'lazy'; f.title = 'Spotify do lounge'; f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+      doca.append(topo, f); game.append(doca);
+    }
   },
   monta(corpo, m) {
-    const agora = el('div', 'rd-toca'), volu = el('label', 'rd-vol', 'Volume'), rg = el('input'), chips = el('div', 'rd-chips'), busca = el('input', 'rd-busca'), lista = el('div', 'rd-lista');
-    rg.type = 'range'; rg.min = '0'; rg.max = '100'; rg.value = String(Math.round(vol * 100)); rg.oninput = () => { vol = rg.value / 100; store.set('radioVol', vol); }; volu.append(rg);
+    const agora = el('div', 'rd-toca'), abas = el('div', 'rd-abas'), pRadio = el('div', 'rd-pag'), pSp = el('div', 'rd-pag');
+    const volu = el('label', 'rd-vol', 'Volume'), rg = el('input'), chips = el('div', 'rd-chips'), busca = el('input', 'rd-busca'), lista = el('div', 'rd-lista');
+    rg.type = 'range'; rg.min = '0'; rg.max = '100'; rg.value = String(Math.round(vol * 100)); rg.oninput = () => { vol = rg.value / 100; store.set('radioVol', vol); som.volume = vol; }; volu.append(rg);
     busca.placeholder = 'Buscar rádio pelo nome'; busca.maxLength = 40; busca.autocomplete = 'off';
-    corpo.append(agora, volu, chips, busca, lista);
+    pRadio.append(volu, chips, busca, lista);
+    // ---- aba do Spotify ----
+    const spIn = el('input', 'rd-busca'), spBt = bt('Colocar no lounge', 'ouro', () => { const v = linkSpotify(spIn.value); if (!v) { S.toast('Cole um link do Spotify: abra a música ou playlist, toque em Compartilhar e em Copiar link.', 6000); return; } poeSp(v); spIn.value = ''; }), sug = el('div', 'rd-lista');
+    spIn.placeholder = 'Cole o link de uma playlist, álbum ou música'; spIn.maxLength = 200; spIn.autocomplete = 'off'; spIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') spBt.click(); });
+    const linhaSp = el('div', 'rd-linha'); linhaSp.append(spIn, spBt);
+    function poeSp(v) { desliga(); m.st = { u: '', n: '', por: eu().name, sp: v }; publica(m); }
+    SUGESTOES.forEach(([nome, v]) => { const b = el('button'), t = el('div'); b.type = 'button'; t.append(el('b', null, nome), el('span', null, 'Playlist do Spotify')); b.append(el('i', null, '▶'), t); b.onclick = () => poeSp(v); sug.append(b); });
+    pSp.append(linhaSp, el('p', 'rd-nota', 'Aparece um tocador do Spotify no canto da tela de quem está no lounge, e cada pessoa dá o play no dela. Com a conta do Spotify aberta no navegador toca a música inteira; sem conta, o Spotify libera só prévias.'), sug);
+    let aba = store.get('radioAba', 'radio') === 'sp' ? 'sp' : 'radio';
+    const bR = el('button', null, 'Rádios'), bS = el('button', null, 'Spotify'); bR.type = bS.type = 'button';
+    const troca = (a) => { aba = a; store.set('radioAba', a); bR.classList.toggle('on', a === 'radio'); bS.classList.toggle('on', a === 'sp'); pRadio.hidden = a !== 'radio'; pSp.hidden = a !== 'sp'; };
+    bR.onclick = () => troca('radio'); bS.onclick = () => troca('sp'); abas.append(bR, bS);
+    corpo.append(agora, abas, pRadio, pSp); troca(m.st.sp ? 'sp' : aba);
     let atual = store.get('radioEstilo', 0) | 0, pedido = 0, espera = 0, itens = [];
     function carrega(q) {
       const n = ++pedido; lista.textContent = ''; lista.append(el('div', 'rd-vazio', 'Procurando rádios…'));
@@ -327,7 +435,7 @@ TIPOS.juke = {
       lista.textContent = ''; if (!itens.length) { lista.append(el('div', 'rd-vazio', 'Nenhuma rádio encontrada. Tente outro estilo ou nome.')); return; }
       itens.forEach((r) => {
         const b = el('button', m.st.u === r.u ? 'on' : ''), t = el('div'); b.type = 'button'; t.append(el('b', null, r.n), el('span', null, r.d || 'Rádio online')); b.append(el('i', null, m.st.u === r.u ? '♫' : '▶'), t);
-        b.onclick = () => { m.st = { u: r.u, n: r.n, por: eu().name }; publica(m); try { fetch('https://' + r.s + '/json/url/' + encodeURIComponent(r.id)).catch(() => {}); } catch (e) {} };
+        b.onclick = () => { m.st = { u: r.u, n: r.n, por: eu().name, sp: '' }; liga(r.u); publica(m); try { fetch('https://' + r.s + '/json/url/' + encodeURIComponent(r.id)).catch(() => {}); } catch (e) {} };
         lista.append(b);
       });
     }
@@ -335,16 +443,20 @@ TIPOS.juke = {
     busca.oninput = () => { clearTimeout(espera); const v = busca.value.trim(); espera = setTimeout(() => { if (v.length >= 2) { [...chips.children].forEach((q) => q.classList.remove('on')); carrega({ name: v }); } else if (!v) chips.children[atual].click(); }, 450); };
     const E0 = ESTILOS[atual] || ESTILOS[0]; carrega(Object.assign({ tag: E0[1] }, E0[2] ? { countrycode: E0[2] } : null));
     function pinta() {
-      agora.textContent = ''; agora.className = 'rd-toca' + (m.st.u ? '' : ' mudo');
+      const st = m.st, ativo = !!(st.u || st.sp); agora.textContent = ''; agora.className = 'rd-toca' + (st.u && situacao === 'tocando' ? '' : ' mudo');
       const eq = el('div', 'eq'), t = el('div'); eq.append(el('s'), el('s'), el('s'), el('s'));
-      t.append(el('b', null, m.st.u ? m.st.n : 'Nada tocando'), el('span', null, m.st.u ? 'Escolhida por ' + (m.st.por || 'alguém') : 'Escolha uma rádio na lista'));
-      agora.append(eq, t); if (m.st.u) agora.append(bt('Parar', 'verm', () => { m.st = { u: '', n: '', por: '' }; publica(m); }));
+      const como = st.sp ? 'Spotify · dê o play no tocador do canto' : situacao === 'tocando' ? 'Tocando agora' : situacao === 'travado' ? 'O navegador segurou o som' : situacao === 'erro' ? 'Essa rádio não respondeu' : st.u ? 'Carregando a rádio…' : '';
+      t.append(el('b', null, st.sp ? 'Seleção do Spotify' : st.u ? st.n : 'Nada tocando'), el('span', null, ativo ? como + (st.por ? ' · por ' + st.por : '') : 'Escolha uma rádio ou cole um link do Spotify'));
+      agora.append(eq, t);
+      if (st.u && situacao === 'travado') agora.append(bt('Ouvir', 'ouro', () => { som.play().catch(() => {}); }));
+      if (ativo) agora.append(bt('Parar', 'verm', () => { desliga(); m.st = { u: '', n: '', por: '', sp: '' }; publica(m); }));
       if (itens.length) desenha();
     }
-    return { pinta };
+    painelRd = pinta;
+    return { pinta, fecha() { painelRd = null; } };
   }
 };
 
-// sinuca e totó, e o telão de vendas, ficam em outros arquivos, carregados depois deste
-['jogos2.js', 'telao.js'].forEach((f) => { const mais = document.createElement('script'); mais.src = f; mais.onerror = () => {}; document.head.append(mais); });
+// sinuca e totó, o telão de vendas e as peças do xadrez ficam em outros arquivos, carregados depois deste
+['xadrez-pecas.js', 'jogos2.js', 'telao.js'].forEach((f) => { const mais = document.createElement('script'); mais.src = f; mais.onerror = () => {}; document.head.append(mais); });
 })();

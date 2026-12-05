@@ -1,12 +1,12 @@
 // Sinuca e totó da sala de jogos. Usa a base de jogos.js (mesas, lugares, janela). Física própria, escrita aqui.
 (() => {
 const S = window.SALINHA, J = window.SALINHA_JOGOS; if (!S || !J || J.TIPOS.pool) return;
-const { el } = S, { TIPOS, publica, manda, faixa, bt, sentar, vivo, lugar } = J;
+const { el } = S, { TIPOS, publica, manda, faixa, bt, sentar, vivo, lugar, vezTxt, anuncia, final } = J;
 const eu = () => S.me(), raiz = Math.sqrt;
 const css = el('style');
 css.textContent = `
 .jg-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.jg-duo .jg-jog{min-width:0}
-.jg-mesa{position:relative;align-self:center;width:min(100%,calc((100dvh - 300px)*var(--prop,1.7)));min-width:min(100%,300px);border-radius:18px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none;line-height:0}
+.jg-mesa{position:relative;align-self:center;width:min(100%,calc((100dvh - 345px)*var(--prop,1.7)));min-width:min(100%,300px);border-radius:18px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none;line-height:0}
 .jg-mesa canvas{width:100%;display:block}
 .jg-jog .jg-placar{font:900 24px "Bricolage Grotesque",Nunito,system-ui,sans-serif;color:#f3f1ea}
 .jg-bolas{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:92px}.jg-bolas s{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 -2px 0 rgba(0,0,0,.28)}
@@ -27,13 +27,15 @@ function madeira(c, lw, lh, raio) {
 }
 
 // =====================================================================================================
-// SINUCA — 7 amarelas, 7 vermelhas e a preta. Encaçape as suas e depois a preta.
+// SINUCA — 7 lisas, 7 listradas e a bola 8. Encaçape as suas e depois a 8.
 // =====================================================================================================
 const W = 200, H = 100, R = 3.1, P = 13, LW = W + 2 * P, LH = H + 2 * P;
 const CACA = [[1.2, 1.2, 6.2], [W / 2, 0, 5.6], [W - 1.2, 1.2, 6.2], [1.2, H - 1.2, 6.2], [W / 2, H, 5.6], [W - 1.2, H - 1.2, 6.2]];
 const BOCA = [[0, 0, 6.3], [W / 2, -2, 5.2], [W, 0, 6.3], [0, H, 6.3], [W / 2, H + 2, 5.2], [W, H, 6.3]];
-const COR = { c: ['#ffffff', '#cfd3dc'], a: ['#ffd24a', '#c98a12'], b: ['#f0504f', '#a3211f'], k: ['#3a3d4a', '#0e0f14'] };
-const grupo = (i) => (i === 0 ? 'c' : i <= 7 ? 'a' : i <= 14 ? 'b' : 'k'), NOME = { a: 'amarelas', b: 'vermelhas' };
+const TINTA = ['#f7f4ea', '#f6c21c', '#2f6fd8', '#e23b34', '#7a3fb3', '#f08a1f', '#1f9a55', '#8c2f27', '#16171c'];      // branca, 1 a 7, preta
+const grupo = (i) => (i === 0 ? 'c' : i <= 7 ? 'a' : i <= 14 ? 'b' : 'k'), NOME = { a: 'lisas', b: 'listradas' };
+// posições 1-7 são as lisas (1 a 7), 8-14 as listradas (9 a 15) e a 15 é a bola 8
+const numero = (i) => (i === 0 ? 0 : i <= 7 ? i : i <= 14 ? i + 1 : 8), tinta = (i) => (i === 0 ? TINTA[0] : i === 15 ? TINTA[8] : TINTA[((numero(i) - 1) % 8) + 1]);
 function arruma() {
   const ordem = 'ABAAKBBABAABABB', A = [], B = []; let K = null, n = 0;
   for (let i = 0; i < 5; i++) for (let q = 0; q <= i; q++) { const p = [146 + i * R * 1.76, 50 + (q - i / 2) * (R * 2 + 0.3)], t = ordem[n++]; if (t === 'A') A.push(p); else if (t === 'B') B.push(p); else K = p; }
@@ -66,7 +68,7 @@ function apura(st, s, quem) {
   if (falta) { let x = 50; while (st.b.some((q, i) => i && q && (q[0] - x) * (q[0] - x) + (q[1] - 50) * (q[1] - 50) < 4 * R * R + 1)) x += 1.5; st.b[0] = [x, 50]; }
   if (!st.g[quem] && cores.length && !falta) { st.g[quem] = grupo(cores[0]); st.g[outro] = st.g[quem] === 'a' ? 'b' : 'a'; }
   const meu = st.g[quem], restam = meu ? st.b.filter((q, i) => q && grupo(i) === meu).length : 7, minhas = cores.filter((i) => !meu || grupo(i) === meu).length;
-  if (s.caiu.includes(15)) { const ganhou = !falta && meu && restam === 0; st.fim = ganhou ? quem : outro; st.msg = ganhou ? nome + ' encaçapou a preta e venceu!' : nome + ' derrubou a preta antes da hora e perdeu.'; return; }
+  if (s.caiu.includes(15)) { const ganhou = !falta && meu && restam === 0; st.fim = ganhou ? quem : outro; st.msg = ganhou ? nome + ' encaçapou a bola 8 e venceu!' : nome + ' derrubou a bola 8 antes da hora e perdeu.'; return; }
   if (falta) st.msg = 'Falta: a branca caiu. ' + (cores.length ? 'As bolas encaçapadas valem.' : '');
   else if (minhas) st.msg = nome + ' encaçapou ' + minhas + (minhas > 1 ? ' bolas' : ' bola') + ' e continua.';
   else st.msg = cores.length ? nome + ' encaçapou bola do adversário.' : s.prim == null ? nome + ' não acertou nenhuma bola.' : '';
@@ -88,21 +90,22 @@ function miraCpu(st, quem) {
   return [(melhor[0] * c - melhor[1] * s) * melhor[2], (melhor[0] * s + melhor[1] * c) * melhor[2]];
 }
 TIPOS.pool = {
-  nome: 'Sinuca', icone: '🎱', acao: 'Jogar sinuca', sub: 'Arraste para trás e solte para dar a tacada. Encaçape as suas e depois a preta.', largura: 900, raio: 3.1,
+  nome: 'Sinuca', icone: '🎱', acao: 'Jogar sinuca', sub: 'Arraste para trás e solte para dar a tacada. Encaçape as suas (lisas ou listradas) e depois a bola 8.', largura: 900, raio: 3.1,
   novo: () => ({ j: [null, null], b: arruma(), vez: 0, g: [null, null], fim: -1, msg: '', n: 0 }),
-  msg(m, d) { const a = J.aberto(); if (d.t === 'tiro' && a && a.m === m && a.ui.tiro) a.ui.tiro(d); },
+  msg(m, d) { const a = J.aberto(); if (!a || a.m !== m) return; if (d.t === 'tiro' && a.ui.tiro) a.ui.tiro(d); else if (d.t === 'mira' && a.ui.miraDe) a.ui.miraDe(d); },
   monta(corpo, m) {
-    const duo = el('div', 'jg-duo'), box = el('div', 'jg-mesa'), cv = el('canvas'), status = el('div', 'jg-status'), acoes = el('div', 'jg-acoes');
-    box.append(cv); box.style.setProperty('--prop', String(LW / LH)); corpo.append(duo, box, status, acoes);
-    let sim = null, mira = null, vivoUI = true, cpuT = 0, antes = 0, resto = 0, chave = '';
+    const duo = el('div', 'jg-duo'), box = el('div', 'jg-mesa'), cv = el('canvas'), nota = el('div', 'jg-nota'), status = el('div', 'jg-status'), acoes = el('div', 'jg-acoes');
+    box.append(cv); box.style.setProperty('--prop', String(LW / LH)); corpo.append(duo, box, status, nota, acoes);
+    let sim = null, mira = null, dele = null, envioMira = 0, vezAntes = -1, fimVisto = false, vivoUI = true, cpuT = 0, antes = 0, resto = 0, chave = '';
     const st = () => m.st, jog = () => st().j.map((q) => (vivo(q) ? q : null));
     const minhaVez = () => { const j = jog(); return st().fim < 0 && !sim && j[0] && j[1] && j[st().vez].id === eu().id; };
     function atira(vx, vy) {
-      const s0 = st(), quem = s0.vez; manda(m, { t: 'tiro', v: m.v, vx, vy });
+      const s0 = st(), quem = s0.vez; dele = null; manda(m, { t: 'tiro', v: m.v, vx, vy });
       sim = { b: s0.b.map((q) => (q ? [q[0], q[1], 0, 0] : null)), caiu: [], prim: null, meu: true, quem, v: m.v }; sim.b[0][2] = vx; sim.b[0][3] = vy;
     }
+    function miraDe(d) { dele = d.x || !isFinite(d.dx) || !isFinite(d.dy) ? null : { dx: d.dx, dy: d.dy, t: performance.now() }; }      // o outro jogador mexendo o taco
     function tiro(d) {            // tacada de outra pessoa: repete a mesma física aqui
-      if (sim || d.v !== m.v || !st().b[0] || !isFinite(d.vx) || !isFinite(d.vy) || d.vx * d.vx + d.vy * d.vy > 12) return;
+      dele = null; if ((sim && !sim.fim) || !st().b[0] || !isFinite(d.vx) || !isFinite(d.vy) || d.vx * d.vx + d.vy * d.vy > 12) return;
       sim = { b: st().b.map((q) => (q ? [q[0], q[1], 0, 0] : null)), caiu: [], prim: null, meu: false, v: m.v }; sim.b[0][2] = d.vx; sim.b[0][3] = d.vy;
     }
     function acabou() {
@@ -115,16 +118,26 @@ TIPOS.pool = {
     }
     // ---- mira: arrasta para trás (estilingue) em qualquer lugar da mesa ----
     cv.onpointerdown = (e) => { if (!minhaVez() || !st().b[0]) return; cv.setPointerCapture(e.pointerId); const p = ponto(cv, e, LW); mira = { x0: p[0], y0: p[1], dx: 0, dy: 0 }; };
-    cv.onpointermove = (e) => { if (!mira) return; const p = ponto(cv, e, LW); mira.dx = mira.x0 - p[0]; mira.dy = mira.y0 - p[1]; };
+    cv.onpointermove = (e) => { if (!mira) return; const p = ponto(cv, e, LW); mira.dx = mira.x0 - p[0]; mira.dy = mira.y0 - p[1]; const t = performance.now(); if (t - envioMira > 90) { envioMira = t; manda(m, { t: 'mira', dx: Math.round(mira.dx * 10) / 10, dy: Math.round(mira.dy * 10) / 10 }); } };
     cv.onpointerup = cv.onpointercancel = (e) => {
-      if (!mira) return; const a = mira; mira = null; const d = raiz(a.dx * a.dx + a.dy * a.dy); if (e.type === 'pointercancel' || d < 5 || !minhaVez()) return;
+      if (!mira) return; const a = mira; mira = null; const d = raiz(a.dx * a.dx + a.dy * a.dy); if (e.type === 'pointercancel' || d < 5 || !minhaVez()) { manda(m, { t: 'mira', x: 1 }); return; }
       const f = Math.min(1, (d - 3) / 62) * 3; atira(a.dx / d * f, a.dy / d * f);
     };
-    function bola(c, x, y, g) {
-      c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(x + 0.7, y + 1.1, R, R * 0.9, 0, 0, 7); c.fill();
-      const gr = c.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.15, x, y, R * 1.05); gr.addColorStop(0, COR[g][0]); gr.addColorStop(1, COR[g][1]);
-      c.fillStyle = gr; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill();
-      c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.arc(x - R * 0.36, y - R * 0.42, R * 0.2, 0, 7); c.fill();
+    function bola(c, x, y, i) {
+      const cor = tinta(i), lis = i >= 8 && i <= 14;
+      c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(x + 0.8, y + 1.2, R, R * 0.9, 0, 0, 7); c.fill();
+      c.save(); c.beginPath(); c.arc(x, y, R, 0, 7); c.clip();
+      c.fillStyle = lis ? TINTA[0] : cor; c.fillRect(x - R, y - R, 2 * R, 2 * R);
+      if (lis) { c.fillStyle = cor; c.fillRect(x - R, y - R * 0.58, 2 * R, R * 1.16); }
+      const gr = c.createRadialGradient(x - R * 0.4, y - R * 0.45, R * 0.08, x, y, R * 1.08); gr.addColorStop(0, 'rgba(255,255,255,.6)'); gr.addColorStop(0.32, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.42)');
+      c.fillStyle = gr; c.fillRect(x - R, y - R, 2 * R, 2 * R); c.restore();
+      if (i > 0) { c.fillStyle = TINTA[0]; c.beginPath(); c.arc(x, y, R * 0.47, 0, 7); c.fill(); c.fillStyle = '#16171c'; c.font = '900 ' + (R * 0.7).toFixed(2) + 'px Nunito, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(numero(i)), x, y + R * 0.05); }
+    }
+    function taco(c, q, ux, uy, f) {        // taco recuado atrás da branca; f de 0 a 1 é a força
+      const rec = R + 2 + f * 16; c.lineCap = 'round'; c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(q[0] - ux * rec + 1, q[1] - uy * rec + 1.6); c.lineTo(q[0] - ux * (rec + 62) + 1, q[1] - uy * (rec + 62) + 1.6); c.stroke();
+      c.strokeStyle = '#2a1a0e'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(q[0] - ux * rec, q[1] - uy * rec); c.lineTo(q[0] - ux * (rec + 62), q[1] - uy * (rec + 62)); c.stroke(); c.strokeStyle = '#e2b56a'; c.lineWidth = 1.7; c.stroke();
+      c.strokeStyle = '#7a3b1c'; c.beginPath(); c.moveTo(q[0] - ux * (rec + 40), q[1] - uy * (rec + 40)); c.lineTo(q[0] - ux * (rec + 62), q[1] - uy * (rec + 62)); c.stroke();
+      c.strokeStyle = '#f4f1e8'; c.beginPath(); c.moveTo(q[0] - ux * rec, q[1] - uy * rec); c.lineTo(q[0] - ux * (rec + 4), q[1] - uy * (rec + 4)); c.stroke(); c.strokeStyle = '#4d9bff'; c.beginPath(); c.moveTo(q[0] - ux * rec, q[1] - uy * rec); c.lineTo(q[0] - ux * (rec + 0.9), q[1] - uy * (rec + 0.9)); c.stroke(); c.lineCap = 'butt';
     }
     function desenha() {
       const c = tela(cv, LW, LH), bs = sim ? sim.b : st().b;
@@ -135,7 +148,9 @@ TIPOS.pool = {
       const g = c.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * 0.62); g.addColorStop(0, '#1f9a6c'); g.addColorStop(1, '#0d6146');
       c.fillStyle = '#0a4a36'; c.beginPath(); c.roundRect(-3.2, -3.2, W + 6.4, H + 6.4, 3); c.fill(); c.fillStyle = g; c.fillRect(0, 0, W, H);
       c.strokeStyle = 'rgba(255,255,255,.13)'; c.lineWidth = 0.5; c.beginPath(); c.moveTo(50, 0); c.lineTo(50, H); c.stroke(); c.beginPath(); c.arc(50, 50, 9, Math.PI / 2, Math.PI * 1.5); c.stroke();
-      for (const k of BOCA) { c.fillStyle = '#07090c'; c.beginPath(); c.arc(k[0], k[1], k[2], 0, 7); c.fill(); c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 1; c.stroke(); }
+      const somb = [[0, 0, W, 5, 0, 1], [0, H - 5, W, 5, 0, -1], [0, 0, 5, H, 1, 0], [W - 5, 0, 5, H, -1, 0]];      // sombra das tabelas no pano
+      for (const [x, y, w, h, hx, hy] of somb) { const gs = hx ? c.createLinearGradient(hx > 0 ? x : x + w, 0, hx > 0 ? x + w : x, 0) : c.createLinearGradient(0, hy > 0 ? y : y + h, 0, hy > 0 ? y + h : y); gs.addColorStop(0, 'rgba(0,0,0,.3)'); gs.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gs; c.fillRect(x, y, w, h); }
+      for (const k of BOCA) { c.fillStyle = '#3a2413'; c.beginPath(); c.arc(k[0], k[1], k[2] + 1.3, 0, 7); c.fill(); c.strokeStyle = '#c9963c'; c.lineWidth = 0.5; c.stroke(); const gp = c.createRadialGradient(k[0], k[1], 1, k[0], k[1], k[2]); gp.addColorStop(0, '#000'); gp.addColorStop(1, '#14161c'); c.fillStyle = gp; c.beginPath(); c.arc(k[0], k[1], k[2], 0, 7); c.fill(); }
       if (mira && bs[0]) {          // linha de mira, bola-fantasma e taco
         const d = raiz(mira.dx * mira.dx + mira.dy * mira.dy);
         if (d >= 5) {
@@ -147,12 +162,13 @@ TIPOS.pool = {
           c.setLineDash([2.2, 2.2]); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 0.6; c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(gx, gy); c.stroke(); c.setLineDash([]);
           c.strokeStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.arc(gx, gy, R, 0, 7); c.stroke();
           if (alvo) { const ax = alvo[0] - gx, ay = alvo[1] - gy, ad = raiz(ax * ax + ay * ay) || 1; c.strokeStyle = 'rgba(255,214,102,.9)'; c.beginPath(); c.moveTo(alvo[0], alvo[1]); c.lineTo(alvo[0] + ax / ad * 16, alvo[1] + ay / ad * 16); c.stroke(); }
-          const rec = R + 2 + f * 16; c.lineCap = 'round'; c.strokeStyle = '#2a1a0e'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(q[0] - ux * rec, q[1] - uy * rec); c.lineTo(q[0] - ux * (rec + 62), q[1] - uy * (rec + 62)); c.stroke();
-          c.strokeStyle = '#e2b56a'; c.lineWidth = 1.7; c.stroke(); c.strokeStyle = '#f4f1e8'; c.beginPath(); c.moveTo(q[0] - ux * rec, q[1] - uy * rec); c.lineTo(q[0] - ux * (rec + 4), q[1] - uy * (rec + 4)); c.stroke(); c.lineCap = 'butt';
+          taco(c, q, ux, uy, f);
           c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.roundRect(W / 2 - 31, H + 4.4, 62, 3.6, 1.8); c.fill(); c.fillStyle = f > 0.8 ? '#f0504f' : '#ffd24a'; c.beginPath(); c.roundRect(W / 2 - 31, H + 4.4, 62 * f, 3.6, 1.8); c.fill();
         }
       }
-      for (let i = 15; i >= 0; i--) { const q = bs[i]; if (q) bola(c, q[0], q[1], grupo(i)); }
+      for (let i = 15; i >= 0; i--) { const q = bs[i]; if (q) bola(c, q[0], q[1], i); }
+      // o taco do outro jogador (sem a linha de mira, que é só de quem joga)
+      if (dele && !mira && !sim && bs[0]) { if (performance.now() - dele.t > 2600) dele = null; else { const d = raiz(dele.dx * dele.dx + dele.dy * dele.dy); if (d >= 5) taco(c, bs[0], dele.dx / d, dele.dy / d, Math.min(1, (d - 3) / 62)); } }
     }
     function quadro(t) {
       if (!vivoUI) return; requestAnimationFrame(quadro);
@@ -165,13 +181,22 @@ TIPOS.pool = {
       const s0 = st(), j = jog(), meu = lugar(s0);
       duo.textContent = '';
       [0, 1].forEach((i) => {
-        const g0 = s0.g[i], bolas = el('div', 'jg-bolas'); if (g0) s0.b.forEach((q, n) => { if (q && grupo(n) === g0) { const p = el('s'); p.style.background = COR[g0][0]; bolas.append(p); } });
+        const g0 = s0.g[i], bolas = el('div', 'jg-bolas'); if (g0) s0.b.forEach((q, n) => { if (q && grupo(n) === g0) { const p = el('s'); p.style.background = tinta(n); if (g0 === 'b') p.style.boxShadow = 'inset 0 0 0 2.5px ' + TINTA[0]; bolas.append(p); } });
         duo.append(faixa(j[i], s0.fim < 0 && !!j[0] && !!j[1] && s0.vez === i, g0 ? 'Bolas ' + NOME[g0] : 'Mesa aberta', bolas));
       });
-      status.className = 'jg-status' + (s0.fim >= 0 ? ' forte' : '');
-      if (s0.fim >= 0) status.textContent = s0.msg || 'Fim de jogo.';
-      else if (!j[0] || !j[1]) status.textContent = !j[0] && !j[1] ? 'Sente para jogar: chame alguém, treine sozinho ou enfrente o computador.' : 'Falta um jogador. Quem estiver na sala pode sentar.';
-      else status.textContent = (s0.msg ? s0.msg + ' ' : '') + (sim ? '' : j[s0.vez].id === eu().id ? 'Sua vez.' : 'Vez de ' + j[s0.vez].n + '.');
+      const solo = j[0] && j[1] && j[0].id === j[1].id, minha = s0.fim < 0 && !sim && j[0] && j[1] && j[s0.vez].id === eu().id;
+      nota.textContent = s0.fim >= 0 ? '' : s0.msg || '';
+      if (s0.fim >= 0) {
+        const nome = j[s0.fim] ? j[s0.fim].n : 'Alguém', ganhei = meu >= 0 && !solo && s0.j[s0.fim] && s0.j[s0.fim].id === eu().id, perdi = meu >= 0 && !solo && !ganhei;
+        vezTxt(status, 'forte', s0.msg || 'Fim de jogo.'); final(box, { titulo: ganhei ? 'Você venceu!' : nome + ' venceu!', sub: (s0.msg || 'Fim de jogo.') + (perdi ? ' Peça a revanche!' : ''), venceu: ganhei, perdeu: perdi }, !fimVisto); fimVisto = true;
+      } else {
+        final(box, null); fimVisto = false;
+        if (!j[0] || !j[1]) vezTxt(status, '', !j[0] && !j[1] ? 'Sente para jogar: chame alguém, treine sozinho ou enfrente o computador.' : 'Falta um jogador. Quem estiver na sala pode sentar.');
+        else if (sim) vezTxt(status, 'dele', 'Bolas rolando…');
+        else if (minha) vezTxt(status, 'minha', solo ? 'Sua tacada' : 'Sua vez');
+        else vezTxt(status, 'dele', 'Vez de ' + j[s0.vez].n);
+        if (!sim) { if (minha && vezAntes >= 0 && vezAntes !== s0.vez && !solo) anuncia(box, 'Sua vez'); vezAntes = s0.vez; }
+      }
       acoes.textContent = '';
       if (meu < 0) { const livre = j.findIndex((q) => !q); if (livre >= 0) acoes.append(bt('Sentar para jogar', 'ouro', () => sentar(m, livre))); }
       else {
@@ -183,7 +208,7 @@ TIPOS.pool = {
       cpu();
     }
     requestAnimationFrame(quadro);
-    return { tiro, pinta() { if (sim && !sim.meu && sim.v !== m.v) { if (sim.fim) sim = null; else sim.sai = true; } chave = ''; }, fecha() { vivoUI = false; clearTimeout(cpuT); } };
+    return { tiro, miraDe, pinta() { if (sim && !sim.meu && sim.v !== m.v) { if (sim.fim) sim = null; else sim.sai = true; } chave = ''; }, fecha() { vivoUI = false; clearTimeout(cpuT); } };
   }
 };
 
@@ -231,18 +256,18 @@ TIPOS.foos = {
     const duo = el('div', 'jg-duo'), box = el('div', 'jg-mesa'), cv = el('canvas'), status = el('div', 'jg-status'), chute = bt('Chutar', 'ouro tt-chute', () => chuta()), acoes = el('div', 'jg-acoes');
     box.append(cv); box.style.setProperty('--prop', String(FLW / FLH)); corpo.append(duo, box, chute, status, acoes);
     const f = { b: [FW / 2, FH / 2, 0, 0], u: [0, 0], vu: [0, 0], k: [0, 0], pausa: 0, parada: 0, toque: 0 };
-    let vivoUI = true, antes = 0, resto = 0, chave = '', meuU = 0, tecl = 0, envio = 0, alvoU = [0, 0], festa = 0;
+    let vivoUI = true, antes = 0, resto = 0, chave = '', meuU = 0, tecl = 0, envio = 0, alvoU = [0, 0], festa = 0, fimVisto = false;
     const st = () => m.st, jog = () => st().j.map((q) => (vivo(q) ? q : null));
     const souHost = () => { const j = jog(); return !!j[0] && j[0].id === eu().id; };
     const valendo = () => { const j = jog(); return st().fim < 0 && !!j[0] && !!j[1]; };
-    function chuta() { const i = lugar(st()); if (i < 0 || !valendo()) return; f.k[i] = 12; if (!souHost()) manda(m, { t: 'u', u: meuU, k: 1 }); if (souHost() && st().j[1] && st().j[1].id === eu().id) f.k[1] = 12; }
+    function chuta() { const i = lugar(st()); if (i < 0 || !valendo()) return; f.k[i] = 12; if (!souHost()) manda(m, { t: 'u', u: meuU, c: 1 }); if (souHost() && st().j[1] && st().j[1].id === eu().id) f.k[1] = 12; }
     function rede(d) {
-      if (d.t === 'u' && souHost()) { if (isFinite(d.u)) alvoU[1] = Math.max(-1, Math.min(1, d.u)); if (d.k) f.k[1] = 12; }
-      else if (d.t === 'f' && !souHost() && Array.isArray(d.b) && d.b.length === 4 && d.b.every(isFinite)) {
+      if (d.t === 'u' && souHost()) { if (isFinite(d.u)) alvoU[1] = Math.max(-1, Math.min(1, d.u)); if (d.c) f.k[1] = 12; }
+      else if (d.t === 'f' && !souHost() && Array.isArray(d.b) && d.b.length === 4 && d.b.every(isFinite) && Array.isArray(d.u)) {
         const meu = lugar(st());
         f.b[0] += (d.b[0] - f.b[0]) * 0.65; f.b[1] += (d.b[1] - f.b[1]) * 0.65; f.b[2] = d.b[2]; f.b[3] = d.b[3]; f.pausa = d.p | 0;
         if (Math.abs(d.b[0] - f.b[0]) > 30) { f.b[0] = d.b[0]; f.b[1] = d.b[1]; }
-        alvoU[0] = d.u[0]; if (meu !== 1) alvoU[1] = d.u[1]; if (d.k) { if (d.k[0]) f.k[0] = 10; if (d.k[1] && meu !== 1) f.k[1] = 10; }
+        alvoU[0] = d.u[0]; if (meu !== 1) alvoU[1] = d.u[1]; if (Array.isArray(d.c)) { if (d.c[0]) f.k[0] = 10; if (d.c[1] && meu !== 1) f.k[1] = 10; }
       }
     }
     cv.onpointerdown = cv.onpointermove = (e) => { if (lugar(st()) < 0) return; if (e.type === 'pointerdown') { try { cv.setPointerCapture(e.pointerId); } catch (x) {} } const p = ponto(cv, e, FLW); meuU = Math.max(-1, Math.min(1, ((p[1] - FP) / FH - 0.5) * 2.5)); };
@@ -294,7 +319,7 @@ TIPOS.foos = {
         if (gol && host) { const s0 = m.st; s0.g[gol - 1]++; festa = 50; if (s0.g[gol - 1] >= 5) s0.fim = gol - 1; saida(f, gol === 2); publica(m); }
         else if (gol) { f.b[0] = Math.max(-BR, Math.min(FW + BR, f.b[0])); f.b[2] = 0; f.b[3] = 0; }
       }
-      if (joga && t - envio > 115) { envio = t; if (host) manda(m, { t: 'f', b: f.b.map((v) => Math.round(v * 100) / 100), u: [Math.round(f.u[0] * 100) / 100, Math.round(alvoU[1] * 100) / 100], k: [f.k[0] > 6 ? 1 : 0, f.k[1] > 6 ? 1 : 0], p: f.pausa }); else if (meu === 1) manda(m, { t: 'u', u: Math.round(meuU * 100) / 100 }); }
+      if (joga && t - envio > 115) { envio = t; if (host) manda(m, { t: 'f', b: f.b.map((v) => Math.round(v * 100) / 100), u: [Math.round(f.u[0] * 100) / 100, Math.round(alvoU[1] * 100) / 100], c: [f.k[0] > 6 ? 1 : 0, f.k[1] > 6 ? 1 : 0], p: f.pausa }); else if (meu === 1) manda(m, { t: 'u', u: Math.round(meuU * 100) / 100 }); }
       desenha();
       const k = m.v + '|' + st().j.map((q) => (vivo(q) ? q.id : '')).join(); if (k !== chave) { if (chave && m.v && !host) festa = st().g[0] + st().g[1] > 0 && st().fim < 0 ? 40 : festa; chave = k; hud(); }
     }
@@ -302,11 +327,15 @@ TIPOS.foos = {
       const s0 = st(), j = jog(), meu = lugar(s0);
       duo.textContent = '';
       [0, 1].forEach((i) => { const cor = el('span', 'cor'), pl = el('span', 'jg-placar', String(s0.g[i])); cor.style.background = CORT[i][0]; duo.append(faixa(j[i], false, i ? 'Vermelho, ataca para a esquerda' : 'Azul, ataca para a direita', [cor, pl])); });
-      status.className = 'jg-status' + (s0.fim >= 0 ? ' forte' : '');
-      if (s0.fim >= 0) status.textContent = (j[s0.fim] ? j[s0.fim].n : s0.fim ? 'Vermelho' : 'Azul') + ' venceu por ' + s0.g[s0.fim] + ' a ' + s0.g[1 - s0.fim] + '!';
-      else if (!j[0] && !j[1]) status.textContent = 'Sente para jogar: chame alguém ou enfrente o computador.';
-      else if (!j[0] || !j[1]) status.textContent = 'Falta um jogador. Quem estiver na sala pode sentar.';
-      else status.textContent = meu < 0 ? 'Assistindo a partida.' : 'Valendo! Primeiro a fazer 5 gols.';
+      if (s0.fim >= 0) {
+        const nome = j[s0.fim] ? j[s0.fim].n : s0.fim ? 'Vermelho' : 'Azul', placar = s0.g[s0.fim] + ' a ' + s0.g[1 - s0.fim], ganhei = meu === s0.fim, perdi = meu >= 0 && !ganhei;
+        vezTxt(status, 'forte', nome + ' venceu por ' + placar + '!'); final(box, { titulo: ganhei ? 'Você venceu!' : nome + ' venceu!', sub: 'Placar final: ' + placar + (perdi ? '. Peça a revanche!' : ''), venceu: ganhei, perdeu: perdi }, !fimVisto); fimVisto = true;
+      } else {
+        final(box, null); fimVisto = false;
+        if (!j[0] && !j[1]) vezTxt(status, '', 'Sente para jogar: chame alguém ou enfrente o computador.');
+        else if (!j[0] || !j[1]) vezTxt(status, '', 'Falta um jogador. Quem estiver na sala pode sentar.');
+        else vezTxt(status, 'dele', meu < 0 ? 'Assistindo a partida' : meu === 0 ? 'Você é o AZUL · ataque para a direita →' : '← Você é o VERMELHO · ataque para a esquerda');
+      }
       acoes.textContent = '';
       if (meu < 0) { const livre = j.findIndex((q) => !q); if (livre >= 0) acoes.append(bt('Sentar para jogar', 'ouro', () => { if (livre === 1 && !j[0]) sentar(m, 0); else sentar(m, livre); })); }
       else {
@@ -323,7 +352,7 @@ TIPOS.foos = {
       publica(m);
     }
     requestAnimationFrame(quadro);
-    return { rede, tecla, pinta() { chave = ''; }, fecha() { vivoUI = false; sair(); } };
+    return { rede, tecla, espia: () => ({ u: f.u.slice(), b: f.b.slice() }), pinta() { chave = ''; }, fecha() { vivoUI = false; sair(); } };
   }
 };
 })();

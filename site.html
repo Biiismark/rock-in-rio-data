@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Salinha: o escritório virtual do seu time</title>
-<meta name="description" content="Um prédio desenhado onde cada pessoa anda com um boneco. Chegou perto, a voz liga. Voz, câmera, tela e chat no navegador, no computador e no celular.">
-<meta property="og:title" content="Salinha: o escritório virtual do seu time">
+<title>Salinha: o escritório virtual do seu time remoto</title>
+<meta name="description" content="Um prédio desenhado onde cada pessoa anda com um boneco. Chegou perto, a voz liga. Compartilhe a tela na hora, sem marcar reunião. Abre no navegador, no computador e no celular.">
+<meta property="og:title" content="Salinha: o escritório virtual do seu time remoto">
 <meta property="og:description" content="Chegou perto, a voz liga. Entrou na sala, a conversa é de quem está lá dentro.">
 <meta property="og:image" content="/site-predio.webp">
 <meta name="theme-color" content="#14161f">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icone-192.png">
 <link rel="apple-touch-icon" href="/icone-180.png">
-<script>if(/[?&]p=/.test(location.search))location.replace('/app'+location.search);</script>
+<script>if(/[?&]p=/.test(location.search))location.replace('/app'+location.search);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('anima');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
@@ -47,6 +47,42 @@ p{margin:0}
 
 /* ---------- lado de fora do prédio (noite) ---------- */
 .noite{background:var(--noite);color:var(--creme);overflow-x:clip}
+header.noite{position:relative}
+.noite>.miolo{position:relative;z-index:1}
+/* fundo da capa: luzes que flutuam, piso que desliza e janelas que piscam */
+.fundo{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.fundo::before,.fundo::after{content:"";position:absolute;width:52vmax;height:52vmax;border-radius:50%;filter:blur(90px);opacity:.2}
+.fundo::before{background:#f2b84b;left:-20vmax;top:-28vmax}
+.fundo::after{background:#5b6ee8;right:-18vmax;bottom:-26vmax}
+.grade{position:absolute;inset:-64px;background-image:linear-gradient(rgba(243,241,234,.05) 2px,transparent 2px),linear-gradient(90deg,rgba(243,241,234,.05) 2px,transparent 2px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse at 35% 45%,#000 0,transparent 78%);mask-image:radial-gradient(ellipse at 35% 45%,#000 0,transparent 78%)}
+.luz{position:absolute;width:5px;height:5px;border-radius:1px;background:var(--creme);opacity:0}
+.anima .fundo::before,.anima .fundo::after{animation:flutua 16s ease-in-out infinite alternate}
+.anima .fundo::after{animation-delay:-8s}
+.anima .grade{animation:desliza 10s linear infinite}
+.anima .luz{animation:brilha 5s ease-in-out infinite}
+@keyframes flutua{to{transform:translate(7vmax,5vmax) scale(1.15)}}
+@keyframes desliza{to{transform:translate(64px,64px)}}
+@keyframes brilha{0%,100%{opacity:0}50%{opacity:.75}}
+/* a capa entra em sequência quando a página abre */
+@keyframes sobe{from{opacity:0;translate:0 26px}}
+@keyframes chega{from{opacity:0;translate:70px 0}}
+.anima .capa h1{animation:sobe .7s cubic-bezier(.2,.7,.2,1) both}
+.anima .capa .sub{animation:sobe .7s .12s cubic-bezier(.2,.7,.2,1) both}
+.anima .capa .acoes{animation:sobe .7s .24s cubic-bezier(.2,.7,.2,1) both}
+.anima .capa .fatos{animation:sobe .7s .36s cubic-bezier(.2,.7,.2,1) both}
+.anima .planta{animation:chega .9s .15s cubic-bezier(.2,.7,.2,1) both}
+/* brilho que passa pelo botão principal */
+.brilho{position:relative;overflow:hidden}
+.anima .brilho::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);animation:brilho 4.5s ease-in-out infinite}
+@keyframes brilho{0%,70%{left:-60%}100%{left:130%}}
+/* gente passando na calçada, embaixo da capa */
+.calcada{position:relative;z-index:1;height:104px;overflow:hidden}
+.passa{position:absolute;left:0;bottom:12px;width:60px;height:78px;background:url(/site-gente.webp) 0 0/1980px 78px no-repeat;image-rendering:pixelated;cursor:pointer;will-change:transform}
+.passa::before{content:attr(data-n);position:absolute;top:-17px;left:50%;transform:translateX(-50%);background:rgba(243,241,234,.14);color:var(--creme);font-size:11px;font-weight:700;line-height:1;padding:3px 7px;border-radius:7px;white-space:nowrap;transition:background .25s,color .25s}
+.passa::after{content:"";position:absolute;left:8px;right:8px;bottom:-3px;height:12px;border-radius:50%;border:3px solid transparent;transition:border-color .25s}
+.passa.junta::after{border-color:var(--verde-voz)}
+.passa.junta::before{background:#2e9a6e}
+.passa.oi::before{content:"Oi!";background:var(--ambar);color:#231a05;font-size:13px;font-weight:900}
 .topo{display:flex;align-items:center;gap:22px;padding:18px 0}
 .marca{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px;text-decoration:none;margin-right:auto}
 .marca img{width:36px;height:36px;border-radius:10px}
@@ -54,7 +90,7 @@ p{margin:0}
 .topo nav a{text-decoration:none;font-weight:700;font-size:16px;opacity:.82}
 .topo nav a:hover{opacity:1}
 .topo .entrar{text-decoration:none;font-weight:700;font-size:16px}
-.capa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;padding:34px 0 84px}
+.capa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;padding:34px 0 36px}
 .capa p.sub{font-size:20px;line-height:1.5;margin:20px 0 26px;max-width:30em;color:#c9cbd8}
 .acoes{display:flex;flex-wrap:wrap;gap:14px}
 .fatos{list-style:none;margin:30px 0 0;padding:0;font-size:16px;color:#c9cbd8}
@@ -78,6 +114,8 @@ p{margin:0}
   border-top:6px solid var(--parede-topo);border-image:linear-gradient(90deg,var(--parede-topo) 0,var(--parede-topo) calc(var(--porta) - 70px),transparent calc(var(--porta) - 70px),transparent calc(var(--porta) + 70px),var(--parede-topo) calc(var(--porta) + 70px)) 1}
 /* capacho na porta */
 .sala::after{content:"";position:absolute;top:30px;left:calc(var(--porta) - 46px);width:92px;height:26px;border-radius:5px;background:repeating-linear-gradient(90deg,#8a5a2b 0 6px,#9c6a35 6px 12px);box-shadow:0 2px 0 rgba(20,22,31,.2)}
+.chega{position:absolute;top:4px;left:calc(var(--porta) - 30px);width:60px;height:78px;z-index:1;background:url(/site-gente.webp) 0 0/1980px 78px no-repeat;image-rendering:pixelated;pointer-events:none}
+.anima .chega{opacity:0}
 .sala h2{max-width:16em}
 .sala .abre{font-size:20px;max-width:34em;margin-top:16px}
 #como{--piso:var(--azul);--porta:22%}
@@ -111,8 +149,33 @@ p{margin:0}
 .passos li{counter-increment:p;position:relative;padding-top:58px}
 .passos li::before{content:counter(p);position:absolute;top:0;left:0;width:44px;height:44px;border-radius:12px;background:var(--tinta);color:var(--azul);display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px}
 .passos p{margin-top:8px}
+@keyframes pula{0%{scale:.3}60%{scale:1.18}100%{scale:1}}
+.anima .passos li.vis::before{animation:pula .5s .2s both}
 
 /* recursos */
+.destaque{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:44px;align-items:center;background:var(--tinta);color:var(--creme);border-radius:20px;padding:38px;margin-top:44px;box-shadow:8px 8px 0 rgba(20,22,31,.22)}
+.destaque h3{font-size:clamp(24px,2.6vw,32px);line-height:1.1}
+.destaque p{margin-top:12px;color:#c9cbd8}
+.destaque .mini{font-size:15px;color:#9aa0b8;margin-top:16px}
+.usos{list-style:none;margin:16px 0 0;padding:0}
+.usos li{position:relative;padding:5px 0 5px 28px}
+.usos li::before{content:"";position:absolute;left:2px;top:.75em;width:14px;height:8px;border-left:3px solid var(--verde-voz);border-bottom:3px solid var(--verde-voz);transform:rotate(-45deg)}
+.telinha{position:relative;background:#272c40;border:1px solid #454d7a;border-radius:14px;padding:12px}
+.telinha .barra{display:flex;gap:6px;margin-bottom:10px}
+.telinha .barra i{width:10px;height:10px;border-radius:50%;background:#454d7a}
+.telinha .conteudo{background:var(--papel);border-radius:8px;padding:56px 18px 0;height:230px;display:flex;align-items:flex-end;gap:12px}
+.telinha .conteudo b{flex:1;height:var(--h);background:var(--c);border-radius:6px 6px 0 0;transform-origin:bottom}
+.telinha .quem,.telinha .vendo{position:absolute;left:24px;display:flex;align-items:center;gap:8px;background:rgba(20,22,31,.92);color:var(--creme);border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700}
+.telinha .quem{top:46px}
+.telinha .quem::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--verde-voz)}
+.telinha .vendo{left:auto;right:24px;bottom:22px;background:var(--ambar);color:#231a05}
+.telinha .seta{position:absolute;left:38%;top:52%;width:0;height:0;border-left:13px solid var(--tinta);border-top:8px solid transparent;border-bottom:8px solid transparent;transform:rotate(-135deg);filter:drop-shadow(0 0 2px #fff)}
+.anima .telinha .conteudo b{animation:cresce 2.8s ease-in-out infinite alternate}
+.anima .telinha .conteudo b:nth-child(2){animation-delay:-.6s}.anima .telinha .conteudo b:nth-child(3){animation-delay:-1.3s}.anima .telinha .conteudo b:nth-child(4){animation-delay:-.3s}.anima .telinha .conteudo b:nth-child(5){animation-delay:-1.9s}
+.anima .telinha .seta{animation:aponta 6s ease-in-out infinite}
+.anima .telinha .quem::before{animation:brilha 1.6s ease-in-out infinite reverse}
+@keyframes cresce{from{transform:scaleY(.72)}to{transform:scaleY(1)}}
+@keyframes aponta{0%,100%{left:22%;top:62%}30%{left:44%;top:40%}60%{left:66%;top:30%}80%{left:50%;top:66%}}
 .dupla{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:48px;align-items:start;margin-top:44px}
 .tela{border:8px solid var(--parede);border-radius:16px;background:var(--parede);box-shadow:0 18px 0 -8px rgba(20,22,31,.18)}
 .tela img{border-radius:8px;width:100%}
@@ -121,6 +184,8 @@ p{margin:0}
 .lista div:first-child{border-top:0;padding-top:0}
 .lista dt{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:21px}
 .lista dd{margin:4px 0 0}
+.lista div{transition:padding-left .15s,box-shadow .15s}
+.lista div:hover{padding-left:14px;box-shadow:inset 5px 0 0 var(--tinta)}
 
 /* bonecos e celular */
 .trio{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,5fr) minmax(0,3fr);gap:36px;align-items:start;margin-top:44px}
@@ -133,18 +198,24 @@ p{margin:0}
 .troca{display:inline-flex;gap:4px;margin-top:30px;padding:5px;border-radius:14px;background:rgba(20,22,31,.12)}
 .troca button{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:10px;padding:9px 16px;background:transparent;color:var(--tinta);cursor:pointer}
 .troca button[aria-pressed=true]{background:var(--tinta);color:var(--areia)}
-.precos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:26px;max-width:860px}
-.plano{background:var(--papel);border:3px solid var(--tinta);border-radius:18px;padding:28px;box-shadow:8px 8px 0 var(--tinta);display:flex;flex-direction:column}
+.precos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:38px}
+.plano{position:relative;background:var(--papel);border:3px solid var(--tinta);border-radius:18px;padding:28px 24px;box-shadow:8px 8px 0 var(--tinta);display:flex;flex-direction:column}
 .plano.cheio{background:var(--tinta);color:var(--creme);box-shadow:8px 8px 0 var(--ambar-fundo)}
 .plano{transition:transform .12s,box-shadow .12s}
 .plano:hover{transform:translate(-4px,-4px);box-shadow:12px 12px 0 var(--tinta)}
 .plano.cheio:hover{box-shadow:12px 12px 0 var(--ambar-fundo)}
+.plano.ouro{background:var(--ambar)}
+.plano.ouro li{border-top-color:rgba(20,22,31,.22)}
+.plano.ouro li::before{border-color:var(--tinta)}
+.plano.ouro .bt{background:var(--tinta);color:var(--creme);box-shadow:0 5px 0 #000}
+.plano.ouro .bt:active{box-shadow:0 1px 0 #000}
+.selo{position:absolute;top:-16px;left:22px;background:var(--ambar);color:#231a05;font-weight:900;font-size:14px;line-height:1;padding:7px 13px;border-radius:999px;border:3px solid var(--tinta)}
 /* entrada dos blocos ao rolar a página (só com movimento permitido) */
 .anima .rev{opacity:0;translate:0 20px;transition:opacity .5s ease,translate .5s ease,transform .12s,box-shadow .12s}
 .anima .rev.vis{opacity:1;translate:0 0}
 .plano .para{margin-top:6px;min-height:3.1em}
-.plano .valor{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:56px;line-height:1;margin-top:20px}
-.plano .valor small{font-family:Nunito,sans-serif;font-weight:700;font-size:17px;letter-spacing:0}
+.plano .valor{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:46px;line-height:1;margin-top:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.plano .valor small{display:block;font-family:Nunito,sans-serif;font-weight:700;font-size:16px;letter-spacing:0;margin-top:6px}
 .plano .obs{font-size:15px;opacity:.75;margin-top:6px;min-height:1.6em}
 .plano ul{list-style:none;margin:20px 0 26px;padding:0}
 .plano li{padding:7px 0 7px 26px;position:relative;border-top:1px solid rgba(128,128,128,.28)}
@@ -161,6 +232,7 @@ p{margin:0}
 .faq summary::after{content:"+";position:absolute;right:6px;top:12px;font-size:30px;font-weight:600;transition:transform .2s}
 .faq details[open] summary::after{transform:rotate(45deg)}
 .faq details p{padding:0 0 20px;max-width:38em}
+.anima .faq details[open] p{animation:sobe .3s both}
 
 /* rodapé */
 .saida{position:relative;padding:96px 0 40px}
@@ -179,7 +251,11 @@ p{margin:0}
   .capa{grid-template-columns:minmax(0,1fr);padding:18px 0 60px;gap:34px}
   .planta{margin-right:0;border-width:7px}
   .sala{padding:76px 0 70px}
-  .passos,.dupla,.precos{grid-template-columns:minmax(0,1fr)}
+  .passos,.dupla,.precos,.destaque{grid-template-columns:minmax(0,1fr)}
+  .destaque{padding:24px 20px;gap:26px}.telinha .conteudo{height:180px}
+  .precos{gap:34px;max-width:440px}
+  .calcada{height:88px}.passa{width:48px;height:62px;background-size:1584px 62px}
+  .chega{width:48px;height:62px;background-size:1584px 62px;left:calc(var(--porta) - 24px)}
   .trio{grid-template-columns:minmax(0,1fr);gap:28px}
   .trio .cel{max-width:230px}
   .perto{height:170px}
@@ -194,6 +270,7 @@ p{margin:0}
 <body>
 
 <header class="noite">
+  <div class="fundo" id="fundo" aria-hidden="true"><div class="grade"></div></div>
   <div class="miolo">
     <div class="topo">
       <a class="marca" href="/"><img src="/icone-192.png" alt="" width="36" height="36">Salinha</a>
@@ -208,10 +285,10 @@ p{margin:0}
     </div>
     <div class="capa">
       <div>
-        <h1>O escritório do seu time cabe numa aba do navegador.</h1>
-        <p class="sub">Na Salinha cada pessoa anda com um boneco por um prédio desenhado. Chegou perto de alguém, a voz liga. Entrou numa sala, a conversa fica entre quem está lá dentro.</p>
+        <h1>Seu time remoto de volta no mesmo escritório.</h1>
+        <p class="sub">Na Salinha cada pessoa anda com um boneco por um prédio desenhado. Chegou perto de alguém, a voz liga na hora. Precisa mostrar algo? Compartilha a tela ali mesmo, sem marcar reunião nem caçar link.</p>
         <div class="acoes">
-          <a class="bt" href="/conta?criar=1">Criar meu escritório</a>
+          <a class="bt brilho" href="/conta?criar=1">Criar meu escritório grátis</a>
           <a class="bt calmo" href="#planos">Ver planos</a>
         </div>
         <ul class="fatos">
@@ -223,13 +300,14 @@ p{margin:0}
       <div class="planta" id="planta"><div class="mapa" id="mapa"><img src="/site-predio.webp" width="1452" height="968" alt="Planta do prédio da Salinha vista de cima: escritórios, salas de reunião, auditório, café, lounge e um jardim no meio, com os nomes das pessoas em cima de cada boneco."></div><p class="legenda" id="legenda" hidden></p></div>
     </div>
   </div>
+  <div class="calcada" id="calcada" aria-hidden="true"></div>
 </header>
 
 <main>
 <section class="sala" id="como">
   <div class="miolo">
     <h2>Conversar é andar até a pessoa.</h2>
-    <p class="abre">Ninguém marca reunião para tirar uma dúvida de dois minutos. Você vê quem está no prédio, leva o boneco até lá e fala.</p>
+    <p class="abre">Dúvida de dois minutos não precisa virar reunião de meia hora. Você vê quem está no prédio, leva o boneco até lá e fala.</p>
     <div class="perto" id="perto" tabindex="0" role="group" aria-label="Demonstração: leve a Ana até a Carla para a voz ligar. Arraste o boneco ou use as setas do teclado.">
       <div class="raio"></div>
       <div class="bon" id="bonA" data-n="Ana"></div>
@@ -238,24 +316,45 @@ p{margin:0}
       <div class="toque" id="toque" hidden></div>
     </div>
     <ol class="passos">
-      <li><h3>Crie seu prédio</h3><p>Escolha um mapa, dê um nome e, se quiser, ponha senha na porta.</p></li>
-      <li><h3>Mande o link</h3><p>Quem recebe escolhe um boneco e entra. Só você precisa de conta.</p></li>
-      <li><h3>Ande e fale</h3><p>A voz liga quando dois bonecos se aproximam e desliga quando se afastam.</p></li>
+      <li><h3>Crie seu prédio</h3><p>Leva dois minutos: escolha um mapa, dê um nome e, se quiser, ponha senha na porta.</p></li>
+      <li><h3>Mande o link</h3><p>Quem recebe escolhe um boneco e entra pelo navegador. Só você precisa de conta.</p></li>
+      <li><h3>Ande e fale</h3><p>A voz liga quando dois bonecos se aproximam e desliga quando se afastam, como no corredor da empresa.</p></li>
     </ol>
   </div>
 </section>
 
 <section class="sala" id="recursos">
   <div class="miolo">
-    <h2>O que tem dentro do prédio.</h2>
+    <h2>Tudo o que um escritório tem, menos o trânsito.</h2>
+    <div class="destaque">
+      <div>
+        <h3>Mostre a sua tela sem sair da conversa</h3>
+        <p>Um clique no botão Tela e quem está com você passa a ver o que você vê. Ninguém abre outro programa, ninguém pede o link.</p>
+        <ul class="usos">
+          <li>Revisar um layout ou uma campanha junto com o cliente</li>
+          <li>Abrir a planilha e fechar os números na hora</li>
+          <li>Programar em dupla ou destravar uma dúvida de código</li>
+          <li>Treinar quem acabou de chegar, mostrando o caminho</li>
+        </ul>
+        <p class="mini">Quem assiste amplia para tela cheia com um toque. O compartilhamento parte do computador; pelo celular dá para assistir.</p>
+      </div>
+      <div class="telinha" aria-hidden="true">
+        <div class="barra"><i></i><i></i><i></i></div>
+        <div class="conteudo"><b style="--h:42%;--c:#8fa8d6"></b><b style="--h:66%;--c:#9cc79a"></b><b style="--h:52%;--c:#b5a6e0"></b><b style="--h:88%;--c:#e0a94b"></b><b style="--h:72%;--c:#e3a9b4"></b></div>
+        <div class="quem">Ana está compartilhando a tela</div>
+        <div class="vendo">Bruno e Carla estão vendo</div>
+        <div class="seta"></div>
+      </div>
+    </div>
     <div class="dupla">
       <div class="tela"><img src="/site-jogo.webp" width="1280" height="760" loading="lazy" alt="Tela da Salinha: três bonecos conversando no saguão, com os quadros de vídeo de cada um no alto e a barra de microfone, câmera, tela, chat e mapa embaixo."></div>
       <dl class="lista">
         <div><dt>Voz por proximidade</dt><dd>Você ouve quem está perto, como num escritório de verdade. Afastou, o som some.</dd></div>
         <div><dt>Salas com porta</dt><dd>Reunião, auditório, café. O que se fala lá dentro só ouve quem entrou.</dd></div>
-        <div><dt>Câmera e tela</dt><dd>Ligue a câmera ou compartilhe a tela com quem está na conversa.</dd></div>
+        <div><dt>Câmera quando quiser</dt><dd>Ligue para ver o rosto de quem fala, ou fique só na voz.</dd></div>
+        <div><dt>Cargo e status de cada pessoa</dt><dd>Toque em alguém para ver o cargo, uma frase sobre ela e se está disponível, focada, em reunião ou já volta. Um botão leva você até lá.</dd></div>
         <div><dt>Chat da sala</dt><dd>Para mandar um link ou avisar que já volta.</dd></div>
-        <div><dt>Mapa do prédio</dt><dd>Veja quem está em cada sala e vá até lá com um toque.</dd></div>
+        <div><dt>Mapa do prédio</dt><dd>Veja quem está em cada sala e chegue lá com um toque.</dd></div>
         <div><dt>Senha na porta</dt><dd>Deixe o prédio aberto para quem tem o link ou feche com senha.</dd></div>
       </dl>
     </div>
@@ -282,38 +381,58 @@ p{margin:0}
 
 <section class="sala" id="planos">
   <div class="miolo">
-    <h2>Um preço por prédio, não por pessoa.</h2>
-    <p class="abre">Só quem cria o prédio paga. O time inteiro entra pelo link.</p>
+    <h2>O preço não sobe a cada pessoa que entra.</h2>
+    <p class="abre">Você paga pelo prédio. O time inteiro entra pelo link, sem custo por cabeça.</p>
     <div class="troca" role="group" aria-label="Forma de pagamento">
       <button type="button" id="pMes" aria-pressed="true">Mensal</button>
       <button type="button" id="pAno" aria-pressed="false">Anual, 20% a menos</button>
     </div>
     <div class="precos">
       <div class="plano">
-        <h3>Time</h3>
-        <p class="para">Para equipes pequenas que querem se esbarrar durante o dia.</p>
-        <p class="valor">R$ <span data-mes="49" data-ano="39">49</span> <small>por mês</small></p>
-        <p class="obs" data-mes="" data-ano="R$ 468 cobrados uma vez por ano"></p>
+        <h3>Essencial</h3>
+        <p class="para">Para começar com um time pequeno.</p>
+        <p class="valor">R$ <span data-mes="49,90" data-ano="39,90">49,90</span> <small>por mês</small></p>
+        <p class="obs" data-mes="" data-ano="R$ 478,80 cobrados uma vez por ano"></p>
         <ul>
           <li>1 prédio</li>
-          <li>Até 10 pessoas ao mesmo tempo</li>
-          <li>Voz, câmera, tela e chat</li>
-          <li>Todos os mapas e personagens</li>
+          <li>Até 5 pessoas ao mesmo tempo</li>
+          <li>Voz, câmera e chat</li>
+          <li>Compartilhamento de tela</li>
+          <li>1 mapa compacto</li>
+          <li>Personagens básicos, montados peça por peça</li>
           <li>Senha na porta</li>
         </ul>
         <a class="bt" href="/conta?criar=1">Começar 7 dias grátis</a>
       </div>
       <div class="plano cheio">
-        <h3>Empresa</h3>
-        <p class="para">Para quem tem mais gente ou quer um prédio para cada área ou cliente.</p>
-        <p class="valor">R$ <span data-mes="99" data-ano="79">99</span> <small>por mês</small></p>
-        <p class="obs" data-mes="" data-ano="R$ 948 cobrados uma vez por ano"></p>
+        <span class="selo">Recomendado</span>
+        <h3>Time</h3>
+        <p class="para">O prédio completo para a equipe inteira trabalhar junto.</p>
+        <p class="valor">R$ <span data-mes="97,90" data-ano="77,90">97,90</span> <small>por mês</small></p>
+        <p class="obs" data-mes="" data-ano="R$ 934,80 cobrados uma vez por ano"></p>
         <ul>
           <li>Até 3 prédios</li>
-          <li>Até 30 pessoas ao mesmo tempo em cada um</li>
-          <li>Voz, câmera, tela e chat</li>
-          <li>Todos os mapas e personagens</li>
+          <li>Até 20 pessoas ao mesmo tempo em cada um</li>
+          <li>Voz, câmera e chat</li>
+          <li>Compartilhamento de tela</li>
+          <li>Todos os mapas, incluindo a Sede grande</li>
+          <li>Todos os personagens prontos e os de época</li>
           <li>Senha na porta</li>
+        </ul>
+        <a class="bt brilho" href="/conta?criar=1">Começar 7 dias grátis</a>
+      </div>
+      <div class="plano ouro">
+        <h3>Supremo</h3>
+        <p class="para">Para a empresa que quer um prédio com a própria cara.</p>
+        <p class="valor">R$ <span data-mes="197,90" data-ano="157,90">197,90</span> <small>por mês</small></p>
+        <p class="obs" data-mes="" data-ano="R$ 1.894,80 cobrados uma vez por ano"></p>
+        <ul>
+          <li>Prédios ilimitados</li>
+          <li>Até 50 pessoas ao mesmo tempo em cada um</li>
+          <li>Tudo do plano Time, com tela, cargos e status</li>
+          <li>Um mapa feito sob medida para a sua empresa</li>
+          <li>Atendimento prioritário</li>
+          <li>Novidades antes de todo mundo</li>
         </ul>
         <a class="bt" href="/conta?criar=1">Começar 7 dias grátis</a>
       </div>
@@ -328,8 +447,9 @@ p{margin:0}
     <div class="faq">
       <details><summary>Precisa instalar alguma coisa?</summary><p>Não. A Salinha abre no navegador do computador e do celular. Quem preferir pode instalar como aplicativo pelo próprio Chrome ou Edge, e ela ganha ícone e janela próprios.</p></details>
       <details><summary>Meus convidados precisam criar conta?</summary><p>Não. Só quem cria o prédio tem conta. Os outros recebem o link, escolhem um boneco e entram.</p></details>
+      <details><summary>Dá para compartilhar a tela?</summary><p>Dá. No computador, um clique no botão Tela mostra a sua tela para quem está na conversa, e quem assiste pode ampliar para tela cheia. No celular os navegadores não deixam compartilhar, mas dá para assistir.</p></details>
       <details><summary>Funciona no celular?</summary><p>Funciona. Aparece um controle na tela para andar, e a voz, a câmera e o chat funcionam do mesmo jeito.</p></details>
-      <details><summary>Quantas pessoas cabem num prédio?</summary><p>Até 10 ao mesmo tempo no plano Time e até 30 no Empresa. Como a voz é por proximidade e por sala, cada conversa acontece só entre quem está junto.</p></details>
+      <details><summary>Quantas pessoas cabem num prédio?</summary><p>Até 5 ao mesmo tempo no plano Essencial, 20 no Time e 50 no Supremo. Como a voz é por proximidade e por sala, cada conversa acontece só entre quem está junto.</p></details>
       <details><summary>Dá para deixar o prédio fechado?</summary><p>Dá. Você põe uma senha na porta e só entra quem souber. Sem senha, entra quem tiver o link.</p></details>
       <details><summary>Como funciona o teste grátis?</summary><p>São 7 dias com tudo liberado, sem cartão. No fim você escolhe um plano para continuar, ou simplesmente para de usar.</p></details>
     </div>
@@ -339,9 +459,10 @@ p{margin:0}
 
 <footer class="noite saida">
   <div class="miolo">
-    <h2>O prédio fica pronto em dois minutos.</h2>
+    <h2>Seu prédio fica pronto em dois minutos.</h2>
+    <p class="dica" style="font-size:19px;color:#c9cbd8">Crie agora, mande o link e veja o time chegando.</p>
     <div class="acoes">
-      <a class="bt" href="/conta?criar=1">Criar meu escritório</a>
+      <a class="bt brilho" href="/conta?criar=1">Criar meu escritório grátis</a>
       <button class="bt calmo" id="instalar" type="button" hidden>Instalar o aplicativo</button>
     </div>
     <p class="dica" id="instDica">Quer a Salinha com ícone e janela próprios? No Chrome ou no Edge, abra o menu do navegador e escolha "Instalar Salinha". No iPhone, use Compartilhar e depois "Adicionar à Tela de Início".</p>
@@ -369,16 +490,18 @@ p{margin:0}
 
   // planos: mensal ou anual, com o preço contando até o novo valor
   var mes = document.getElementById('pMes'), ano = document.getElementById('pAno');
+  function num(t) { return parseFloat(String(t).replace(',', '.')); }
+  function escreve(v) { return v.toFixed(2).replace('.', ','); }
   function conta(n, para) {
-    var de = parseInt(n.textContent, 10) || para, ini = performance.now();
-    if (calmo || de === para) { n.textContent = para; return; }
-    (function p(now) { var k = Math.min(1, (now - ini) / 320); n.textContent = Math.round(de + (para - de) * k); if (k < 1) requestAnimationFrame(p); })(ini);
+    var de = num(n.textContent), ini = performance.now();
+    if (calmo || isNaN(de) || de === para) { n.textContent = escreve(para); return; }
+    (function p(now) { var k = Math.min(1, (now - ini) / 360); n.textContent = escreve(de + (para - de) * k); if (k < 1) requestAnimationFrame(p); })(ini);
   }
   function modo(m) {
     mes.setAttribute('aria-pressed', m === 'mes'); ano.setAttribute('aria-pressed', m === 'ano');
     document.querySelectorAll('[data-mes]').forEach(function (n) {
       var v = n.getAttribute('data-' + m);
-      if (/^\d+$/.test(v)) conta(n, parseInt(v, 10)); else n.textContent = v;
+      if (/^\d+,\d\d$/.test(v)) conta(n, num(v)); else n.textContent = v;
     });
   }
   mes.onclick = function () { modo('mes'); }; ano.onclick = function () { modo('ano'); };
@@ -459,11 +582,69 @@ p{margin:0}
     })(t0);
   })();
 
+  // fundo da capa: janelinhas que piscam e gente passando na calçada
+  (function () {
+    var fundo = document.getElementById('fundo'), faixa = document.getElementById('calcada'), i;
+    for (i = 0; i < (innerWidth < 600 ? 12 : 26); i++) { var l = document.createElement('i'); l.className = 'luz'; l.style.cssText = 'left:' + (Math.random() * 100) + '%;top:' + (Math.random() * 86) + '%;animation-delay:' + (-Math.random() * 5) + 's;animation-duration:' + (3.5 + Math.random() * 4) + 's'; fundo.append(l); }
+    var G = [[0, 1, 'Beto', 46], [9, -1, 'Kai', 52], [3, 1, 'Duda', 64], [12, -1, 'Tonho', 34], [6, 1, 'Léo', 38], [15, -1, 'Rafa', 58]];
+    var L = faixa.clientWidth, W = L < 600 ? 48 : 60; if (L < 600) G.length = 4;
+    var gente = G.map(function (g, k) {
+      var e = document.createElement('div'); e.className = 'passa'; e.dataset.n = g[2]; faixa.append(e);
+      var o = { e: e, c: g[0], d: g[1], v: g[3], x: (k + .5) / G.length * L + (Math.random() - .5) * 60, para: 0 };
+      e.addEventListener('pointerenter', function () { o.para = performance.now() + 1700; e.classList.add('oi'); });
+      return o;
+    });
+    function desenha(now) {
+      gente.forEach(function (o, k) {
+        var parado = now < o.para, f = parado ? 0 : Math.floor(now / 170 + k) % 3;
+        if (!parado) o.e.classList.remove('oi');
+        o.e.style.backgroundPosition = -(o.c + f) * W + 'px 0'; o.e.style.transform = 'translateX(' + o.x + 'px)';
+        o.junto = false;
+      });
+      for (var a = 0; a < gente.length; a++) for (var b = a + 1; b < gente.length; b++) if (Math.abs(gente[a].x - gente[b].x) < 84) gente[a].junto = gente[b].junto = true;
+      gente.forEach(function (o) { o.e.classList.toggle('junta', o.junto); });
+    }
+    if (calmo) { desenha(0); return; }
+    var antes = performance.now(), visivel = true;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visivel = es[0].isIntersecting; }).observe(faixa);
+    addEventListener('resize', function () { L = faixa.clientWidth; });
+    (function passo(now) {
+      requestAnimationFrame(passo); var dt = Math.min(.05, (now - antes) / 1000); antes = now; if (!visivel) return;
+      gente.forEach(function (o) {
+        if (now >= o.para) o.x += o.d * o.v * dt;
+        if (o.d > 0 && o.x > L + 30) o.x = -90; else if (o.d < 0 && o.x < -90) o.x = L + 30;
+      });
+      desenha(now);
+    })(antes);
+  })();
+
+  // em cada sala, alguém entra pela porta quando ela aparece na tela
+  (function () {
+    var salas = document.querySelectorAll('.sala');
+    salas.forEach(function (sala, k) {
+      var e = document.createElement('div'); e.className = 'chega'; e.setAttribute('aria-hidden', 'true'); sala.prepend(e);
+      var W = e.offsetWidth || 60, c = 18 + (k % 5) * 3;
+      e.style.backgroundPosition = -c * W + 'px 0';
+      if (calmo || !('IntersectionObserver' in window)) return;
+      var o = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) return; o.disconnect();
+        var ini = performance.now();
+        (function p(now) {
+          var t = Math.min(1, (now - ini) / 950);
+          e.style.opacity = Math.min(1, t * 4); e.style.transform = 'translateY(' + (-64 * (1 - t)) + 'px)';
+          e.style.backgroundPosition = -(c + (t < 1 ? Math.floor(now / 150) % 3 : 0)) * W + 'px 0';
+          if (t < 1) requestAnimationFrame(p);
+        })(ini);
+      }, { rootMargin: '0px 0px -30% 0px' });
+      o.observe(e);
+    });
+  })();
+
   // os blocos de cada sala entram conforme a página rola
   if (!calmo && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('anima');
     var obs = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var n = e.target; n.classList.add('vis'); obs.unobserve(n); setTimeout(function () { n.style.transitionDelay = ''; }, 1000); } }); }, { threshold: .12 });
-    ['.sala h2', '.sala .abre', '.perto', '.passos li', '.tela', '.lista div', '.trio .txt', '.troca', '.plano', '.nota', '.faq details', '.saida h2'].forEach(function (sel) {
+    ['.sala h2', '.sala .abre', '.destaque', '.perto', '.passos li', '.tela', '.lista div', '.trio .txt', '.troca', '.plano', '.nota', '.faq details', '.saida h2'].forEach(function (sel) {
       document.querySelectorAll(sel).forEach(function (n, i) { n.classList.add('rev'); if (/li|div|plano|details/.test(sel)) n.style.transitionDelay = (i % 6) * 70 + 'ms'; obs.observe(n); });
     });
   }

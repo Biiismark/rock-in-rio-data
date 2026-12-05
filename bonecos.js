@@ -42,7 +42,9 @@ S.on('lobby', () => setTimeout(async () => {
   const mark = () => { const p = S.look().pre; [...g.querySelectorAll('.pb')].forEach((q) => q.classList.toggle('on', q.dataset.id === p)); };
   b.onclick = show;
   g.append(el('p', null, 'Escolha um boneco pronto, ou monte o seu nas outras abas.'));
-  M.ids.forEach((id, n) => {
+  // na época de Natal os personagens natalinos aparecem primeiro
+  const d = new Date(), natal = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
+  M.ids.map((id, n) => [id, n]).sort((a, b) => natal ? (b[0][0] === 'n') - (a[0][0] === 'n') : (a[0][0] === 'n') - (b[0][0] === 'n')).forEach(([id, n]) => {
     const t = el('button', 'pb'), cv = el('canvas'); t.type = 'button'; t.dataset.id = id; t.title = 'Usar este boneco'; cv.width = M.cw; cv.height = M.ch;
     cv.getContext('2d').drawImage(img, 0, n * M.ch, M.cw, M.ch, 0, 0, M.cw, M.ch);
     t.append(cv); t.onclick = () => { S.look(Object.assign({}, S.look(), { pre: id })); mark(); }; g.append(t);

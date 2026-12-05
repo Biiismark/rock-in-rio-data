@@ -9,7 +9,7 @@ const LET = { up: 'B', down: 'F', left: 'L', right: 'R' };
 const hash = (x, y) => (Math.imul(x + 11, 73856093) ^ Math.imul(y + 7, 19349663)) >>> 0;
 const pick = (a, x, y) => a[hash(x, y) % a.length];
 const mk = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; };
-let img = null, AT = null, D = 64, ok = false;
+let img = null, AT = null, TW = {}, D = 64, ok = false;
 // Enfeites de Natal: ligados sozinhos de 1º de dezembro a 6 de janeiro (ou com ?natal=1 / ?natal=0 no endereço)
 const NATAL = (() => { const q = /[?&]natal=([01])/.exec(location.search); if (q) return q[1] === '1'; const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6); })();
 const CORES = ['#ff5a5a', '#ffd34d', '#5aa9ff', '#7dff8a', '#ff8ad1'];
@@ -19,7 +19,7 @@ const ready = new Promise((res) => {
   const t = setTimeout(res, 6000), done = () => { clearTimeout(t); res(); };
   fetch('atlas.json').then((r) => r.json()).then((j) => {
     const i = new Image();
-    i.onload = () => { AT = j.s; D = j.d; img = i; ok = true; done(); try { const gm = document.querySelector('#game'); if (gm && !gm.hidden) window.dispatchEvent(new Event('resize')); } catch (e) {} };
+    i.onload = () => { AT = j.s; TW = j.tw || {}; D = j.d; img = i; ok = true; done(); try { const gm = document.querySelector('#game'); if (gm && !gm.hidden) window.dispatchEvent(new Event('resize')); } catch (e) {} };
     i.onerror = done; i.src = 'atlas.webp';
   }).catch(done);
 });
@@ -41,7 +41,7 @@ function editor(m) {
     hang(x, y) { c.hang.push({ x: x + 0.5, y }); c.glow.push([x + 0.5, y + 0.2, 1.5]); },
     glow(x, y, r) { c.glow.push([x, y, r]); },
     prop(k, x, b, w) { c.extra.push({ k, x, y: Math.floor(b), b, prop: 1, w }); },
-    arvore(x, y, w) { this.put('pine', x, y, 1, 1, CABINET, { xmas: 1, w: w || 1.25, dy: 0.02 }); }
+    arvore(x, y, w) { this.put('xtree_s', x, y, 1, 1, CABINET, { xmas: 1, w: w || 1.0, dy: 0.04 }); }
   };
 }
 function sede(m) {
@@ -63,8 +63,8 @@ function sede(m) {
   E.floor('rcoral', 2, 24, 9, 4, { nine: 1 }); E.put('flip', 1, 23); E.put('cred', 5, 28, 2); E.put('pl6', 11, 28); E.hang(6, 25);
   // Praça: recepção, jardim com fonte e bichos
   E.put('coat_F', 25, 17); E.put('umb', 33, 17);
-  E.floor('grass', 20, 26, 19, 3, { tile: 1 });
-  if (NATAL) E.put('pine', 28, 28, 3, 2, CABINET, { xmas: 1, w: 3.0, dy: 0.04 }); else E.put('fountain', 28, 28, 3, 2);   // no Natal a árvore grande fica no lugar da fonte
+  E.floor(NATAL ? 'snowtex' : 'grass', 20, 26, 19, 3, { tile: 1 });
+  if (NATAL) E.put('xtree', 28, 28, 3, 2, CABINET, { xmas: 1, w: 2.9, dy: 0.04 }); else E.put('fountain', 28, 28, 3, 2);   // no Natal a árvore grande fica no lugar da fonte
   E.put('tree', 21, 28); E.put('tree', 37, 28); E.put('bush', 23, 28); E.put('bush', 35, 28); E.put('flowers', 25, 28, 2); E.put('flowers', 32, 28, 2);
   E.put('wbench_F', 25, 26, 2, 1, SOFA); E.put('wbench_F', 32, 26, 2, 1, SOFA);
   E.put('post', 23, 26); E.put('post', 35, 26); E.glow(23.5, 24.8, 1.6); E.glow(35.5, 24.8, 1.6);
@@ -92,9 +92,17 @@ function sede(m) {
   E.put('server', 62, 34); E.put('shelf_F', 63, 34); E.put('bins', 45, 42, 2); E.put('cart', 63, 42);
   E.floor('rcoral', 52, 38, 4, 2, { nine: 1 }); E.wall('clock', 51, 33); E.wall('trophy', 62, 33);
   if (NATAL) {
-    // árvore grande na praça, com presentes, e uma pequena em cada sala
-    E.prop('gift', 28.45, 28.93, 0.46); E.prop('gift', 30.6, 28.95, 0.4); E.prop('gift', 29.05, 29.0, 0.34); E.prop('gift', 30.0, 29.02, 0.44); E.prop('gift', 29.5, 28.9, 0.3);
-    [[12, 1], [28, 1], [44, 1], [61, 1], [11, 21], [1, 26], [50, 18], [61, 18], [16, 34], [35, 34], [56, 34]].forEach(([x, y]) => { E.arvore(x, y); E.prop('gift', x + 0.95, y + 0.97, 0.3); });
+    // jardim: presentes na árvore grande, boneco de neve, rena com trenó e bengalas doces
+    [[28.25, 28.97, 'gifts', 1.0], [30.8, 28.98, 'gifts', 0.9], [29.55, 29.06, 'gift1', 0.5]].forEach(([x, b, k, w]) => E.prop(k, x, b, w));
+    E.put('snowman', 26, 27); E.put('npole', 24, 27); E.put('reindeer', 32, 27); E.put('sleigh', 33, 27, 2); E.put('cane', 20, 26); E.put('cane', 38, 26);
+    // uma árvore pequena com presente em cada sala, brancas no palco e no lounge
+    [[12, 1], [28, 1], [44, 1], [61, 1], [11, 21], [1, 26], [16, 34], [56, 34]].forEach(([x, y]) => { E.arvore(x, y); E.prop('gift1', x + 0.92, y + 0.97, 0.34); });
+    [[50, 18], [61, 18], [35, 34]].forEach(([x, y]) => E.put('xtree_w', x, y, 1, 1, CABINET, { xmas: 1 }));
+    [0, 16, 32, 49].forEach((x0) => { E.put('poinsettia', x0 + 6, 10); E.put('poinsettia', x0 + 9, 10); });
+    // recepção com quebra-nozes e presépio; lareira com a poltrona do Papai Noel no lounge; chocolate quente no café
+    E.put('nutcracker', 26, 17); E.put('nutcracker', 32, 17); E.put('nativity', 15, 17, 2);
+    E.floor('xr_white', 23.3, 34.9, 3.2, 1.6, {}); E.put('fireplace', 24, 34, 2); E.put('santachair', 26, 34, 1, 1, SOFA); E.glow(25, 34.55, 1.5);
+    E.put('choco', 15, 42); E.wall('advent', 13, 33);
     m.cena.snow = { x: 20, y: 26, w: 19, h: 3 };
   }
 }
@@ -107,7 +115,7 @@ function natalAuto(m) {
     if (!ok2 || at(x - 1, y - 1) !== WALL || at(x + 1, y - 1) !== WALL) continue;
     const d = Math.abs(x - m.w / 2) + Math.abs(y - m.h / 2) * 0.5; if (!best || d < best[0]) best = [d, x, y];
   }
-  if (best) { const c = m.cena, x = best[1], y = best[2]; g[y][x] = CABINET; c.skip.add(x + ',' + y); c.extra.push({ k: 'pine', x: x + 0.5, y, fh: 1, xmas: 1, w: 1.6, dy: 0.02 }); c.extra.push({ k: 'gift', x: x + 1.2, y, b: y + 0.97, prop: 1, w: 0.34 }); c.extra.push({ k: 'gift', x: x - 0.15, y, b: y + 0.99, prop: 1, w: 0.4 }); }
+  if (best) { const c = m.cena, x = best[1], y = best[2]; g[y][x] = CABINET; c.skip.add(x + ',' + y); c.extra.push({ k: 'xtree', x: x + 0.5, y, fh: 1, xmas: 1, w: 1.5, dy: 0.04 }); c.extra.push({ k: 'gifts', x: x + 1.25, y, b: y + 0.98, prop: 1, w: 0.75 }); c.extra.push({ k: 'gift1', x: x - 0.2, y, b: y + 0.99, prop: 1, w: 0.4 }); }
 }
 function desks(m) {
   const g = m.g, c = m.cena; c.off = new Set(); c.fillr = new Set();
@@ -174,9 +182,10 @@ function scene(m) {
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([i, j]) => { if (rg(a + i, b + j) && !rs.has(key(a + i, b + j))) { rs.add(key(a + i, b + j)); st.push([a + i, b + j]); } });
     }
     const w = x1 - x0 + 1, h = y1 - y0 + 1;
-    floor.push(w === 1 || h === 1 ? { k: 'runner', x: x0, y: y0, w, h, rot: w === 1 } : { k: h <= 4 ? pick(['rteal', 'rcoral'], x0, y0) : 'rteal', x: x0, y: y0, w, h, nine: 1 });
+    floor.push(w === 1 || h === 1 ? { k: 'runner', x: x0, y: y0, w, h, rot: w === 1 } : { k: NATAL ? pick(['xr_red', 'xr_green', 'xr_plaid'], x0, y0) : h <= 4 ? pick(['rteal', 'rcoral'], x0, y0) : 'rteal', x: x0, y: y0, w, h, nine: 1 });
   }
   c.floor.forEach((f) => floor.push(f));
+  if (NATAL) floor.forEach((f) => { f.k = { rteal: 'xr_green', rcoral: 'xr_red', runner: 'xr_runner' }[f.k] || f.k; });
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
     const t = g[y][x]; if (!free(x, y)) continue;
     const run = () => { let n = 1; while (at(x + n, y) === t && free(x + n, y)) n++; for (let i = 0; i < n; i++) seen.add(key(x + i, y)); return n; };
@@ -187,6 +196,7 @@ function scene(m) {
     else if (t === CHAIR) { const ck = chairKey(m, x, y); add(ck, x + 0.5, y, /_B$/.test(ck) ? { dy: 0.12, fgLow: 0.5 } : { dy: 0.12, nofg: 1 }); }
     else if (t === PLANT) add(pick(PLANTS, x, y), x + 0.5, y);
     else if (t === PUFF) add('puff', x + 0.5, y, { dy: 0.14, nofg: 1 });
+    else if (t === MAT && NATAL) { const n = run(); floor.push({ k: 'xmat', x: x + 0.06, y: y + 0.1, w: n - 0.12, h: 0.8 }); }
     else if (t === COOLER) add('cooler_F', x + 0.5, y);
     else if (t === PRINTER) add('copier_F', x + 0.5, y);
     else if (t === CABINET) add(pick(['file4', 'locker', 'file2', 'shelf_F'], x, y), x + 0.5, y);
@@ -213,7 +223,7 @@ function scene(m) {
     else if (t === TV) {
       const n = run(); wall.push({ k: 'chart', x: x + n / 2, y });
       if (n >= 5) { wall.push({ k: 'wmap', x: x + 1, y }); wall.push({ k: 'clock', x: x + n - 1, y }); }
-    } else if (t === PICTURE) { seen.add(key(x, y)); wall.push({ k: pick(['mount', 'geo', 'wmap', 'mirror'], x, y), x: x + 0.5, y }); }
+    } else if (t === PICTURE) { seen.add(key(x, y)); wall.push({ k: pick(NATAL ? ['xpaint', 'mount', 'xpaint', 'geo'] : ['mount', 'geo', 'wmap', 'mirror'], x, y), x: x + 0.5, y }); }
     else if (t === TABLE) {
       let w = 1, h = 1; while (at(x + w, y) === TABLE && free(x + w, y)) w++;
       for (;;) { let all = true; for (let i = 0; i < w; i++) if (at(x + i, y + h) !== TABLE || !free(x + i, y + h)) all = false; if (!all) break; h++; }
@@ -222,12 +232,12 @@ function scene(m) {
         const ch = at(x - 1, y) === CHAIR || at(x + 1, y) === CHAIR || at(x, y - 1) === CHAIR || at(x, y + 1) === CHAIR;
         add('rtable_F', x + 0.5, y, ch ? null : { w: 0.8 });
       } else if (w === 2 && h === 2) {
-        add('rtable_F', x + 1, y + 1, { w: 1.9, fh: 2 }); add(pick(['succ', 'cake', 'fruit', 'mug'], x, y), x + 1, y, { b: y + 0.95, prop: 1 });
+        add('rtable_F', x + 1, y + 1, { w: 1.9, fh: 2 }); add(pick(NATAL ? ['dtree', 'panettone', 'ghouse', 'candle'] : ['succ', 'cake', 'fruit', 'mug'], x, y), x + 1, y, { b: y + 0.95, prop: 1 });
       } else {
         tables.push({ x, y, w, h });
         const top = y + 0.05 + (h - 0.1) * 0.42;            // linha de baixo do tampo
-        if (w >= 3) for (let i = 0; i < w; i += 2) add(pick(['laptop', 'papers', 'mug', 'books', 'succ', 'penc', 'laptop'], x + i, y), x + i + 0.5 + (hash(x + i, y + 3) % 5 - 2) * 0.06, y, { b: top - (h > 1 ? 0.06 + (hash(x + i, y + 9) % 3) * 0.14 : 0.03), prop: 1 });
-        else add(pick(['succ', 'mug', 'books', 'cake', 'fruit'], x, y), x + w / 2, y, { b: top - 0.05, prop: 1 });
+        if (w >= 3) for (let i = 0; i < w; i += 2) add(pick(NATAL ? ['dtree', 'cookies', 'panettone', 'choc', 'globe', 'candle', 'sgift', 'ghouse', 'turkey', 'toast', 'bowl', 'card', 'plush', 'gman', 'laptop'] : ['laptop', 'papers', 'mug', 'books', 'succ', 'penc', 'laptop'], x + i, y), x + i + 0.5 + (hash(x + i, y + 3) % 5 - 2) * 0.06, y, { b: top - (h > 1 ? 0.06 + (hash(x + i, y + 9) % 3) * 0.14 : 0.03), prop: 1 });
+        else add(pick(NATAL ? ['dtree', 'cookies', 'panettone', 'candle', 'globe'] : ['succ', 'mug', 'books', 'cake', 'fruit'], x, y), x + w / 2, y, { b: top - 0.05, prop: 1 });
         if (w >= 5 && h > 1) add('phone', x + w / 2, y, { b: top - 0.2, prop: 1 });
       }
     }
@@ -287,41 +297,19 @@ function table(c, t) {
   c.fillStyle = '#b98b5d'; for (let a = y + 0.34; a < y + h - 0.08; a += 0.34) c.fillRect(x + 0.04, a, w - 0.08, 0.03);
   c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(x + 0.06, y + 0.04, w - 0.12, 0.05);
 }
-// --- Natal: festão com luzinhas e guirlandas nas paredes, bolas e estrela nas árvores ---
+// --- Natal: festão, guirlandas e enfeites nas paredes; as luzinhas dos próprios desenhos piscam ---
 const wallish = (v) => v === WALL || (v >= WINDOW && v <= PICTURE);
 function natalParedes(c, sc, m) {
-  const g = m.g, at = (x, y) => (g[y] || [])[x]; sc.bulbs = [];
+  const g = m.g, at = (x, y) => (g[y] || [])[x], G = AT.garl; sc.bulbs = [];
+  const put = (k, cx, cy) => { const r = AT[k]; if (!r) return; const w = r[2] / D, h = r[3] / D; c.drawImage(img, r[0], r[1], r[2], r[3], cx - w / 2, cy - h / 2, w, h); };
   for (let y = 0; y < m.h - 1; y++) for (let x = 0; x < m.w; x++) {
     if (!wallish(g[y][x]) || wallish(at(x, y + 1)) || at(x, y + 1) == null) continue;
-    const y0 = y + 0.1, sag = 0.13, pt = (u) => [x + u, y0 + sag * 4 * u * (1 - u)];
-    [['#1d4f33', 0.15], ['#2f8a52', 0.09]].forEach(([col, lw]) => { c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y0); c.quadraticCurveTo(x + 0.5, y0 + sag * 2, x + 1, y0); c.stroke(); });
-    [0.2, 0.5, 0.8].forEach((u, i) => { const p = pt(u), k = (x * 3 + i + y) % CORES.length; c.fillStyle = '#1b2433'; c.beginPath(); c.arc(p[0], p[1] + 0.05, 0.062, 0, 7); c.fill(); c.fillStyle = CORES[k]; c.beginPath(); c.arc(p[0], p[1] + 0.05, 0.045, 0, 7); c.fill(); sc.bulbs.push([p[0], p[1] + 0.05, k, 0]); });
-    // guirlanda com laço em trechos de parede lisa
-    if (g[y][x] === WALL && (x * 7 + y * 3) % 5 === 0 && !sc.walls.some((o) => o.y === y && Math.abs(o.x - (x + 0.5)) < 1.2)) {
-      const cx = x + 0.5, cy = y + 0.6;
-      c.strokeStyle = '#1d4f33'; c.lineWidth = 0.2; c.beginPath(); c.arc(cx, cy, 0.2, 0, 7); c.stroke();
-      c.strokeStyle = '#2f8a52'; c.lineWidth = 0.13; c.beginPath(); c.arc(cx, cy, 0.2, 0, 7); c.stroke();
-      c.fillStyle = '#3fa565'; for (let a = 0; a < 6.2; a += 0.7) c.fillRect(cx + Math.cos(a) * 0.2 - 0.025, cy + Math.sin(a) * 0.2 - 0.025, 0.05, 0.05);
-      c.fillStyle = '#d93a3a'; c.beginPath(); c.moveTo(cx, cy + 0.2); c.lineTo(cx - 0.14, cy + 0.11); c.lineTo(cx - 0.14, cy + 0.3); c.closePath(); c.fill(); c.beginPath(); c.moveTo(cx, cy + 0.2); c.lineTo(cx + 0.14, cy + 0.11); c.lineTo(cx + 0.14, cy + 0.3); c.closePath(); c.fill();
-      c.fillStyle = '#ffd34d'; c.beginPath(); c.arc(cx, cy + 0.2, 0.04, 0, 7); c.fill();
-    }
+    if (G) { const w = 1.06, h = w * G[3] / G[2]; c.drawImage(img, G[0], G[1], G[2], G[3], x - 0.03, y + 0.01, w, h); (TW.garl || []).forEach(([u, v, k]) => sc.bulbs.push([x - 0.03 + u * w, y + 0.01 + v * h, k])); }
+    if (g[y][x] !== WALL || sc.walls.some((o) => o.y === y && Math.abs(o.x - (x + 0.5)) < 1.2)) continue;
+    const q = (x * 7 + y * 3) % 5;
+    if (q === 0) put(pick(['wreath1', 'wreath2'], x, y), x + 0.5, y + 0.64);
+    else if (q === 3) put(pick(['stockings', 'star', 'bells', 'balls', 'flake', 'bow', 'mistletoe'], x, y), x + 0.5, y + 0.66);
   }
-}
-// bolas da árvore: sempre nos mesmos lugares (sorteio fixo pela posição)
-function bolas(q, o) {
-  const out = [], cx = q.l + q.w / 2, top = q.t + q.h * 0.1, H = q.h * 0.68, n = Math.round(11 * q.w);
-  for (let i = 0; i < n; i++) {
-    const a = hash(Math.round(o.x * 10) + i * 7, o.y + i) / 4294967296, b = hash(o.y * 3 + i, Math.round(o.x * 10) + i * 5) / 4294967296;
-    const u = 0.14 + 0.86 * Math.sqrt(a), y = top + u * H, hw = u * q.w * 0.36;
-    out.push([cx + (b * 2 - 1) * hw, y, i % CORES.length]);
-  }
-  return out;
-}
-function enfeitaArvore(c, q, o) {
-  const r = q.w * 0.034, cx = q.l + q.w / 2, sy = q.t + q.h * 0.075, R = q.w * 0.085;
-  bolas(q, o).forEach(([x, y, k]) => { c.fillStyle = '#1b2433'; c.beginPath(); c.arc(x, y, r * 1.35, 0, 7); c.fill(); c.fillStyle = CORES[k]; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(x - r * 0.5, y - r * 0.6, r * 0.5, r * 0.5); });
-  const star = (rad, col) => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? rad * 0.45 : rad; c.lineTo(cx + Math.cos(a) * d, sy + Math.sin(a) * d); } c.closePath(); c.fill(); };
-  star(R * 1.3, '#7a4a12'); star(R, '#ffd34d');
 }
 function compose(m, P, isWall) {
   const sc = scene(m), base = window.SALINHA_ARTE.render(sc.strip, 16, isWall);
@@ -330,7 +318,7 @@ function compose(m, P, isWall) {
   [c, f].forEach((q) => { q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.setTransform(P, 0, 0, P, 0, 0); });
   sc.floors.forEach((p) => floorPiece(c, p));
   sc.walls.forEach((o) => {
-    const r = AT[o.k]; if (!r) return;
+    const r = AT[NATAL && o.k === 'clock' ? 'xclock' : o.k]; if (!r) return;
     let w = o.w || r[2] / D, h = w * r[3] / r[2]; if (h > 0.9) { w *= 0.9 / h; h = 0.9; }
     c.drawImage(img, r[0], r[1], r[2], r[3], o.x - w / 2, o.y + 0.52 - h / 2, w, h);
   });
@@ -343,7 +331,7 @@ function compose(m, P, isWall) {
     const cut = o.y + 1 - (o.fh || 1);
     if (o.fgLow) { const k = o.fgLow; f.drawImage(img, q.r[0], q.r[1] + q.r[3] * (1 - k), q.r[2], q.r[3] * k, q.l, q.t + q.h * (1 - k), q.w, q.h * k); }
     else if (!o.nofg && !o.prop && q.t < cut - 0.02) { const k = Math.min(1, (cut - q.t) / q.h); f.drawImage(img, q.r[0], q.r[1], q.r[2], q.r[3] * k, q.l, q.t, q.w, q.h * k); }
-    if (o.xmas) { enfeitaArvore(c, q, o); f.save(); f.beginPath(); f.rect(q.l - 0.3, q.t - 0.3, q.w + 0.6, cut - q.t + 0.3); f.clip(); enfeitaArvore(f, q, o); f.restore(); sc.xt.push({ b: bolas(q, o), cut, r: q.w * 0.034 }); }
+    if (o.xmas) sc.xt.push({ b: (TW[o.k] || []).map(([u, v, k]) => [q.l + u * q.w, q.t + v * q.h, k]), cut, r: Math.max(0.035, q.w * 0.026) });
   });
   sc.hang.forEach((o) => { const r = AT.pendant; if (r) { const w = 0.65, h = w * r[3] / r[2]; f.drawImage(img, r[0], r[1], r[2], r[3], o.x - w / 2, o.y - 1.3, w, h); } });
   return { bg, fg };

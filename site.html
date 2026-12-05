@@ -62,6 +62,12 @@ p{margin:0}
 .fatos li::before{content:"";position:absolute;left:2px;top:.42em;width:14px;height:8px;border-left:3px solid var(--verde-voz);border-bottom:3px solid var(--verde-voz);transform:rotate(-45deg)}
 .planta{border:10px solid var(--parede);border-top-color:var(--parede-topo);border-radius:18px;background:var(--parede);box-shadow:0 30px 70px rgba(0,0,0,.5);margin-right:-120px}
 .planta img{border-radius:8px;width:100%}
+.planta{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out}
+.mapa{position:relative}
+.comodo{position:absolute;border:0;padding:0;background:transparent;border-radius:6px;cursor:pointer;transition:background .15s,box-shadow .15s}
+.comodo:hover,.comodo:focus-visible,.comodo.on{background:rgba(242,184,75,.24);box-shadow:inset 0 0 0 3px var(--ambar);outline:0}
+.legenda{padding:11px 6px 3px;font-size:15px;font-weight:700;color:#c9cbd8;min-height:2.7em}
+.legenda b{color:var(--creme);font-weight:900}
 
 /* ---------- salas ---------- */
 .sala{position:relative;padding:92px 0 96px;background-color:var(--piso);
@@ -85,6 +91,12 @@ p{margin:0}
   background-image:linear-gradient(rgba(90,60,30,.16) 2px,transparent 2px),linear-gradient(90deg,rgba(90,60,30,.16) 2px,transparent 2px);background-size:40px 20px;border:6px solid var(--parede)}
 .bon{position:absolute;bottom:26px;width:72px;height:93px;background:url(/site-duo.webp) 0 0/648px 93px no-repeat;image-rendering:pixelated}
 .bon::after{content:"";position:absolute;left:8px;right:8px;bottom:-4px;height:14px;border-radius:50%;border:3px solid transparent;transition:border-color .3s}
+.bon::before{content:attr(data-n);position:absolute;top:-20px;left:50%;transform:translateX(-50%);background:rgba(20,22,31,.86);color:#fff;font-size:12px;font-weight:700;line-height:1;padding:4px 8px;border-radius:8px;white-space:nowrap;transition:background .3s}
+.perto.junto .bon::before{background:#2e9a6e}
+.perto{touch-action:pan-y;cursor:ew-resize;outline:0}
+.perto:focus-visible{box-shadow:0 0 0 4px var(--tinta)}
+.toque{position:absolute;right:16px;top:14px;background:var(--ambar);color:#231a05;border-radius:12px;padding:8px 14px;font-weight:900;font-size:15px;box-shadow:0 3px 0 var(--ambar-fundo);animation:pisca 1.6s ease-in-out infinite}
+@keyframes pisca{50%{transform:translateY(-4px)}}
 #bonB{right:22%;background-position:-504px 0}
 #bonA{left:0}
 .perto.junto .bon::after{border-color:var(--verde-voz)}
@@ -124,6 +136,12 @@ p{margin:0}
 .precos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:26px;max-width:860px}
 .plano{background:var(--papel);border:3px solid var(--tinta);border-radius:18px;padding:28px;box-shadow:8px 8px 0 var(--tinta);display:flex;flex-direction:column}
 .plano.cheio{background:var(--tinta);color:var(--creme);box-shadow:8px 8px 0 var(--ambar-fundo)}
+.plano{transition:transform .12s,box-shadow .12s}
+.plano:hover{transform:translate(-4px,-4px);box-shadow:12px 12px 0 var(--tinta)}
+.plano.cheio:hover{box-shadow:12px 12px 0 var(--ambar-fundo)}
+/* entrada dos blocos ao rolar a página (só com movimento permitido) */
+.anima .rev{opacity:0;translate:0 20px;transition:opacity .5s ease,translate .5s ease,transform .12s,box-shadow .12s}
+.anima .rev.vis{opacity:1;translate:0 0}
 .plano .para{margin-top:6px;min-height:3.1em}
 .plano .valor{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:56px;line-height:1;margin-top:20px}
 .plano .valor small{font-family:Nunito,sans-serif;font-weight:700;font-size:17px;letter-spacing:0}
@@ -166,9 +184,11 @@ p{margin:0}
   .trio .cel{max-width:230px}
   .perto{height:170px}
   #bonB{right:14%}.raio{right:calc(14% - 104px)}
+  .toque{top:auto;bottom:10px;right:10px;font-size:13px;padding:6px 10px}
+  .legenda{font-size:14px}
   .plano{box-shadow:6px 6px 0 var(--tinta)}.plano.cheio{box-shadow:6px 6px 0 var(--ambar-fundo)}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.perto.junto .fala i b{animation:none;height:12px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.perto.junto .fala i b{animation:none;height:12px}.toque{animation:none}.planta{transition:none}}
 </style>
 </head>
 <body>
@@ -200,7 +220,7 @@ p{margin:0}
           <li>Convidado entra pelo link, sem criar conta</li>
         </ul>
       </div>
-      <div class="planta"><img src="/site-predio.webp" width="1452" height="968" alt="Planta do prédio da Salinha vista de cima: escritórios, salas de reunião, auditório, café, lounge e um jardim no meio, com os nomes das pessoas em cima de cada boneco."></div>
+      <div class="planta" id="planta"><div class="mapa" id="mapa"><img src="/site-predio.webp" width="1452" height="968" alt="Planta do prédio da Salinha vista de cima: escritórios, salas de reunião, auditório, café, lounge e um jardim no meio, com os nomes das pessoas em cima de cada boneco."></div><p class="legenda" id="legenda" hidden></p></div>
     </div>
   </div>
 </header>
@@ -210,11 +230,12 @@ p{margin:0}
   <div class="miolo">
     <h2>Conversar é andar até a pessoa.</h2>
     <p class="abre">Ninguém marca reunião para tirar uma dúvida de dois minutos. Você vê quem está no prédio, leva o boneco até lá e fala.</p>
-    <div class="perto" id="perto" aria-hidden="true">
+    <div class="perto" id="perto" tabindex="0" role="group" aria-label="Demonstração: leve a Ana até a Carla para a voz ligar. Arraste o boneco ou use as setas do teclado.">
       <div class="raio"></div>
-      <div class="bon" id="bonA"></div>
-      <div class="bon" id="bonB"></div>
+      <div class="bon" id="bonA" data-n="Ana"></div>
+      <div class="bon" id="bonB" data-n="Carla"></div>
       <div class="fala"><i><b></b><b></b><b></b><b></b></i><span id="falaTxt">Longe demais para ouvir</span></div>
+      <div class="toque" id="toque" hidden></div>
     </div>
     <ol class="passos">
       <li><h3>Crie seu prédio</h3><p>Escolha um mapa, dê um nome e, se quiser, ponha senha na porta.</p></li>
@@ -344,37 +365,107 @@ p{margin:0}
     }
   } catch (err) {}
 
-  // planos: mensal ou anual
+  var calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, dedo = matchMedia('(pointer: coarse)').matches;
+
+  // planos: mensal ou anual, com o preço contando até o novo valor
   var mes = document.getElementById('pMes'), ano = document.getElementById('pAno');
+  function conta(n, para) {
+    var de = parseInt(n.textContent, 10) || para, ini = performance.now();
+    if (calmo || de === para) { n.textContent = para; return; }
+    (function p(now) { var k = Math.min(1, (now - ini) / 320); n.textContent = Math.round(de + (para - de) * k); if (k < 1) requestAnimationFrame(p); })(ini);
+  }
   function modo(m) {
     mes.setAttribute('aria-pressed', m === 'mes'); ano.setAttribute('aria-pressed', m === 'ano');
-    document.querySelectorAll('[data-mes]').forEach(function (n) { n.textContent = n.getAttribute('data-' + m); });
+    document.querySelectorAll('[data-mes]').forEach(function (n) {
+      var v = n.getAttribute('data-' + m);
+      if (/^\d+$/.test(v)) conta(n, parseInt(v, 10)); else n.textContent = v;
+    });
   }
   mes.onclick = function () { modo('mes'); }; ano.onclick = function () { modo('ano'); };
 
-  // demonstração: o boneco anda até o outro, a voz liga, ele volta
-  var box = document.getElementById('perto'), a = document.getElementById('bonA'), b = document.getElementById('bonB'), txt = document.getElementById('falaTxt');
-  var W = 72, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function quadro(i) { a.style.backgroundPosition = (-i * W) + 'px 0'; }
-  function junto(s) {
-    if (box.classList.contains('junto') === s) return;
-    box.classList.toggle('junto', s); txt.textContent = s ? 'Ana e Carla estão conversando' : 'Longe demais para ouvir';
-    b.style.backgroundPosition = (s ? -8 : -7) * W + 'px 0';
-  }
-  function alvo() { return b.offsetLeft - W - 14; }
-  if (calmo) { a.style.left = alvo() + 'px'; quadro(0); junto(true); }
-  else {
-    var t0 = performance.now(), visivel = true;
+  // planta do prédio: cada sala responde ao mouse ou ao toque
+  (function () {
+    var mapa = document.getElementById('mapa'), leg = document.getElementById('legenda'), planta = document.getElementById('planta');
+    var ESC = 'Cada time tem a sua sala e conversa só entre si.', REU = 'Fechou a porta, a conversa é só de quem está dentro.';
+    var Z = [['Saguão', 13, 13, 33, 19, 'Área aberta. Aqui a voz liga quando os bonecos se aproximam.'],
+      ['Escritório', 1, 1, 15, 10, ESC], ['Escritório', 17, 1, 15, 10, ESC], ['Escritório', 33, 1, 16, 10, ESC], ['Escritório', 50, 1, 15, 10, ESC], ['Escritório', 44, 34, 21, 9, ESC],
+      ['Sala de reunião', 1, 17, 11, 5, REU], ['Sala de reunião', 1, 23, 11, 6, REU],
+      ['Auditório', 47, 17, 18, 12, 'Para falar com o time todo de uma vez.'],
+      ['Café', 1, 34, 20, 9, 'Para a conversa que não é sobre trabalho.'],
+      ['Lounge', 22, 34, 21, 9, 'Sofá, sinuca e pebolim para o intervalo.']];
+    leg.hidden = false; leg.textContent = dedo ? 'Toque numa sala para ver para que ela serve.' : 'Passe o mouse pelas salas do prédio.';
+    Z.forEach(function (z) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'comodo';
+      b.style.cssText = 'left:' + (z[1] / 66 * 100) + '%;top:' + (z[2] / 44 * 100) + '%;width:' + (z[3] / 66 * 100) + '%;height:' + (z[4] / 44 * 100) + '%';
+      b.setAttribute('aria-label', z[0] + '. ' + z[5]);
+      var mostra = function () {
+        mapa.querySelectorAll('.comodo.on').forEach(function (o) { o.classList.remove('on'); }); b.classList.add('on');
+        leg.textContent = ''; var n = document.createElement('b'); n.textContent = z[0] + '. '; leg.append(n, z[5]);
+      };
+      b.onmouseenter = b.onfocus = b.onclick = mostra; mapa.append(b);
+    });
+    // a planta inclina de leve acompanhando o mouse
+    if (!calmo && !dedo) {
+      var capa = planta.parentElement;
+      capa.addEventListener('pointermove', function (e) {
+        var r = planta.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+        planta.style.setProperty('--ry', Math.max(-1, Math.min(1, px)) * 5 + 'deg'); planta.style.setProperty('--rx', Math.max(-1, Math.min(1, py)) * -4 + 'deg');
+      });
+      capa.addEventListener('pointerleave', function () { planta.style.setProperty('--ry', '0deg'); planta.style.setProperty('--rx', '0deg'); });
+    }
+  })();
+
+  // demonstração: sozinha, a Ana anda até a Carla e volta; com o mouse, o dedo ou as setas, quem leva é o visitante
+  (function () {
+    var box = document.getElementById('perto'), a = document.getElementById('bonA'), b = document.getElementById('bonB'), txt = document.getElementById('falaTxt'), toque = document.getElementById('toque');
+    var W = 72, INI = 10, ax = INI, dir = 1, andando = false, frente = true, manual = false, alvo = INI, ultimo = 0, t0 = performance.now(), antes = t0, visivel = true, preso = false;
+    function lim(x) { return Math.max(4, Math.min(box.clientWidth - W - 4, x)); }
+    function pinta(now) {
+      var f = andando ? Math.floor(now / 150) % 3 : 0, bx = b.offsetLeft, perto = Math.abs(ax - bx) < 150;
+      a.style.backgroundPosition = -(frente && !andando ? 6 : dir > 0 ? f : 3 + f) * W + 'px 0';
+      a.style.left = ax + 'px';
+      b.style.backgroundPosition = -(perto && ax < bx ? 8 : 7) * W + 'px 0';
+      if (box.classList.contains('junto') !== perto) { box.classList.toggle('junto', perto); txt.textContent = perto ? 'Ana e Carla estão conversando' : 'Longe demais para ouvir'; }
+    }
+    function pega(x) { var bx = b.offsetLeft, folga = W - 8; if (Math.abs(x - bx) < folga) x = bx + (x < bx ? -folga : folga);   // não fica em cima da Carla
+      manual = true; frente = false; alvo = lim(x); ultimo = performance.now(); toque.hidden = true; if (calmo) { ax = alvo; pinta(ultimo); } }
+    function doEvento(e) { return e.clientX - box.getBoundingClientRect().left - W / 2; }
+    box.addEventListener('pointerdown', function (e) { preso = true; pega(doEvento(e)); });
+    box.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' || preso) pega(doEvento(e)); });
+    addEventListener('pointerup', function () { preso = false; }); addEventListener('pointercancel', function () { preso = false; });
+    box.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault(); pega((manual ? alvo : ax) + (e.key === 'ArrowRight' ? 44 : -44));
+    });
+    toque.textContent = dedo ? 'Arraste a Ana até a Carla' : 'Leve a Ana até a Carla com o mouse'; toque.hidden = false;
+    if (calmo) { ax = lim(b.offsetLeft - W - 14); frente = false; pinta(t0); return; }
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visivel = es[0].isIntersecting; }).observe(box);
     (function passo(now) {
-      requestAnimationFrame(passo); if (!visivel) return;
-      var t = ((now - t0) / 1000) % 13, fim = alvo(), ini = 10, x, f = Math.floor(now / 160) % 3;
-      if (t < 3.5) { x = ini + (fim - ini) * (t / 3.5); quadro(f); }
-      else if (t < 8.5) { x = fim; quadro(0); }
-      else if (t < 12) { x = fim - (fim - ini) * ((t - 8.5) / 3.5); quadro(3 + f); }
-      else { x = ini; quadro(6); }
-      a.style.left = x + 'px'; junto(fim - x < 150);
+      requestAnimationFrame(passo); var dt = Math.min(.05, (now - antes) / 1000); antes = now; if (!visivel) return;
+      if (manual) {
+        if (now - ultimo > 6000) alvo = INI;                       // ninguém mexeu: volta para o começo e retoma sozinha
+        var d = alvo - ax, p = Math.min(Math.abs(d), 430 * dt);
+        andando = Math.abs(d) > 1.5; if (andando) { dir = d > 0 ? 1 : -1; ax += dir * p; }
+        if (now - ultimo > 6000 && !andando) { manual = false; frente = true; t0 = now - 12000; }
+      } else {
+        var t = ((now - t0) / 1000) % 13, fim = lim(b.offsetLeft - W - 14);
+        frente = false;
+        if (t < 3.5) { ax = INI + (fim - INI) * (t / 3.5); dir = 1; andando = true; }
+        else if (t < 8.5) { ax = fim; dir = 1; andando = false; }
+        else if (t < 12) { ax = fim - (fim - INI) * ((t - 8.5) / 3.5); dir = -1; andando = true; }
+        else { ax = INI; andando = false; frente = true; }
+      }
+      pinta(now);
     })(t0);
+  })();
+
+  // os blocos de cada sala entram conforme a página rola
+  if (!calmo && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('anima');
+    var obs = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var n = e.target; n.classList.add('vis'); obs.unobserve(n); setTimeout(function () { n.style.transitionDelay = ''; }, 1000); } }); }, { threshold: .12 });
+    ['.sala h2', '.sala .abre', '.perto', '.passos li', '.tela', '.lista div', '.trio .txt', '.troca', '.plano', '.nota', '.faq details', '.saida h2'].forEach(function (sel) {
+      document.querySelectorAll(sel).forEach(function (n, i) { n.classList.add('rev'); if (/li|div|plano|details/.test(sel)) n.style.transitionDelay = (i % 6) * 70 + 'ms'; obs.observe(n); });
+    });
   }
 
   // instalar como aplicativo

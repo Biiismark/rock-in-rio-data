@@ -1,0 +1,67 @@
+// Configuração da Salinha.
+// Sem supabaseUrl/supabaseKey o app roda em modo demonstração
+// (multiplayer só entre abas do mesmo navegador).
+window.SALINHA_CONFIG = {
+  supabaseUrl: "https://zatezrueqipewbipepet.supabase.co",
+  supabaseKey: "sb_publishable_ZtXoNfuaEd5v9Guhksel0A_qKZAtYjV",
+  // Para redes corporativas/4G restritas, adicione aqui um servidor TURN.
+  iceServers: [
+    { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }
+  ],
+  // Mapas extras. Cada sala criada com b.room / b.zone vira uma chamada de voz própria.
+  maps: [{
+    id: "sede", name: "Sede", desc: "Mapa grande: escritórios, recepção, sala de jogos, reuniões, auditório, café, lounge e banheiros",
+    w: 66, h: 44, theme: "office",
+    build: function (b) {
+      var T = b.T, n = 1;
+      // Faixa de cima: dois escritórios, a sala de jogos, a recepção e um escritório pequeno
+      var pisos = ["azul", "verde"];
+      [0, 16].forEach(function (x0, i) {
+        b.room("Escritório " + n++, x0, 0, 17, 12, [[x0 + 7, 11], [x0 + 8, 11]], pisos[i]);
+        b.desks(x0 + 2, 3, 5); b.desks(x0 + 9, 3, 5); b.desks(x0 + 2, 7, 5); b.desks(x0 + 9, 7, 5);
+        b.set(x0 + 15, 1, T.PLANT); b.set(x0 + 1, 1, T.CABINET); b.set(x0 + 1, 10, T.PRINTER); b.set(x0 + 15, 10, T.LAMP);
+        b.fill(x0 + 3, 0, 3, 1, T.WINDOW); b.fill(x0 + 7, 0, 2, 1, T.BOARD); b.fill(x0 + 10, 0, 3, 1, T.WINDOW);
+        b.fill(x0 + 7, 12, 2, 1, T.MAT); b.set(x0 + 4, 11, T.PICTURE); b.set(x0 + 12, 11, T.PICTURE);
+      });
+      b.room("Sala de jogos", 32, 0, 18, 12, [[39, 11], [40, 11]], "lilas"); b.fill(39, 12, 2, 1, T.MAT);
+      b.fill(36, 0, 3, 1, T.WINDOW); b.set(33, 3, T.PUFF); b.set(34, 3, T.PUFF); b.set(43, 9, T.PUFF); b.set(46, 9, T.PUFF);
+      b.set(48, 4, T.VENDING); b.set(48, 5, T.COOLER); b.set(33, 10, T.PLANT); b.set(48, 10, T.PLANT); b.set(36, 11, T.PICTURE); b.set(44, 11, T.PICTURE);
+      b.room("Recepção", 49, 0, 9, 12, [[52, 11], [53, 11]], "areia"); b.fill(52, 12, 2, 1, T.MAT);
+      b.fill(51, 4, 5, 1, T.COUNTER); b.set(53, 3, T.CHAIR); b.set(56, 1, T.PLANT);
+      b.set(50, 8, T.SOFA); b.set(51, 8, T.TABLE); b.set(52, 8, T.SOFA); b.fill(54, 8, 2, 1, T.SOFA);
+      b.set(50, 10, T.PLANT); b.set(56, 10, T.PLANT); b.set(55, 11, T.PICTURE);
+      b.room("Escritório " + n++, 57, 0, 9, 12, [[61, 11], [62, 11]], "azul"); b.fill(61, 12, 2, 1, T.MAT);
+      b.desks(59, 3, 4); b.desks(59, 7, 4);
+      b.set(58, 1, T.CABINET); b.set(64, 1, T.PLANT); b.set(58, 10, T.PRINTER); b.set(64, 10, T.LAMP);
+      b.fill(60, 0, 3, 1, T.WINDOW); b.set(59, 11, T.PICTURE);
+      // Meio, à esquerda: duas salas de reunião
+      b.room("Reunião A", 0, 16, 13, 7, [[6, 16]], "cinza"); b.meet(3, 19, 7); b.fill(8, 16, 3, 1, T.TV); b.fill(2, 16, 2, 1, T.BOARD);
+      b.room("Reunião B", 0, 22, 13, 8, [[12, 26]], "rosa"); b.meet(3, 25, 7); b.fill(4, 22, 5, 1, T.TV); b.set(1, 28, T.PLANT); b.set(11, 23, T.COOLER);
+      // Meio, à direita: auditório
+      b.room("Auditório", 46, 16, 20, 14, [[46, 22], [46, 23]], "lilas"); b.fill(57, 16, 7, 1, T.TV); b.set(47, 17, T.PLANT); b.set(47, 28, T.PLANT);
+      [18, 20, 22, 24, 26].forEach(function (y) { b.fill(49, y, 9, 1, T.CHAIR); });
+      b.fill(60, 19, 4, 8, T.RUG); b.fill(64, 20, 1, 6, T.SHELF);
+      // Praça central (aberta: conversa por proximidade)
+      b.fill(16, 18, 7, 5, T.RUG); b.fill(17, 18, 5, 1, T.SOFA); b.fill(17, 22, 5, 1, T.SOFA); b.set(19, 20, T.TABLE);
+      b.fill(36, 18, 7, 5, T.RUG); b.fill(37, 18, 5, 1, T.SOFA); b.fill(37, 22, 5, 1, T.SOFA); b.set(39, 20, T.TABLE);
+      b.meet(28, 21, 3); b.fill(27, 17, 5, 1, T.COUNTER);
+      [[16, 20], [22, 20], [36, 20], [42, 20], [19, 24], [39, 24]].forEach(function (p) { b.set(p[0], p[1], T.PUFF); });
+      b.set(24, 17, T.LAMP); b.set(34, 17, T.LAMP); b.set(62, 30, T.COOLER); b.fill(63, 30, 2, 1, T.VENDING); b.set(1, 30, T.CABINET); b.set(2, 30, T.PRINTER);
+      [[18, 26], [40, 26]].forEach(function (p) { b.set(p[0], p[1], T.TABLE); b.set(p[0] - 1, p[1], T.CHAIR); b.set(p[0] + 1, p[1], T.CHAIR); });
+      // Faixa de baixo: café, lounge e mais um escritório
+      b.room("Café", 0, 33, 22, 11, [[10, 33], [11, 33]], "areia"); b.fill(10, 32, 2, 1, T.MAT); b.set(14, 33, T.PICTURE); b.set(17, 33, T.PICTURE); b.set(19, 34, T.VENDING); b.set(18, 34, T.COOLER);
+      b.fill(2, 34, 8, 1, T.SHELF); b.fill(2, 36, 8, 1, T.COUNTER);
+      [[13, 37], [17, 37], [13, 40], [17, 40], [4, 40], [8, 40]].forEach(function (p) { b.set(p[0], p[1], T.TABLE); b.set(p[0] - 1, p[1], T.CHAIR); b.set(p[0] + 1, p[1], T.CHAIR); });
+      b.room("Lounge", 21, 33, 23, 11, [[31, 33], [32, 33]], "verde"); b.fill(31, 32, 2, 1, T.MAT); b.fill(36, 33, 4, 1, T.TV); b.fill(24, 33, 3, 1, T.WINDOW); b.set(24, 38, T.PUFF); b.set(40, 38, T.PUFF); b.set(23, 36, T.LAMP); b.set(41, 36, T.LAMP);
+      b.fill(26, 36, 13, 5, T.RUG); b.fill(27, 36, 11, 1, T.SOFA); b.fill(27, 40, 11, 1, T.SOFA); b.fill(30, 38, 5, 1, T.TABLE);
+      b.room("Escritório " + n++, 43, 33, 13, 11, [[49, 33], [50, 33]], "azul"); b.fill(49, 32, 2, 1, T.MAT); b.fill(45, 33, 3, 1, T.BOARD); b.set(44, 34, T.CABINET); b.set(44, 42, T.PRINTER); b.set(54, 42, T.LAMP);
+      b.desks(46, 36, 6); b.desks(46, 40, 6);
+      // Banheiros: pia na frente, duas cabines no fundo (a divisória é parede)
+      b.room("WC 1", 55, 33, 6, 11, [[56, 33]], "cinza"); b.set(58, 41, T.WALL); b.set(58, 42, T.WALL);
+      b.room("WC 2", 60, 33, 6, 11, [[61, 33]], "cinza"); b.set(63, 41, T.WALL); b.set(63, 42, T.WALL);
+      [[26, 19], [32, 19], [26, 24], [32, 24], [14, 17], [44, 17], [14, 28], [44, 28], [1, 13], [64, 13], [1, 31], [64, 31],
+       [22, 34], [42, 34], [22, 42], [42, 42], [20, 42]].forEach(function (p) { b.set(p[0], p[1], T.PLANT); });
+      b.spawn(29, 14);
+    }
+  }]
+};

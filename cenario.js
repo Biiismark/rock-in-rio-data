@@ -46,17 +46,29 @@ function editor(m) {
 }
 function sede(m) {
   const E = editor(m);
-  // Escritórios de cima
-  [0, 16, 32, 49].forEach((x0, i) => {
-    E.put(['server', 'locker', 'shelf_F', 'cart'][i], x0 + 2, 1);
+  // Escritórios de cima (os dois grandes)
+  [0, 16].forEach((x0, i) => {
+    E.put(['server', 'locker'][i], x0 + 2, 1);
     E.put('shelf_F', x0 + 14, 1);
-    E.put('bins', x0 + 13, 10, 2); E.put(['shred', 'purifier', 'shred', 'purifier'][i], x0 + 2, 10);
-    E.floor(['rteal', 'rcoral', 'rteal', 'rcoral'][i], x0 + 5, 5, 6, 2, { nine: 1 });
-    E.wall('clock', x0 + 1, 0); E.wall(['wshelf', 'trophy', 'neon', 'cal'][i], x0 + 14, 0);
+    E.put('bins', x0 + 13, 10, 2); E.put(['shred', 'purifier'][i], x0 + 2, 10);
+    E.floor(['rteal', 'rcoral'][i], x0 + 5, 5, 6, 2, { nine: 1 });
+    E.wall('clock', x0 + 1, 0); E.wall(['wshelf', 'trophy'][i], x0 + 14, 0);
   });
+  // Sala de jogos: videogame, sinuca, pebolim, xadrez e fliperamas
+  E.put('tv_F', 33, 1, 2); E.put('arcade', 46, 1); E.put('arcade', 47, 1);
+  E.floor('rteal', 35, 4, 5, 4, { nine: 1 }); E.put('pool', 36, 6, 3, 2);
+  E.floor('rcoral', 41, 4, 4, 3, { nine: 1 }); E.put('foos', 42, 5, 2);
+  E.put('chess', 44, 9, 2);
+  E.wall('darts', 40, 0); E.wall('neon', 43, 0); E.wall('clock', 34, 0); E.hang(37, 5); E.hang(43, 5);
+  // Recepção: elevador, balcão com atendente, sala de espera
+  E.put('elev_F', 50, 1, 2); E.put('coat_F', 55, 1); E.put('umb', 54, 1);
+  E.wall('wmap', 53, 0, { x: 53.5 }); E.wall('clock', 56, 0);
+  E.floor('rcoral', 50, 7, 3, 3, { nine: 1 });
+  // Escritório pequeno (4 lugares)
+  E.floor('rteal', 59, 5, 4, 2, { nine: 1 }); E.wall('cal', 63, 0); E.put('purifier', 64, 5);
   // Corredor de cima: bancos, plantas e utilidades encostados na parede
-  [[2, 12], [27, 12], [34, 12], [60, 12]].forEach(([x, y]) => E.put('wbench_F', x, y, 2, 1, SOFA));
-  E.put('umb', 5, 12); E.put('pl4', 12, 12); E.put('cooler_F', 19, 12); E.put('vend_F', 18, 12); E.put('coat_F', 37, 12); E.put('pl8', 44, 12); E.put('aqua', 51, 12, 2);
+  [[2, 12], [27, 12], [34, 12], [58, 12]].forEach(([x, y]) => E.put('wbench_F', x, y, 2, 1, SOFA));
+  E.put('umb', 5, 12); E.put('pl4', 12, 12); E.put('cooler_F', 19, 12); E.put('vend_F', 18, 12); E.put('coat_F', 37, 12); E.put('pl8', 44, 12); E.put('aqua', 54, 12, 2);
   E.wall('exting_F', 10, 11); E.wall('exting_F', 42, 11);
   // Reuniões
   E.floor('rteal', 2, 18, 9, 4, { nine: 1 }); E.put('pl2', 1, 17); E.put('cred', 10, 17, 2); E.put('flip', 1, 21); E.hang(6, 19);
@@ -85,20 +97,27 @@ function sede(m) {
   [3, 5, 7].forEach((x) => E.fill(x, 37, 1, 1, CHAIR));
   E.wall('cupboard', 3, 33, { x: 4, w: 1.5 }); E.wall('cupboard', 7, 33, { x: 8, w: 1.5 });
   // Lounge: jogos e música
-  E.put('arcade', 28, 34); E.put('juke', 30, 34); E.put('guitar', 34, 34); E.put('tv_F', 37, 34, 2); E.put('vinyl', 40, 34);
-  E.put('foos', 23, 42, 2); E.put('pool', 39, 42, 3, 2); E.put('egg', 26, 42); E.put('chess', 34, 42, 2);
-  E.wall('darts', 28, 33); E.wall('neon', 34, 33); E.hang(32, 38);
-  // Escritório 5
-  E.put('server', 62, 34); E.put('shelf_F', 63, 34); E.put('bins', 45, 42, 2); E.put('cart', 63, 42);
-  E.floor('rcoral', 52, 38, 4, 2, { nine: 1 }); E.wall('clock', 51, 33); E.wall('trophy', 62, 33);
+  E.put('pl7', 28, 34); E.put('juke', 30, 34); E.put('guitar', 34, 34); E.put('tv_F', 37, 34, 2); E.put('vinyl', 40, 34);
+  E.fill(23, 42, 2, 1, SOFA); E.put('egg', 26, 42); E.put('shelf_F', 39, 42); E.put('shelf_F', 40, 42); E.put('pl9', 34, 42);
+  E.wall('mount', 28, 33); E.wall('neon', 34, 33); E.hang(32, 38);
+  // Escritório de baixo
+  E.put('server', 53, 34); E.put('shelf_F', 54, 34); E.put('bins', 45, 42, 2); E.put('cart', 53, 42);
+  E.floor('rcoral', 47, 38, 4, 2, { nine: 1 }); E.wall('clock', 52, 33); E.wall('trophy', 54, 33);
+  // Banheiros: pia com espelho, lixeira e duas cabines com vaso (dá para sentar)
+  [[56, 59, 56], [61, 64, 61]].forEach(([x0, x1, lixo]) => {
+    E.floor('azulejo', x0, 34, 4, 9, {});
+    E.put('sinkc_F', x0 + 2, 34, 2); E.wall('mirror', x0 + 2, 33, { x: x0 + 3 });
+    E.put('toilet_F', x0 + 1, 42, 1, 1, CHAIR, { nofg: 1, dy: 0.1 }); E.put('toilet_F', x1, 42, 1, 1, CHAIR, { nofg: 1, dy: 0.1 });
+    E.put('trash_F', lixo, 42); E.put('pl3', x1, 37);
+  });
   if (NATAL) {
     // jardim: presentes na árvore grande, boneco de neve, rena com trenó e bengalas doces
     [[28.25, 28.97, 'gifts', 1.0], [30.8, 28.98, 'gifts', 0.9], [29.55, 29.06, 'gift1', 0.5]].forEach(([x, b, k, w]) => E.prop(k, x, b, w));
     E.put('snowman', 26, 27); E.put('npole', 24, 27); E.put('reindeer', 32, 27); E.put('sleigh', 33, 27, 2); E.put('cane', 20, 26); E.put('cane', 38, 26);
     // uma árvore pequena com presente em cada sala, brancas no palco e no lounge
-    [[12, 1], [28, 1], [44, 1], [61, 1], [11, 21], [1, 26], [16, 34], [56, 34]].forEach(([x, y]) => { E.arvore(x, y); E.prop('gift1', x + 0.92, y + 0.97, 0.34); });
+    [[12, 1], [28, 1], [44, 1], [61, 1], [11, 21], [1, 26], [16, 34], [51, 34]].forEach(([x, y]) => { E.arvore(x, y); E.prop('gift1', x + 0.92, y + 0.97, 0.34); });
     [[50, 18], [61, 18], [35, 34]].forEach(([x, y]) => E.put('xtree_w', x, y, 1, 1, CABINET, { xmas: 1 }));
-    [0, 16, 32, 49].forEach((x0) => { E.put('poinsettia', x0 + 6, 10); E.put('poinsettia', x0 + 9, 10); });
+    [6, 9, 22, 25, 38, 41, 51, 54, 60, 63].forEach((x) => E.put('poinsettia', x, 10));
     // recepção com quebra-nozes e presépio; lareira com a poltrona do Papai Noel no lounge; chocolate quente no café
     E.put('nutcracker', 26, 17); E.put('nutcracker', 32, 17); E.put('nativity', 15, 17, 2);
     E.floor('xr_white', 23.3, 34.9, 3.2, 1.6, {}); E.put('fireplace', 24, 34, 2); E.put('santachair', 26, 34, 1, 1, SOFA); E.glow(25, 34.55, 1.5);
@@ -264,6 +283,10 @@ function nine(c, r, x, y, w, h) {
   for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) c.drawImage(img, sx[i], sy[j], sw[i], sh[j], dx[i] - 0.004, dy[j] - 0.004, dw[i] + 0.008, dh[j] + 0.008);
 }
 function floorPiece(c, f) {
+  if (f.k === 'azulejo') {                                   // piso de banheiro: quadradinhos claros, desenhados aqui mesmo
+    for (let j = 0; j < f.h * 2; j++) for (let i = 0; i < f.w * 2; i++) { c.fillStyle = (i + j) % 2 ? '#d9e2ea' : '#f2f6f9'; c.fillRect(f.x + i / 2, f.y + j / 2, 0.505, 0.505); }
+    return;
+  }
   const r = AT[f.k]; if (!r) return;
   if (f.tile) {
     c.save(); c.beginPath(); if (c.roundRect) c.roundRect(f.x, f.y, f.w, f.h, 0.35); else c.rect(f.x, f.y, f.w, f.h); c.clip();

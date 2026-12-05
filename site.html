@@ -306,7 +306,7 @@ header.noite{position:relative}
           <li>Convidado entra pelo link e não paga nada</li>
         </ul>
       </div>
-      <div class="planta" id="planta"><div class="mapa" id="mapa"><img src="/site-predio.webp" width="1452" height="968" alt="Planta do prédio da Salinha vista de cima: escritórios, salas de reunião, auditório, café, lounge e um jardim no meio, com os nomes das pessoas em cima de cada boneco."></div><p class="legenda" id="legenda" hidden></p></div>
+      <div class="planta" id="planta"><div class="mapa" id="mapa"><img src="/site-predio.webp" width="1452" height="968" alt="Planta do prédio da Salinha vista de cima: escritórios, recepção, sala de jogos, salas de reunião, auditório, café, lounge, banheiros e um jardim no meio, com os nomes das pessoas em cima de cada boneco."></div><p class="legenda" id="legenda" hidden></p></div>
     </div>
   </div>
   <div class="calcada" id="calcada" aria-hidden="true"></div>
@@ -359,7 +359,7 @@ header.noite{position:relative}
       <div class="tela"><img src="/site-jogo.webp" width="1280" height="760" loading="lazy" alt="Tela da Salinha: três bonecos conversando no saguão, com os quadros de vídeo de cada um no alto e a barra de microfone, câmera, tela, chat e mapa embaixo."></div>
       <dl class="lista">
         <div><dt>Voz por proximidade</dt><dd>Você ouve quem está perto, como num escritório de verdade. Afastou, o som some.</dd></div>
-        <div><dt>Salas com porta</dt><dd>Reunião, auditório, café. O que se fala lá dentro só ouve quem entrou.</dd></div>
+        <div><dt>Salas com porta</dt><dd>Reunião, auditório, café, sala de jogos e até banheiro. O que se fala lá dentro só ouve quem entrou.</dd></div>
         <div><dt>Câmera quando quiser</dt><dd>Ligue para ver o rosto de quem fala, ou fique só na voz.</dd></div>
         <div><dt>Cargo e status de cada pessoa</dt><dd>Toque em alguém para ver o cargo, uma frase sobre ela e se está disponível, focada, em reunião ou já volta. Um botão leva você até lá.</dd></div>
         <div><dt>Chat da sala</dt><dd>Para mandar um link ou avisar que já volta.</dd></div>
@@ -378,6 +378,8 @@ header.noite{position:relative}
       <div class="txt">
         <h3>Pronto ou montado peça por peça</h3>
         <p>Pegue um personagem pronto ou escolha pele, cabelo, roupa e acessório. O nome fica em cima do boneco para todo mundo saber quem é quem.</p>
+        <h3>Corre, pula e senta</h3>
+        <p>Shift para correr, Espaço para pular e é só parar numa cadeira para sentar. Dá zoom no mapa e arrasta a tela para olhar em volta.</p>
         <h3>No celular também</h3>
         <p>Um controle na tela leva o boneco. Microfone, câmera, chat e mapa ficam na barra de baixo, ao alcance do dedão.</p>
         <h3>O prédio acompanha o calendário</h3>
@@ -520,11 +522,14 @@ header.noite{position:relative}
     var mapa = document.getElementById('mapa'), leg = document.getElementById('legenda'), planta = document.getElementById('planta');
     var ESC = 'Cada time tem a sua sala e conversa só entre si.', REU = 'Fechou a porta, a conversa é só de quem está dentro.';
     var Z = [['Saguão', 13, 13, 33, 19, 'Área aberta. Aqui a voz liga quando os bonecos se aproximam.'],
-      ['Escritório', 1, 1, 15, 10, ESC], ['Escritório', 17, 1, 15, 10, ESC], ['Escritório', 33, 1, 16, 10, ESC], ['Escritório', 50, 1, 15, 10, ESC], ['Escritório', 44, 34, 21, 9, ESC],
+      ['Escritório', 1, 1, 15, 10, ESC], ['Escritório', 17, 1, 15, 10, ESC], ['Escritório pequeno', 58, 1, 7, 10, 'Quatro mesas para um time enxuto trabalhar sem barulho em volta.'], ['Escritório', 44, 34, 11, 9, ESC],
+      ['Sala de jogos', 33, 1, 16, 10, 'Sinuca, pebolim, xadrez e fliperama para o intervalo.'],
+      ['Recepção', 50, 1, 7, 10, 'Quem chega é recebido aqui, com balcão e sala de espera.'],
       ['Sala de reunião', 1, 17, 11, 5, REU], ['Sala de reunião', 1, 23, 11, 6, REU],
       ['Auditório', 47, 17, 18, 12, 'Para falar com o time todo de uma vez.'],
       ['Café', 1, 34, 20, 9, 'Para a conversa que não é sobre trabalho.'],
-      ['Lounge', 22, 34, 21, 9, 'Sofá, sinuca e pebolim para o intervalo.']];
+      ['Lounge', 22, 34, 21, 9, 'Sofás, música e TV para descansar a cabeça.'],
+      ['Banheiro', 56, 34, 4, 9, 'Tem até banheiro. Deixe o boneco lá e todo mundo entende que você já volta.'], ['Banheiro', 61, 34, 4, 9, 'Tem até banheiro. Deixe o boneco lá e todo mundo entende que você já volta.']];
     leg.hidden = false; leg.textContent = dedo ? 'Toque numa sala para ver para que ela serve.' : 'Passe o mouse pelas salas do prédio.';
     Z.forEach(function (z) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'comodo';

@@ -8,6 +8,43 @@
 const CFG = window.SALINHA_CONFIG || {}, S = window.SALINHA;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 const lobby = document.querySelector('#lobby');
+
+// Convite para instalar o aplicativo: aparece no cantinho para quem está usando pelo navegador.
+(() => {
+  const instalado = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches || navigator.standalone === true;
+  let visto = 0; try { visto = +localStorage.getItem('salinha.instalar') || 0; } catch (e) {}
+  if (instalado || Date.now() - visto < 7 * 864e5) return;                       // quem fechou só vê de novo depois de uma semana
+  const celular = matchMedia('(max-width: 760px)').matches, iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.MSStream;
+  const st = document.createElement('style');
+  st.textContent = '#instalarApp{position:fixed;left:12px;bottom:12px;z-index:60;display:flex;align-items:center;gap:10px;max-width:min(360px,calc(100vw - 24px));padding:10px 8px 10px 12px;border-radius:16px;background:rgba(22,25,36,.93);border:1px solid rgba(255,255,255,.12);color:#f3f1ea;box-shadow:0 12px 30px rgba(0,0,0,.4);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:13px;line-height:1.3;animation:instSobe .45s ease both}'
+    + '#instalarApp img{width:36px;height:36px;border-radius:10px;flex:none}#instalarApp div{flex:1;min-width:0;color:#c9cbd8}#instalarApp b{display:block;font-size:14px;font-weight:900;color:#f3f1ea}'
+    + '#instalarApp .ir{flex:none;background:#f2b84b;color:#231a05;font-weight:900;border-radius:10px;padding:9px 13px;font-size:13px;box-shadow:0 3px 0 #b97f1c}#instalarApp .ir:active{transform:translateY(2px);box-shadow:0 1px 0 #b97f1c}'
+    + '#instalarApp .x{flex:none;background:transparent;color:#9aa0b8;font-size:20px;line-height:1;padding:4px 6px;border-radius:8px}#instalarApp .x:hover{color:#f3f1ea;background:rgba(255,255,255,.08)}'
+    + '@keyframes instSobe{from{opacity:0;transform:translateY(14px)}}body:has(#game:not([hidden])) #instalarApp{bottom:auto;top:12px;max-width:300px}@media (max-width:760px){#instalarApp{position:static;margin:14px auto 0;animation:none}}';
+  document.head.append(st);
+  let pedido = null, card = null;
+  const fecha = (lembrar) => { if (card) card.remove(); card = null; if (lembrar) try { localStorage.setItem('salinha.instalar', String(Date.now())); } catch (e) {} };
+  function mostra(dica) {
+    if (card) return;
+    card = document.createElement('div'); card.id = 'instalarApp'; card.setAttribute('role', 'region'); card.setAttribute('aria-label', 'Instalar o aplicativo');
+    const img = document.createElement('img'), txt = document.createElement('div'), t = document.createElement('b'), x = document.createElement('button');
+    img.src = '/icone-192.png'; img.alt = ''; t.textContent = celular ? 'Instale a Salinha no celular' : 'Instale a Salinha no computador';
+    txt.append(t, dica || 'Abre com um clique, em janela própria.');
+    x.className = 'x'; x.type = 'button'; x.textContent = '×'; x.title = 'Agora não'; x.setAttribute('aria-label', 'Agora não'); x.onclick = () => fecha(true);
+    card.append(img, txt);
+    if (!dica) {
+      const ir = document.createElement('button'); ir.className = 'ir'; ir.type = 'button'; ir.textContent = 'Instalar';
+      ir.onclick = () => { const p = pedido; if (!p) return; pedido = null; p.prompt(); Promise.resolve(p.userChoice).then((r) => fecha(!r || r.outcome !== 'accepted')).catch(() => fecha(false)); };
+      card.append(ir);
+    }
+    card.append(x);
+    if (celular && lobby) lobby.append(card); else if (!celular) document.body.append(card);   // no celular fica na entrada, sem cobrir o jogo
+  }
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pedido = e; mostra(); });
+  addEventListener('appinstalled', () => fecha(false));
+  if (iphone && celular) mostra('Toque em Compartilhar e depois em "Adicionar à Tela de Início".');
+})();
+
 if (!window.supabase || !CFG.supabaseUrl || !lobby) return;
 const convite = (/[?&]p=([^&#]+)/.exec(location.search) || [])[1] || '';
 const aqui = location.pathname + location.search;

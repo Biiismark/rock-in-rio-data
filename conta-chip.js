@@ -113,7 +113,7 @@ sb.auth.getSession().then(({ data }) => {
 
 // Versão nova no ar: quem está com a página aberta há tempo recebe um convite para atualizar (as novidades só entram ao recarregar).
 (() => {
-  const ARQ = ['app.js', 'bonecos.js', 'cenario.js', 'jogos.js', 'jogos2.js', 'config.js', 'conta-chip.js']; let base = null, avisou = false;
+  const ARQ = ['app.js', 'bonecos.js', 'cenario.js', 'jogos.js', 'jogos2.js', 'telao.js', 'config.js', 'conta-chip.js']; let base = null, avisou = false;
   const marca = () => Promise.all(ARQ.map((f) => fetch(f, { method: 'HEAD', cache: 'no-store' }).then((r) => (r.ok ? r.headers.get('etag') || r.headers.get('last-modified') || '' : '')).catch(() => null))).then((l) => (l.includes(null) ? null : l.join('|')));
   function mostra() {
     avisou = true;

@@ -86,7 +86,7 @@ function sede(m) {
   E.clear(47, 17, 18, 12); E.fill(57, 16, 7, 1, WALL);
   E.wall('chart', 55, 16, { x: 56, w: 1.3 }); E.wall('neon', 50, 16); E.wall('wmap', 61, 16); E.wall('lights', 53, 16, { w: 1.9 }); E.wall('lights', 58, 16, { x: 59, w: 1.9 });
   E.floor('stage', 51, 17, 10, 2.0, { three: 1 });
-  E.put('screen', 55, 17, 2); E.put('podium', 53, 18); E.put('mic', 58, 18); E.put('speaker', 49, 17); E.put('speaker', 62, 17);
+  E.put('screen', 55, 17, 2, 1, null, { w: 2.7 });   /* telão maior: o painel de LED das vendas é desenhado por cima (telao.js) */ E.put('podium', 53, 18); E.put('mic', 58, 18); E.put('speaker', 49, 17); E.put('speaker', 62, 17);
   E.fill(47, 17, 1, 1, PLANT); E.fill(64, 17, 1, 1, PLANT); E.fill(47, 28, 1, 1, PLANT); E.fill(64, 28, 1, 1, PLANT);
   [20, 22, 24, 26].forEach((y) => { E.fill(49, y, 6, 1, CHAIR); E.fill(57, y, 6, 1, CHAIR); });
   E.floor('runner', 55, 20, 2, 8, { rot: 1 });

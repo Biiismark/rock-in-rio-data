@@ -345,6 +345,6 @@ TIPOS.juke = {
   }
 };
 
-// sinuca e totó ficam em outro arquivo, carregado depois deste
-const mais = document.createElement('script'); mais.src = 'jogos2.js'; mais.onerror = () => {}; document.head.append(mais);
+// sinuca e totó, e o telão de vendas, ficam em outros arquivos, carregados depois deste
+['jogos2.js', 'telao.js'].forEach((f) => { const mais = document.createElement('script'); mais.src = f; mais.onerror = () => {}; document.head.append(mais); });
 })();

@@ -42,5 +42,22 @@ setInterval(() => {
 S.on('enter', () => setTimeout(async () => {
   try { if (!navigator.permissions || !navigator.permissions.query) return; const st = await navigator.permissions.query({ name: 'microphone' }); if (st.state === 'denied') cartao('mic', 'O microfone está bloqueado para a Salinha', 'Você entrou no mudo porque o ' + nav + ' não tem permissão de microfone neste site.', PASSOS_MIC()); } catch (e) {}
 }, 3500));
+// 3) botão "Ouvir": silencia a voz de todo mundo para você, sem tirar ninguém da conversa (o microfone segue separado)
+let surdo = false;
+const aplicaSom = () => { document.querySelectorAll('#tiles audio').forEach((a) => { if (a.muted !== surdo) a.muted = surdo; }); };
+function botaoOuvir() {
+  if ($('#bOuv') || !$('#bMic')) return;
+  const b = el('button'); b.id = 'bOuv'; b.type = 'button';
+  b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.8"/></svg>';
+  b.append(el('small', null, 'Ouvir'));
+  const pinta = () => { b.classList.toggle('off', surdo); b.title = surdo ? 'Voltar a ouvir as pessoas' : 'Parar de ouvir as pessoas'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', surdo ? 'true' : 'false'); };
+  b.onclick = () => {
+    surdo = !surdo; aplicaSom(); pinta();
+    S.toast(surdo ? 'Você não está ouvindo ninguém. Os outros continuam ouvindo você se o microfone estiver ligado.' : 'Você voltou a ouvir as pessoas.', surdo ? 5500 : 2500);
+  };
+  pinta(); $('#bMic').after(b);
+}
+const cssOuv = el('style'); cssOuv.textContent = '#bar #bOuv:not(.off){background:#2f8f68;color:#fff}'; document.head.append(cssOuv);
+botaoOuvir(); S.on('enter', botaoOuvir); setInterval(aplicaSom, 400);
 window.SALINHA_VOZ = { cartao: (q) => cartao(q + Date.now(), q === 'mic' ? 'O microfone está bloqueado para a Salinha' : 'Seu ' + nav + ' está bloqueando a chamada de voz', '', q === 'mic' ? PASSOS_MIC() : PASSOS_REDE()) };
 })();

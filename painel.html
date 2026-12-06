@@ -152,6 +152,7 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
 .ckResumo li::before{content:"";width:16px;height:16px;margin-top:2px;border-radius:50%;background:var(--bom) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.2 8.3l2.5 2.4 5-5.3' fill='none' stroke='%2306281a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain}
 .ckNota{margin:22px 0 0;padding-top:16px;border-top:1px solid var(--linha);color:var(--fraco);font-size:13.5px;font-weight:700}
 .ckCorpo{padding:26px 28px 24px;overflow-y:auto;min-width:0}
+.ckPassos[hidden]{display:none}
 .ckPassos{display:flex;flex-direction:row;gap:10px;list-style:none;margin:0 50px 22px 0;padding:0;counter-reset:passo;font-size:14px}
 .ckPassos li{flex:1;counter-increment:passo;padding-top:10px;border-top:3px solid var(--linha);color:var(--fraco);font-weight:900;font-size:14px}
 .ckPassos li::before{content:counter(passo) ". "}
@@ -166,11 +167,12 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
 .estado .gerir{margin-top:8px;font-size:14.5px;color:var(--fraco)}
 .estado .gerir a{color:var(--ambar);font-weight:800}
 .ckFrame{position:relative;min-height:520px;border-radius:16px;overflow:hidden;background:#0d0f17}
-.ckFrame iframe{display:block;width:100%;height:min(640px,calc(100dvh - 210px));min-height:520px;border:0;background:transparent}
+.ckFrame iframe{display:block;width:100%;height:min(700px,calc(100dvh - 150px));min-height:520px;border:0;background:transparent}
 .ckCarrega{position:absolute;inset:0;margin:0;display:none;place-items:center;color:var(--fraco);font-weight:800}
 .ckFrame.carregando .ckCarrega{display:grid}
 .ckFrame.carregando iframe{opacity:0}
 #ckPag .lnk{display:block;margin:6px auto 0;color:var(--fraco);font-size:14px}
+@media (min-width:761px){#ckPag{padding-top:40px}}
 .ckFim{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:50px 10px}
 .ckFim h3{margin:0;font:800 26px/1.15 "Bricolage Grotesque",sans-serif}
 .ckFim p{margin:0;color:#cfd3e4;max-width:40ch}
@@ -289,7 +291,7 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
       <p class="ckNota">O plano vale para todos os seus prédios. Dá para cancelar quando quiser.</p>
     </aside>
     <section class="ckCorpo">
-      <ol class="ckPassos"><li id="ckP1" class="on">Seus dados</li><li id="ckP2">Pagamento</li></ol>
+      <ol class="ckPassos" hidden><li id="ckP1" class="on">Seus dados</li><li id="ckP2">Pagamento</li></ol>
       <form id="ckDados" novalidate>
         <label>Nome completo ou razão social<input name="iNome" maxlength="150" autocomplete="name"></label>
         <label>E-mail<input name="iMail" type="email" maxlength="254" autocomplete="email"></label>
@@ -303,8 +305,8 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
       </form>
       <div id="ckPag" hidden>
         <div class="ckFrame" id="ckFrame"><p class="ckCarrega">Carregando o pagamento seguro…</p></div>
-        <p class="ckSeg">Pagamento processado pela AZIRT. A Salinha não vê nem guarda os dados do seu cartão.</p>
-        <button class="lnk" id="ckVoltar" type="button">Corrigir meus dados</button>
+        <p class="ckSeg">Pagamento processado pela AZIRT; a Salinha não vê nem guarda os dados do seu cartão. Ao pagar, você concorda com os <a href="/termos" target="_blank" rel="noopener">Termos de uso</a>, incluindo a renovação automática até você cancelar.</p>
+        <button class="lnk" id="ckVoltar" type="button" hidden>Corrigir meus dados</button>
       </div>
       <div id="ckFim" class="ckFim" hidden>
         <div class="ckIcone" aria-hidden="true"></div>
@@ -388,8 +390,8 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
       $('#ckPreco').textContent = 'R$ ' + (anual ? p.ano : p.mes); $('#ckPer').textContent = anual ? 'por ano (R$ ' + p.anoMes + ' por mês)' : 'por mês';
       itens.textContent = ''; p.pts.forEach(function (t) { itens.append(el('li', null, t)); });
       var f = $('#ckDados'); if (!f.iNome.value) f.iNome.value = r.nome || (user && user.user_metadata && user.user_metadata.nome) || ''; if (!f.iMail.value) f.iMail.value = r.email || (user && user.email) || '';
-      ckEtapa('ckDados'); var d = $('#dCheckout'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
-      setTimeout(function () { (f.iNome.value ? (f.iDoc.value ? f.iTel : f.iDoc) : f.iNome).focus(); }, 60);
+      var d = $('#dCheckout'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+      abreQuadro();
       try { localStorage.removeItem('salinha.querAssinar'); } catch (e) {}
     }).catch(function () { bt.disabled = false; aviso('Não consegui abrir o pagamento agora. Tente de novo em instantes.', true); });
   }
@@ -404,6 +406,22 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
     var fr = document.createElement('iframe'); fr.src = u.toString(); fr.title = 'Pagamento seguro'; fr.setAttribute('allow', 'payment; clipboard-write');
     ck.req = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (x) { return x.toString(16).padStart(2, '0'); }).join('');
     ck.dados = { customer: { name: nome.slice(0, 150), email: mail.slice(0, 254), phone: tel, document: doc }, startAt: 'payment' };
+    fr.addEventListener('load', function () { setTimeout(function () { caixa.classList.remove('carregando'); }, 400); });
+    caixa.append(fr); ck.frame = fr;
+    ck.t = setTimeout(function () { if (!ck.vivo) ckErro('O pagamento não carregou. Confira se você está em usesalinha.com e se algum bloqueador de anúncios está ligado, e tente de novo.'); }, 20000);
+    if (!esperando) espera(); pintaPlanos();
+  }
+  // a AZIRT não pula a etapa de dados dela mesmo com tudo preenchido; então os dados são digitados uma vez só, lá
+  function abreQuadro() {
+    var f = $('#ckDados'), nome = f.iNome.value.trim().replace(/\s+/g, ' '), mail = f.iMail.value.trim(), c = {};
+    if (nome) c.name = nome.slice(0, 150); if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) c.email = mail.slice(0, 254);
+    ckLimpa(); ckEtapa('ckPag'); var caixa = $('#ckFrame'); caixa.classList.add('carregando');
+    var u = new URL('/embed/' + encodeURIComponent(ck.slug), AZ_ORIGEM);
+    u.searchParams.set('view', 'form'); u.searchParams.set('src', ck.src); if (ck.sck) u.searchParams.set('sck', ck.sck);
+    u.searchParams.set('azirt_parent', location.origin); u.searchParams.set('azirt_loader', '1');
+    var fr = document.createElement('iframe'); fr.src = u.toString(); fr.title = 'Pagamento seguro'; fr.setAttribute('allow', 'payment; clipboard-write');
+    ck.req = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+    ck.dados = { customer: c, startAt: 'customer' };
     fr.addEventListener('load', function () { setTimeout(function () { caixa.classList.remove('carregando'); }, 400); });
     caixa.append(fr); ck.frame = fr;
     ck.t = setTimeout(function () { if (!ck.vivo) ckErro('O pagamento não carregou. Confira se você está em usesalinha.com e se algum bloqueador de anúncios está ligado, e tente de novo.'); }, 20000);
@@ -426,7 +444,7 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
   $('#ckDados').iDoc.addEventListener('input', function (e) { e.target.value = mascaraDoc(e.target.value); });
   $('#ckDados').iTel.addEventListener('input', function (e) { e.target.value = mascaraTel(e.target.value); });
   $('#ckFechar').onclick = ckFecha; $('#ckVoltar').onclick = function () { ckLimpa(); ckEtapa('ckDados'); };
-  $('#ckDeNovo').onclick = function () { ckEtapa('ckDados'); }; $('#ckPronto').onclick = ckFecha;
+  $('#ckDeNovo').onclick = abreQuadro; $('#ckPronto').onclick = ckFecha;
   $('#dCheckout').addEventListener('close', ckLimpa);
   function recarrega() { return Promise.resolve(sb.rpc('salinha_painel')).then(function (r) { if (r.data && r.data.ok) { var antes = dados && dados.assinatura && dados.assinatura.vale; dados = r.data; pintaRua(); pintaEstado(); pintaPlanos(); var agora = dados.assinatura && dados.assinatura.vale; if (agora && agora !== antes && esperando) { esperando = 0; ckLiberado(agora); aviso('Pagamento confirmado! Plano ' + NOME[agora] + ' liberado.'); pintaPlanos(); } } }); }
   // depois de abrir o pagamento: confere de 5 em 5 segundos se o plano já entrou (por até 6 minutos)

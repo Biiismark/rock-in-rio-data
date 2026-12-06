@@ -227,6 +227,8 @@ dialog .nota{margin:10px 0 0;min-height:1.2em;text-align:center;color:var(--frac
 // Painel da conta: prédios, assinatura e dados de quem entrou.
 (function () {
   'use strict';
+  // a janela de pagamento só abre no endereço oficial (é o único domínio autorizado na AZIRT)
+  if (/\.vercel\.app$/i.test(location.hostname)) { location.replace('https://usesalinha.com' + location.pathname + location.search + location.hash); return; }
   var $ = function (s) { return document.querySelector(s); };
   var el = function (t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   var CFG = window.SALINHA_CONFIG || {}, avisoEl = $('#aviso'), tAviso = 0;
@@ -334,8 +336,7 @@ dialog .nota{margin:10px 0 0;min-height:1.2em;text-align:center;color:var(--frac
     if (!GW) { pagar.append(el('p', null, 'O pagamento por aqui abre em breve. Até lá, o seu teste grátis continua valendo e nada é cobrado.')); return; }
     var bt = el('button', 'bt', 'Assinar o ' + NOME[p.id] + ' por R$ ' + (ciclo === 'ano' ? p.ano + ' por ano' : p.mes + ' por mês')); bt.type = 'button';
     bt.onclick = function () { abrePagamento(p, bt); };
-    var outra = el('button', 'lnk', 'Pagar em página separada'); outra.type = 'button'; outra.onclick = function () { confirma(p); };
-    pagar.append(bt, el('p', null, esperando ? 'Aguardando o pagamento. Assim que ele entrar, o plano aparece aqui sozinho.' : 'Pix ou cartão, numa janela aqui mesmo. Dá para cancelar quando quiser.'), outra);
+    pagar.append(bt, el('p', null, esperando ? 'Aguardando o pagamento. Assim que ele entrar, o plano aparece aqui sozinho.' : 'Pix ou cartão, numa janela aqui mesmo. Dá para cancelar quando quiser.'));
   }
   // nossa tela antes do pagamento: mostra o que a pessoa está assinando e para onde ela vai
   function confirma(p) {

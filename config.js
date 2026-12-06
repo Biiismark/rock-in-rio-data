@@ -4,6 +4,8 @@
 window.SALINHA_CONFIG = {
   supabaseUrl: "https://zatezrueqipewbipepet.supabase.co",
   supabaseKey: "sb_publishable_ZtXoNfuaEd5v9Guhksel0A_qKZAtYjV",
+  // Pagamento dos planos (função do servidor que fala com a AZIRT). Vazio desliga o botão de assinar.
+  pagamento: "salinha-azirt",
   // Para redes corporativas/4G restritas, adicione aqui um servidor TURN.
   iceServers: [
     { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }

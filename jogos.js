@@ -223,7 +223,8 @@ const SONS = {
   gol: () => { estalo(1300, 1.5, 0.22, 'bandpass', 0.5); tom(2350, 0.42, 0.09, 'square'); setTimeout(() => { try { tom(2350, 0.5, 0.09, 'square', 2200); } catch (e) {} }, 480); },
   peca: () => { estalo(750, 0.05, 0.55, 'bandpass', 1.6); tom(270, 0.07, 0.32, 'triangle', 160); },
   captura: () => { SONS.peca(); setTimeout(() => { try { estalo(1100, 0.05, 0.5, 'bandpass', 2); tom(210, 0.08, 0.3, 'triangle', 120); } catch (e) {} }, 75); },
-  xeque: () => { SONS.peca(); toca([[1319, 0.08, 0.12], [1760, 0.19, 0.28]]); }
+  xeque: () => { SONS.peca(); toca([[1319, 0.08, 0.12], [1760, 0.19, 0.28]]); },
+  porta: () => { estalo(520, 0.22, 0.1, 'bandpass', 0.7); tom(150, 0.1, 0.07, 'sine', 95); }
 };
 function efeito(nome, v) { if (mudo) return; try { SONS[nome](v == null ? 1 : Math.max(0.12, Math.min(1, v))); } catch (e) {} }
 function toca(notas) {

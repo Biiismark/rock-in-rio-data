@@ -386,8 +386,58 @@ function pisca(c, x, y, k, r, t, i) {
   const gr = c.createRadialGradient(x, y, 0, x, y, r * 3.2); gr.addColorStop(0, 'rgba(255,255,255,' + (0.85 * a).toFixed(2) + ')'); gr.addColorStop(0.35, CORES[k]); gr.addColorStop(1, 'rgba(255,255,255,0)');
   c.globalAlpha = 0.55 + 0.45 * a; c.fillStyle = gr; c.beginPath(); c.arc(x, y, r * 3.2, 0, 7); c.fill(); c.globalAlpha = 1;
 }
+// --- Portas: toda entrada de sala ganha uma porta de correr que abre quando alguém chega perto e fecha depois ---
+// As entradas são achadas no próprio mapa: buracos de até 3 quadradinhos nas paredes que cercam cada sala.
+function achaPortas(m) {
+  const g = m.g, at = (x, y) => (g[y] || [])[x], passa = (v) => v === FLOOR || v === RUG || v === MAT, parede = (v) => v === WALL || (v >= WINDOW && v <= PICTURE), L = [], visto = new Set();
+  const lado = (x, y, dx, dy, n, v) => {
+    let muro = 0; for (let i = 0; i < n; i++) if (parede(at(x + dx * i, y + dy * i))) muro++; if (muro < n * 0.5) return;
+    for (let i = 0; i < n; i++) {
+      if (!passa(at(x + dx * i, y + dy * i))) continue; let k = i; while (k + 1 < n && passa(at(x + dx * (k + 1), y + dy * (k + 1)))) k++;
+      const len = k - i + 1, px = x + dx * i, py = y + dy * i, id = px + ',' + py + ',' + v;
+      if (len <= 3 && i > 0 && k < n - 1 && parede(at(x + dx * (i - 1), y + dy * (i - 1))) && parede(at(x + dx * (k + 1), y + dy * (k + 1))) && !visto.has(id)) { visto.add(id); L.push({ x: px, y: py, n: len, v, a: 0, t: 0 }); }
+      i = k;
+    }
+  };
+  (m.zones || []).forEach((z) => { if (z.w < 2 || z.h < 2) return; const x = z.x - 1, y = z.y - 1, w = z.w + 2, h = z.h + 2; if (x < 0 || y < 0 || x + w > m.w || y + h > m.h) return; lado(x, y, 1, 0, w, 0); lado(x, y + h - 1, 1, 0, w, 0); lado(x, y, 0, 1, h, 1); lado(x + w - 1, y, 0, 1, h, 1); });
+  return L;
+}
+function desenhaPorta(c, d) {
+  const a = d.a, x = d.x, y = d.y, n = d.n, e = a * a * (3 - 2 * a);          // abre e fecha com suavidade
+  if (d.v) {          // porta em parede lateral: a folha é vista de cima e corre para dentro da parede
+    const h = n * (1 - 0.88 * e); c.fillStyle = '#2c3350'; c.fillRect(x + 0.34, y, 0.32, 0.0625); c.fillRect(x + 0.34, y + n - 0.0625, 0.32, 0.0625);
+    c.fillStyle = '#6e4524'; c.fillRect(x + 0.4, y, 0.2, h); c.fillStyle = '#b98850'; c.fillRect(x + 0.44, y + 0.04, 0.12, Math.max(0, h - 0.08)); return;
+  }
+  const topo = y + 0.44, alt = 0.64, vis = (n / 2) * (1 - 0.86 * e);
+  c.fillStyle = 'rgba(30,24,20,.3)'; c.fillRect(x, y + 1.02, n, 0.06);          // trilho no chão
+  for (const dir of [0, 1]) {
+    const x0 = dir ? x + n - vis : x;
+    c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(x0, topo + alt, vis, 0.07);          // sombra da folha
+    c.fillStyle = '#6e4524'; c.fillRect(x0, topo, vis, alt);
+    c.fillStyle = '#b98850'; c.fillRect(x0 + 0.0625, topo + 0.0625, Math.max(0, vis - 0.125), alt - 0.125);
+    c.fillStyle = '#a57541'; c.fillRect(x0 + 0.0625, topo + alt - 0.21, Math.max(0, vis - 0.125), 0.0625);
+    if (vis > 0.36) {
+      c.fillStyle = '#5c8ea3'; c.fillRect(x0 + 0.14, topo + 0.12, vis - 0.28, 0.25); c.fillStyle = '#bfe3ee'; c.fillRect(x0 + 0.17, topo + 0.15, vis - 0.34, 0.19);
+      c.fillStyle = 'rgba(255,255,255,.75)'; c.fillRect(x0 + 0.2, topo + 0.17, 0.05, 0.14);
+      c.fillStyle = '#f2c14b'; c.fillRect(dir ? x0 + 0.09 : x0 + vis - 0.14, topo + 0.44, 0.05, 0.1);          // puxador
+    }
+  }
+  c.fillStyle = '#2c3350'; c.fillRect(x, topo - 0.0625, n, 0.0625); c.fillRect(x - 0.03, topo - 0.0625, 0.0625, alt + 0.0625); c.fillRect(x + n - 0.0325, topo - 0.0625, 0.0625, alt + 0.0625);          // verga e batentes
+}
+function portas(c, m, t, x0, y0, x1, y1, people) {
+  const P = m._portas || (m._portas = achaPortas(m)); if (!P.length) return;
+  for (const d of P) {
+    const dt = d.t ? Math.min(100, t - d.t) : 0; d.t = t;
+    let perto = false, eu = false;
+    for (let i = 0; i < people.length && !perto; i++) { const p = people[i]; if (!p || p.rx == null) continue; const px = p.rx + 0.5, py = p.ry + 0.5; perto = d.v ? Math.abs(px - (d.x + 0.5)) < 1.75 && py > d.y - 0.9 && py < d.y + d.n + 0.9 : Math.abs(py - (d.y + 0.5)) < 1.75 && px > d.x - 0.9 && px < d.x + d.n + 0.9; if (perto && i === 0) eu = true; }
+    if (perto && d.a === 0 && eu && window.SALINHA_JOGOS && window.SALINHA_JOGOS.efeito) window.SALINHA_JOGOS.efeito('porta');
+    d.a = perto ? Math.min(1, d.a + dt / 260) : Math.max(0, d.a - dt / 420);
+    if (d.x < x1 + 1 && d.x + (d.v ? 1 : d.n) > x0 - 1 && d.y < y1 + 1 && d.y + (d.v ? d.n : 1) + 0.2 > y0 - 1) desenhaPorta(c, d);
+  }
+}
 function animate(c, m, t, x0, y0, x1, y1, people) {
   if (!ok || !m.cena) return window.SALINHA_ARTE.animate(c, m, t, x0, y0, x1, y1, people);
+  try { portas(c, m, t, x0, y0, x1, y1, people || []); } catch (e) {}
   if (NATAL && m.cena.bulbs) {
     m.cena.bulbs.forEach(([x, y, k], i) => { if (x > x0 - 1 && x < x1 + 1 && y > y0 - 1 && y < y1 + 1) pisca(c, x, y, k, 0.045, t, i); });
     (m.cena.xt || []).forEach((tr, n) => tr.b.forEach(([x, y, k], i) => { if (y >= tr.cut && x > x0 - 1 && x < x1 + 1 && y > y0 - 1 && y < y1 + 1) pisca(c, x, y, k, tr.r, t, i + n * 31); }));

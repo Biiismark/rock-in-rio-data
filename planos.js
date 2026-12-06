@@ -69,6 +69,7 @@ function caixa(titulo, txt, icone) {
 // convite para mudar de plano
 function convite(titulo, qual) {
   const p = qual || 'time', dono = S.dono && S.dono(), a = caixa(titulo, dono ? 'Por ' + PRECO[p] + ' por mês no plano ' + NOMES[p] + '.' : 'Quem libera é o dono do prédio, mudando para o plano ' + NOMES[p] + '.'); if (!a) return;
+  if (dono && window.SALINHA_ASSINATURA && online()) { const b = el('button', 'ok', 'Assinar'); b.type = 'button'; b.onclick = () => { tira(); window.SALINHA_ASSINATURA.abre(p); }; a.append(b, a._x); return; }
   const l = el('a', null, 'Ver planos'); l.href = '/#planos'; l.target = '_blank'; l.rel = 'noopener'; a.append(l, a._x);
 }
 // pedido de senha de uma sala

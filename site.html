@@ -444,7 +444,7 @@ header.noite{position:relative}
           <li>Personagens básicos, montados peça por peça</li>
           <li>Senha na porta</li>
         </ul>
-        <a class="bt brilho" href="/conta?criar=1">Começar 7 dias grátis</a>
+        <a class="bt brilho" data-plano="essencial" href="/conta?criar=1">Começar 7 dias grátis</a>
       </div>
       <div class="plano cheio">
         <span class="selo">Recomendado</span>
@@ -467,7 +467,7 @@ header.noite{position:relative}
           <li>Música no lounge, escolhida pelo time</li>
           <li>Senha na porta</li>
         </ul>
-        <a class="bt brilho" href="/conta?criar=1">Começar 7 dias grátis</a>
+        <a class="bt brilho" data-plano="time" href="/conta?criar=1">Começar 7 dias grátis</a>
       </div>
       <div class="plano ouro">
         <h3>Supremo</h3>
@@ -487,7 +487,7 @@ header.noite{position:relative}
           <li>Atendimento prioritário</li>
           <li>Novidades antes de todo mundo</li>
         </ul>
-        <a class="bt brilho" href="/conta?criar=1">Começar 7 dias grátis</a>
+        <a class="bt brilho" data-plano="supremo" href="/conta?criar=1">Começar 7 dias grátis</a>
       </div>
     </div>
     <p class="nota">Nos 7 dias de teste tudo fica liberado e ninguém pede cartão. Depois você escolhe o plano que faz sentido.</p>
@@ -561,6 +561,8 @@ header.noite{position:relative}
     });
   }
   mes.onclick = function () { modo('mes'); }; ano.onclick = function () { modo('ano'); };
+  // guarda o plano escolhido: depois de criar o prédio, a Salinha já abre a assinatura nele
+  document.querySelectorAll('a[data-plano]').forEach(function (a) { a.addEventListener('click', function () { try { localStorage.setItem('salinha.querAssinar', JSON.stringify({ plano: a.getAttribute('data-plano'), ciclo: ano.getAttribute('aria-pressed') === 'true' ? 'ano' : 'mes', em: Date.now() })); } catch (e) {} }); });
 
   // planta do prédio: cada sala responde ao mouse ou ao toque
   (function () {

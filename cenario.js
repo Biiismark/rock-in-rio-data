@@ -212,7 +212,7 @@ function scene(m) {
       if (!c.off.has(key(x, y))) add(pick(['deskpc', 'deskpc', 'desklap'], x, y) + (at(x, y - 1) === CHAIR && at(x, y + 1) !== CHAIR ? '_B' : '_F'), x + 0.5, y);
       else if (c.fillr.has(key(x, y))) add(pick(['file2', 'pl3', 'file4'], x, y), x + 0.62, y);
     }
-    else if (t === CHAIR) { const ck = chairKey(m, x, y); add(ck, x + 0.5, y, /_B$/.test(ck) ? { dy: 0.12, fgLow: 0.5 } : { dy: 0.12, nofg: 1 }); }
+    else if (t === CHAIR) { const ck = chairKey(m, x, y); add(ck, x + 0.5, y, /(_B|^audB)$/.test(ck) ? { dy: 0.12, fgLow: ck === 'audB' ? 0.62 : 0.5 } : { dy: 0.12, nofg: 1 }); }
     else if (t === PLANT) add(pick(PLANTS, x, y), x + 0.5, y);
     else if (t === PUFF) add('puff', x + 0.5, y, { dy: 0.14, nofg: 1 });
     else if (t === MAT && NATAL) { const n = run(); floor.push({ k: 'xmat', x: x + 0.06, y: y + 0.1, w: n - 0.12, h: 0.8 }); }

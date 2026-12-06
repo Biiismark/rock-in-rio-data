@@ -203,9 +203,11 @@ input:focus-visible{outline:0}
   function seguir() { try { localStorage.removeItem('salinha-voltar'); } catch (e) {} location.replace(voltar || '/painel'); }
   var convite = (/[?&]p=([^&#]+)/.exec(voltar) || [])[1] || '', predio = '';
   var aqui = location.origin + '/conta' + (voltar ? '?voltar=' + encodeURIComponent(voltar) : '');
-  var voltou = /access_token=|[?&]code=|type=signup|type=magiclink/.test(location.hash + location.search);
+  // veio do link de confirmação do e-mail: mostra a tela de entrar, com o e-mail já preenchido
+  var confirmou = /[?&]confirmado=1/.test(location.search), saiuDaConfirmacao = false;
+  var voltou = !confirmou && /access_token=|[?&]code=|type=signup|type=magiclink/.test(location.hash + location.search);
   var erroUrl = /error_description=([^&]+)/.exec(location.hash + location.search);
-  var criar = /[?&]criar=1/.test(location.search) || (!!convite && !/[?&]entrar=1/.test(location.search)), esqueci = false, recuperando = false;
+  var criar = !confirmou && (/[?&]criar=1/.test(location.search) || (!!convite && !/[?&]entrar=1/.test(location.search))), esqueci = false, recuperando = false;
 
   var ERROS = [
     [/invalid login credentials/i, 'E-mail ou senha incorretos.'],
@@ -240,6 +242,8 @@ input:focus-visible{outline:0}
   pinta();
   if (convite) Promise.resolve(sb.rpc('salinha_info', { p_id: convite })).then(function (r) { if (r.data && r.data.nome) { predio = r.data.nome; pinta(); } }).catch(function () {});
   if (erroUrl) msg(traduz(decodeURIComponent(erroUrl[1].replace(/\+/g, ' '))));
+  else if (confirmou) msg('E-mail confirmado! Agora entre com o seu e-mail e a sua senha.', true);
+  if (confirmou) { try { history.replaceState(null, '', location.pathname + (voltar ? '?voltar=' + encodeURIComponent(voltar) : '')); } catch (e) {} }
 
   // o botão do Google só aparece quando a entrada com Google estiver ligada no servidor
   fetch(CFG.supabaseUrl + '/auth/v1/settings', { headers: { apikey: CFG.supabaseKey } })
@@ -264,6 +268,12 @@ input:focus-visible{outline:0}
   sb.auth.onAuthStateChange(function (ev, sessao) {
     if (ev === 'PASSWORD_RECOVERY') { recuperando = true; msg(''); ver('vNova'); return; }
     if (recuperando) return;
+    // a confirmação abre uma sessão neste aparelho; fechamos e pedimos para entrar com a senha
+    if (confirmou && !saiuDaConfirmacao && sessao && sessao.user && (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION')) {
+      saiuDaConfirmacao = true; $('#email').value = sessao.user.email || '';
+      sb.auth.signOut({ scope: 'local' }).then(function () { ver('vForm'); pinta(); $('#senha').focus(); });
+      return;
+    }
     if (sessao && sessao.user) {
       if (voltou || voltar) { seguir(); return; }
       dentro(sessao.user);
@@ -283,7 +293,8 @@ input:focus-visible{outline:0}
         msg('Enviamos um link para ' + email + '. Abra o e-mail para escolher outra senha.', true);
       });
     } else if (criar) {
-      sb.auth.signUp({ email: email, password: senha, options: { data: { nome: nome }, emailRedirectTo: aqui } }).then(function (r) {
+      var depoisDeConfirmar = location.origin + '/conta?confirmado=1' + (voltar ? '&voltar=' + encodeURIComponent(voltar) : '');
+      sb.auth.signUp({ email: email, password: senha, options: { data: { nome: nome }, emailRedirectTo: depoisDeConfirmar } }).then(function (r) {
         fim(); if (r.error) return msg(traduz(r.error));
         var u = r.data && r.data.user;
         if (r.data && r.data.session) { seguir(); return; }

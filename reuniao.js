@@ -35,6 +35,10 @@ css.textContent = `
 .ru-resumo h4{margin:10px 0 4px;font:900 14.5px "Bricolage Grotesque",Nunito,system-ui,sans-serif;color:#ffd066}.ru-resumo h4:first-child{margin-top:0}.ru-resumo p{margin:0 0 6px}.ru-resumo ul{margin:0 0 6px;padding-left:18px}
 .ru-acoes{display:flex;flex-wrap:wrap;gap:7px;padding:10px 12px 12px;border-top:1px solid rgba(255,255,255,.08)}
 .ru-acoes button{border-radius:11px;padding:9px 12px;font:900 13px Nunito,system-ui,sans-serif;background:rgba(255,255,255,.08);color:#f3f1ea}.ru-acoes button:hover{background:rgba(255,255,255,.15)}
+.ru-conf{flex:1 1 100%;margin:0 2px 2px;font-weight:800;font-size:13.5px;color:#ffd066}
+.ru-escolha{display:flex;flex-direction:column;gap:9px;padding:14px 16px 16px}.ru-escolha p{margin:0 0 2px;color:#cfd3e4;font-size:13.5px;font-weight:700;line-height:1.45}
+.ru-escolha button{display:block;text-align:left;border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.1);color:#f3f1ea;font-family:inherit}.ru-escolha button:hover{background:rgba(255,255,255,.12)}
+.ru-escolha button.pref{border-color:#f2b84b;background:rgba(242,184,75,.1)}.ru-escolha button b{display:block;font:900 15px "Bricolage Grotesque",Nunito,system-ui,sans-serif}.ru-escolha button span{display:block;margin-top:3px;color:#9aa0b8;font-size:12.5px;font-weight:700}
 .ru-acoes button.ouro{background:linear-gradient(160deg,#ffd066,#f2a23c);color:#231a05}.ru-acoes button.verm{background:#e5484d;color:#fff}.ru-acoes button[disabled]{opacity:.55}
 @media (max-width:760px){#ruPainel{right:8px;left:8px;width:auto;top:auto;bottom:86px;max-height:56vh}}
 @media (prefers-reduced-motion:reduce){#canto #bTrans.on,#canto #bRec.on,#ruAviso i,#ruPainel.ativa header i{animation:none}}
@@ -63,7 +67,9 @@ function fala(txt) {
   if (para.length && !fora) S.send({ k: 'ru', t: 'fala', to: para, x: txt.slice(0, 700) });
 }
 function linha(nome, txt) { if (!tx) return; tx.linhas.push({ t: Date.now(), n: String(nome).slice(0, 18), x: String(txt).slice(0, 700) }); if (tx.linhas.length % 8 === 0) guarda(); pintaLista(); if (tx.linhas.length === 1) pintaAcoes(); }
-const guarda = () => { if (tx) store.set('reuniao', { ini: tx.ini, fim: tx.fim || 0, linhas: tx.linhas.slice(-3000), resumo: tx.resumo || '' }); };
+const guarda = () => { if (tx) store.set('reuniao', { ini: tx.ini, fim: tx.fim || 0, linhas: tx.linhas.slice(-3000), resumo: tx.resumo || '', ia: !!tx.ia }); };
+const hoje = () => new Date().toDateString();
+const restam = () => { const r = store.get('resumosHoje', null); return r && r.dia === hoje() && r.p === pid() && typeof r.n === 'number' ? r.n : null; };
 const texto = () => tx.linhas.map((l) => '[' + hora(l.t) + '] ' + l.n + ': ' + l.x).join('\n');
 
 // ---------- avisos entre as pessoas ----------
@@ -120,8 +126,13 @@ function pintaAcoes() {
   if (!painel || !tx) return; const ac = painel.querySelector('.ru-acoes'); ac.textContent = ''; painel.classList.toggle('ativa', !!tx.ativa);
   const b = (txt, cls, fn, off) => { const x = el('button', cls || '', txt); x.type = 'button'; x.onclick = fn; if (off) x.disabled = true; ac.append(x); return x; };
   if (tx.ativa) b('Parar transcrição', 'verm', parar);
-  else b('Nova transcrição', '', () => { tx = null; comeca(); });
-  b(tx.pedindo ? 'Resumindo…' : tx.resumo ? 'Refazer resumo' : 'Resumo com IA', 'ouro', resumir, tx.pedindo || !tx.linhas.length);
+  else b('Nova transcrição', '', () => { tx = null; if (painel) { painel.remove(); painel = null; } escolhe(); });
+  if (tx.confirma) {          // confirmação antes de gastar um resumo
+    const n = restam(), aviso = el('p', 'ru-conf', 'Gerar o resumo agora? Usa 1 resumo por IA' + (n != null ? ' (restam ' + n + ' hoje neste prédio).' : ' (são 15 por dia neste prédio).')); ac.append(aviso);
+    b('Gerar resumo', 'ouro', () => { tx.confirma = false; resumir(); }); b('Agora não', '', () => { tx.confirma = false; pintaAcoes(); }); return;
+  }
+  if (tx.ia) b(tx.pedindo ? 'Resumindo…' : tx.resumo ? 'Refazer resumo' : 'Gerar resumo com IA', 'ouro', () => { if (tx.linhas.length < 3) { S.toast('Ainda tem pouca conversa para valer um resumo.'); return; } tx.confirma = true; pintaAcoes(); }, tx.pedindo || !tx.linhas.length);
+  else b('Ativar resumo por IA', '', () => { tx.ia = true; guarda(); pintaAcoes(); S.toast('Resumo por IA ativado nesta transcrição. Ele só é gerado quando você pedir.', 5000); });
   b('Baixar', '', () => { if (!tx.linhas.length) { S.toast('Ainda não há nada para baixar.'); return; } const cab = 'Transcrição da reunião — ' + new Date(tx.ini).toLocaleString('pt-BR') + '\n\n'; baixa(new Blob([cab + (tx.resumo ? 'RESUMO\n' + tx.resumo + '\n\n----------\n\nTRANSCRIÇÃO\n' : '') + texto() + '\n'], { type: 'text/plain;charset=utf-8' }), 'salinha-reuniao-' + carimbo() + '.txt'); });
   b('Copiar', '', () => { const t = (tx.resumo ? tx.resumo + '\n\n' : '') + texto(); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => S.toast('Copiado.'), () => S.toast('Não consegui copiar.')); });
 }
@@ -131,10 +142,21 @@ function abrePainel() {
   h.append(el('i'), el('b', null, 'Transcrição'), el('span', null, '0:00'), x); painel.append(h, el('div', 'ru-lista'), el('div', 'ru-acoes')); game.append(painel);
   pintaLista(); pintaResumo(); pintaAcoes();
 }
-function comeca() {
-  tx = { ini: Date.now(), fim: 0, ativa: true, linhas: [], resumo: '', pedindo: false }; semFala = false; if (painel) { painel.remove(); painel = null; }
+function comeca(ia) {
+  tx = { ini: Date.now(), fim: 0, ativa: true, linhas: [], resumo: '', pedindo: false, ia: !!ia, confirma: false }; semFala = false; if (painel) { painel.remove(); painel = null; }
   abrePainel(); pulso(); ciclo(); botoes();
   S.toast(SR ? 'Transcrição ligada. Quem está na conversa vê um aviso e pode ficar de fora.' : 'Transcrição ligada. Este navegador não transcreve a sua voz; a dos colegas é anotada.', 6000);
+}
+// antes de começar: só transcrever, ou transcrever já deixando o resumo por IA ativado
+function escolhe() {
+  const game = $('#game'); if (!game || painel) return;
+  painel = el('div'); painel.id = 'ruPainel'; const h = el('header'), x = el('button', null, '✕'), corpo = el('div', 'ru-escolha'), n = restam(); x.type = 'button'; x.onclick = () => { painel.remove(); painel = null; };
+  const op = (titulo, txt, cls, ia) => { const b = el('button', cls); b.type = 'button'; b.append(el('b', null, titulo), el('span', null, txt)); b.onclick = () => { painel.remove(); painel = null; store.set('reuniaoIA', ia ? 1 : 0); comeca(ia); }; return b; };
+  h.append(el('i'), el('b', null, 'Transcrever a conversa'), el('span', null, ''), x);
+  corpo.append(el('p', null, 'Quem está na conversa vê um aviso e pode ficar de fora. Você escolhe se esta reunião vai ter resumo por IA:'),
+    op('Só transcrever', 'Anota quem falou o quê. Não gasta resumo.', store.get('reuniaoIA', 0) ? '' : 'pref', false),
+    op('Transcrever com resumo por IA', 'No fim você pede o resumo com um toque' + (n != null ? '. Restam ' + n + ' hoje.' : '. São 15 por dia neste prédio.'), store.get('reuniaoIA', 0) ? 'pref' : '', true));
+  painel.append(h, corpo); game.append(painel);
 }
 function parar() { if (!tx || !tx.ativa) return; tx.ativa = false; tx.fim = Date.now(); guarda(); pulso(); ciclo(); botoes(); pintaLista(); pintaAcoes(); }
 async function resumir() {
@@ -143,7 +165,7 @@ async function resumir() {
   tx.pedindo = true; pintaAcoes();
   try {
     const r = await fetch(CFG.supabaseUrl + '/functions/v1/salinha-resumo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ predio: pid(), titulo: new Date(tx.ini).toLocaleString('pt-BR'), texto: texto() }) }), d = await r.json();
-    if (d && d.ok && d.resumo) { tx.resumo = String(d.resumo); guarda(); pintaResumo(); }
+    if (d && d.ok && d.resumo) { tx.resumo = String(d.resumo); if (typeof d.restam === 'number') store.set('resumosHoje', { dia: hoje(), p: pid(), n: d.restam }); guarda(); pintaResumo(); }
     else S.toast({ sem_chave: 'O resumo por IA ainda não foi ligado neste servidor. A transcrição você já pode baixar.', limite: 'O limite de resumos de hoje deste prédio foi atingido. Tente amanhã.', curto: 'Ainda tem pouca conversa para resumir.' }[d && d.erro] || 'Não consegui gerar o resumo agora. Tente de novo em instantes.', 6500);
   } catch (e) { S.toast('Não consegui falar com o servidor do resumo. Tente de novo.', 5000); }
   if (tx) { tx.pedindo = false; pintaAcoes(); }
@@ -152,9 +174,10 @@ const noPlano = (nome) => { const P = window.SALINHA_PLANO; if (!P || P.tem('reu
 function cliqueTrans() {
   if (!tx && !noPlano('A transcrição com resumo por IA')) return;
   if (tx) { if (painel) { painel.remove(); painel = null; } else abrePainel(); return; }
+  if (painel) { painel.remove(); painel = null; return; }
   const velha = store.get('reuniao', null);
-  if (velha && Array.isArray(velha.linhas) && velha.linhas.length && Date.now() - (velha.fim || velha.ini) < 6 * 3600e3) { tx = { ini: velha.ini, fim: velha.fim || Date.now(), ativa: false, linhas: velha.linhas, resumo: velha.resumo || '', pedindo: false }; abrePainel(); S.toast('Esta é a sua última transcrição. Toque em "Nova transcrição" para começar outra.', 5500); return; }
-  comeca();
+  if (velha && Array.isArray(velha.linhas) && velha.linhas.length && Date.now() - (velha.fim || velha.ini) < 6 * 3600e3) { tx = { ini: velha.ini, fim: velha.fim || Date.now(), ativa: false, linhas: velha.linhas, resumo: velha.resumo || '', pedindo: false, ia: !!velha.ia || !!velha.resumo, confirma: false }; abrePainel(); S.toast('Esta é a sua última transcrição. Toque em "Nova transcrição" para começar outra.', 5500); return; }
+  escolhe();
 }
 
 // ---------- gravador de tela ----------

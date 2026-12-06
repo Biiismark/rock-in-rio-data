@@ -443,7 +443,8 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
     lista.forEach(function (p) {
       var c = el('article', 'predio'), capa = el('div', 'capa'), img = el('img'), corpo = el('div', 'corpo'), marcas = el('ul', 'marcas'), ac = el('div', 'acoes'), entrar = el('button', 'bt', 'Entrar'), conv = el('button', 'bt calmo', 'Copiar convite');
       entrar.type = conv.type = 'button'; img.src = '/painel-' + (MAPAS[p.mapa] ? p.mapa : 'sede') + '.webp'; img.alt = ''; img.loading = 'lazy'; img.width = 640; img.height = 360;
-      capa.append(img, el('span', 'selo' + (p.bloqueado ? ' ruim' : ''), p.bloqueado ? 'Pausado' : 'Plano ' + (NOME[p.plano] || 'Time')));
+      capa.append(img, el('span', 'selo' + (p.bloqueado || p.excedente ? ' ruim' : ''), p.bloqueado ? 'Pausado' : p.excedente ? 'Acima do plano' : 'Plano ' + (NOME[p.plano] || 'Time')));
+      if (p.excedente && !p.bloqueado) marcas.append(el('li', null, 'Fechado: o plano da conta inclui ' + (dados.limite_predios === 1 ? '1 prédio' : 'até ' + dados.limite_predios + ' prédios')));
       if (p.portaria) marcas.append(el('li', null, 'Entrada com aprovação')); if (p.senha) marcas.append(el('li', null, 'Com senha')); if (p.liberados) marcas.append(el('li', null, p.liberados + (p.liberados === 1 ? ' pessoa liberada' : ' pessoas liberadas')));
       ac.append(entrar, conv); corpo.append(el('h3', null, p.nome || 'Prédio'), el('p', 'mapa', 'Mapa ' + (MAPAS[p.mapa] || 'Sede')), marcas, ac); c.append(capa, corpo); rua.append(c);
       entrar.onclick = function () {

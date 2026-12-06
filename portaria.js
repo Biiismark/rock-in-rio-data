@@ -73,6 +73,7 @@ async function confere(b) {
   try {
     await infoP; if (!info) { try { info = await rpc('salinha_info', { p_id: pid() }); } catch (e) {} }
     if ((info && info.bloqueado) || /[?&]bloqueio=1/.test(location.search)) { ocupado = false; pausado(); return; }          // teste vencido e nenhum plano: ninguém entra
+    if (info && info.excedente) { ocupado = false; pausado('excedente'); return; }                                            // a conta tem mais prédios do que o plano inclui
     if (token() || !info || info.portaria === false || info.portaria == null) { segue(b); return; }
     const passes = store.get('passes', {}) || {}, meu = passes[pid()];
     if (meu) {
@@ -84,8 +85,17 @@ async function confere(b) {
   } catch (e) { ocupado = false; }
 }
 // prédio pausado: o teste grátis acabou e a conta dona não tem plano
-function pausado() {
+const PLANO_NOME = { essencial: 'Essencial', time: 'Time', supremo: 'Supremo' };
+function pausado(motivo) {
   if ($('#ptEspera')) return; const dono = !!token(), nome = (info && info.nome) || 'este prédio';
+  if (motivo === 'excedente') {
+    const tela = el('div'), cx = el('div', 'cx'), txt = el('p'), sair = el('button', null, dono ? 'Agora não' : 'Fechar'); tela.id = 'ptEspera'; tela.setAttribute('role', 'dialog'); sair.type = 'button'; sair.onclick = () => tela.remove();
+    const pl = PLANO_NOME[info.plano] || 'atual', lim = info.limite_predios;
+    cx.append(el('div', 'sino parado', '🏢'), el('h3', null, dono ? 'Este prédio passou do limite do plano' : 'Este prédio está pausado'), txt);
+    if (dono) { const a = el('a', 'vai', 'Ver planos'); a.href = '/painel#planos'; txt.append('O plano ', el('b', null, pl), ' da sua conta inclui ' + (lim === 1 ? '1 prédio' : 'até ' + lim + ' prédios') + '. Para abrir o ', el('b', null, nome), ', mude para um plano com mais prédios. Os outros prédios continuam funcionando.'); cx.append(a); }
+    else txt.append('O dono de ', el('b', null, nome), ' precisa ajustar o plano da conta para este prédio voltar a abrir. Avise quem te convidou.');
+    cx.append(sair); tela.append(cx); document.body.append(tela); return;
+  }
   const tela = el('div'), cx = el('div', 'cx'), txt = el('p'), sair = el('button', null, dono ? 'Agora não' : 'Fechar'); tela.id = 'ptEspera'; tela.setAttribute('role', 'dialog'); sair.type = 'button'; sair.onclick = () => tela.remove();
   cx.append(el('div', 'sino parado', '🔒'), el('h3', null, dono ? 'O teste grátis terminou' : 'Este prédio está pausado'), txt);
   if (dono) { const a = el('a', 'vai', 'Ativar um plano'); a.href = '/painel#planos'; txt.append('Para continuar usando o ', el('b', null, nome), ', ative um plano na sua conta. As salas e as configurações continuam guardadas.'); cx.append(a); }

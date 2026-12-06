@@ -93,6 +93,29 @@ setInterval(() => {
   if (aviso) aviso.dataset.porta = perto.tranca;
 }, 350);
 
+// lotação: cada plano recebe um número de pessoas ao mesmo tempo no prédio (o dono sempre entra)
+const LOTACAO = { essencial: 5, time: 20, supremo: 50 };
+function confereLotacao() {
+  if (!online() || teste || (S.dono && S.dono()) || !S.peers) return;
+  const lim = LOTACAO[real]; if (!lim) return;
+  let n = 1; for (const q of S.peers.values()) if (q && !q.bot) n++;
+  if (n <= lim) return;
+  try { sessionStorage.setItem('salinha.lotado', JSON.stringify({ p: pid(), lim, plano: real, em: Date.now() })); } catch (e) {}
+  location.replace(location.pathname + '?p=' + encodeURIComponent(pid()));
+}
+S.on('enter', () => setTimeout(confereLotacao, 4500));
+// voltou para a entrada porque o prédio estava cheio: explica o que aconteceu
+(() => {
+  let d = null; try { d = JSON.parse(sessionStorage.getItem('salinha.lotado') || 'null'); sessionStorage.removeItem('salinha.lotado'); } catch (e) {}
+  if (!d || d.p !== pid() || Date.now() - d.em > 60000) return;
+  const mostra = () => {
+    const tela = el('div'), cx = el('div', 'cx'), ok = el('button', null, 'Entendi'), txt = el('p'); tela.id = 'ptEspera'; tela.setAttribute('role', 'dialog'); ok.type = 'button'; ok.onclick = () => tela.remove();
+    txt.append('Este prédio está no plano ', el('b', null, NOMES[d.plano] || 'atual'), ', que recebe até ' + d.lim + ' pessoas ao mesmo tempo, e todas as vagas estão ocupadas agora. Tente de novo daqui a pouco ou avise quem te convidou.');
+    cx.append(el('div', 'sino parado', '🚪'), el('h3', null, 'O prédio está cheio'), txt, ok); tela.append(cx); document.body.append(tela);
+  };
+  if (document.body) mostra(); else addEventListener('DOMContentLoaded', mostra);
+})();
+
 window.SALINHA_PLANO = {
   nome: () => plano, real: () => real, previa: () => !!teste, tem, aplica, info: () => info, recarrega: busca, rpc, online, pid, aoMudar: (f) => ouvintes.push(f),
   convite: (recurso, qual) => { fechado = 0; convite(recurso + ' faz parte do plano ' + NOMES[qual || 'time'], qual || 'time'); setTimeout(() => { if (aviso && !aviso.dataset.porta) tira(); }, 9000); }

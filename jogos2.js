@@ -1,7 +1,7 @@
 // Sinuca e totó da sala de jogos. Usa a base de jogos.js (mesas, lugares, janela). Física própria, escrita aqui.
 (() => {
 const S = window.SALINHA, J = window.SALINHA_JOGOS; if (!S || !J || J.TIPOS.pool) return;
-const { el } = S, { TIPOS, publica, manda, faixa, bt, sentar, vivo, lugar, vezTxt, anuncia, final } = J;
+const { el } = S, { TIPOS, publica, manda, faixa, bt, sentar, vivo, lugar, vezTxt, anuncia, final, efeito } = J;
 const eu = () => S.me(), raiz = Math.sqrt;
 const css = el('style');
 css.textContent = `
@@ -83,14 +83,14 @@ function passo(s) {
     for (let i = 0; i < 16; i++) {
       const q = s.b[i]; if (!q) continue; q[0] += q[2] * 0.5; q[1] += q[3] * 0.5;
       let caiu = false; for (const k of CACA) { const dx = q[0] - k[0], dy = q[1] - k[1]; if (dx * dx + dy * dy < k[2] * k[2]) { caiu = true; break; } }
-      if (caiu) { s.b[i] = null; s.caiu.push(i); continue; }
-      if (q[0] < R) { q[0] = R; if (q[2] < 0) q[2] = -q[2] * 0.8; } else if (q[0] > W - R) { q[0] = W - R; if (q[2] > 0) q[2] = -q[2] * 0.8; }
-      if (q[1] < R) { q[1] = R; if (q[3] < 0) q[3] = -q[3] * 0.8; } else if (q[1] > H - R) { q[1] = H - R; if (q[3] > 0) q[3] = -q[3] * 0.8; }
+      if (caiu) { if (s.ev) s.ev.push([3, i, q[0], q[1]]); s.b[i] = null; s.caiu.push(i); continue; }
+      if (q[0] < R) { q[0] = R; if (q[2] < 0) { if (s.ev) s.ev.push([2, -q[2]]); q[2] = -q[2] * 0.8; } } else if (q[0] > W - R) { q[0] = W - R; if (q[2] > 0) { if (s.ev) s.ev.push([2, q[2]]); q[2] = -q[2] * 0.8; } }
+      if (q[1] < R) { q[1] = R; if (q[3] < 0) { if (s.ev) s.ev.push([2, -q[3]]); q[3] = -q[3] * 0.8; } } else if (q[1] > H - R) { q[1] = H - R; if (q[3] > 0) { if (s.ev) s.ev.push([2, q[3]]); q[3] = -q[3] * 0.8; } }
     }
     for (let i = 0; i < 16; i++) { const a = s.b[i]; if (!a) continue; for (let j = i + 1; j < 16; j++) {
       const b = s.b[j]; if (!b) continue; const dx = b[0] - a[0], dy = b[1] - a[1], d2 = dx * dx + dy * dy; if (d2 >= 4 * R * R || d2 === 0) continue;
       const d = raiz(d2), nx = dx / d, ny = dy / d, sob = (2 * R - d) / 2; a[0] -= nx * sob; a[1] -= ny * sob; b[0] += nx * sob; b[1] += ny * sob;
-      const rel = (a[2] - b[2]) * nx + (a[3] - b[3]) * ny; if (rel > 0) { const imp = rel * 0.98; a[2] -= nx * imp; a[3] -= ny * imp; b[2] += nx * imp; b[3] += ny * imp; if (i === 0 && s.prim == null) s.prim = j; }
+      const rel = (a[2] - b[2]) * nx + (a[3] - b[3]) * ny; if (rel > 0) { const imp = rel * 0.98; a[2] -= nx * imp; a[3] -= ny * imp; b[2] += nx * imp; b[3] += ny * imp; if (i === 0 && s.prim == null) s.prim = j; if (s.ev) s.ev.push([1, rel]); }
     } }
   }
   let mexe = false;
@@ -104,6 +104,7 @@ function apura(st, s, quem) {
   if (falta) { let x = 50; while (st.b.some((q, i) => i && q && (q[0] - x) * (q[0] - x) + (q[1] - 50) * (q[1] - 50) < 4 * R * R + 1)) x += 1.5; st.b[0] = [x, 50]; }
   if (!st.g[quem] && cores.length && !falta) { st.g[quem] = grupo(cores[0]); st.g[outro] = st.g[quem] === 'a' ? 'b' : 'a'; }
   const meu = st.g[quem], restam = meu ? st.b.filter((q, i) => q && grupo(i) === meu).length : 7, minhas = cores.filter((i) => !meu || grupo(i) === meu).length;
+  st.bom = !falta && minhas ? quem : -1;
   if (s.caiu.includes(15)) { const ganhou = !falta && meu && restam === 0; st.fim = ganhou ? quem : outro; st.msg = ganhou ? nome + ' encaçapou a bola 8 e venceu!' : nome + ' derrubou a bola 8 antes da hora e perdeu.'; return; }
   if (falta) st.msg = 'Falta: a branca caiu. ' + (cores.length ? 'As bolas encaçapadas valem.' : '');
   else if (minhas) st.msg = nome + ' encaçapou ' + minhas + (minhas > 1 ? ' bolas' : ' bola') + ' e continua.';
@@ -126,24 +127,25 @@ function miraCpu(st, quem) {
   return [(melhor[0] * c - melhor[1] * s) * melhor[2], (melhor[0] * s + melhor[1] * c) * melhor[2]];
 }
 TIPOS.pool = {
-  nome: 'Sinuca', icone: '🎱', acao: 'Jogar sinuca', sub: 'Arraste para trás e solte para dar a tacada. Encaçape as suas (lisas ou listradas) e depois a bola 8.', largura: 900, raio: 3.1,
+  nome: 'Sinuca', icone: '🎱', acao: 'Jogar sinuca', comSom: true, sub: 'Arraste para trás e solte para dar a tacada. Encaçape as suas (lisas ou listradas) e depois a bola 8.', largura: 900, raio: 3.1,
   novo: () => ({ j: [null, null], b: arruma(), vez: 0, g: [null, null], fim: -1, msg: '', n: 0 }),
   msg(m, d) { const a = J.aberto(); if (!a || a.m !== m) return; if (d.t === 'tiro' && a.ui.tiro) a.ui.tiro(d); else if (d.t === 'mira' && a.ui.miraDe) a.ui.miraDe(d); },
   monta(corpo, m) {
     const duo = el('div', 'jg-duo'), box = el('div', 'jg-mesa'), cv = el('canvas'), nota = el('div', 'jg-nota'), status = el('div', 'jg-status'), acoes = el('div', 'jg-acoes');
     box.append(cv); box.style.setProperty('--prop', String(LW / LH)); corpo.append(duo, box, status, nota, acoes);
-    const esf = [];
-    let sim = null, mira = null, dele = null, envioMira = 0, vezAntes = -1, fimVisto = false, vivoUI = true, cpuT = 0, antes = 0, resto = 0, chave = '';
+    const esf = [], fx = [];
+    let golpe = null, cpuMira = null, nVisto = -1, sim = null, mira = null, dele = null, envioMira = 0, vezAntes = -1, fimVisto = false, vivoUI = true, cpuT = 0, antes = 0, resto = 0, chave = '';
     const st = () => m.st, jog = () => st().j.map((q) => (vivo(q) ? q : null));
     const minhaVez = () => { const j = jog(); return st().fim < 0 && !sim && j[0] && j[1] && j[st().vez].id === eu().id; };
     function atira(vx, vy) {
-      const s0 = st(), quem = s0.vez; dele = null; manda(m, { t: 'tiro', v: m.v, vx, vy });
-      sim = { b: s0.b.map((q) => (q ? [q[0], q[1], 0, 0] : null)), caiu: [], prim: null, meu: true, quem, v: m.v }; sim.b[0][2] = vx; sim.b[0][3] = vy;
+      const s0 = st(), quem = s0.vez; dele = null; manda(m, { t: 'tiro', v: m.v, vx, vy }); bate(s0.b[0], vx, vy);
+      sim = { b: s0.b.map((q) => (q ? [q[0], q[1], 0, 0] : null)), caiu: [], ev: [], prim: null, meu: true, quem, v: m.v }; sim.b[0][2] = vx; sim.b[0][3] = vy;
     }
+    function bate(q, vx, vy) { const v = raiz(vx * vx + vy * vy) || 1; golpe = { x: q[0], y: q[1], ux: vx / v, uy: vy / v, f: Math.min(1, v / 3), t: performance.now() }; efeito('taco', 0.35 + v / 4.5); }      // a estocada do taco, vista por todos
     function miraDe(d) { dele = d.x || !isFinite(d.dx) || !isFinite(d.dy) ? null : { dx: d.dx, dy: d.dy, t: performance.now() }; }      // o outro jogador mexendo o taco
     function tiro(d) {            // tacada de outra pessoa: repete a mesma física aqui
       dele = null; if ((sim && !sim.fim) || !st().b[0] || !isFinite(d.vx) || !isFinite(d.vy) || d.vx * d.vx + d.vy * d.vy > 12) return;
-      sim = { b: st().b.map((q) => (q ? [q[0], q[1], 0, 0] : null)), caiu: [], prim: null, meu: false, v: m.v }; sim.b[0][2] = d.vx; sim.b[0][3] = d.vy;
+      bate(st().b[0], d.vx, d.vy); sim = { b: st().b.map((q) => (q ? [q[0], q[1], 0, 0] : null)), caiu: [], ev: [], prim: null, meu: false, v: m.v }; sim.b[0][2] = d.vx; sim.b[0][3] = d.vy;
     }
     function acabou() {
       if (sim.meu) { const s = sim; sim = null; if (m.v === s.v) { apura(m.st, s, s.quem); m.st.n++; publica(m); } }
@@ -151,7 +153,7 @@ TIPOS.pool = {
     }
     function cpu() {
       clearTimeout(cpuT); const s0 = st(), j = jog(); if (sim || s0.fim >= 0 || !j[0] || !j[1] || j[s0.vez].id !== 'cpu' || j[1 - s0.vez].id !== eu().id) return;
-      const v = m.v; cpuT = setTimeout(() => { if (vivoUI && !sim && m.v === v) { const t = miraCpu(m.st, m.st.vez); atira(t[0], t[1]); } }, 1100);
+      const v = m.v; cpuT = setTimeout(() => { if (vivoUI && !sim && !cpuMira && m.v === v && m.st.b[0]) { const t = miraCpu(m.st, m.st.vez), f = raiz(t[0] * t[0] + t[1] * t[1]); cpuMira = { vx: t[0], vy: t[1], ux: t[0] / f, uy: t[1] / f, f: Math.min(1, f / 3), t: performance.now(), v, envio: 0 }; } }, 600);
     }
     // ---- mira: arrasta para trás (estilingue) em qualquer lugar da mesa ----
     cv.onpointerdown = (e) => { if (!minhaVez() || !st().b[0]) return; cv.setPointerCapture(e.pointerId); const p = ponto(cv, e, LW); mira = { x0: p[0], y0: p[1], dx: 0, dy: 0 }; };
@@ -216,13 +218,34 @@ TIPOS.pool = {
           c.drawImage(e.cv, q[0] - lado / 2, q[1] - lado / 2, lado, lado);
         }
       }
+      const agora = performance.now();
+      if (golpe) { const p = (agora - golpe.t) / 260; if (p >= 1) golpe = null; else { c.globalAlpha = p < 0.6 ? 1 : 1 - (p - 0.6) / 0.4; taco(c, [golpe.x, golpe.y], golpe.ux, golpe.uy, p < 0.3 ? golpe.f * (1 - p / 0.3) - 0.1 * (p / 0.3) : -0.1); c.globalAlpha = 1; } }
+      for (let n = fx.length - 1; n >= 0; n--) {          // bola caindo na caçapa: anel dourado, a bola sumindo e o aviso subindo
+        const e = fx[n], p = (agora - e.t) / 1000; if (p >= 1) { fx.splice(n, 1); continue; }
+        c.strokeStyle = 'rgba(255,208,102,' + (1 - p).toFixed(2) + ')'; c.lineWidth = 1.4 * (1 - p) + 0.3; c.beginPath(); c.arc(e.x, e.y, 5 + p * 13, 0, 7); c.stroke();
+        if (p < 0.35) { const k = 1 - p / 0.35; c.globalAlpha = k; c.fillStyle = tinta(e.i); c.beginPath(); c.arc(e.x, e.y, R * k, 0, 7); c.fill(); c.globalAlpha = 1; }
+        const tx = Math.max(16, Math.min(W - 16, e.x)), ty = Math.max(12, Math.min(H - 6, e.y + (e.y < H / 2 ? 13 : -9))) - p * 6, txt = e.i === 0 ? 'Branca caiu!' : e.i === 15 ? 'Bola 8!' : 'Caiu a ' + numero(e.i) + '!';
+        c.globalAlpha = p < 0.7 ? 1 : 1 - (p - 0.7) / 0.3; c.font = '900 5.2px Nunito, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 1.4; c.strokeStyle = '#10241b'; c.strokeText(txt, tx, ty); c.fillStyle = e.i === 0 ? '#ff8a7d' : '#ffd066'; c.fillText(txt, tx, ty); c.globalAlpha = 1;
+      }
       // o taco do outro jogador (sem a linha de mira, que é só de quem joga)
       if (dele && !mira && !sim && bs[0]) { if (performance.now() - dele.t > 2600) dele = null; else { const d = raiz(dele.dx * dele.dx + dele.dy * dele.dy); if (d >= 5) taco(c, bs[0], dele.dx / d, dele.dy / d, Math.min(1, (d - 3) / 62)); } }
     }
     function quadro(t) {
       if (!vivoUI) return; requestAnimationFrame(quadro);
       const dt = Math.min(0.1, (t - (antes || t)) / 1000); antes = t;
-      if (sim && !sim.fim) { resto += dt * 120; let n = Math.min(40, Math.floor(resto)); resto -= Math.floor(resto); while (n-- > 0) { if (!passo(sim)) { acabou(); break; } } }
+      if (cpuMira) {          // o computador recua o taco aos poucos, para dar para ver, e só então bate
+        const p = Math.min(1, (t - cpuMira.t) / 1000), d = 6 + p * cpuMira.f * 62 + 3 * p;
+        if (sim || m.v !== cpuMira.v) cpuMira = null;
+        else if (p >= 1 && t - cpuMira.t > 1250) { const k = cpuMira; cpuMira = null; atira(k.vx, k.vy); }
+        else { dele = { dx: cpuMira.ux * d, dy: cpuMira.uy * d, t }; if (t - cpuMira.envio > 100) { cpuMira.envio = t; manda(m, { t: 'mira', dx: Math.round(dele.dx * 10) / 10, dy: Math.round(dele.dy * 10) / 10 }); } }
+      }
+      if (sim && !sim.fim) {
+        const s = sim; resto += dt * 120; let n = Math.min(40, Math.floor(resto)); resto -= Math.floor(resto); while (n-- > 0) { if (!passo(s)) { acabou(); break; } }
+        if (s.ev && s.ev.length) {          // sons e efeitos do que aconteceu neste quadro
+          let bola = 0, tab = 0; for (const e of s.ev) { if (e[0] === 1) bola = Math.max(bola, e[1]); else if (e[0] === 2) tab = Math.max(tab, e[1]); else { let k = BOCA[0], bd = 1e9; for (const b of BOCA) { const dd = (b[0] - e[2]) * (b[0] - e[2]) + (b[1] - e[3]) * (b[1] - e[3]); if (dd < bd) { bd = dd; k = b; } } fx.push({ x: k[0], y: k[1], i: e[1], t }); efeito('cacapa'); } }
+          if (bola > 0.06) efeito('bola', 0.15 + bola / 2.2); if (tab > 0.25) efeito('tabela', 0.15 + tab / 2.5); s.ev.length = 0;
+        }
+      }
       desenha();
       const k = m.v + '|' + (sim ? 1 : 0) + '|' + st().j.map((q) => (vivo(q) ? q.id : '')).join(); if (k !== chave) { chave = k; hud(); }
     }
@@ -244,7 +267,7 @@ TIPOS.pool = {
         else if (sim) vezTxt(status, 'dele', 'Bolas rolando…');
         else if (minha) vezTxt(status, 'minha', solo ? 'Sua tacada' : 'Sua vez');
         else vezTxt(status, 'dele', 'Vez de ' + j[s0.vez].n);
-        if (!sim) { if (minha && vezAntes >= 0 && vezAntes !== s0.vez && !solo) anuncia(box, 'Sua vez'); vezAntes = s0.vez; }
+        if (!sim) { if (minha && vezAntes >= 0 && vezAntes !== s0.vez && !solo) anuncia(box, 'Sua vez'); else if (minha && nVisto >= 0 && s0.n !== nVisto && s0.bom === s0.vez) anuncia(box, 'Encaçapou!', true); vezAntes = s0.vez; nVisto = s0.n; }
       }
       acoes.textContent = '';
       if (meu < 0) { const livre = j.findIndex((q) => !q); if (livre >= 0) acoes.append(bt('Sentar para jogar', 'ouro', () => sentar(m, livre))); }
@@ -257,7 +280,7 @@ TIPOS.pool = {
       cpu();
     }
     requestAnimationFrame(quadro);
-    return { tiro, miraDe, pinta() { if (sim && !sim.meu && sim.v !== m.v) { if (sim.fim) sim = null; else sim.sai = true; } chave = ''; }, fecha() { vivoUI = false; clearTimeout(cpuT); } };
+    return { tiro, miraDe, espia: () => ({ dele: dele && { dx: dele.dx, dy: dele.dy }, fx: fx.length }), pinta() { if (sim && !sim.meu && sim.v !== m.v) { if (sim.fim) sim = null; else sim.sai = true; } chave = ''; }, fecha() { vivoUI = false; clearTimeout(cpuT); } };
   }
 };
 
@@ -276,7 +299,7 @@ function tique(f) {
   const b = f.b; let gol = 0;
   for (let sub = 0; sub < 2; sub++) {
     b[0] += b[2] * 0.5; b[1] += b[3] * 0.5;
-    if (b[1] < BR) { b[1] = BR; b[3] = Math.abs(b[3]) * 0.9; } else if (b[1] > FH - BR) { b[1] = FH - BR; b[3] = -Math.abs(b[3]) * 0.9; }
+    if (b[1] < BR) { b[1] = BR; f.bateu = Math.max(f.bateu || 0, Math.abs(b[3])); b[3] = Math.abs(b[3]) * 0.9; } else if (b[1] > FH - BR) { b[1] = FH - BR; f.bateu = Math.max(f.bateu || 0, Math.abs(b[3])); b[3] = -Math.abs(b[3]) * 0.9; }
     const naBoca = b[1] > GOL0 + BR * 0.4 && b[1] < GOL1 - BR * 0.4;
     if (b[0] < BR) { if (naBoca) { if (b[0] < -BR) { gol = 2; break; } } else { b[0] = BR; b[2] = Math.abs(b[2]) * 0.9; } }
     else if (b[0] > FW - BR) { if (naBoca) { if (b[0] > FW + BR) { gol = 1; break; } } else { b[0] = FW - BR; b[2] = -Math.abs(b[2]) * 0.9; } }
@@ -287,7 +310,7 @@ function tique(f) {
         if (d2 >= BR * BR) continue;
         const forca = chute ? 3.3 : Math.max(1.25, Math.abs(b[2]) * 0.92);
         b[2] = dir * forca; b[3] = b[3] * 0.4 + (b[1] - my) * 0.16 + (f.vu[time] || 0) * folga(n) * 0.5; b[0] = x + dir * (MW + BR + 0.1);
-        if (b[3] > 2.6) b[3] = 2.6; else if (b[3] < -2.6) b[3] = -2.6; f.toque = 6; break;
+        if (b[3] > 2.6) b[3] = 2.6; else if (b[3] < -2.6) b[3] = -2.6; f.toque = 6; f.chutou = Math.max(f.chutou || 0, forca); break;
       }
     }
   }
@@ -298,14 +321,14 @@ function tique(f) {
   return 0;
 }
 TIPOS.foos = {
-  nome: 'Totó', icone: '⚽', acao: 'Jogar totó', sub: 'Mova as barras com o mouse, o dedo ou W/S. Espaço dá o chute forte. Vence quem fizer 5.', largura: 900, raio: 2.7,
+  nome: 'Totó', icone: '⚽', acao: 'Jogar totó', comSom: true, sub: 'Mova as barras com o mouse, o dedo ou W/S. Espaço dá o chute forte. Vence quem fizer 5.', largura: 900, raio: 2.7,
   novo: () => ({ j: [null, null], g: [0, 0], fim: -1 }),
   msg(m, d) { const a = J.aberto(); if (a && a.m === m && a.ui.rede) a.ui.rede(d); },
   monta(corpo, m) {
     const duo = el('div', 'jg-duo'), box = el('div', 'jg-mesa'), cv = el('canvas'), status = el('div', 'jg-status'), chute = bt('Chutar', 'ouro tt-chute', () => chuta()), acoes = el('div', 'jg-acoes');
     box.append(cv); box.style.setProperty('--prop', String(FLW / FLH)); corpo.append(duo, box, chute, status, acoes);
     const f = { b: [FW / 2, FH / 2, 0, 0], u: [0, 0], vu: [0, 0], k: [0, 0], pausa: 0, parada: 0, toque: 0 };
-    let vivoUI = true, antes = 0, resto = 0, chave = '', meuU = 0, tecl = 0, envio = 0, alvoU = [0, 0], festa = 0, fimVisto = false;
+    let vivoUI = true, antes = 0, resto = 0, chave = '', meuU = 0, tecl = 0, envio = 0, alvoU = [0, 0], festa = 0, fimVisto = false, golsVistos = -1;
     const st = () => m.st, jog = () => st().j.map((q) => (vivo(q) ? q : null));
     const souHost = () => { const j = jog(); return !!j[0] && j[0].id === eu().id; };
     const valendo = () => { const j = jog(); return st().fim < 0 && !!j[0] && !!j[1]; };
@@ -365,12 +388,13 @@ TIPOS.foos = {
         if (festa > 0) festa--;
         if (!joga) continue;
         const gol = tique(f);
-        if (gol && host) { const s0 = m.st; s0.g[gol - 1]++; festa = 50; if (s0.g[gol - 1] >= 5) s0.fim = gol - 1; saida(f, gol === 2); publica(m); }
+        if (gol && host) { const s0 = m.st; s0.g[gol - 1]++; festa = 50; efeito('gol'); golsVistos = s0.g[0] + s0.g[1]; if (s0.g[gol - 1] >= 5) s0.fim = gol - 1; saida(f, gol === 2); publica(m); }
         else if (gol) { f.b[0] = Math.max(-BR, Math.min(FW + BR, f.b[0])); f.b[2] = 0; f.b[3] = 0; }
       }
+      if (f.chutou) { efeito('chute', f.chutou / 3.3); f.chutou = 0; } if (f.bateu) { if (f.bateu > 0.3) efeito('parede', f.bateu / 2.5); f.bateu = 0; }
       if (joga && t - envio > 115) { envio = t; if (host) manda(m, { t: 'f', b: f.b.map((v) => Math.round(v * 100) / 100), u: [Math.round(f.u[0] * 100) / 100, Math.round(alvoU[1] * 100) / 100], c: [f.k[0] > 6 ? 1 : 0, f.k[1] > 6 ? 1 : 0], p: f.pausa }); else if (meu === 1) manda(m, { t: 'u', u: Math.round(meuU * 100) / 100 }); }
       desenha();
-      const k = m.v + '|' + st().j.map((q) => (vivo(q) ? q.id : '')).join(); if (k !== chave) { if (chave && m.v && !host) festa = st().g[0] + st().g[1] > 0 && st().fim < 0 ? 40 : festa; chave = k; hud(); }
+      const k = m.v + '|' + st().j.map((q) => (vivo(q) ? q.id : '')).join(); if (k !== chave) { const gs = st().g[0] + st().g[1]; if (golsVistos >= 0 && gs > golsVistos) { festa = 45; efeito('gol'); } golsVistos = gs; chave = k; hud(); }
     }
     function hud() {
       const s0 = st(), j = jog(), meu = lugar(s0);

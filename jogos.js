@@ -26,6 +26,7 @@ css.textContent = `
 .jg>header i{font-style:normal;flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:23px;background:linear-gradient(160deg,#ffd066,#f2a23c);box-shadow:0 4px 0 #b97f1c}
 .jg>header b{display:block;font:900 20px/1.1 "Bricolage Grotesque",Nunito,system-ui,sans-serif;letter-spacing:-.01em}
 .jg>header small{display:block;color:#9aa0b8;font-weight:700;font-size:12.5px;margin-top:2px}
+.jg>header button.som{margin-left:auto}.jg>header button.som+button{margin-left:0}
 .jg>header button{margin-left:auto;flex:none;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.07);color:#cfd3e4;font-size:18px;font-weight:900}
 .jg>header button:hover{background:rgba(255,255,255,.14)}
 .jg-corpo{padding:4px 18px 18px;display:flex;flex-direction:column;gap:12px}
@@ -48,7 +49,7 @@ css.textContent = `
 .jg-status.dele{align-self:center;padding:9px 22px;border-radius:999px;background:rgba(255,255,255,.08);color:#f3f1ea;font-size:17px;font-weight:900}
 @keyframes jgPulsa{50%{transform:scale(1.045);box-shadow:0 5px 0 #23855a,0 0 70px rgba(95,211,156,.8)}}
 .jg-nota{text-align:center;font-weight:800;font-size:14px;color:#cfd3e4;min-height:19px}
-.jg-anuncio{position:absolute;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;border-radius:inherit;text-align:center;background:radial-gradient(ellipse at center,rgba(6,34,22,.72),rgba(6,34,22,0) 72%);font:900 clamp(34px,9vw,76px)/1 "Bricolage Grotesque",Nunito,system-ui,sans-serif;color:#fff;text-shadow:0 4px 0 #23855a,0 0 44px rgba(95,211,156,.95);animation:jgAnuncia 1.5s ease both}
+.jg-anuncio{position:absolute;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;border-radius:inherit;text-align:center;background:radial-gradient(ellipse at center,rgba(6,34,22,.72),rgba(6,34,22,0) 72%);padding:0 14px;font:900 clamp(30px,8vw,68px)/1 "Bricolage Grotesque",Nunito,system-ui,sans-serif;color:#fff;text-shadow:0 4px 0 #23855a,0 0 44px rgba(95,211,156,.95);animation:jgAnuncia 1.5s ease both}
 @keyframes jgAnuncia{0%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:scale(1.08)}30%{transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
 .jg-fim{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;text-align:center;overflow:hidden;pointer-events:none;border-radius:inherit;background:rgba(8,9,14,.76);animation:jgFundo .35s ease both}
 .jg-fim i{font-style:normal;font-size:clamp(46px,12vw,86px);line-height:1;animation:jgTrofeu .9s cubic-bezier(.2,1.5,.4,1) both}
@@ -162,7 +163,9 @@ function abrir(p) {
   const box = el('div'); box.id = 'jogo';
   const jan = el('div', 'jg'), head = el('header'), x = el('button', null, '✕'), tt = el('div'), corpo = el('div', 'jg-corpo');
   jan.style.setProperty('--jgw', (T.largura || 520) + 'px'); x.type = 'button'; x.title = 'Fechar (Esc)'; x.onclick = fechar;
-  tt.append(el('b', null, T.nome), el('small', null, T.sub || '')); head.append(el('i', null, T.icone), tt, x); jan.append(head, corpo); box.append(jan);
+  tt.append(el('b', null, T.nome), el('small', null, T.sub || '')); head.append(el('i', null, T.icone), tt);
+  if (T.comSom) { const sb = el('button', 'som', mudo ? '🔇' : '🔊'); sb.type = 'button'; sb.title = 'Som do jogo'; sb.onclick = () => { mudo = !mudo; store.set('jogoMudo', mudo ? 1 : 0); sb.textContent = mudo ? '🔇' : '🔊'; if (!mudo) efeito('peca'); }; head.append(sb); }
+  head.append(x); jan.append(head, corpo); box.append(jan);
   box.addEventListener('pointerdown', (e) => { if (e.target === box) fechar(); });
   document.body.append(box);
   aberto = { m, T, box, ui: {} }; aberto.ui = T.monta(corpo, m, tt.lastChild) || {};
@@ -195,11 +198,35 @@ function faixa(j, vez, sub, dir) {
 }
 const bt = (txt, cls, fn) => { const b = el('button', 'jg-bt' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; b.onclick = fn; return b; };
 const sentar = (m, i) => { m.st.j[i] = { id: eu().id, n: eu().name }; publica(m); };
-// sons curtinhos (sua vez, vitória, derrota)
-let ctxSom = null;
+// sons dos jogos, todos feitos na hora (sem arquivo de áudio); o botão de som no topo da janela desliga
+let ctxSom = null, ruido = null, mudo = !!store.get('jogoMudo', 0);
+function audio() { const A = window.AudioContext || window.webkitAudioContext; if (!ctxSom) ctxSom = new A(); if (ctxSom.state === 'suspended') ctxSom.resume(); return ctxSom; }
+function estalo(freq, dur, vol, tipo, q) {          // ruído filtrado: estalos, batidas, torcida
+  const a = audio(); if (!ruido) { ruido = a.createBuffer(1, Math.floor(a.sampleRate * 1.5), a.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const f = a.createBufferSource(), b = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime; f.buffer = ruido; b.type = tipo || 'bandpass'; b.frequency.value = freq; b.Q.value = q || 1;
+  g.gain.setValueAtTime(Math.max(0.0002, vol), t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); f.connect(b); b.connect(g); g.connect(a.destination); f.start(t, Math.random() * 0.2, dur + 0.03);
+}
+function tom(freq, dur, vol, tipo, ate) {          // nota curta, com queda de tom opcional
+  const a = audio(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.type = tipo || 'sine'; o.frequency.setValueAtTime(freq, t); if (ate) o.frequency.exponentialRampToValueAtTime(ate, t + dur);
+  g.gain.setValueAtTime(Math.max(0.0002, vol), t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.03);
+}
+const SONS = {
+  taco: (v) => { estalo(950, 0.06, 0.55 * v, 'bandpass', 0.9); tom(180, 0.1, 0.4 * v, 'sine', 90); },
+  bola: (v) => { estalo(2700, 0.035, 0.5 * v, 'bandpass', 3.5); tom(1950, 0.03, 0.13 * v, 'triangle'); },
+  tabela: (v) => { tom(210, 0.07, 0.32 * v, 'sine', 120); estalo(520, 0.05, 0.16 * v, 'lowpass'); },
+  cacapa: () => { tom(260, 0.17, 0.42, 'sine', 70); setTimeout(() => { try { estalo(360, 0.1, 0.32, 'lowpass'); tom(130, 0.13, 0.32, 'sine', 60); } catch (e) {} }, 110); toca([[784, 0.16, 0.12], [1175, 0.27, 0.3]]); },
+  chute: (v) => { estalo(1500, 0.04, 0.45 * v, 'bandpass', 2); tom(330, 0.06, 0.28 * v, 'triangle', 170); },
+  parede: (v) => { tom(190, 0.05, 0.2 * v, 'sine', 120); },
+  gol: () => { estalo(1300, 1.5, 0.22, 'bandpass', 0.5); tom(2350, 0.42, 0.09, 'square'); setTimeout(() => { try { tom(2350, 0.5, 0.09, 'square', 2200); } catch (e) {} }, 480); },
+  peca: () => { estalo(750, 0.05, 0.55, 'bandpass', 1.6); tom(270, 0.07, 0.32, 'triangle', 160); },
+  captura: () => { SONS.peca(); setTimeout(() => { try { estalo(1100, 0.05, 0.5, 'bandpass', 2); tom(210, 0.08, 0.3, 'triangle', 120); } catch (e) {} }, 75); },
+  xeque: () => { SONS.peca(); toca([[1319, 0.08, 0.12], [1760, 0.19, 0.28]]); }
+};
+function efeito(nome, v) { if (mudo) return; try { SONS[nome](v == null ? 1 : Math.max(0.12, Math.min(1, v))); } catch (e) {} }
 function toca(notas) {
+  if (mudo) return;
   try {
-    const A = window.AudioContext || window.webkitAudioContext, a = ctxSom || (ctxSom = new A()); if (a.state === 'suspended') a.resume();
+    const a = audio();
     notas.forEach(([f, t, d]) => { const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + t; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.13, t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + d + 0.05); });
   } catch (e) {}
 }
@@ -218,7 +245,7 @@ function final(box, info, comSom) {
   if (comSom) toca(info.venceu ? [[784, 0, 0.14], [988, 0.13, 0.14], [1175, 0.26, 0.14], [1568, 0.4, 0.6]] : info.perdeu ? [[523, 0, 0.2], [440, 0.18, 0.2], [349, 0.36, 0.5]] : [[660, 0, 0.18], [660, 0.22, 0.4]]);
 }
 
-window.SALINHA_JOGOS = { TIPOS, mesa, publica, manda, abrir, fechar, vivo, lugar, quem, faixa, bt, sentar, rosto, toca, vezTxt, anuncia, final, aberto: () => aberto };
+window.SALINHA_JOGOS = { TIPOS, mesa, publica, manda, abrir, fechar, vivo, lugar, quem, faixa, bt, sentar, rosto, toca, efeito, vezTxt, anuncia, final, aberto: () => aberto };
 
 // =====================================================================================================
 // XADREZ — regras pela biblioteca chess.js (BSD), peças Chessnut (Apache 2.0), tabuleiro e adversário de computador feitos aqui
@@ -270,13 +297,13 @@ function cpuPensa(m) {
   cpuT = setTimeout(() => { if (m.st !== st && m.st.fen !== st.fen) return; const mv = melhorLance(m.st.fen); if (mv) lanca(m, mv); }, 520);
 }
 TIPOS.chess = {
-  nome: 'Xadrez', icone: '♞', acao: 'Jogar xadrez', sub: 'Brancas começam. Toque na peça e depois na casa.', largura: 520,
+  nome: 'Xadrez', icone: '♞', acao: 'Jogar xadrez', comSom: true, sub: 'Brancas começam. Toque na peça e depois na casa.', largura: 520,
   novo: () => ({ fen: INICIO, ult: null, n: 0, j: [null, null] }),
   chegou(m) { regras().then(() => cpuPensa(m)).catch(() => {}); },
   monta(corpo, m) {
     const topo = el('div'), palco = el('div', 'xq-palco'), tab = el('div', 'xq-tab'), base = el('div'), status = el('div', 'jg-status'), acoes = el('div', 'jg-acoes');
     palco.append(tab); corpo.append(topo, palco, base, status, acoes);
-    let sel = null, alvos = [], eraMinha = false, fimVisto = false;
+    let sel = null, alvos = [], eraMinha = false, fimVisto = false, nAntes = null, pecasAntes = 0;
     regras().then(() => { pinta(); cpuPensa(m); }).catch(() => { status.textContent = 'Não consegui carregar as regras do xadrez. Feche e abra de novo.'; });
     function capturadas(g, cor) {           // peças da cor "cor" que já saíram do tabuleiro
       const tem = { p: 0, n: 0, b: 0, r: 0, q: 0 }; g.board().forEach((row) => row.forEach((c) => { if (c && c.color === cor && tem[c.type] != null) tem[c.type]++; }));
@@ -288,6 +315,9 @@ TIPOS.chess = {
       const st = m.st, g = new Chess(st.fen), meu = lugar(st), viro = meu === 1 && !(st.j[0] && st.j[0].id === eu().id), vez = g.turn() === 'w' ? 0 : 1;
       const j = st.j.map((q) => (vivo(q) ? q : null)), fim = g.isGameOver(), minhaVez = !fim && j[0] && j[1] && j[vez].id === eu().id, solo = j[0] && j[1] && j[0].id === j[1].id;
       if (sel && (!minhaVez || !g.get(sel))) { sel = null; alvos = []; }
+      const pecas = st.fen.split(' ')[0].replace(/[^a-zA-Z]/g, '').length;
+      if (nAntes != null && st.n !== nAntes && st.n > 0) efeito(g.inCheck() ? 'xeque' : pecas < pecasAntes ? 'captura' : 'peca');
+      nAntes = st.n; pecasAntes = pecas;
       const rei = g.inCheck() ? g.board().flat().find((c) => c && c.type === 'k' && c.color === g.turn()) : null;
       tab.textContent = '';
       for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {

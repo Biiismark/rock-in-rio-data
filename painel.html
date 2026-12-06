@@ -134,6 +134,61 @@ dialog .bt[aria-disabled=true]{opacity:.6;pointer-events:none}
 dialog .bt.calmo{margin-top:10px}
 dialog .nota{margin:10px 0 0;min-height:1.2em;text-align:center;color:var(--fraco);font-size:14px;font-weight:700}
 
+/* checkout da Salinha */
+dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--linha);border-top:0;border-radius:22px;overflow:hidden;background:var(--noite)}
+.ckX{position:absolute;z-index:3;top:12px;right:12px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);color:var(--creme);font-size:16px;font-weight:900}
+.ckX:hover{background:rgba(255,255,255,.16)}
+.ckGrade{display:grid;grid-template-columns:320px minmax(0,1fr);max-height:calc(100dvh - 26px)}
+.ckResumo{padding:28px 26px;background:linear-gradient(170deg,#262c4a,#191c29 70%);border-right:1px solid var(--linha);overflow-y:auto}
+.ckMarca{display:flex;align-items:center;gap:8px;font:800 18px "Bricolage Grotesque",sans-serif}
+.ckMarca img{width:26px;height:26px;border-radius:8px}
+.ckResumo h2{margin:26px 0 0;font:800 30px/1.05 "Bricolage Grotesque",sans-serif}
+.ckCiclo{margin:6px 0 0;color:var(--fraco);font-weight:700;font-size:15px}
+.ckPreco{margin:18px 0 0;display:flex;flex-direction:column;gap:2px}
+.ckPreco b{font:800 38px/1 "Bricolage Grotesque",sans-serif;color:var(--ambar)}
+.ckPreco span{color:var(--fraco);font-weight:700;font-size:14px}
+.ckResumo ul{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:14.5px;font-weight:700;color:#cfd3e4;line-height:1.35}
+.ckResumo li{display:grid;grid-template-columns:18px 1fr;gap:8px}
+.ckResumo li::before{content:"";width:16px;height:16px;margin-top:2px;border-radius:50%;background:var(--bom) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.2 8.3l2.5 2.4 5-5.3' fill='none' stroke='%2306281a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain}
+.ckNota{margin:22px 0 0;padding-top:16px;border-top:1px solid var(--linha);color:var(--fraco);font-size:13.5px;font-weight:700}
+.ckCorpo{padding:26px 28px 24px;overflow-y:auto;min-width:0}
+.ckPassos{display:flex;flex-direction:row;gap:10px;list-style:none;margin:0 50px 22px 0;padding:0;counter-reset:passo;font-size:14px}
+.ckPassos li{flex:1;counter-increment:passo;padding-top:10px;border-top:3px solid var(--linha);color:var(--fraco);font-weight:900;font-size:14px}
+.ckPassos li::before{content:counter(passo) ". "}
+.ckPassos li.on{border-color:var(--ambar);color:var(--creme)}
+.ckPassos li.feito{border-color:var(--bom);color:#cfd3e4}
+#ckDados{display:flex;flex-direction:column;gap:14px}
+.ckDupla{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ckAviso{margin:0;min-height:1.3em;color:var(--ruim);font-weight:800;font-size:14.5px}
+#ckDados .bt{width:100%;padding:15px;font-size:17px}
+.ckSeg{margin:10px 0 0;text-align:center;color:var(--fraco);font-size:13.5px;font-weight:700}
+.ckFrame{position:relative;min-height:520px;border-radius:16px;overflow:hidden;background:#0d0f17}
+.ckFrame iframe{display:block;width:100%;height:min(640px,calc(100dvh - 210px));min-height:520px;border:0;background:transparent}
+.ckCarrega{position:absolute;inset:0;margin:0;display:none;place-items:center;color:var(--fraco);font-weight:800}
+.ckFrame.carregando .ckCarrega{display:grid}
+.ckFrame.carregando iframe{opacity:0}
+#ckPag .lnk{display:block;margin:6px auto 0;color:var(--fraco);font-size:14px}
+.ckFim{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:50px 10px}
+.ckFim h3{margin:0;font:800 26px/1.15 "Bricolage Grotesque",sans-serif}
+.ckFim p{margin:0;color:#cfd3e4;max-width:40ch}
+.ckFim .bt{margin-top:12px}
+.ckIcone{width:64px;height:64px;border-radius:50%;border:5px solid rgba(242,184,75,.25);border-top-color:var(--ambar);animation:ckGira 1s linear infinite}
+.ckFim.ok .ckIcone{animation:none;border:0;background:var(--bom) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.2 8.3l2.5 2.4 5-5.3' fill='none' stroke='%2306281a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat}
+@keyframes ckGira{to{transform:rotate(360deg)}}
+@media (max-width:760px){
+  dialog.ck{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;border:0}
+  .ckGrade{grid-template-columns:1fr;max-height:100dvh;height:100dvh;overflow-y:auto}
+  .ckResumo{padding:18px 18px 16px;border-right:0;border-bottom:1px solid var(--linha);overflow:visible}
+  .ckResumo h2{margin-top:14px;font-size:24px}
+  .ckPreco{flex-direction:row;align-items:baseline;gap:8px;margin-top:8px}
+  .ckPreco b{font-size:28px}
+  .ckResumo ul,.ckNota{display:none}
+  .ckCorpo{padding:18px 16px 28px;overflow:visible}
+  .ckDupla{grid-template-columns:1fr}
+  .ckFrame iframe{height:600px}
+}
+@media (prefers-reduced-motion:reduce){.ckIcone{animation-duration:3s}}
+
 /* celular: marca no topo e o menu vira barra embaixo */
 @media (max-width:860px){
   .app{display:block}
@@ -219,6 +274,49 @@ dialog .nota{margin:10px 0 0;min-height:1.2em;text-align:center;color:var(--frac
   <p class="nota" id="dNota"></p>
   <button class="bt calmo" id="dFechar" type="button">Voltar</button>
 </dialog>
+<dialog id="dCheckout" class="ck" aria-labelledby="ckTitulo">
+  <button class="ckX" id="ckFechar" type="button" aria-label="Fechar">✕</button>
+  <div class="ckGrade">
+    <aside class="ckResumo">
+      <span class="ckMarca"><img src="/icone-192.png" alt="">Salinha</span>
+      <h2 id="ckTitulo">Plano</h2>
+      <p class="ckCiclo" id="ckCiclo"></p>
+      <p class="ckPreco"><b id="ckPreco"></b><span id="ckPer"></span></p>
+      <ul id="ckItens"></ul>
+      <p class="ckNota">O plano vale para todos os seus prédios. Dá para cancelar quando quiser.</p>
+    </aside>
+    <section class="ckCorpo">
+      <ol class="ckPassos"><li id="ckP1" class="on">Seus dados</li><li id="ckP2">Pagamento</li></ol>
+      <form id="ckDados" novalidate>
+        <label>Nome completo ou razão social<input name="iNome" maxlength="150" autocomplete="name"></label>
+        <label>E-mail<input name="iMail" type="email" maxlength="254" autocomplete="email"></label>
+        <div class="ckDupla">
+          <label>CPF ou CNPJ<input name="iDoc" inputmode="numeric" maxlength="18" autocomplete="off" placeholder="000.000.000-00"></label>
+          <label>Celular com DDD<input name="iTel" type="tel" inputmode="numeric" maxlength="15" autocomplete="tel-national" placeholder="(21) 99999-9999"></label>
+        </div>
+        <p class="ckAviso" id="ckAviso" role="alert"></p>
+        <button class="bt" type="submit">Continuar para o pagamento</button>
+        <p class="ckSeg">Você escolhe Pix ou cartão no próximo passo.</p>
+      </form>
+      <div id="ckPag" hidden>
+        <div class="ckFrame" id="ckFrame"><p class="ckCarrega">Carregando o pagamento seguro…</p></div>
+        <p class="ckSeg">Pagamento processado pela AZIRT. A Salinha não vê nem guarda os dados do seu cartão.</p>
+        <button class="lnk" id="ckVoltar" type="button">Corrigir meus dados</button>
+      </div>
+      <div id="ckFim" class="ckFim" hidden>
+        <div class="ckIcone" aria-hidden="true"></div>
+        <h3 id="ckFimTit"></h3>
+        <p id="ckFimTxt"></p>
+        <button class="bt" id="ckPronto" type="button">Voltar ao painel</button>
+      </div>
+      <div id="ckErro" class="ckFim" hidden>
+        <h3>Não deu para abrir o pagamento</h3>
+        <p id="ckErroTxt"></p>
+        <button class="bt" id="ckDeNovo" type="button">Tentar de novo</button>
+      </div>
+    </section>
+  </div>
+</dialog>
 <div id="aviso" role="status" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -257,20 +355,77 @@ dialog .nota{margin:10px 0 0;min-height:1.2em;text-align:center;color:var(--frac
     }).then(function (r) { return r.json(); });
   }
   // checkout incorporado da AZIRT: a janela de pagamento abre por cima do painel
-  if (GW) { var az = document.createElement('script'); az.src = 'https://pay.azirt.io/embed.js'; az.async = true; document.head.append(az); }
-  function abrePagamento(p, bt) {
-    var AZ = window.AzirtCheckout; if (!AZ || !AZ.open) { confirma(p); return; }
-    bt.disabled = true;
-    var falhou = function () { bt.disabled = false; aviso('Não consegui abrir o pagamento agora. Tente de novo em instantes.', true); };
-    gateway('assinar', { plano: p.id, ciclo: ciclo }).then(function (r) {
-      if (!r || !r.ok || !r.slug) { falhou(); return; }
-      var cliente = {}; if (r.nome) cliente.name = String(r.nome).slice(0, 150); if (r.email) cliente.email = r.email;
-      try { AZ.open(r.slug, { src: r.src || 'painel', sck: r.sck, customer: cliente }); } catch (e) { bt.disabled = false; confirma(p); return; }
-      try { localStorage.removeItem('salinha.querAssinar'); } catch (e) {}
-      bt.disabled = false; if (!esperando) espera(); pintaPlanos();
-    }).catch(falhou);
+  // Checkout da Salinha: a janela, o resumo e os dados são nossos; só o quadro do Pix/cartão vem da AZIRT,
+  // já com os dados preenchidos e aberto direto no pagamento.
+  var AZ_ORIGEM = 'https://pay.azirt.io', ck = { p: null, slug: '', sck: '', src: 'painel', frame: null, req: '', canal: '', vivo: false, t: 0 };
+  var soNum = function (v) { return String(v || '').replace(/\D/g, ''); };
+  function docValido(v) {
+    var c = soNum(v), i, t, sm;
+    if (c.length === 11) { if (/^(\d)\1{10}$/.test(c)) return false; for (t = 9; t < 11; t++) { sm = 0; for (i = 0; i < t; i++) sm += +c[i] * (t + 1 - i); if (((sm * 10) % 11) % 10 !== +c[t]) return false; } return true; }
+    if (c.length === 14) { if (/^(\d)\1{13}$/.test(c)) return false; var dv = function (n) { var s2 = 0, q = n - 7; for (var k = 0; k < n; k++) { s2 += +c[k] * q--; if (q < 2) q = 9; } var r = s2 % 11; return r < 2 ? 0 : 11 - r; }; return dv(12) === +c[12] && dv(13) === +c[13]; }
+    return false;
   }
-  function recarrega() { return Promise.resolve(sb.rpc('salinha_painel')).then(function (r) { if (r.data && r.data.ok) { var antes = dados && dados.assinatura && dados.assinatura.vale; dados = r.data; pintaRua(); pintaEstado(); pintaPlanos(); var agora = dados.assinatura && dados.assinatura.vale; if (agora && agora !== antes && esperando) { esperando = 0; try { if (window.AzirtCheckout) window.AzirtCheckout.close(); } catch (e) {} aviso('Pagamento confirmado! Plano ' + NOME[agora] + ' liberado.'); pintaPlanos(); } } }); }
+  function mascaraDoc(v) { var c = soNum(v).slice(0, 14); if (c.length <= 11) return c.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2'); return c.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2'); }
+  function mascaraTel(v) { var c = soNum(v).slice(0, 11); if (c.length < 3) return c; if (c.length <= 6) return '(' + c.slice(0, 2) + ') ' + c.slice(2); if (c.length <= 10) return '(' + c.slice(0, 2) + ') ' + c.slice(2, 6) + '-' + c.slice(6); return '(' + c.slice(0, 2) + ') ' + c.slice(2, 7) + '-' + c.slice(7); }
+  function ckEtapa(qual) {
+    ['ckDados', 'ckPag', 'ckFim', 'ckErro'].forEach(function (id) { $('#' + id).hidden = id !== qual; });
+    $('#ckP1').className = qual === 'ckDados' ? 'on' : 'feito'; $('#ckP2').className = qual === 'ckDados' ? '' : qual === 'ckFim' ? 'feito' : 'on';
+  }
+  function ckLimpa() { clearTimeout(ck.t); ck.vivo = false; ck.canal = ''; if (ck.frame && ck.frame.parentNode) ck.frame.parentNode.removeChild(ck.frame); ck.frame = null; }
+  function ckFecha() { ckLimpa(); var d = $('#dCheckout'); if (d.close) d.close(); else d.removeAttribute('open'); }
+  function ckErro(msg) { ckLimpa(); $('#ckErroTxt').textContent = msg; ckEtapa('ckErro'); }
+  function abrePagamento(p, bt) {
+    bt.disabled = true;
+    gateway('assinar', { plano: p.id, ciclo: ciclo }).then(function (r) {
+      bt.disabled = false;
+      if (!r || !r.ok || !r.slug) { aviso('Não consegui abrir o pagamento agora. Tente de novo em instantes.', true); return; }
+      ck.p = p; ck.slug = r.slug; ck.sck = r.sck || ''; ck.src = r.src || 'painel'; ck.ciclo = ciclo;
+      var anual = ciclo === 'ano', itens = $('#ckItens');
+      $('#ckTitulo').textContent = 'Plano ' + NOME[p.id]; $('#ckCiclo').textContent = anual ? 'Cobrança anual' : 'Cobrança mensal';
+      $('#ckPreco').textContent = 'R$ ' + (anual ? p.ano : p.mes); $('#ckPer').textContent = anual ? 'por ano (R$ ' + p.anoMes + ' por mês)' : 'por mês';
+      itens.textContent = ''; p.pts.forEach(function (t) { itens.append(el('li', null, t)); });
+      var f = $('#ckDados'); if (!f.iNome.value) f.iNome.value = r.nome || (user && user.user_metadata && user.user_metadata.nome) || ''; if (!f.iMail.value) f.iMail.value = r.email || (user && user.email) || '';
+      ckEtapa('ckDados'); var d = $('#dCheckout'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+      setTimeout(function () { (f.iNome.value ? (f.iDoc.value ? f.iTel : f.iDoc) : f.iNome).focus(); }, 60);
+      try { localStorage.removeItem('salinha.querAssinar'); } catch (e) {}
+    }).catch(function () { bt.disabled = false; aviso('Não consegui abrir o pagamento agora. Tente de novo em instantes.', true); });
+  }
+  function ckPagamento() {
+    var f = $('#ckDados'), nome = f.iNome.value.trim().replace(/\s+/g, ' '), mail = f.iMail.value.trim(), doc = soNum(f.iDoc.value), tel = soNum(f.iTel.value), erro = '';
+    if (nome.split(' ').length < 2) erro = 'Escreva o nome completo ou a razão social.'; else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) erro = 'Confira o e-mail.'; else if (!docValido(doc)) erro = 'CPF ou CNPJ inválido. Confira os números.'; else if (tel.length < 10) erro = 'Confira o celular com DDD.';
+    $('#ckAviso').textContent = erro; if (erro) return;
+    ckLimpa(); ckEtapa('ckPag'); var caixa = $('#ckFrame'); caixa.classList.add('carregando');
+    var u = new URL('/embed/' + encodeURIComponent(ck.slug), AZ_ORIGEM);
+    u.searchParams.set('view', 'form'); u.searchParams.set('src', ck.src); if (ck.sck) u.searchParams.set('sck', ck.sck);
+    u.searchParams.set('azirt_parent', location.origin); u.searchParams.set('azirt_loader', '1');
+    var fr = document.createElement('iframe'); fr.src = u.toString(); fr.title = 'Pagamento seguro'; fr.setAttribute('allow', 'payment; clipboard-write');
+    ck.req = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+    ck.dados = { customer: { name: nome.slice(0, 150), email: mail.slice(0, 254), phone: tel, document: doc }, startAt: 'payment' };
+    fr.addEventListener('load', function () { setTimeout(function () { caixa.classList.remove('carregando'); }, 400); });
+    caixa.append(fr); ck.frame = fr;
+    ck.t = setTimeout(function () { if (!ck.vivo) ckErro('O pagamento não carregou. Confira se você está em usesalinha.com e se algum bloqueador de anúncios está ligado, e tente de novo.'); }, 20000);
+    if (!esperando) espera(); pintaPlanos();
+  }
+  addEventListener('message', function (e) {
+    if (e.origin !== AZ_ORIGEM || !ck.frame || e.source !== ck.frame.contentWindow) return;
+    var d = e.data; if (!d || d.source !== 'azirt-checkout' || d.version !== 1 || typeof d.type !== 'string') return;
+    var pl = d.payload && typeof d.payload === 'object' ? d.payload : {};
+    ck.vivo = true; clearTimeout(ck.t); $('#ckFrame').classList.remove('carregando');
+    if (d.type === 'ready' && pl.prefill_version === 1 && typeof pl.channel_id === 'string' && /^[a-zA-Z0-9_-]{16,80}$/.test(pl.channel_id) && pl.channel_id !== ck.canal) {
+      ck.canal = pl.channel_id;
+      try { ck.frame.contentWindow.postMessage({ source: 'azirt-checkout-parent', version: 1, type: 'prefill', channelId: ck.canal, requestId: ck.req, payload: ck.dados }, AZ_ORIGEM); } catch (x) {}
+    } else if (d.type === 'close_requested') ckFecha();
+    else if (d.type === 'redirect') ckConcluido();          // a AZIRT terminou o pagamento: em vez de sair do painel, mostramos a confirmação
+  });
+  function ckConcluido() { ckLimpa(); $('#ckFimTit').textContent = 'Pagamento recebido!'; $('#ckFimTxt').textContent = 'Estamos liberando o seu plano. Isso leva poucos segundos.'; $('#ckFim').classList.remove('ok'); ckEtapa('ckFim'); if (!esperando) espera(); }
+  function ckLiberado(plano) { var d = $('#dCheckout'); if (!d.open) return; ckLimpa(); $('#ckFimTit').textContent = 'Plano ' + NOME[plano] + ' liberado!'; $('#ckFimTxt').textContent = 'Tudo pronto. Todos os seus prédios já estão com o novo plano.'; $('#ckFim').classList.add('ok'); ckEtapa('ckFim'); }
+  $('#ckDados').addEventListener('submit', function (e) { e.preventDefault(); ckPagamento(); });
+  $('#ckDados').iDoc.addEventListener('input', function (e) { e.target.value = mascaraDoc(e.target.value); });
+  $('#ckDados').iTel.addEventListener('input', function (e) { e.target.value = mascaraTel(e.target.value); });
+  $('#ckFechar').onclick = ckFecha; $('#ckVoltar').onclick = function () { ckLimpa(); ckEtapa('ckDados'); };
+  $('#ckDeNovo').onclick = function () { ckEtapa('ckDados'); }; $('#ckPronto').onclick = ckFecha;
+  $('#dCheckout').addEventListener('close', ckLimpa);
+  function recarrega() { return Promise.resolve(sb.rpc('salinha_painel')).then(function (r) { if (r.data && r.data.ok) { var antes = dados && dados.assinatura && dados.assinatura.vale; dados = r.data; pintaRua(); pintaEstado(); pintaPlanos(); var agora = dados.assinatura && dados.assinatura.vale; if (agora && agora !== antes && esperando) { esperando = 0; ckLiberado(agora); aviso('Pagamento confirmado! Plano ' + NOME[agora] + ' liberado.'); pintaPlanos(); } } }); }
   // depois de abrir o pagamento: confere de 5 em 5 segundos se o plano já entrou (por até 6 minutos)
   function espera() {
     esperando = Date.now(); var n = 0;

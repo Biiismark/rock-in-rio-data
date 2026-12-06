@@ -32,7 +32,7 @@ function madeira(c, lw, lh, raio) {
 const W = 200, H = 100, R = 3.1, P = 13, LW = W + 2 * P, LH = H + 2 * P;
 const CACA = [[1.2, 1.2, 6.2], [W / 2, 0, 5.6], [W - 1.2, 1.2, 6.2], [1.2, H - 1.2, 6.2], [W / 2, H, 5.6], [W - 1.2, H - 1.2, 6.2]];
 const BOCA = [[0, 0, 6.3], [W / 2, -2, 5.2], [W, 0, 6.3], [0, H, 6.3], [W / 2, H + 2, 5.2], [W, H, 6.3]];
-const TINTA = ['#f7f4ea', '#f6c21c', '#2f6fd8', '#e23b34', '#7a3fb3', '#f08a1f', '#1f9a55', '#8c2f27', '#16171c'];      // branca, 1 a 7, preta
+const TINTA = ['#f4f5e5', '#fed201', '#002cc9', '#fd2a19', '#483a78', '#fc8916', '#009959', '#a30b1a', '#161513'];      // branca, 1 a 7, preta (cores do pacote de arte)
 const grupo = (i) => (i === 0 ? 'c' : i <= 7 ? 'a' : i <= 14 ? 'b' : 'k'), NOME = { a: 'lisas', b: 'listradas' };
 // posições 1-7 são as lisas (1 a 7), 8-14 as listradas (9 a 15) e a 15 é a bola 8
 const numero = (i) => (i === 0 ? 0 : i <= 7 ? i : i <= 14 ? i + 1 : 8), tinta = (i) => (i === 0 ? TINTA[0] : i === 15 ? TINTA[8] : TINTA[((numero(i) - 1) % 8) + 1]);
@@ -40,6 +40,42 @@ function arruma() {
   const ordem = 'ABAAKBBABAABABB', A = [], B = []; let K = null, n = 0;
   for (let i = 0; i < 5; i++) for (let q = 0; q <= i; q++) { const p = [146 + i * R * 1.76, 50 + (q - i / 2) * (R * 2 + 0.3)], t = ordem[n++]; if (t === 'A') A.push(p); else if (t === 'B') B.push(p); else K = p; }
   return [[50, 50]].concat(A, B, [K]);
+}
+// ---- bolas em 3D: esfera com faixa e dois selos numerados, que gira de verdade conforme rola ----
+// Os selos (números) e as cores vêm das texturas de https://github.com/Nocturnus-Media/billiards_assets (licença MIT, ver licencas-arte.txt).
+const SELO = 40, PAL = [[244, 245, 229], [254, 210, 1], [0, 44, 201], [253, 42, 25], [72, 58, 120], [252, 137, 22], [0, 153, 89], [163, 11, 26], [22, 21, 19]];
+let selos = null;
+{ const im = new Image(); im.onload = () => { try { const t = document.createElement('canvas'); t.width = im.width; t.height = im.height; const c = t.getContext('2d', { willReadFrequently: true }); c.drawImage(im, 0, 0); if (im.width === 8 * SELO) selos = c.getImageData(0, 0, im.width, im.height).data; } catch (e) {} }; im.src = 'sinuca-bolas.webp'; }
+const LUZ = (() => { const l = [-0.42, -0.55, 0.72], n = Math.hypot(l[0], l[1], l[2]), L = l.map((v) => v / n), h = [L[0], L[1], L[2] + 1], hn = Math.hypot(h[0], h[1], h[2]); return { L, H: h.map((v) => v / hn) }; })();
+// gira a matriz M (mundo = M·local, em linhas) em torno do eixo (ax, ay, 0) pelo ângulo t
+function gira(M, ax, ay, t) {
+  const c = Math.cos(t), s = Math.sin(t), k = 1 - c, G = [c + k * ax * ax, k * ax * ay, s * ay, k * ax * ay, c + k * ay * ay, -s * ax, -s * ay, s * ax, c], o = new Array(9);
+  for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) o[r * 3 + q] = G[r * 3] * M[q] + G[r * 3 + 1] * M[3 + q] + G[r * 3 + 2] * M[6 + q];
+  return o;
+}
+// posição de descanso: selo virado para quem olha, com uma inclinação diferente em cada bola
+const giroInicial = (i) => gira(gira([0, 0, -1, 0, 1, 0, 1, 0, 0], 1, 0, ((i * 37) % 11 - 5) * 0.09), 0, 1, ((i * 53) % 9 - 4) * 0.1);
+// pinta a esfera da bola i (diâmetro D em pixels, raio Rp) no canvas pequeno dela
+function pintaBola(e, i, D, Rp) {
+  if (e.cv.width !== D) { e.cv.width = D; e.cv.height = D; }
+  const c = e.cv.getContext('2d'), img = e.img && e.img.width === D ? e.img : (e.img = c.createImageData(D, D)), d = img.data, M = e.M, L = LUZ.L, Hh = LUZ.H;
+  const n = numero(i), cor = PAL[i === 0 ? 0 : i === 15 ? 8 : ((n - 1) % 8) + 1], cre = PAL[0], lis = i >= 8 && i <= 14, sx = ((n - 1) % 8) * SELO, sy = n > 8 ? SELO : 0, h = D / 2;
+  let p = 0;
+  for (let j = 0; j < D; j++) for (let q = 0; q < D; q++, p += 4) {
+    let x = (q + 0.5 - h) / Rp, y = (j + 0.5 - h) / Rp; const rr = Math.sqrt(x * x + y * y), al = (1 - rr) * Rp + 0.5;
+    if (al <= 0) { d[p + 3] = 0; continue; }
+    if (rr > 1) { x /= rr; y /= rr; }
+    const z = Math.sqrt(Math.max(0, 1 - x * x - y * y)), lx = M[0] * x + M[3] * y + M[6] * z, ly = M[1] * x + M[4] * y + M[7] * z, lz = M[2] * x + M[5] * y + M[8] * z;
+    let r = cor[0], g = cor[1], b = cor[2];
+    if (lis && (ly > 0.5 || ly < -0.5)) { r = cre[0]; g = cre[1]; b = cre[2]; }
+    if (i > 0 && (lx > 0.885 || lx < -0.885)) {
+      const u = (lx > 0 ? -lz : lz) / 0.4656, v = ly / 0.4656, tx = Math.min(SELO - 1, Math.max(0, Math.floor((0.5 + u * 0.4875) * SELO))), ty = Math.min(SELO - 1, Math.max(0, Math.floor((0.5 + v * 0.4875) * SELO))), t = ((sy + ty) * 8 * SELO + sx + tx) * 4;
+      r = selos[t]; g = selos[t + 1]; b = selos[t + 2];
+    }
+    const sh = 0.5 + 0.62 * Math.max(0, x * L[0] + y * L[1] + z * L[2]), sp = Math.pow(Math.max(0, x * Hh[0] + y * Hh[1] + z * Hh[2]), 42) * 200;
+    d[p] = r * sh + sp; d[p + 1] = g * sh + sp; d[p + 2] = b * sh + sp; d[p + 3] = al >= 1 ? 255 : al * 255;
+  }
+  c.putImageData(img, 0, 0);
 }
 // um tique da física (120 por segundo); devolve se ainda tem bola rolando. Só usa + - * / e raiz, para dar igual em todo aparelho.
 function passo(s) {
@@ -96,6 +132,7 @@ TIPOS.pool = {
   monta(corpo, m) {
     const duo = el('div', 'jg-duo'), box = el('div', 'jg-mesa'), cv = el('canvas'), nota = el('div', 'jg-nota'), status = el('div', 'jg-status'), acoes = el('div', 'jg-acoes');
     box.append(cv); box.style.setProperty('--prop', String(LW / LH)); corpo.append(duo, box, status, nota, acoes);
+    const esf = [];
     let sim = null, mira = null, dele = null, envioMira = 0, vezAntes = -1, fimVisto = false, vivoUI = true, cpuT = 0, antes = 0, resto = 0, chave = '';
     const st = () => m.st, jog = () => st().j.map((q) => (vivo(q) ? q : null));
     const minhaVez = () => { const j = jog(); return st().fim < 0 && !sim && j[0] && j[1] && j[st().vez].id === eu().id; };
@@ -166,7 +203,19 @@ TIPOS.pool = {
           c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.roundRect(W / 2 - 31, H + 4.4, 62, 3.6, 1.8); c.fill(); c.fillStyle = f > 0.8 ? '#f0504f' : '#ffd24a'; c.beginPath(); c.roundRect(W / 2 - 31, H + 4.4, 62 * f, 3.6, 1.8); c.fill();
         }
       }
-      for (let i = 15; i >= 0; i--) { const q = bs[i]; if (q) bola(c, q[0], q[1], i); }
+      if (!selos) { for (let i = 15; i >= 0; i--) { const q = bs[i]; if (q) bola(c, q[0], q[1], i); } }
+      else {
+        const kpx = cv.width / LW, Rp = R * kpx, D = Math.ceil(Rp * 2) + 2, lado = D / kpx;
+        c.fillStyle = 'rgba(0,0,0,.3)'; for (let i = 15; i >= 0; i--) { const q = bs[i]; if (q) { c.beginPath(); c.ellipse(q[0] + 0.9, q[1] + 1.3, R, R * 0.9, 0, 0, 7); c.fill(); } }
+        for (let i = 15; i >= 0; i--) {
+          const q = bs[i]; let e = esf[i]; if (!q) { if (e) e.x = null; continue; }
+          if (!e) e = esf[i] = { cv: document.createElement('canvas'), M: giroInicial(i), x: null, y: 0, D: 0, suja: true };
+          if (e.x != null) { const dx = q[0] - e.x, dy = q[1] - e.y, dd = raiz(dx * dx + dy * dy); if (dd > 0.0005 && dd < 12) { e.M = gira(e.M, -dy / dd, dx / dd, dd / R); e.suja = true; } }
+          e.x = q[0]; e.y = q[1];
+          if (e.suja || e.D !== D) { pintaBola(e, i, D, Rp); e.D = D; e.suja = false; }
+          c.drawImage(e.cv, q[0] - lado / 2, q[1] - lado / 2, lado, lado);
+        }
+      }
       // o taco do outro jogador (sem a linha de mira, que é só de quem joga)
       if (dele && !mira && !sim && bs[0]) { if (performance.now() - dele.t > 2600) dele = null; else { const d = raiz(dele.dx * dele.dx + dele.dy * dele.dy); if (d >= 5) taco(c, bs[0], dele.dx / d, dele.dy / d, Math.min(1, (d - 3) / 62)); } }
     }

@@ -492,7 +492,7 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
       if (a.gateway === 'azirt') { var g = el('a', 'lnk', a.status === 'ativa' ? 'Gerenciar ou cancelar a assinatura' : 'Ver minhas assinaturas'); g.href = AZ_ASSINATURAS; g.target = '_blank'; g.rel = 'noopener'; var pg = el('p', 'gerir'); pg.append(g, ' (na AZIRT, com o e-mail usado na compra)'); e.append(pg); }
       frase.append('Sua conta está no plano ', el('b', null, NOME[a.vale]), a.status === 'ativa' ? '.' : ' (' + st.toLowerCase() + quando + ').'); ver.textContent = 'Ver assinatura';
     } else if (t.dias > 0) {
-      e.append(el('strong', null, 'Teste grátis'), el('p', null, 'Vai até ' + t.fim + ' (' + t.dias + (t.dias === 1 ? ' dia' : ' dias') + '). Durante o teste está tudo liberado, inclusive para quem você convidar.'));
+      e.append(el('strong', null, 'Teste grátis'), el('p', null, 'Vai até ' + t.fim + ' (' + t.dias + (t.dias === 1 ? ' dia' : ' dias') + '). Durante o teste os seus prédios ficam com tudo do plano Time, inclusive para quem você convidar.'));
       frase.append('Teste grátis até ', el('b', null, t.fim), ' (' + t.dias + (t.dias === 1 ? ' dia' : ' dias') + ').');
     } else {
       e.classList.add('ruim'); f.classList.add('ruim'); e.append(el('strong', null, 'Teste grátis encerrado'), el('p', null, 'Terminou em ' + t.fim + '. Escolha um plano para a conta.'));

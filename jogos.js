@@ -84,7 +84,7 @@ css.textContent = `
 .rd-toca.mudo .eq s{animation:none;height:5px}
 @keyframes rdEq{0%,100%{height:6px}50%{height:26px}}
 .rd-toca div{min-width:0;flex:1}.rd-toca b{display:block;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rd-toca span{color:#9aa0b8;font-size:12.5px;font-weight:700}
-.rd-vol{display:flex;align-items:center;gap:10px;color:#9aa0b8;font-weight:800;font-size:13px}.rd-vol input{flex:1;accent-color:#f2b84b}
+.rd-vol{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.05);color:#f3f1ea;font-weight:800;font-size:13.5px;white-space:nowrap}.rd-vol[hidden],.rd-nota[hidden]{display:none}.rd-vol input{flex:1;min-width:0;height:22px;accent-color:#f2b84b}
 .rd-chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .rd-chips button{flex:none;border-radius:999px;padding:8px 14px;font:900 13.5px Nunito,system-ui,sans-serif;background:rgba(255,255,255,.07);color:#cfd3e4}
 .rd-chips button.on{background:#f2b84b;color:#231a05}
@@ -107,7 +107,10 @@ css.textContent = `
 #spDoca>div button{flex:none;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.08);color:#cfd3e4;font-size:13px}
 #spDoca iframe{display:block;width:100%;height:152px;border:0}
 @media (max-width:760px){#spDoca{left:8px;right:8px;width:auto;bottom:auto;top:104px}#spDoca iframe{height:80px}}
-#rdChip{position:absolute;left:12px;top:64px;z-index:15;display:flex;align-items:center;gap:8px;max-width:min(260px,60vw);padding:7px 12px;border-radius:999px;background:rgba(20,22,31,.86);border:1px solid rgba(242,184,75,.4);color:#f3f1ea;font:800 12.5px Nunito,system-ui,sans-serif}
+#rdChip{position:absolute;left:12px;top:64px;z-index:15;display:flex;align-items:center;gap:4px;max-width:min(340px,calc(100vw - 24px));padding:5px 6px 5px 4px;border-radius:999px;background:rgba(20,22,31,.9);border:1px solid rgba(242,184,75,.45);color:#f3f1ea;font:800 12.5px Nunito,system-ui,sans-serif}
+#rdChip button{display:flex;align-items:center;gap:8px;min-width:0;padding:4px 8px;border-radius:999px;background:none;color:inherit;font:inherit}
+#rdChip button.v{flex:none;width:28px;height:28px;justify-content:center;padding:0;background:rgba(255,255,255,.1);font-size:17px;font-weight:900}#rdChip button.v:hover{background:rgba(242,184,75,.35)}
+#rdChip em{flex:none;min-width:36px;text-align:center;font-style:normal;color:#ffd066;font-variant-numeric:tabular-nums}
 #rdChip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rdChip i{font-style:normal;color:#ffd066}
 @media (prefers-reduced-motion:reduce){#jogo,.jg,#jgPerto,.rd-toca .eq s{animation:none}}
 `;
@@ -425,9 +428,15 @@ TIPOS.juke = {
     if (u !== tocando) { if (u) liga(u); else desliga(); }
     if (u && som.volume !== vol) som.volume = vol;
     const game = $('#game');
-    if (u && !chip && game) { chip = el('button'); chip.id = 'rdChip'; chip.type = 'button'; chip.append(el('i', null, '♫'), el('span')); chip.onclick = () => { if (travado) { som.play().catch(() => {}); } else { const p = pontos().find((q) => q.k === 'juke'); if (p) abrir(p); } }; game.append(chip); }
+    if (u && !chip && game) {
+      chip = el('div'); chip.id = 'rdChip'; const nome = el('button'), menos = el('button', 'v', '−'), mais = el('button', 'v', '+'), nivel = el('em');
+      nome.type = menos.type = mais.type = 'button'; nome.append(el('i', null, '♫'), el('span')); menos.title = 'Diminuir o volume'; mais.title = 'Aumentar o volume';
+      nome.onclick = () => { if (travado) { som.play().catch(() => {}); } else { const p = pontos().find((q) => q.k === 'juke'); if (p) abrir(p); } };
+      const muda = (d) => { vol = Math.max(0, Math.min(1, Math.round((vol + d) * 10) / 10)); store.set('radioVol', vol); som.volume = vol; if (painelRd) painelRd(); };
+      menos.onclick = () => muda(-0.1); mais.onclick = () => muda(0.1); chip.append(nome, menos, nivel, mais); game.append(chip);
+    }
     if (!u && chip) { chip.remove(); chip = null; }
-    if (chip) chip.lastChild.textContent = travado ? 'Toque aqui para ouvir a música' : alvo.st.n;
+    if (chip) { chip.firstChild.lastChild.textContent = travado ? 'Toque aqui para ouvir a música' : alvo.st.n; const pc = Math.round(vol * 100) + '%'; if (chip.children[2].textContent !== pc) chip.children[2].textContent = pc; }
     // Spotify: um tocador no canto para quem está na sala; cada pessoa dá o play no dela
     if (sp !== spAtual) { spAtual = sp; spFechado = ''; if (doca) { doca.remove(); doca = null; } }
     if (sp && !doca && game && spFechado !== sp) {
@@ -441,9 +450,9 @@ TIPOS.juke = {
   monta(corpo, m) {
     const agora = el('div', 'rd-toca'), abas = el('div', 'rd-abas'), pRadio = el('div', 'rd-pag'), pSp = el('div', 'rd-pag');
     const volu = el('label', 'rd-vol', 'Volume'), rg = el('input'), chips = el('div', 'rd-chips'), busca = el('input', 'rd-busca'), lista = el('div', 'rd-lista');
-    rg.type = 'range'; rg.min = '0'; rg.max = '100'; rg.value = String(Math.round(vol * 100)); rg.oninput = () => { vol = rg.value / 100; store.set('radioVol', vol); som.volume = vol; }; volu.append(rg);
+    rg.type = 'range'; rg.min = '0'; rg.max = '100'; rg.value = String(Math.round(vol * 100)); rg.oninput = () => { vol = rg.value / 100; store.set('radioVol', vol); som.volume = vol; volu.firstChild.textContent = 'Volume da rádio · ' + Math.round(vol * 100) + '%'; }; volu.append(rg);
     busca.placeholder = 'Buscar rádio pelo nome'; busca.maxLength = 40; busca.autocomplete = 'off';
-    pRadio.append(volu, chips, busca, lista);
+    pRadio.append(chips, busca, lista);
     // ---- aba do Spotify ----
     const spIn = el('input', 'rd-busca'), spBt = bt('Colocar no lounge', 'ouro', () => { const v = linkSpotify(spIn.value); if (!v) { S.toast('Cole um link do Spotify: abra a música ou playlist, toque em Compartilhar e em Copiar link.', 6000); return; } poeSp(v); spIn.value = ''; }), sug = el('div', 'rd-lista');
     spIn.placeholder = 'Cole o link de uma playlist, álbum ou música'; spIn.maxLength = 200; spIn.autocomplete = 'off'; spIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') spBt.click(); });
@@ -455,7 +464,8 @@ TIPOS.juke = {
     const bR = el('button', null, 'Rádios'), bS = el('button', null, 'Spotify'); bR.type = bS.type = 'button';
     const troca = (a) => { aba = a; store.set('radioAba', a); bR.classList.toggle('on', a === 'radio'); bS.classList.toggle('on', a === 'sp'); pRadio.hidden = a !== 'radio'; pSp.hidden = a !== 'sp'; };
     bR.onclick = () => troca('radio'); bS.onclick = () => troca('sp'); abas.append(bR, bS);
-    corpo.append(agora, abas, pRadio, pSp); troca(m.st.sp ? 'sp' : aba);
+    const volSp = el('p', 'rd-nota', 'O volume do Spotify é o do seu aparelho: o tocador do Spotify não deixa o site aumentar nem diminuir.');
+    corpo.append(agora, volu, volSp, abas, pRadio, pSp); troca(m.st.sp ? 'sp' : aba);
     let atual = store.get('radioEstilo', 0) | 0, pedido = 0, espera = 0, itens = [];
     function carrega(q) {
       const n = ++pedido; lista.textContent = ''; lista.append(el('div', 'rd-vazio', 'Procurando rádios…'));
@@ -480,6 +490,7 @@ TIPOS.juke = {
       agora.append(eq, t);
       if (st.u && situacao === 'travado') agora.append(bt('Ouvir', 'ouro', () => { som.play().catch(() => {}); }));
       if (ativo) agora.append(bt('Parar', 'verm', () => { desliga(); m.st = { u: '', n: '', por: '', sp: '' }; publica(m); }));
+      volu.hidden = !!st.sp; volSp.hidden = !st.sp; if (document.activeElement !== rg) rg.value = String(Math.round(vol * 100)); volu.firstChild.textContent = 'Volume da rádio · ' + Math.round(vol * 100) + '%';
       if (itens.length) desenha();
     }
     painelRd = pinta;
@@ -488,5 +499,5 @@ TIPOS.juke = {
 };
 
 // sinuca e totó, o telão de vendas e as peças do xadrez ficam em outros arquivos, carregados depois deste
-['xadrez-pecas.js', 'jogos2.js', 'telao.js'].forEach((f) => { const mais = document.createElement('script'); mais.src = f; mais.onerror = () => {}; document.head.append(mais); });
+['xadrez-pecas.js', 'jogos2.js', 'telao.js', 'reuniao.js'].forEach((f) => { const mais = document.createElement('script'); mais.src = f; mais.onerror = () => {}; document.head.append(mais); });
 })();

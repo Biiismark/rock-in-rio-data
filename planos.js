@@ -16,13 +16,15 @@ const ouvintes = [];
 
 const css = el('style');
 css.textContent = `
-#plTranca{position:absolute;left:50%;bottom:98px;transform:translateX(-50%);z-index:21;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);padding:10px 10px 10px 16px;border-radius:18px;background:rgba(20,22,31,.96);border:1.5px solid #f2b84b;box-shadow:0 0 0 5px rgba(242,184,75,.14),0 16px 34px rgba(0,0,0,.5);color:#f3f1ea;font:800 13.5px/1.3 Nunito,system-ui,sans-serif;animation:plSobe .28s cubic-bezier(.2,1.4,.4,1) both}
-#plTranca i{font-style:normal;font-size:20px;flex:none}#plTranca span{min-width:0}#plTranca span b{display:block;font:900 15px "Bricolage Grotesque",Nunito,system-ui,sans-serif;color:#ffd066}
+#plTranca{position:absolute;left:12px;right:12px;margin:0 auto;width:max-content;max-width:min(560px,calc(100% - 24px));bottom:98px;z-index:21;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:18px;background:rgba(20,22,31,.96);border:1.5px solid #f2b84b;box-shadow:0 0 0 5px rgba(242,184,75,.14),0 16px 34px rgba(0,0,0,.5);color:#f3f1ea;font:800 13.5px/1.3 Nunito,system-ui,sans-serif;animation:plSobe .28s cubic-bezier(.2,1.4,.4,1) both}
+#plTranca i{font-style:normal;font-size:20px;flex:none}#plTranca span{min-width:0;flex:1 1 auto}#plTranca span b{display:block;font:900 15px "Bricolage Grotesque",Nunito,system-ui,sans-serif;color:#ffd066}
 #plTranca a,#plTranca button.ok{flex:none;border-radius:12px;padding:9px 13px;background:linear-gradient(160deg,#ffd066,#f2a23c);color:#231a05;font:900 13.5px Nunito,system-ui,sans-serif;text-decoration:none;white-space:nowrap}
 #plTranca input{flex:none;width:118px;border-radius:11px;padding:9px 11px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);color:#f3f1ea;font:700 14px Nunito,system-ui,sans-serif}
 #plTranca button.x{flex:none;width:28px;height:28px;border-radius:9px;background:rgba(255,255,255,.08);color:#9aa0b8;font-weight:900}
-@keyframes plSobe{from{opacity:0;transform:translateX(-50%) translateY(14px)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes plSobe{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (pointer:coarse){#plTranca{bottom:88px}}
+@media (max-width:560px){#plTranca{flex-wrap:wrap;gap:8px 10px;padding:11px 12px;width:auto;font-size:13px}#plTranca span{flex:1 1 calc(100% - 64px);padding-right:26px}#plTranca span b{font-size:14.5px}#plTranca button.x{position:absolute;top:8px;right:8px;width:26px;height:26px}#plTranca a,#plTranca button.ok{flex:1 1 auto;text-align:center;padding:9px 12px}#plTranca input{flex:1 1 120px;width:auto}}
+#bSoco{font-size:21px;line-height:1}
 `;
 document.head.append(css);
 
@@ -93,6 +95,17 @@ setInterval(() => {
   if (aviso) aviso.dataset.porta = perto.tranca;
 }, 350);
 
+// soquinho: botão no canto, só nos planos Time e Supremo (no celular não precisa tocar no boneco)
+function botaoSoco() {
+  const canto = $('#canto'); if (!canto) return; let b = $('#bSoco');
+  if (NIVEL[plano] < NIVEL.time) { if (b) b.remove(); return; }
+  if (b) return;
+  b = el('button'); b.id = 'bSoco'; b.type = 'button'; b.title = 'Soquinho (F)'; b.setAttribute('aria-label', 'Dar um soquinho em quem está colado em você'); b.textContent = '👊';
+  b.onclick = () => { if (!S.punch || !S.punch()) S.toast('Chegue bem pertinho de alguém para dar um soquinho.'); b.blur(); };
+  const pulo = $('#bPulo'); if (pulo) pulo.after(b); else canto.append(b);
+}
+S.on('enter', () => setTimeout(botaoSoco, 300));
+ouvintes.push(botaoSoco);
 // lotação: cada plano recebe um número de pessoas ao mesmo tempo no prédio (o dono sempre entra)
 const LOTACAO = { essencial: 5, time: 20, supremo: 50 };
 function confereLotacao() {

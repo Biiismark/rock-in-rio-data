@@ -510,8 +510,6 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
       b.append(nome, preco, ul); b.onclick = function () { escolhido = p.id; pintaPlanos(); }; lista.append(b);
     });
     var p = PLANOS.filter(function (x) { return x.id === escolhido; })[0], atual = a && a.vale === escolhido && a.status === 'ativa' && (a.ciclo || 'mes') === ciclo;
-    // compra de teste de R$ 5 (só funciona na conta do dono; some quando o teste acabar)
-    if (GW && /[?&]teste=1/.test(location.search)) { var bt0 = el('button', 'bt calmo', 'Compra de teste: R$ 5,00'); bt0.type = 'button'; bt0.onclick = function () { abrePagamento({ id: 'essencial', teste: true, mes: '5,00', ano: '5,00', anoMes: '5,00', pts: ['Compra de teste interna da Salinha', 'Libera o plano Essencial por 1 mês'] }, bt0); }; pagar.append(bt0); }
     if (atual) { pagar.append(el('p', null, 'Este já é o plano da sua conta.')); return; }
     if (!GW) { pagar.append(el('p', null, 'O pagamento por aqui abre em breve. Até lá, o seu teste grátis continua valendo e nada é cobrado.')); return; }
     if (pagaAzirt()) {

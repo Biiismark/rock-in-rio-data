@@ -225,7 +225,21 @@ dialog .nota{margin:10px 0 0;min-height:1.2em;text-align:center;color:var(--frac
       return fetch(CFG.supabaseUrl + '/functions/v1/' + GW, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tk }, body: JSON.stringify(corpo) });
     }).then(function (r) { return r.json(); });
   }
-  function recarrega() { return Promise.resolve(sb.rpc('salinha_painel')).then(function (r) { if (r.data && r.data.ok) { var antes = dados && dados.assinatura && dados.assinatura.vale; dados = r.data; pintaRua(); pintaEstado(); pintaPlanos(); var agora = dados.assinatura && dados.assinatura.vale; if (agora && agora !== antes && esperando) { esperando = 0; aviso('Pagamento confirmado! Plano ' + NOME[agora] + ' liberado.'); } } }); }
+  // checkout incorporado da AZIRT: a janela de pagamento abre por cima do painel
+  if (GW) { var az = document.createElement('script'); az.src = 'https://pay.azirt.io/embed.js'; az.async = true; document.head.append(az); }
+  function abrePagamento(p, bt) {
+    var AZ = window.AzirtCheckout; if (!AZ || !AZ.open) { confirma(p); return; }
+    bt.disabled = true;
+    var falhou = function () { bt.disabled = false; aviso('Não consegui abrir o pagamento agora. Tente de novo em instantes.', true); };
+    gateway('assinar', { plano: p.id, ciclo: ciclo }).then(function (r) {
+      if (!r || !r.ok || !r.slug) { falhou(); return; }
+      var cliente = {}; if (r.nome) cliente.name = String(r.nome).slice(0, 150); if (r.email) cliente.email = r.email;
+      try { AZ.open(r.slug, { src: r.src || 'painel', sck: r.sck, customer: cliente }); } catch (e) { bt.disabled = false; confirma(p); return; }
+      try { localStorage.removeItem('salinha.querAssinar'); } catch (e) {}
+      bt.disabled = false; if (!esperando) espera(); pintaPlanos();
+    }).catch(falhou);
+  }
+  function recarrega() { return Promise.resolve(sb.rpc('salinha_painel')).then(function (r) { if (r.data && r.data.ok) { var antes = dados && dados.assinatura && dados.assinatura.vale; dados = r.data; pintaRua(); pintaEstado(); pintaPlanos(); var agora = dados.assinatura && dados.assinatura.vale; if (agora && agora !== antes && esperando) { esperando = 0; try { if (window.AzirtCheckout) window.AzirtCheckout.close(); } catch (e) {} aviso('Pagamento confirmado! Plano ' + NOME[agora] + ' liberado.'); pintaPlanos(); } } }); }
   // depois de abrir o pagamento: confere de 5 em 5 segundos se o plano já entrou (por até 6 minutos)
   function espera() {
     esperando = Date.now(); var n = 0;
@@ -291,10 +305,10 @@ dialog .nota{margin:10px 0 0;min-height:1.2em;text-align:center;color:var(--frac
     var p = PLANOS.filter(function (x) { return x.id === escolhido; })[0], atual = a && a.vale === escolhido && a.status === 'ativa' && (a.ciclo || 'mes') === ciclo;
     if (atual) { pagar.append(el('p', null, 'Este já é o plano da sua conta.')); return; }
     if (!GW) { pagar.append(el('p', null, 'O pagamento por aqui abre em breve. Até lá, o seu teste grátis continua valendo e nada é cobrado.')); return; }
-    if (esperando) { pagar.append(el('p', null, 'Aguardando o pagamento. Assim que ele entrar, o plano aparece aqui sozinho; pode deixar esta página aberta.')); return; }
     var bt = el('button', 'bt', 'Assinar o ' + NOME[p.id] + ' por R$ ' + (ciclo === 'ano' ? p.ano + ' por ano' : p.mes + ' por mês')); bt.type = 'button';
-    bt.onclick = function () { confirma(p); };
-    pagar.append(bt, el('p', null, 'Pix ou cartão. Dá para cancelar quando quiser.'));
+    bt.onclick = function () { abrePagamento(p, bt); };
+    var outra = el('button', 'lnk', 'Pagar em página separada'); outra.type = 'button'; outra.onclick = function () { confirma(p); };
+    pagar.append(bt, el('p', null, esperando ? 'Aguardando o pagamento. Assim que ele entrar, o plano aparece aqui sozinho.' : 'Pix ou cartão, numa janela aqui mesmo. Dá para cancelar quando quiser.'), outra);
   }
   // nossa tela antes do pagamento: mostra o que a pessoa está assinando e para onde ela vai
   function confirma(p) {

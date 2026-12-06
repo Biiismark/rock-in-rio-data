@@ -425,16 +425,26 @@ function desenhaPorta(c, d) {
   c.fillStyle = '#2c3350'; c.fillRect(x, topo - 0.0625, n, 0.0625); c.fillRect(x - 0.03, topo - 0.0625, 0.0625, alt + 0.0625); c.fillRect(x + n - 0.0325, topo - 0.0625, 0.0625, alt + 0.0625);          // verga e batentes
 }
 function portas(c, m, t, x0, y0, x1, y1, people) {
-  const P = m._portas || (m._portas = achaPortas(m)); if (!P.length) return;
+  const P = portasDe(m); if (!P.length) return;
   for (const d of P) {
     const dt = d.t ? Math.min(100, t - d.t) : 0; d.t = t;
     let perto = false, eu = false;
     for (let i = 0; i < people.length && !perto; i++) { const p = people[i]; if (!p || p.rx == null) continue; const px = p.rx + 0.5, py = p.ry + 0.5; perto = d.v ? Math.abs(px - (d.x + 0.5)) < 1.75 && py > d.y - 0.9 && py < d.y + d.n + 0.9 : Math.abs(py - (d.y + 0.5)) < 1.75 && px > d.x - 0.9 && px < d.x + d.n + 0.9; if (perto && i === 0) eu = true; }
+    if (d.tranca) { d.a = 0; perto = false; }
     if (perto && d.a === 0 && eu && window.SALINHA_JOGOS && window.SALINHA_JOGOS.efeito) window.SALINHA_JOGOS.efeito('porta');
     d.a = perto ? Math.min(1, d.a + dt / 260) : Math.max(0, d.a - dt / 420);
-    if (d.x < x1 + 1 && d.x + (d.v ? 1 : d.n) > x0 - 1 && d.y < y1 + 1 && d.y + (d.v ? d.n : 1) + 0.2 > y0 - 1) desenhaPorta(c, d);
+    if (d.x < x1 + 1 && d.x + (d.v ? 1 : d.n) > x0 - 1 && d.y < y1 + 1 && d.y + (d.v ? d.n : 1) + 0.2 > y0 - 1) {
+      desenhaPorta(c, d);
+      if (d.tranca) {          // cadeado no meio da porta
+        const cx = d.v ? d.x + 0.5 : d.x + d.n / 2, cy = d.v ? d.y + d.n / 2 : d.y + 0.78, b = Math.sin(t / 500) * 0.015;
+        c.fillStyle = 'rgba(20,22,31,.55)'; c.beginPath(); c.arc(cx, cy, 0.3, 0, 7); c.fill();
+        c.strokeStyle = '#f3f1ea'; c.lineWidth = 0.055; c.beginPath(); c.arc(cx, cy - 0.06 + b, 0.1, Math.PI, 0); c.stroke();
+        c.fillStyle = '#f2b84b'; c.fillRect(cx - 0.15, cy - 0.06 + b, 0.3, 0.22); c.fillStyle = '#8a5a12'; c.fillRect(cx - 0.025, cy + 0.01 + b, 0.05, 0.09);
+      }
+    }
   }
 }
+const portasDe = (m) => m._portas || (m._portas = achaPortas(m));
 function animate(c, m, t, x0, y0, x1, y1, people) {
   if (!ok || !m.cena) return window.SALINHA_ARTE.animate(c, m, t, x0, y0, x1, y1, people);
   try { portas(c, m, t, x0, y0, x1, y1, people || []); } catch (e) {}
@@ -456,5 +466,5 @@ function animate(c, m, t, x0, y0, x1, y1, people) {
     c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
   });
 }
-window.SALINHA_CENA = { ready, render, px, over, animate, seat, on: () => ok };
+window.SALINHA_CENA = { ready, render, px, over, animate, seat, portasDe, on: () => ok };
 })();

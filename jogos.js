@@ -500,5 +500,5 @@ TIPOS.juke = {
 };
 
 // sinuca e totó, o telão de vendas e as peças do xadrez ficam em outros arquivos, carregados depois deste
-['xadrez-pecas.js', 'jogos2.js', 'telao.js', 'reuniao.js'].forEach((f) => { const mais = document.createElement('script'); mais.src = f; mais.onerror = () => {}; document.head.append(mais); });
+['planos.js', 'xadrez-pecas.js', 'jogos2.js', 'telao.js', 'reuniao.js'].forEach((f) => { const mais = document.createElement('script'); mais.src = f; mais.onerror = () => {}; document.head.append(mais); });
 })();

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Salinha: o escritório virtual do seu time remoto</title>
-<meta name="description" content="Um prédio desenhado onde cada pessoa anda com um boneco. Chegou perto, a voz liga. Compartilhe a tela na hora, sem marcar reunião. Abre no navegador, no computador e no celular.">
-<meta property="og:title" content="Salinha: o escritório virtual do seu time remoto">
-<meta property="og:description" content="Chegou perto, a voz liga. Entrou na sala, a conversa é de quem está lá dentro.">
+<title>Salinha: seu time remoto no mesmo escritório, sem sair de casa</title>
+<meta name="description" content="Escritório virtual que abre no navegador. Cada pessoa anda com um boneco pelo prédio: chegou perto, a voz liga. Mostre a tela, grave a conversa e receba a reunião transcrita e resumida por IA.">
+<meta property="og:title" content="Salinha: seu time remoto no mesmo escritório, sem sair de casa">
+<meta property="og:description" content="Chegou perto, a voz liga. Mostre a tela, grave a conversa e saia com a reunião resumida por IA.">
 <meta property="og:image" content="/site-predio.webp">
 <meta name="theme-color" content="#14161f">
 <link rel="manifest" href="/manifest.json">
@@ -29,7 +29,7 @@ body{margin:0;background:var(--noite);color:var(--tinta);font-family:Nunito,syst
 img{max-width:100%;height:auto;display:block}
 a{color:inherit}
 h1,h2,h3{font-family:"Bricolage Grotesque",Nunito,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
-h1{font-size:clamp(38px,5vw,62px)}
+h1{font-size:clamp(38px,5vw,62px);text-wrap:balance}
 h2{font-size:clamp(30px,4.2vw,50px)}
 h3{font-size:22px;letter-spacing:-.01em;line-height:1.2}
 p{margin:0}
@@ -168,6 +168,15 @@ header.noite{position:relative}
 .usos{list-style:none;margin:16px 0 0;padding:0}
 .usos li{position:relative;padding:5px 0 5px 28px}
 .usos li::before{content:"";position:absolute;left:2px;top:.75em;width:14px;height:8px;border-left:3px solid var(--verde-voz);border-bottom:3px solid var(--verde-voz);transform:rotate(-45deg)}
+.destaque.ata{grid-template-columns:minmax(0,5fr) minmax(0,6fr);margin-top:26px}
+.atinha{background:#272c40;border:1px solid #454d7a;border-radius:14px;padding:16px;font-size:14.5px;line-height:1.4}
+.atinha .topo{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--creme);margin-bottom:12px}
+.atinha .topo i{width:10px;height:10px;border-radius:50%;background:#ff5d62}.atinha .topo span{margin-left:auto;color:#9aa0b8;font-weight:700;font-variant-numeric:tabular-nums}
+.destaque .atinha p{margin:0 0 9px;color:#e6e7ee}.atinha p small{color:#7d839c;font-weight:700;font-size:12px;margin-right:7px}.atinha p b{color:var(--ambar)}
+.atinha .resumo{margin-top:14px;background:var(--papel);color:var(--tinta);border-radius:10px;padding:12px 14px}
+.atinha .resumo strong{display:block;font-family:"Bricolage Grotesque",Nunito,sans-serif;font-weight:800}.atinha .resumo ul{margin:6px 0 0;padding-left:18px}
+.anima .atinha .topo i{animation:brilha 1.4s ease-in-out infinite}
+.anima .destaque.ata.vis .atinha p{animation:sobe .5s both}.anima .destaque.ata.vis .atinha p:nth-of-type(2){animation-delay:.35s}.anima .destaque.ata.vis .atinha p:nth-of-type(3){animation-delay:.7s}.anima .destaque.ata.vis .atinha .resumo{animation:sobe .6s 1.15s both}
 .telinha{position:relative;background:#272c40;border:1px solid #454d7a;border-radius:14px;padding:12px}
 .telinha .barra{display:flex;gap:6px;margin-bottom:10px}
 .telinha .barra i{width:10px;height:10px;border-radius:50%;background:#454d7a}
@@ -261,7 +270,7 @@ header.noite{position:relative}
   .planta{margin-right:0;border-width:7px}
   .sala{padding:76px 0 70px}
   .passos,.dupla,.precos,.destaque{grid-template-columns:minmax(0,1fr)}
-  .destaque{padding:24px 20px;gap:26px}.telinha .conteudo{height:180px}
+  .destaque{padding:24px 20px;gap:26px}.telinha .conteudo{height:180px}.destaque.ata{grid-template-columns:minmax(0,1fr)}.destaque.ata .atinha{order:2}
   .precos{gap:34px;max-width:440px}
   .calcada{height:88px}.passa{width:48px;height:62px;background-size:1584px 62px}
   .chega{width:48px;height:62px;background-size:1584px 62px;left:calc(var(--porta) - 24px)}
@@ -294,8 +303,8 @@ header.noite{position:relative}
     </div>
     <div class="capa">
       <div>
-        <h1>Seu time remoto de volta no mesmo escritório.</h1>
-        <p class="sub">Na Salinha cada pessoa anda com um boneco por um prédio desenhado. Chegou perto de alguém, a voz liga na hora. Precisa mostrar algo? Compartilha a tela ali mesmo, sem marcar reunião nem caçar link.</p>
+        <h1>Seu time remoto no mesmo escritório, sem sair de casa.</h1>
+        <p class="sub">A Salinha é um escritório virtual que abre no navegador. Cada pessoa anda com um boneco pelo prédio e, chegando perto de alguém, a voz liga na hora. Mostre a tela, grave a conversa e saia com a reunião transcrita e resumida por IA, sem marcar horário nem caçar link.</p>
         <div class="acoes">
           <a class="bt brilho" href="/conta?criar=1">Criar meu escritório grátis</a>
           <a class="bt calmo" href="#planos">Ver planos</a>
@@ -355,13 +364,35 @@ header.noite{position:relative}
         <div class="seta"></div>
       </div>
     </div>
+    <div class="destaque ata">
+      <div class="atinha" aria-hidden="true">
+        <div class="topo"><i></i>Transcrevendo <span>12:48</span></div>
+        <p><small>10:02</small><b>Ana:</b> Fechamos o lançamento para sexta?</p>
+        <p><small>10:02</small><b>Bruno:</b> Fechado. Eu subo os anúncios na quinta.</p>
+        <p><small>10:03</small><b>Carla:</b> Mando a página revisada até amanhã.</p>
+        <div class="resumo"><strong>Resumo por IA</strong><ul><li>Lançamento na sexta</li><li>Bruno: anúncios na quinta</li><li>Carla: página revisada amanhã</li></ul></div>
+      </div>
+      <div>
+        <h3>A reunião acaba e a ata já está pronta</h3>
+        <p>Ligue a transcrição e a Salinha anota quem falou o quê. No fim, a IA entrega um resumo detalhado, com os assuntos, as decisões, as tarefas de cada pessoa e os próximos passos.</p>
+        <ul class="usos">
+          <li>Ninguém precisa parar de participar para anotar</li>
+          <li>Quem faltou lê o resumo em dois minutos</li>
+          <li>Grave a tela com o som da conversa para rever ou treinar o time</li>
+          <li>Texto e vídeo são baixados direto no seu computador</li>
+        </ul>
+        <p class="mini">Quem está na conversa vê o aviso de transcrição ou gravação e pode ficar de fora. Transcrição e gravação funcionam no Chrome e no Edge, no computador.</p>
+      </div>
+    </div>
     <div class="dupla">
       <div class="tela"><img src="/site-jogo.webp" width="1280" height="760" loading="lazy" alt="Tela da Salinha: três bonecos conversando no saguão, com os quadros de vídeo de cada um no alto e a barra de microfone, câmera, tela, chat e mapa embaixo."></div>
       <dl class="lista">
         <div><dt>Voz por proximidade</dt><dd>Você ouve quem está perto, como num escritório de verdade. Afastou, o som some.</dd></div>
-        <div><dt>Salas com porta</dt><dd>Reunião, auditório, café, sala de jogos e até banheiro. O que se fala lá dentro só ouve quem entrou.</dd></div>
+        <div><dt>Salas com porta</dt><dd>Reunião, auditório, café, sala de jogos e até banheiro, cada uma com porta que abre quando você chega. O que se fala lá dentro só ouve quem entrou.</dd></div>
         <div><dt>Câmera quando quiser</dt><dd>Ligue para ver o rosto de quem fala, ou fique só na voz.</dd></div>
         <div><dt>Cargo e status de cada pessoa</dt><dd>Toque em alguém para ver o cargo, uma frase sobre ela e se está disponível, focada, em reunião ou já volta. Um botão leva você até lá.</dd></div>
+        <div><dt>Sala de jogos e música no lounge</dt><dd>Sinuca, totó e xadrez para jogar com o time ou contra o computador, e uma jukebox com rádios e Spotify para o intervalo.</dd></div>
+        <div><dt>Telão de vendas no auditório</dt><dd>Ligue a Shopify ou a Stripe e cada venda aparece ao vivo para o time comemorar junto.</dd></div>
         <div><dt>Chat da sala</dt><dd>Para mandar um link ou avisar que já volta.</dd></div>
         <div><dt>Mapa do prédio</dt><dd>Veja quem está em cada sala e chegue lá com um toque.</dd></div>
         <div><dt>Senha na porta</dt><dd>Deixe o prédio aberto para quem tem o link ou feche com senha.</dd></div>
@@ -401,7 +432,7 @@ header.noite{position:relative}
     <div class="precos">
       <div class="plano">
         <h3>Essencial</h3>
-        <p class="para">Para começar com um time pequeno.</p>
+        <p class="para">O básico para um time pequeno começar.</p>
         <p class="valor">R$ <span data-mes="49,90" data-ano="39,90">49,90</span> <small>por mês</small></p>
         <p class="obs" data-mes="" data-ano="R$ 478,80 cobrados uma vez por ano"></p>
         <ul>
@@ -409,7 +440,7 @@ header.noite{position:relative}
           <li>Até 5 pessoas ao mesmo tempo</li>
           <li>Voz, câmera e chat</li>
           <li>Compartilhamento de tela</li>
-          <li>1 mapa compacto</li>
+          <li>Sede com as salas básicas: 2 escritórios, recepção, 1 sala de reunião e café</li>
           <li>Personagens básicos, montados peça por peça</li>
           <li>Senha na porta</li>
         </ul>
@@ -418,7 +449,7 @@ header.noite{position:relative}
       <div class="plano cheio">
         <span class="selo">Recomendado</span>
         <h3>Time</h3>
-        <p class="para">O prédio completo para a equipe inteira trabalhar junto.</p>
+        <p class="para">O prédio completo, com tudo o que o time usa no dia a dia.</p>
         <p class="valor">R$ <span data-mes="97,90" data-ano="77,90">97,90</span> <small>por mês</small></p>
         <p class="obs" data-mes="" data-ano="R$ 934,80 cobrados uma vez por ano"></p>
         <ul>
@@ -426,7 +457,8 @@ header.noite{position:relative}
           <li>Até 20 pessoas ao mesmo tempo em cada um</li>
           <li>Voz, câmera e chat</li>
           <li>Compartilhamento de tela</li>
-          <li>Todos os mapas, incluindo a Sede grande</li>
+          <li>Sede completa, com todas as portas abertas: auditório, lounge, sala de jogos e todos os escritórios</li>
+          <li>Todos os outros mapas</li>
           <li>Todos os personagens prontos e os de época</li>
           <li>Brincadeiras entre bonecos, como o soquinho</li>
           <li>Transcrição da reunião com resumo por IA</li>
@@ -465,6 +497,8 @@ header.noite{position:relative}
       <details><summary>Precisa instalar alguma coisa?</summary><p>Não. A Salinha abre no navegador do computador e do celular. Quem preferir pode instalar como aplicativo pelo próprio Chrome ou Edge, e ela ganha ícone e janela próprios.</p></details>
       <details><summary>Meus convidados precisam criar conta?</summary><p>Precisam, e é grátis: leva um minuto, com e-mail ou com o Google. Convidado não paga nada; só quem cria o prédio assina um plano. E com a mesma conta ele pode criar o prédio dele quando quiser.</p></details>
       <details><summary>Dá para compartilhar a tela?</summary><p>Dá. No computador, um clique no botão Tela mostra a sua tela para quem está na conversa, e quem assiste pode ampliar para tela cheia. No celular os navegadores não deixam compartilhar, mas dá para assistir.</p></details>
+      <details><summary>Como funciona a transcrição com resumo por IA?</summary><p>Você liga a transcrição com um botão e todo mundo na conversa vê o aviso. Cada fala entra com o nome de quem falou, usando o reconhecimento de fala do navegador (Chrome ou Edge, no computador). No fim, um clique gera o resumo por IA, e você baixa tudo em texto.</p></details>
+      <details><summary>Onde ficam a transcrição e a gravação?</summary><p>Com você. A gravação da tela é salva direto na pasta de downloads do seu computador e a transcrição fica no navegador de quem ligou. Para montar o resumo, o texto é enviado à IA e não fica guardado nos nossos servidores.</p></details>
       <details><summary>Funciona no celular?</summary><p>Funciona. Aparece um controle na tela para andar, e a voz, a câmera e o chat funcionam do mesmo jeito.</p></details>
       <details><summary>Quantas pessoas cabem num prédio?</summary><p>Até 5 ao mesmo tempo no plano Essencial, 20 no Time e 50 no Supremo. Como a voz é por proximidade e por sala, cada conversa acontece só entre quem está junto.</p></details>
       <details><summary>Dá para deixar o prédio fechado?</summary><p>Dá. Você põe uma senha na porta e só entra quem souber. Sem senha, entra quem tiver o link.</p></details>

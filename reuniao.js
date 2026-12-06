@@ -148,7 +148,9 @@ async function resumir() {
   } catch (e) { S.toast('Não consegui falar com o servidor do resumo. Tente de novo.', 5000); }
   if (tx) { tx.pedindo = false; pintaAcoes(); }
 }
+const noPlano = (nome) => { const P = window.SALINHA_PLANO; if (!P || P.tem('reuniao')) return true; P.convite(nome); return false; };
 function cliqueTrans() {
+  if (!tx && !noPlano('A transcrição com resumo por IA')) return;
   if (tx) { if (painel) { painel.remove(); painel = null; } else abrePainel(); return; }
   const velha = store.get('reuniao', null);
   if (velha && Array.isArray(velha.linhas) && velha.linhas.length && Date.now() - (velha.fim || velha.ini) < 6 * 3600e3) { tx = { ini: velha.ini, fim: velha.fim || Date.now(), ativa: false, linhas: velha.linhas, resumo: velha.resumo || '', pedindo: false }; abrePainel(); S.toast('Esta é a sua última transcrição. Toque em "Nova transcrição" para começar outra.', 5500); return; }
@@ -158,6 +160,7 @@ function cliqueTrans() {
 // ---------- gravador de tela ----------
 async function gravar() {
   if (gv) { pararGravacao(); return; }
+  if (!noPlano('O gravador de tela')) return;
   const md = navigator.mediaDevices; if (!md || !md.getDisplayMedia || !window.MediaRecorder) { S.toast('Este aparelho não grava a tela pelo navegador. Use Chrome ou Edge no computador.', 6000); return; }
   let tela; try { tela = await md.getDisplayMedia({ video: { frameRate: 30 }, audio: true, preferCurrentTab: true, selfBrowserSurface: 'include', systemAudio: 'include' }); } catch (e) { return; }
   const g = { ini: Date.now(), tela, partes: [], fontes: new Map(), mic: null, tm: 0 };

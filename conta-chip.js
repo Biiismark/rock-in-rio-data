@@ -86,6 +86,13 @@ function portaria(predio) {
   fundo.append(box); document.body.append(fundo); criar.focus();
 }
 
+function pausa() {
+  if (document.querySelector('#portaria')) return; const fundo = el('div'), box = el('div'), a1 = el('a', 'Ativar um plano'), a2 = el('a', 'Abrir meu painel');
+  fundo.id = 'portaria'; fundo.setAttribute('role', 'dialog'); fundo.setAttribute('aria-modal', 'true'); a1.href = '/painel#planos'; a2.href = '/painel';
+  box.append(el('h2', 'Seu teste grátis terminou'), el('p', 'Para criar ou abrir prédios, ative um plano na sua conta. O que você já montou continua guardado.'), a1, a2);
+  fundo.append(box); document.body.append(fundo); a1.focus();
+}
+
 sb.auth.getSession().then(({ data }) => {
   const u = data && data.session && data.session.user;
   if (!u) {
@@ -96,7 +103,11 @@ sb.auth.getSession().then(({ data }) => {
   const m = u.user_metadata || {}, inteiro = m.nome || m.full_name || m.name || '', nome = (inteiro || u.email || '').split(' ')[0];
   const dias = Math.ceil((new Date(u.created_at).getTime() + 7 * 864e5 - Date.now()) / 864e5);
   txt.textContent = nome + (!convite && dias > 0 ? ' (teste grátis: ' + dias + (dias === 1 ? ' dia)' : ' dias)') : '');
-  chip.title = 'Sua conta'; chip.hidden = noJogo();
+  chip.title = 'Seu painel: prédios e assinatura'; chip.href = '/painel'; chip.hidden = noJogo();
+  // o prédio fica ligado à conta de quem criou: assim ele aparece no painel e o dono entra por qualquer aparelho
+  if (S && S.on && S.store) S.on('enter', () => setTimeout(() => { try { const id = new URLSearchParams(location.search).get('p'), tok = (S.store.get('donos', {}) || {})[id]; if (id && tok) Promise.resolve(sb.rpc('salinha_predio_vincular', { p_id: id, p_token: tok })).catch(() => {}); } catch (e) {} }, 1500));
+  // teste vencido e sem plano: não dá para criar prédio novo
+  if (!convite) Promise.resolve(sb.rpc('salinha_painel')).then((r) => { if (r && r.data && r.data.bloqueada && !noJogo()) pausa(); }).catch(() => {});
   // o nome da conta já vem preenchido
   const preenche = () => { const campo = document.querySelector('#name'); if (campo && !campo.value && inteiro && !noJogo()) { campo.value = inteiro.split(' ')[0].slice(0, 18); campo.dispatchEvent(new Event('input', { bubbles: true })); } };
   preenche(); setTimeout(preenche, 400); setTimeout(preenche, 1500); if (S && S.on) S.on('lobby', () => setTimeout(preenche, 60));
@@ -113,7 +124,7 @@ sb.auth.getSession().then(({ data }) => {
 
 // Versão nova no ar: quem está com a página aberta há tempo recebe um convite para atualizar (as novidades só entram ao recarregar).
 (() => {
-  const ARQ = ['app.js', 'bonecos.js', 'cenario.js', 'jogos.js', 'jogos2.js', 'telao.js', 'reuniao.js', 'planos.js', 'supremo.js', 'tutorial.js', 'portaria.js', 'voz.js', 'assinatura.js', 'config.js', 'conta-chip.js']; let base = null, avisou = false;
+  const ARQ = ['app.js', 'bonecos.js', 'cenario.js', 'jogos.js', 'jogos2.js', 'telao.js', 'reuniao.js', 'planos.js', 'supremo.js', 'tutorial.js', 'portaria.js', 'voz.js', 'config.js', 'conta-chip.js']; let base = null, avisou = false;
   const marca = () => Promise.all(ARQ.map((f) => fetch(f, { method: 'HEAD', cache: 'no-store' }).then((r) => (r.ok ? r.headers.get('etag') || r.headers.get('last-modified') || '' : '')).catch(() => null))).then((l) => (l.includes(null) ? null : l.join('|')));
   function mostra() {
     avisou = true;

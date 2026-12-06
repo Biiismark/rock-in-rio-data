@@ -128,7 +128,7 @@ input:focus-visible{outline:0}
       <h1 id="ola">Olá</h1>
       <p class="sub" id="quem"></p>
       <p id="teste"></p>
-      <a class="bt" href="/app">Criar ou abrir um prédio</a>
+      <a class="bt" href="/painel">Abrir meu painel</a>
       <a class="bt calmo" href="/#planos">Ver planos</a>
       <p class="pe" style="text-align:center"><button class="lnk" id="btSair" type="button">Sair da conta</button></p>
     </section>
@@ -197,7 +197,7 @@ input:focus-visible{outline:0}
     if (!v) { var g = JSON.parse(localStorage.getItem('salinha-voltar') || 'null'); if (g && Date.now() - g.t < 36e5) v = g.u; }
     if (/^\/app(\?[\w=&%.-]*)?$/.test(v)) { voltar = v; localStorage.setItem('salinha-voltar', JSON.stringify({ u: v, t: Date.now() })); }
   } catch (e) {}
-  function seguir() { try { localStorage.removeItem('salinha-voltar'); } catch (e) {} location.replace(voltar || '/app'); }
+  function seguir() { try { localStorage.removeItem('salinha-voltar'); } catch (e) {} location.replace(voltar || '/painel'); }
   var convite = (/[?&]p=([^&#]+)/.exec(voltar) || [])[1] || '', predio = '';
   var aqui = location.origin + '/conta' + (voltar ? '?voltar=' + encodeURIComponent(voltar) : '');
   var voltou = /access_token=|[?&]code=|type=signup|type=magiclink/.test(location.hash + location.search);
@@ -255,6 +255,7 @@ input:focus-visible{outline:0}
     $('#quem').textContent = 'Você entrou como ' + user.email + '.';
     $('#teste').textContent = dias > 0 ? 'Seu teste grátis vai até ' + fim.toLocaleDateString('pt-BR') + ' (' + dias + (dias === 1 ? ' dia).' : ' dias).') : 'Seu teste grátis terminou em ' + fim.toLocaleDateString('pt-BR') + '.';
     ver('vDentro');
+    if (!voltar && !recuperando) location.replace('/painel');          // quem já está dentro vai direto para o painel
   }
 
   sb.auth.onAuthStateChange(function (ev, sessao) {

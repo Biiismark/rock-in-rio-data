@@ -15,6 +15,8 @@ css.textContent = `
 #ptEspera .cx{width:min(420px,100%);border-radius:24px;padding:26px 22px 20px;text-align:center;background:linear-gradient(170deg,#262c4a,#14161f 75%);border:1.5px solid rgba(255,208,102,.5);box-shadow:0 26px 60px rgba(0,0,0,.6)}
 #ptEspera .sino{width:74px;height:74px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:36px;background:linear-gradient(160deg,#ffd066,#f2a23c);box-shadow:0 0 0 0 rgba(255,208,102,.5);animation:ptOnda 1.8s ease-out infinite}
 @keyframes ptOnda{to{box-shadow:0 0 0 22px rgba(255,208,102,0)}}
+#ptEspera .sino.parado{animation:none;background:linear-gradient(160deg,#cfd3e4,#8f96b3)}
+#ptEspera a.vai{display:block;margin-top:18px;border-radius:13px;padding:13px 18px;font:900 16px Nunito,system-ui,sans-serif;background:linear-gradient(160deg,#ffd066,#f2a23c);color:#231a05;text-decoration:none;box-shadow:0 4px 0 #b97f1c}
 #ptEspera h3{margin:0;font:900 22px/1.15 "Bricolage Grotesque",Nunito,system-ui,sans-serif}
 #ptEspera p{margin:10px 0 0;font-size:15px;line-height:1.5;color:#cfd3e4;font-weight:700}#ptEspera p b{color:#ffd066}
 #ptEspera .st{margin-top:14px;padding:10px 12px;border-radius:13px;background:rgba(255,255,255,.06);font-size:13.5px;font-weight:800;color:#b9f5d8}#ptEspera .st.fraco{color:#e9c98a}#ptEspera .st.nao{color:#ffb4b4}
@@ -58,10 +60,10 @@ const plim = () => { try { const AC = window.AudioContext || window.webkitAudioC
 
 // ---------- quem chega: pede para entrar ----------
 let liberado = false, info = null, ocupado = false;
-const infoP = pid() && servidor() && !token() ? rpc('salinha_info', { p_id: pid() }).then((d) => { info = d; }).catch(() => {}) : Promise.resolve();
+const infoP = pid() && servidor() ? rpc('salinha_info', { p_id: pid() }).then((d) => { info = d; }).catch(() => {}) : Promise.resolve();
 document.addEventListener('click', (e) => {
   const b = e.target && e.target.closest ? e.target.closest('#enter') : null;
-  if (!b || liberado || b.disabled || !pid() || !servidor() || token()) return;
+  if (!b || liberado || b.disabled || !pid() || !servidor()) return;
   e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
   if (!ocupado) confere(b);
 }, true);
@@ -70,7 +72,8 @@ async function confere(b) {
   ocupado = true;
   try {
     await infoP; if (!info) { try { info = await rpc('salinha_info', { p_id: pid() }); } catch (e) {} }
-    if (!info || info.portaria === false || info.portaria == null) { segue(b); return; }
+    if ((info && info.bloqueado) || /[?&]bloqueio=1/.test(location.search)) { ocupado = false; pausado(); return; }          // teste vencido e nenhum plano: ninguém entra
+    if (token() || !info || info.portaria === false || info.portaria == null) { segue(b); return; }
     const passes = store.get('passes', {}) || {}, meu = passes[pid()];
     if (meu) {
       let r = null; try { r = await rpc('salinha_portaria_passe', { p_id: pid(), p_passe: meu }); } catch (e) { ocupado = false; S.toast('Sem conexão com o servidor. Tente de novo.'); return; }
@@ -79,6 +82,15 @@ async function confere(b) {
     }
     espera(b);
   } catch (e) { ocupado = false; }
+}
+// prédio pausado: o teste grátis acabou e a conta dona não tem plano
+function pausado() {
+  if ($('#ptEspera')) return; const dono = !!token(), nome = (info && info.nome) || 'este prédio';
+  const tela = el('div'), cx = el('div', 'cx'), txt = el('p'), sair = el('button', null, dono ? 'Agora não' : 'Fechar'); tela.id = 'ptEspera'; tela.setAttribute('role', 'dialog'); sair.type = 'button'; sair.onclick = () => tela.remove();
+  cx.append(el('div', 'sino parado', '🔒'), el('h3', null, dono ? 'O teste grátis terminou' : 'Este prédio está pausado'), txt);
+  if (dono) { const a = el('a', 'vai', 'Ativar um plano'); a.href = '/painel#planos'; txt.append('Para continuar usando o ', el('b', null, nome), ', ative um plano na sua conta. As salas e as configurações continuam guardadas.'); cx.append(a); }
+  else txt.append('O teste grátis de ', el('b', null, nome), ' terminou. Avise quem te convidou: assim que o dono ativar um plano, o prédio volta a abrir.');
+  cx.append(sair); tela.append(cx); document.body.append(tela);
 }
 function espera(b) {
   const gid = Math.random().toString(36).slice(2, 12) + Date.now().toString(36), campo = $('#name'), nome = ((campo && campo.value) || 'Visitante').trim().slice(0, 30) || 'Visitante';

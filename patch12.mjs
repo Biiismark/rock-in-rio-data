@@ -46,5 +46,8 @@ API.punch = socar;`],
         }
       }
       if (cai > 0.9) { c.fillStyle = '#ffd766'; for (let i = 0; i < 3; i++) { const a = now / 180 + i * 2.094; c.beginPath(); c.arc(fx + lado * 1.05 + Math.cos(a) * 0.24, fy - 0.42 + Math.sin(a) * 0.09, 0.055, 0, 7); c.fill(); } }
-    } else drawAvatar(c, fx, fy - jy, p.look, sit ? seatDir(p.x, p.y, tl) : p.dir, p.run ? now * 1.75 : now, p.moving, sit);`]
+    } else drawAvatar(c, fx, fy - jy, p.look, sit ? seatDir(p.x, p.y, tl) : p.dir, p.run ? now * 1.75 : now, p.moving, sit);`],
+// ---- nomes das salas: quando o cenário novo está ligado, ele desenha as placas nas portas (não em cima dos móveis) ----
+[R`for (const z of map.zones) c.fillText(z.name.toUpperCase(), ox + (z.x + z.w / 2) * S, oy + (z.y + 0.5) * S);`,
+ R`if (!(window.SALINHA_CENA && window.SALINHA_CENA.placas && window.SALINHA_CENA.on())) for (const z of map.zones) c.fillText(z.name.toUpperCase(), ox + (z.x + z.w / 2) * S, oy + (z.y + 0.5) * S);`],
 ];

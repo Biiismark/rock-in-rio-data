@@ -38,7 +38,7 @@ function editor(m) {
     },
     floor(k, x, y, w, h, o) { c.floor.push(Object.assign({ k, x, y, w, h }, o)); },
     wall(k, x, y, o) { c.wall.push(Object.assign({ k, x: x + 0.5, y }, o)); },
-    hang(x, y) { c.hang.push({ x: x + 0.5, y }); c.glow.push([x + 0.5, y + 0.2, 1.5]); },
+    hang() {},          // os lustres pendurados saíram do mapa: pareciam flutuar
     glow(x, y, r) { c.glow.push([x, y, r]); },
     prop(k, x, b, w) { c.extra.push({ k, x, y: Math.floor(b), b, prop: 1, w }); },
     arvore(x, y, w) { this.put('xtree_s', x, y, 1, 1, CABINET, { xmas: 1, w: w || 1.0, dy: 0.04 }); }
@@ -390,16 +390,16 @@ function pisca(c, x, y, k, r, t, i) {
 // As entradas são achadas no próprio mapa: buracos de até 3 quadradinhos nas paredes que cercam cada sala.
 function achaPortas(m) {
   const g = m.g, at = (x, y) => (g[y] || [])[x], passa = (v) => v === FLOOR || v === RUG || v === MAT, parede = (v) => v === WALL || (v >= WINDOW && v <= PICTURE), L = [], visto = new Set();
-  const lado = (x, y, dx, dy, n, v) => {
+  const lado = (x, y, dx, dy, n, v, sala) => {
     let muro = 0; for (let i = 0; i < n; i++) if (parede(at(x + dx * i, y + dy * i))) muro++; if (muro < n * 0.5) return;
     for (let i = 0; i < n; i++) {
       if (!passa(at(x + dx * i, y + dy * i))) continue; let k = i; while (k + 1 < n && passa(at(x + dx * (k + 1), y + dy * (k + 1)))) k++;
       const len = k - i + 1, px = x + dx * i, py = y + dy * i, id = px + ',' + py + ',' + v;
-      if (len <= 3 && i > 0 && k < n - 1 && parede(at(x + dx * (i - 1), y + dy * (i - 1))) && parede(at(x + dx * (k + 1), y + dy * (k + 1))) && !visto.has(id)) { visto.add(id); L.push({ x: px, y: py, n: len, v, a: 0, t: 0 }); }
+      if (len <= 3 && i > 0 && k < n - 1 && parede(at(x + dx * (i - 1), y + dy * (i - 1))) && parede(at(x + dx * (k + 1), y + dy * (k + 1))) && !visto.has(id)) { visto.add(id); L.push({ x: px, y: py, n: len, v, a: 0, t: 0, sala }); }
       i = k;
     }
   };
-  (m.zones || []).forEach((z) => { if (z.w < 2 || z.h < 2) return; const x = z.x - 1, y = z.y - 1, w = z.w + 2, h = z.h + 2; if (x < 0 || y < 0 || x + w > m.w || y + h > m.h) return; lado(x, y, 1, 0, w, 0); lado(x, y + h - 1, 1, 0, w, 0); lado(x, y, 0, 1, h, 1); lado(x + w - 1, y, 0, 1, h, 1); });
+  (m.zones || []).forEach((z) => { if (z.w < 2 || z.h < 2) return; const x = z.x - 1, y = z.y - 1, w = z.w + 2, h = z.h + 2; if (x < 0 || y < 0 || x + w > m.w || y + h > m.h) return; lado(x, y, 1, 0, w, 0, z.name); lado(x, y + h - 1, 1, 0, w, 0, z.name); lado(x, y, 0, 1, h, 1, z.name); lado(x + w - 1, y, 0, 1, h, 1, z.name); });
   return L;
 }
 function desenhaPorta(c, d) {
@@ -446,9 +446,35 @@ function portas(c, m, t, x0, y0, x1, y1, people) {
   }
 }
 const portasDe = (m) => m._portas || (m._portas = achaPortas(m));
+// Placas com o nome das salas. Sala com porta: a placa fica na parede, em cima da porta. Área aberta: num trecho de chão
+// livre perto do topo; se não houver espaço livre, fica sem placa (o nome aparece ao entrar e no mapa).
+function placas(m) {
+  if (m._placas) return m._placas; const L = [], g = m.g, livre = (x, y) => { const v = (g[y] || [])[x]; return v === FLOOR || v === RUG || v === MAT; };
+  const P = portasDe(m);
+  (m.zones || []).forEach((z) => {
+    const ds = P.filter((d) => d.sala === z.name);
+    if (ds.length) { ds.forEach((d) => L.push(d.v ? { t: z.name, x: d.x + 0.5, y: d.y - 0.42, porta: 1 } : { t: z.name, x: d.x + d.n / 2, y: d.y + 0.2, porta: 1 })); return; }
+    const larg = Math.max(2, Math.ceil(z.name.length * 0.2) + 1), cx = z.x + z.w / 2, xi = Math.floor(cx - larg / 2);
+    for (let y = z.y; y < z.y + Math.min(z.h, 4); y++) { let ok = true; for (let i = 0; i < larg; i++) if (!livre(xi + i, y)) { ok = false; break; } if (ok) { L.push({ t: z.name, x: cx, y: y + 0.5, porta: 0 }); return; } }
+  });
+  return (m._placas = L);
+}
+function desenhaPlacas(c, m, x0, y0, x1, y1) {
+  const L = placas(m); if (!L.length) return; const T = c.getTransform(), s = T.a, f = Math.max(9, Math.min(15, s * 0.25));
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.font = '900 ' + f + 'px Nunito, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const p of L) {
+    if (p.x < x0 - 4 || p.x > x1 + 4 || p.y < y0 - 2 || p.y > y1 + 2) continue;
+    const txt = p.t.toUpperCase(), w = c.measureText(txt).width + f * 1.3, h = f * 1.55, px = T.e + p.x * s, py = T.f + p.y * s;
+    c.fillStyle = p.porta ? 'rgba(20,22,31,.9)' : 'rgba(20,22,31,.5)'; c.beginPath(); c.roundRect(Math.round(px - w / 2), Math.round(py - h / 2), Math.round(w), Math.round(h), h * 0.32); c.fill();
+    if (p.porta) { c.strokeStyle = 'rgba(255,208,102,.6)'; c.lineWidth = Math.max(1, f * 0.09); c.stroke(); }
+    c.fillStyle = p.porta ? '#ffd98a' : '#f3f1ea'; c.fillText(txt, Math.round(px), Math.round(py + f * 0.06));
+  }
+  c.restore();
+}
 function animate(c, m, t, x0, y0, x1, y1, people) {
   if (!ok || !m.cena) return window.SALINHA_ARTE.animate(c, m, t, x0, y0, x1, y1, people);
   try { portas(c, m, t, x0, y0, x1, y1, people || []); } catch (e) {}
+  try { desenhaPlacas(c, m, x0, y0, x1, y1); } catch (e) {}
   if (NATAL && m.cena.bulbs) {
     m.cena.bulbs.forEach(([x, y, k], i) => { if (x > x0 - 1 && x < x1 + 1 && y > y0 - 1 && y < y1 + 1) pisca(c, x, y, k, 0.045, t, i); });
     (m.cena.xt || []).forEach((tr, n) => tr.b.forEach(([x, y, k], i) => { if (y >= tr.cut && x > x0 - 1 && x < x1 + 1 && y > y0 - 1 && y < y1 + 1) pisca(c, x, y, k, tr.r, t, i + n * 31); }));
@@ -467,5 +493,5 @@ function animate(c, m, t, x0, y0, x1, y1, people) {
     c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
   });
 }
-window.SALINHA_CENA = { ready, render, px, over, animate, seat, portasDe, on: () => ok };
+window.SALINHA_CENA = { ready, render, px, over, animate, seat, portasDe, placas, on: () => ok };
 })();

@@ -376,12 +376,12 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
   function ckErro(msg) { ckLimpa(); $('#ckErroTxt').textContent = msg; ckEtapa('ckErro'); }
   function abrePagamento(p, bt) {
     bt.disabled = true;
-    gateway('assinar', { plano: p.id, ciclo: ciclo }).then(function (r) {
+    gateway('assinar', { plano: p.id, ciclo: ciclo, teste: !!p.teste }).then(function (r) {
       bt.disabled = false;
       if (!r || !r.ok || !r.slug) { aviso('Não consegui abrir o pagamento agora. Tente de novo em instantes.', true); return; }
       ck.p = p; ck.slug = r.slug; ck.sck = r.sck || ''; ck.src = r.src || 'painel'; ck.ciclo = ciclo;
       var anual = ciclo === 'ano', itens = $('#ckItens');
-      $('#ckTitulo').textContent = 'Plano ' + NOME[p.id]; $('#ckCiclo').textContent = anual ? 'Cobrança anual' : 'Cobrança mensal';
+      $('#ckTitulo').textContent = p.teste ? 'Compra de teste' : 'Plano ' + NOME[p.id]; $('#ckCiclo').textContent = anual ? 'Cobrança anual' : 'Cobrança mensal';
       $('#ckPreco').textContent = 'R$ ' + (anual ? p.ano : p.mes); $('#ckPer').textContent = anual ? 'por ano (R$ ' + p.anoMes + ' por mês)' : 'por mês';
       itens.textContent = ''; p.pts.forEach(function (t) { itens.append(el('li', null, t)); });
       var f = $('#ckDados'); if (!f.iNome.value) f.iNome.value = r.nome || (user && user.user_metadata && user.user_metadata.nome) || ''; if (!f.iMail.value) f.iMail.value = r.email || (user && user.email) || '';
@@ -487,6 +487,8 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
       b.append(nome, preco, ul); b.onclick = function () { escolhido = p.id; pintaPlanos(); }; lista.append(b);
     });
     var p = PLANOS.filter(function (x) { return x.id === escolhido; })[0], atual = a && a.vale === escolhido && a.status === 'ativa' && (a.ciclo || 'mes') === ciclo;
+    // compra de teste de R$ 5 (só funciona na conta do dono; some quando o teste acabar)
+    if (GW && /[?&]teste=1/.test(location.search)) { var bt0 = el('button', 'bt calmo', 'Compra de teste: R$ 5,00'); bt0.type = 'button'; bt0.onclick = function () { abrePagamento({ id: 'essencial', teste: true, mes: '5,00', ano: '5,00', anoMes: '5,00', pts: ['Compra de teste interna da Salinha', 'Libera o plano Essencial por 1 mês'] }, bt0); }; pagar.append(bt0); }
     if (atual) { pagar.append(el('p', null, 'Este já é o plano da sua conta.')); return; }
     if (!GW) { pagar.append(el('p', null, 'O pagamento por aqui abre em breve. Até lá, o seu teste grátis continua valendo e nada é cobrado.')); return; }
     var bt = el('button', 'bt', 'Assinar o ' + NOME[p.id] + ' por R$ ' + (ciclo === 'ano' ? p.ano + ' por ano' : p.mes + ' por mês')); bt.type = 'button';

@@ -47,7 +47,7 @@ const PASSOS = [
   { i: '📝', t: () => 'Reunião com ata automática', alvo: ['#bTrans', '#bRec'], alto: true, x: 'O botão de <b>folha</b> transcreve a conversa e, se você quiser, gera um <b>resumo por IA</b> no final. O botão <b>redondo</b> grava a tela com o som da conversa. Todo mundo é avisado.' },
   { i: '🔍', t: () => 'Zoom e tela cheia', alvo: ['#bZin', '#bZout', '#bFull'], alto: true, x: 'Aproxime, afaste ou coloque em <b>tela cheia</b>. ' + (toque ? 'Com dois dedos você dá zoom e, arrastando, olha em volta.' : 'A rodinha do mouse também dá zoom, e arrastando o mapa você olha em volta.') },
   { i: '🎱', t: () => 'Hora do intervalo', x: 'Na <b>sala de jogos</b> tem sinuca, totó e xadrez. No <b>lounge</b> a jukebox toca rádio ou Spotify. No <b>auditório</b> o telão mostra as vendas ao vivo. Chegue perto de cada um e aperte ' + (toque ? 'o botão amarelo' : K('E')) + '.' },
-  { i: '🔗', t: () => 'Chame o time', alvo: ['#bLink'], x: 'Toque em <b>Convidar</b> para copiar o link do prédio e mandar para quem você quiser. A pessoa cria a conta grátis, escolhe um boneco e já aparece aqui.' },
+  { i: '🔗', t: () => 'Chame o time', alvo: ['#bLink'], x: 'Toque em <b>Convidar</b> para copiar o link do prédio e mandar para quem você quiser. A pessoa escolhe um boneco e pede para entrar; o dono do prédio aceita no aviso que aparece no alto da tela, e nas próximas vezes ela entra direto.' },
   { i: '🎉', t: () => 'Pronto, é com você!', x: 'Você já sabe o essencial. Para rever este passeio é só tocar no <b>?</b> no canto direito. Bom trabalho por aí!' }
 ];
 

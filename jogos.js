@@ -106,6 +106,9 @@ css.textContent = `
 #spDoca>div b{color:#1ed760;white-space:nowrap}#spDoca>div span{flex:1;min-width:0;color:#9aa0b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #spDoca>div button{flex:none;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.08);color:#cfd3e4;font-size:13px}
 #spDoca iframe{display:block;width:100%;height:152px;border:0}
+#spDoca.chama{animation:jgSobe2 .3s ease both,spChama 1.1s ease-in-out .3s 6}
+@keyframes spChama{0%,100%{box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 0 rgba(30,215,96,.75)}50%{box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 9px rgba(30,215,96,0)}}
+#spDoca .spDica{display:block;padding:7px 12px;background:#1ed760;color:#06210f;font:900 13px Nunito,system-ui,sans-serif;text-align:center}
 @media (max-width:760px){#spDoca{left:8px;right:8px;width:auto;bottom:auto;top:104px}#spDoca iframe{height:80px}}
 #rdChip{position:absolute;left:12px;top:64px;z-index:15;display:flex;align-items:center;gap:4px;max-width:min(340px,calc(100vw - 24px));padding:5px 6px 5px 4px;border-radius:999px;background:rgba(20,22,31,.9);border:1px solid rgba(242,184,75,.45);color:#f3f1ea;font:800 12.5px Nunito,system-ui,sans-serif}
 #rdChip button{display:flex;align-items:center;gap:8px;min-width:0;padding:4px 8px;border-radius:999px;background:none;color:inherit;font:inherit}
@@ -376,7 +379,7 @@ TIPOS.chess = {
 const ESTILOS = [['Lo-fi', 'lofi', ''], ['MPB', 'mpb', 'BR'], ['Sertanejo', 'sertanejo', 'BR'], ['Pagode e samba', 'samba', 'BR'], ['Pop', 'pop', 'BR'], ['Rock', 'rock', 'BR'], ['Funk', 'funk', 'BR'], ['Gospel', 'gospel', 'BR'], ['Eletrônica', 'electronic', ''], ['Jazz', 'jazz', ''], ['Clássica', 'classical', ''], ['Relax', 'chillout', '']];
 const SUGESTOES = [['Lo-fi para trabalhar', 'playlist/37i9dQZF1DWWQRwui0ExPn'], ['Top 50 Brasil', 'playlist/37i9dQZEVXbMXbN3EUUhlg'], ['Hits do momento', 'playlist/37i9dQZF1DXcBWIGoYBM5M'], ['Piano tranquilo', 'playlist/37i9dQZF1DX4sWSpwq3LiO']];
 const som = new Audio(); som.preload = 'none';
-let srvs = null, vol = Math.min(1, Math.max(0, Number(store.get('radioVol', 0.4)) || 0)), tocando = '', travado = false, chip = null, falhou = '', situacao = '', tentou = 0, vigia = 0, painelRd = null, spAtual = '', spFechado = '', doca = null;
+let srvs = null, vol = Math.min(1, Math.max(0, Number(store.get('radioVol', 0.4)) || 0)), tocando = '', travado = false, chip = null, falhou = '', situacao = '', tentou = 0, vigia = 0, painelRd = null, spAtual = '', spFechado = '', doca = null, chamarDoca = false;
 const cacheRd = new Map();
 // liga uma rádio agora (chamado direto do clique, para o navegador liberar o som na hora)
 function liga(u, denovo) {
@@ -412,6 +415,13 @@ async function radios(q) {
   }
   throw new Error('sem rádio');
 }
+// tocador do Spotify recém-escolhido: pisca e mostra onde apertar (some no primeiro toque ou em 12 segundos)
+function destacaDoca() {
+  chamarDoca = false; if (!doca) return; const d = doca;
+  d.classList.add('chama'); if (!d.querySelector('.spDica')) { const dica = el('div', 'spDica', '▼ Aperte o ▶ do Spotify aqui embaixo'); d.insertBefore(dica, d.querySelector('iframe')); }
+  const tira = () => { d.classList.remove('chama'); const q = d.querySelector('.spDica'); if (q) q.remove(); };
+  d.addEventListener('pointerdown', tira, { once: true }); setTimeout(tira, 12000);
+}
 // aceita link (open.spotify.com/...), código spotify:tipo:id ou tipo/id; devolve "tipo/id" ou ''
 function linkSpotify(t) {
   const s = String(t || '').trim(), a = s.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]{10,40})/) || s.match(/^spotify:(track|album|playlist|artist|episode|show):([A-Za-z0-9]{10,40})$/) || s.match(/^(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]{10,40})$/);
@@ -446,6 +456,7 @@ TIPOS.juke = {
       topo.append(el('b', null, '♫ Spotify do lounge'), el('span', null, alvo.st.por ? 'por ' + alvo.st.por : ''), x);
       f.src = 'https://open.spotify.com/embed/' + sp + '?utm_source=generator&theme=0'; f.loading = 'lazy'; f.title = 'Spotify do lounge'; f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
       doca.append(topo, f); game.append(doca);
+      if (chamarDoca) destacaDoca();
     }
   },
   monta(corpo, m) {
@@ -455,12 +466,18 @@ TIPOS.juke = {
     busca.placeholder = 'Buscar rádio pelo nome'; busca.maxLength = 40; busca.autocomplete = 'off';
     pRadio.append(chips, busca, lista);
     // ---- aba do Spotify ----
+    // o tocador do Spotify fica no canto da tela, fora desta janela: ao escolher, a janela fecha e o tocador pisca
     const spIn = el('input', 'rd-busca'), spBt = bt('Colocar no lounge', 'ouro', () => { const v = linkSpotify(spIn.value); if (!v) { S.toast('Cole um link do Spotify: abra a música ou playlist, toque em Compartilhar e em Copiar link.', 6000); return; } poeSp(v); spIn.value = ''; }), sug = el('div', 'rd-lista');
     spIn.placeholder = 'Cole o link de uma playlist, álbum ou música'; spIn.maxLength = 200; spIn.autocomplete = 'off'; spIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') spBt.click(); });
     const linhaSp = el('div', 'rd-linha'); linhaSp.append(spIn, spBt);
-    function poeSp(v) { desliga(); m.st = { u: '', n: '', por: eu().name, sp: v }; publica(m); }
+    function poeSp(v) {
+      const mesmo = spAtual === v && doca; spFechado = ''; chamarDoca = true; desliga(); m.st = { u: '', n: '', por: eu().name, sp: v }; publica(m);
+      fechar(); if (mesmo) destacaDoca();
+      S.toast('Pronto! O tocador do Spotify apareceu no canto da tela: aperte ▶ nele para a música começar.', 7000);
+    }
     SUGESTOES.forEach(([nome, v]) => { const b = el('button'), t = el('div'); b.type = 'button'; t.append(el('b', null, nome), el('span', null, 'Playlist do Spotify')); b.append(el('i', null, '▶'), t); b.onclick = () => poeSp(v); sug.append(b); });
-    pSp.append(linhaSp, el('p', 'rd-nota', 'Aparece um tocador do Spotify no canto da tela de quem está no lounge, e cada pessoa dá o play no dela. Com a conta do Spotify aberta no navegador toca a música inteira; sem conta, o Spotify libera só prévias.'), sug);
+    const comoSp = el('p', 'rd-nota'); comoSp.append(el('b', null, 'Como funciona: '), 'escolha uma playlist ou cole um link e esta janela fecha sozinha. O tocador do Spotify aparece no canto da tela: aperte ▶ nele para tocar. Cada pessoa do lounge dá o play no dela. Com a conta do Spotify aberta no navegador toca a música inteira; sem conta, só prévias.');
+    pSp.append(linhaSp, comoSp, sug);
     let aba = store.get('radioAba', 'radio') === 'sp' ? 'sp' : 'radio';
     const bR = el('button', null, 'Rádios'), bS = el('button', null, 'Spotify'); bR.type = bS.type = 'button';
     const troca = (a) => { aba = a; store.set('radioAba', a); bR.classList.toggle('on', a === 'radio'); bS.classList.toggle('on', a === 'sp'); pRadio.hidden = a !== 'radio'; pSp.hidden = a !== 'sp'; };

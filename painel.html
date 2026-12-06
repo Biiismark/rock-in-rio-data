@@ -193,7 +193,21 @@ input:focus{outline:0;border-color:var(--ambar)}
   var guardaDono = function (id, tok) { try { var d = donos(); d[id] = tok; localStorage.setItem('salinha.donos', JSON.stringify(d)); } catch (e) {} };
   var semente = function (s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 
-  var user = null, dados = null, ciclo = 'mes', escolhido = 'time';
+  var user = null, dados = null, ciclo = 'mes', escolhido = 'time', esperando = 0;
+  // pagamento: ligado para todo mundo pelo config.js; enquanto estiver em teste, só com ?pagar=teste no endereço
+  var GW = CFG.pagamento || (/[?&]pagar=teste/.test(location.search) ? 'salinha-azirt' : '');
+  function gateway(acao, extra) {
+    return sb.auth.getSession().then(function (s) {
+      var tk = s.data && s.data.session && s.data.session.access_token, corpo = { acao: acao }; for (var k in (extra || {})) corpo[k] = extra[k];
+      return fetch(CFG.supabaseUrl + '/functions/v1/' + GW, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tk }, body: JSON.stringify(corpo) });
+    }).then(function (r) { return r.json(); });
+  }
+  function recarrega() { return Promise.resolve(sb.rpc('salinha_painel')).then(function (r) { if (r.data && r.data.ok) { var antes = dados && dados.assinatura && dados.assinatura.vale; dados = r.data; pintaRua(); pintaEstado(); pintaPlanos(); var agora = dados.assinatura && dados.assinatura.vale; if (agora && agora !== antes && esperando) { esperando = 0; aviso('Pagamento confirmado! Plano ' + NOME[agora] + ' liberado.'); } } }); }
+  // depois de abrir o pagamento: confere de 5 em 5 segundos se o plano já entrou (por até 6 minutos)
+  function espera() {
+    esperando = Date.now(); var n = 0;
+    var t = setInterval(function () { n++; if (!esperando || n > 72) { clearInterval(t); esperando = 0; pintaPlanos(); return; } if (n % 6 === 0) gateway('sincronizar', { forcar: true }).catch(function () {}).then(recarrega); else recarrega(); }, 5000);
+  }
   try { var q = JSON.parse(localStorage.getItem('salinha.querAssinar') || 'null'); if (q && q.plano && NOME[q.plano] && Date.now() - (q.em || 0) < 3 * 36e5) { escolhido = q.plano; ciclo = q.ciclo === 'ano' ? 'ano' : 'mes'; } } catch (e) {}
 
   function fachada(p) {
@@ -253,19 +267,19 @@ input:focus{outline:0;border-color:var(--ambar)}
     });
     var p = PLANOS.filter(function (x) { return x.id === escolhido; })[0], atual = a && a.vale === escolhido && a.status === 'ativa' && (a.ciclo || 'mes') === ciclo;
     if (atual) { pagar.append(el('p', null, 'Este já é o plano da sua conta.')); return; }
-    if (!CFG.pagamento) { pagar.append(el('p', null, 'O pagamento por aqui abre em breve. Até lá, o seu teste grátis continua valendo e nada é cobrado.')); return; }
+    if (!GW) { pagar.append(el('p', null, 'O pagamento por aqui abre em breve. Até lá, o seu teste grátis continua valendo e nada é cobrado.')); return; }
+    if (esperando) { pagar.append(el('p', null, 'Aguardando o pagamento. Assim que ele entrar, o plano aparece aqui sozinho; pode deixar esta página aberta.')); return; }
     var bt = el('button', 'bt', 'Assinar o ' + NOME[p.id] + ' por R$ ' + (ciclo === 'ano' ? p.ano + ' por ano' : p.mes + ' por mês')); bt.type = 'button';
     bt.onclick = function () {
-      bt.disabled = true;
-      sb.auth.getSession().then(function (s) {
-        var tk = s.data && s.data.session && s.data.session.access_token;
-        return fetch(CFG.supabaseUrl + '/functions/v1/' + CFG.pagamento, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tk }, body: JSON.stringify({ acao: 'assinar', plano: p.id, ciclo: ciclo }) });
-      }).then(function (r) { return r.json(); }).then(function (r) {
-        if (r && r.ok && r.url) { location.href = r.url; return; }
-        aviso('Não consegui abrir o pagamento agora. Tente de novo em instantes.', true); bt.disabled = false;
-      }).catch(function () { aviso('Não consegui abrir o pagamento agora. Tente de novo em instantes.', true); bt.disabled = false; });
+      bt.disabled = true; var aba = null; try { aba = window.open('', '_blank'); } catch (e) {}
+      var falhou = function () { try { if (aba) aba.close(); } catch (e) {} aviso('Não consegui abrir o pagamento agora. Tente de novo em instantes.', true); bt.disabled = false; };
+      gateway('assinar', { plano: p.id, ciclo: ciclo }).then(function (r) {
+        if (!r || !r.ok || !r.url) { falhou(); return; }
+        try { localStorage.removeItem('salinha.querAssinar'); } catch (e) {}
+        if (aba) { aba.location.href = r.url; espera(); pintaPlanos(); } else location.href = r.url;
+      }).catch(falhou);
     };
-    pagar.append(bt, el('p', null, 'Você paga numa página segura e volta para cá. Dá para cancelar quando quiser.'));
+    pagar.append(bt, el('p', null, 'O pagamento abre numa página segura da AZIRT. Use o mesmo e-mail desta conta, e depois volte para cá: o plano libera sozinho.'));
   }
   $('#cMes').onclick = function () { ciclo = 'mes'; pintaPlanos(); }; $('#cAno').onclick = function () { ciclo = 'ano'; pintaPlanos(); };
 
@@ -277,6 +291,7 @@ input:focus{outline:0;border-color:var(--ambar)}
       .then(function (r) {
         if (!r.data || !r.data.ok) { $('#rua').textContent = ''; $('#rua').append(el('p', 'vazio', 'Não consegui carregar os seus prédios agora. Recarregue a página.')); $('#resumo').textContent = ''; $('#estado').textContent = ''; return; }
         dados = r.data; pintaRua(); pintaEstado(); pintaPlanos();
+        if (GW) gateway('sincronizar', { forcar: /[?&]pago=1/.test(location.search) }).then(function (x) { if (x && x.achou) recarrega(); }).catch(function () {});
         if (location.hash === '#planos') $('#planos').scrollIntoView();
       });
   }

@@ -162,6 +162,9 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
 .ckAviso{margin:0;min-height:1.3em;color:var(--ruim);font-weight:800;font-size:14.5px}
 #ckDados .bt{width:100%;padding:15px;font-size:17px}
 .ckSeg{margin:10px 0 0;text-align:center;color:var(--fraco);font-size:13.5px;font-weight:700}
+.ckSeg a{color:var(--fraco)}
+.estado .gerir{margin-top:8px;font-size:14.5px;color:var(--fraco)}
+.estado .gerir a{color:var(--ambar);font-weight:800}
 .ckFrame{position:relative;min-height:520px;border-radius:16px;overflow:hidden;background:#0d0f17}
 .ckFrame iframe{display:block;width:100%;height:min(640px,calc(100dvh - 210px));min-height:520px;border:0;background:transparent}
 .ckCarrega{position:absolute;inset:0;margin:0;display:none;place-items:center;color:var(--fraco);font-weight:800}
@@ -468,6 +471,7 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
       var cls = a.status === 'ativa' ? 'bom' : a.status === 'atrasada' ? 'ruim' : '';
       if (cls) { e.classList.add(cls); f.classList.add(cls); }
       e.append(el('strong', null, 'Plano ' + NOME[a.vale] + (a.ciclo === 'ano' ? ' anual' : ' mensal')), el('p', null, st + quando + '.'));
+      if (a.gateway === 'azirt') { var g = el('a', 'lnk', a.status === 'ativa' ? 'Gerenciar ou cancelar a assinatura' : 'Ver minhas assinaturas'); g.href = AZ_ASSINATURAS; g.target = '_blank'; g.rel = 'noopener'; var pg = el('p', 'gerir'); pg.append(g, ' (na AZIRT, com o e-mail usado na compra)'); e.append(pg); }
       frase.append('Sua conta está no plano ', el('b', null, NOME[a.vale]), a.status === 'ativa' ? '.' : ' (' + st.toLowerCase() + quando + ').'); ver.textContent = 'Ver assinatura';
     } else if (t.dias > 0) {
       e.append(el('strong', null, 'Teste grátis'), el('p', null, 'Vai até ' + t.fim + ' (' + t.dias + (t.dias === 1 ? ' dia' : ' dias') + '). Durante o teste os seus prédios ficam com tudo do plano Time.'));
@@ -492,9 +496,28 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
     if (GW && /[?&]teste=1/.test(location.search)) { var bt0 = el('button', 'bt calmo', 'Compra de teste: R$ 5,00'); bt0.type = 'button'; bt0.onclick = function () { abrePagamento({ id: 'essencial', teste: true, mes: '5,00', ano: '5,00', anoMes: '5,00', pts: ['Compra de teste interna da Salinha', 'Libera o plano Essencial por 1 mês'] }, bt0); }; pagar.append(bt0); }
     if (atual) { pagar.append(el('p', null, 'Este já é o plano da sua conta.')); return; }
     if (!GW) { pagar.append(el('p', null, 'O pagamento por aqui abre em breve. Até lá, o seu teste grátis continua valendo e nada é cobrado.')); return; }
+    if (pagaAzirt()) {
+      var bm = el('button', 'bt', 'Mudar para o ' + NOME[p.id] + (ciclo === 'ano' ? ' anual' : ' mensal')); bm.type = 'button';
+      bm.onclick = function () { mudaPlano(p, bm); };
+      pagar.append(bm, el('p', null, 'A troca é feita na página de assinaturas da AZIRT, que desconta o tempo que falta do seu plano atual. Entre lá com o e-mail usado na compra.'));
+      return;
+    }
     var bt = el('button', 'bt', 'Assinar o ' + NOME[p.id] + ' por R$ ' + (ciclo === 'ano' ? p.ano + ' por ano' : p.mes + ' por mês')); bt.type = 'button';
     bt.onclick = function () { abrePagamento(p, bt); };
     pagar.append(bt, el('p', null, esperando ? 'Aguardando o pagamento. Assim que ele entrar, o plano aparece aqui sozinho.' : 'Pix ou cartão, numa janela aqui mesmo. Dá para cancelar quando quiser.'));
+  }
+  // assinatura paga pela AZIRT e ainda ativa: trocar ou cancelar acontece na página "Minhas assinaturas" da AZIRT
+  var AZ_ASSINATURAS = 'https://app.azirt.io/assinaturas';
+  function pagaAzirt() { var a = dados && dados.assinatura; return !!(a && a.gateway === 'azirt' && a.vale && a.status === 'ativa'); }
+  function mudaPlano(p, bt) {
+    var janela = window.open('about:blank', '_blank'); bt.disabled = true;
+    gateway('assinar', { plano: p.id, ciclo: ciclo }).then(function (r) {
+      bt.disabled = false;
+      if (!r || !r.ok || !r.produto) { if (janela) janela.close(); aviso('Não consegui abrir a troca de plano agora. Tente de novo em instantes.', true); return; }
+      var u = AZ_ASSINATURAS + '?produto=' + encodeURIComponent(r.produto) + '&upgrade=1';
+      if (janela) janela.location.href = u; else location.href = u;
+      if (!esperando) espera(); pintaPlanos();
+    }).catch(function () { bt.disabled = false; if (janela) janela.close(); aviso('Não consegui abrir a troca de plano agora. Tente de novo em instantes.', true); });
   }
   // nossa tela antes do pagamento: mostra o que a pessoa está assinando e para onde ela vai
   function confirma(p) {

@@ -9,7 +9,17 @@ const TALL = 1.45;                                          // altura do corpo, 
 const COL = { down: 0, left: 3, right: 6, up: 9 };          // primeira coluna de cada direção no atlas
 function install() {
   const AV = window.SALINHA_AVATAR; if (!AV || AV.pre) return; AV.pre = true;
-  const base = AV.draw;
+  const antigo = AV.draw; let tela = null;
+  // O boneco montado peça por peça calcula o tamanho pela escala da tela. Com a tela girada (queda do soquinho) essa conta
+  // estourava e ele aparecia gigante. Aqui ele é desenhado em pé numa folha à parte e a folha é que entra girada.
+  const base = (c, x, y, L, dir, t, moving, sit) => {
+    const T = c.getTransform(); if (Math.abs(T.b) < 1e-4 && Math.abs(T.c) < 1e-4) return antigo(c, x, y, L, dir, t, moving, sit);
+    const s = Math.hypot(T.a, T.b), lado = Math.max(8, Math.min(1200, Math.ceil(s * 3)));
+    if (!tela) tela = document.createElement('canvas'); if (tela.width !== lado) { tela.width = lado; tela.height = lado; }
+    const g = tela.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, lado, lado); g.setTransform(s, 0, 0, s, lado / 2, lado * 0.82);
+    antigo(g, 0, 0, L, dir, t, moving, sit);
+    c.imageSmoothingEnabled = false; c.drawImage(tela, x - lado / 2 / s, y - lado * 0.82 / s, lado / s, lado / s);
+  };
   AV.draw = (c, x, y, L, dir, t, moving, sit) => {
     const i = img && L && L.pre != null ? idx[L.pre] : undefined;
     if (i === undefined) return base(c, x, y, L, dir, t, moving, sit);

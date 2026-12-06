@@ -26,6 +26,11 @@ css.textContent = `
 .tl-lista p{margin:0;min-width:0;flex:1;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tl-lista p span{display:block;color:#9aa0b8;font-size:12px;font-weight:700}
 .tl-lista b{font-weight:900;color:#7dffc0;white-space:nowrap}
 .tl-lista .tl-vazio{display:block;background:none}
+.tl-extra{display:flex;flex-direction:column;gap:8px}.tl-extra:empty{display:none}
+.tl-meta{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.05)}.tl-meta small{color:#cfd3e4;font-weight:800;font-size:12.5px}.tl-meta b{font:900 15px "Bricolage Grotesque",Nunito,system-ui,sans-serif;color:#ffd066}
+.tl-meta div{grid-column:1/-1;height:10px;border-radius:999px;background:rgba(0,0,0,.4);overflow:hidden}.tl-meta s{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#3fbf86,#7dffc0);transition:width .8s ease}.tl-meta.bateu s{background:linear-gradient(90deg,#f2a23c,#ffd066)}
+.tl-rank{display:flex;flex-direction:column;gap:5px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.05)}.tl-rank small{color:#cfd3e4;font-weight:800;font-size:12.5px}
+.tl-rank div{display:flex;align-items:center;gap:9px;font-size:14px}.tl-rank i{font-style:normal;width:26px;text-align:center;flex:none;font-weight:900;color:#9aa0b8}.tl-rank p{margin:0;flex:1;min-width:0;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tl-rank span{color:#9aa0b8;font-size:12px;font-weight:700}.tl-rank b{font-weight:900;color:#7dffc0}
 .tl-vazio{color:#9aa0b8;text-align:center;font-weight:700;font-size:14px;padding:10px 6px;line-height:1.45}
 .tl-liga{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;background:rgba(242,184,75,.08);border:1px solid rgba(242,184,75,.3)}
 .tl-liga h4{margin:0;font:900 16px "Bricolage Grotesque",Nunito,system-ui,sans-serif}.tl-liga p{margin:0;color:#cfd3e4;font-size:13.5px;font-weight:700;line-height:1.45}
@@ -84,9 +89,10 @@ function led(c, m, ox, oy, s) {
     const pisca = novo && Math.floor((t - flash) / 350) % 2 === 0;
     c.fillStyle = '#ffd066'; cabe(novo ? 'NOVA VENDA!' : 'VENDAS HOJE', h * 0.17, '900'); c.fillText(novo ? 'NOVA VENDA!' : 'VENDAS HOJE', x + w / 2, y + h * 0.2);
     const val = novo ? flashTxt : dinheiro(dados.hoje.c, dados.moeda); c.shadowColor = pisca ? '#ffd066' : '#5fd39c'; c.shadowBlur = h * 0.22; c.fillStyle = pisca ? '#ffffff' : '#7dffc0'; cabe(val, h * 0.36, '900'); c.fillText(val, x + w / 2, y + h * 0.53);
-    c.shadowBlur = 0; c.fillStyle = '#9aa0b8'; const sub = dados.hoje.n + (dados.hoje.n === 1 ? ' venda' : ' vendas'); cabe(sub, h * 0.15, '800'); c.fillText(sub, x + w / 2, y + h * 0.84);
+    c.shadowBlur = 0; c.fillStyle = '#9aa0b8'; const PL = window.SALINHA_PLANO, meta = (!PL || PL.tem('supremo')) && dados.metas && dados.metas.dia ? dados.metas.dia : 0, sub = dados.hoje.n + (dados.hoje.n === 1 ? ' venda' : ' vendas') + (meta ? ' · ' + Math.round(Math.min(9.99, dados.hoje.c / meta) * 100) + '% da meta' : ''); cabe(sub, h * 0.15, '800'); c.fillText(sub, x + w / 2, y + h * (meta ? 0.8 : 0.84));
+    if (meta) { const p = Math.min(1, dados.hoje.c / meta); c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(x + w * 0.08, y + h * 0.9, w * 0.84, h * 0.045); c.fillStyle = p >= 1 ? '#ffd066' : '#7dffc0'; c.fillRect(x + w * 0.08, y + h * 0.9, w * 0.84 * p, h * 0.045); }
   } else {
-    const a = 0.55 + 0.45 * Math.sin(t / 600); c.fillStyle = 'rgba(125,255,192,' + a.toFixed(2) + ')'; c.shadowColor = '#5fd39c'; c.shadowBlur = h * 0.2; cabe('TELÃO', h * 0.32, '900'); c.fillText('TELÃO', x + w / 2, y + h * 0.42);
+    const a = 0.55 + 0.45 * Math.sin(t / 600); c.fillStyle = 'rgba(125,255,192,' + a.toFixed(2) + ')'; c.shadowColor = '#5fd39c'; c.shadowBlur = h * 0.2; const MC = window.SALINHA_MARCA, tit = MC && MC.nome ? MC.nome.toUpperCase() : 'TELÃO'; cabe(tit, h * 0.32, '900'); c.fillText(tit, x + w / 2, y + h * 0.42);
     c.shadowBlur = 0; c.fillStyle = '#9aa0b8'; cabe('de vendas', h * 0.16, '800'); c.fillText('de vendas', x + w / 2, y + h * 0.74);
   }
   if (s >= 48) { c.fillStyle = 'rgba(0,0,0,.28)'; const p = Math.max(3, Math.round(s / 20)); for (let yy = y; yy < y + h; yy += p) c.fillRect(x, yy, w, 1); }
@@ -109,8 +115,8 @@ TIPOS.screen = {
     if (Date.now() - quando > (aqui ? 12000 : dados && dados.ligado ? 30000 : 120000)) busca();
   },
   monta(corpo) {
-    const quadro = el('div', 'tl-led'), duo = el('div', 'tl-duo'), lista = el('div', 'tl-lista'), liga = el('div');
-    corpo.append(quadro, duo, lista, liga);
+    const quadro = el('div', 'tl-led'), duo = el('div', 'tl-duo'), extra = el('div', 'tl-extra'), lista = el('div', 'tl-lista'), liga = el('div');
+    corpo.append(quadro, duo, extra, lista, liga);
     let ultimoTopo = -1, vivoUI = true, ligando = false;
     const campo = (rotulo, url, ajuda) => {
       const w = el('div'), l = el('div', 'tl-url'), i = el('input'), b = bt('Copiar', '', () => { i.select(); const ok = () => { b.textContent = 'Copiado!'; setTimeout(() => { b.textContent = 'Copiar'; }, 1600); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, () => { try { document.execCommand('copy'); ok(); } catch (e) {} }); else { try { document.execCommand('copy'); ok(); } catch (e) {} } });
@@ -147,9 +153,13 @@ TIPOS.screen = {
       quadro.append(el('small', null, 'FATURAMENTO DE HOJE'), el('b', null, dinheiro(d.hoje.c, d.moeda)), el('span', null, d.hoje.n + (d.hoje.n === 1 ? ' venda hoje' : ' vendas hoje')));
       duo.textContent = ''; const a = el('div'), b = el('div'), tk = d.hoje.n ? d.hoje.c / d.hoje.n : 0;
       a.append(el('small', null, 'Este mês'), el('b', null, dinheiro(d.mes.c, d.moeda)), el('small', null, d.mes.n + (d.mes.n === 1 ? ' venda' : ' vendas'))); b.append(el('small', null, 'Ticket médio de hoje'), el('b', null, dinheiro(tk, d.moeda)), el('small', null, d.ligado ? 'Atualiza sozinho' : 'Vendas não conectadas')); duo.append(a, b);
+      // metas e ranking de vendedores (plano Supremo)
+      extra.textContent = ''; const PL = window.SALINHA_PLANO, sup = !PL || PL.tem('supremo'), mt = sup && d.metas ? d.metas : null;
+      if (mt) [['Meta do dia', mt.dia, d.hoje.c], ['Meta do mês', mt.mes, d.mes.c]].forEach(([rot, meta, feito]) => { if (!meta) return; const p = Math.min(1, feito / meta), l = el('div', 'tl-meta'), barra = el('s'); barra.style.width = (p * 100).toFixed(1) + '%'; if (p >= 1) l.classList.add('bateu'); const tr = el('div'); tr.append(barra); l.append(el('small', null, rot + ' · ' + dinheiro(feito, d.moeda) + ' de ' + dinheiro(meta, d.moeda)), el('b', null, Math.round(p * 100) + '%'), tr); extra.append(l); });
+      if (sup && d.ranking && d.ranking.length) { const r = el('div', 'tl-rank'); r.append(el('small', null, 'Ranking de vendedores do mês')); d.ranking.forEach((v, i) => { const l = el('div'); l.append(el('i', null, ['🥇', '🥈', '🥉'][i] || String(i + 1) + 'º'), el('p', null, v.nome), el('span', null, v.n + (v.n === 1 ? ' venda' : ' vendas')), el('b', null, dinheiro(v.c, d.moeda))); r.append(l); }); extra.append(r); }
       lista.textContent = '';
       if (!d.ultimas.length) lista.append(el('div', 'tl-vazio', d.ligado ? 'Nenhuma venda ainda. Assim que a primeira cair, ela aparece aqui e no telão.' : 'Quando as vendas forem conectadas, cada uma aparece aqui na hora.'));
-      d.ultimas.forEach((v) => { const r = el('div'), p = el('p'); p.append(v.produto || 'Venda', el('span', null, faz(v.em))); r.append(el('i', v.origem, NOMES[v.origem] || 'Checkout'), p, el('b', null, dinheiro(v.c, v.moeda))); lista.append(r); });
+      d.ultimas.forEach((v) => { const r = el('div'), p = el('p'); p.append(v.produto || 'Venda', el('span', null, faz(v.em) + (v.vendedor ? ' · ' + v.vendedor : ''))); r.append(el('i', v.origem, NOMES[v.origem] || 'Checkout'), p, el('b', null, dinheiro(v.c, v.moeda))); lista.append(r); });
       conexao();
     }
     painel = pinta; busca();

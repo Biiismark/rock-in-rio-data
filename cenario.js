@@ -404,9 +404,10 @@ function achaPortas(m) {
 }
 function desenhaPorta(c, d) {
   const a = d.a, x = d.x, y = d.y, n = d.n, e = a * a * (3 - 2 * a);          // abre e fecha com suavidade
+  const MC = window.SALINHA_MARCA, madeira = MC && /^#[0-9a-f]{6}$/i.test(MC.cor || '') ? MC.cor : '#b98850';          // no plano Supremo a porta ganha a cor da empresa
   if (d.v) {          // porta em parede lateral: a folha é vista de cima e corre para dentro da parede
     const h = n * (1 - 0.88 * e); c.fillStyle = '#2c3350'; c.fillRect(x + 0.34, y, 0.32, 0.0625); c.fillRect(x + 0.34, y + n - 0.0625, 0.32, 0.0625);
-    c.fillStyle = '#6e4524'; c.fillRect(x + 0.4, y, 0.2, h); c.fillStyle = '#b98850'; c.fillRect(x + 0.44, y + 0.04, 0.12, Math.max(0, h - 0.08)); return;
+    c.fillStyle = '#6e4524'; c.fillRect(x + 0.4, y, 0.2, h); c.fillStyle = madeira; c.fillRect(x + 0.44, y + 0.04, 0.12, Math.max(0, h - 0.08)); return;
   }
   const topo = y + 0.44, alt = 0.64, vis = (n / 2) * (1 - 0.86 * e);
   c.fillStyle = 'rgba(30,24,20,.3)'; c.fillRect(x, y + 1.02, n, 0.06);          // trilho no chão
@@ -414,8 +415,8 @@ function desenhaPorta(c, d) {
     const x0 = dir ? x + n - vis : x;
     c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(x0, topo + alt, vis, 0.07);          // sombra da folha
     c.fillStyle = '#6e4524'; c.fillRect(x0, topo, vis, alt);
-    c.fillStyle = '#b98850'; c.fillRect(x0 + 0.0625, topo + 0.0625, Math.max(0, vis - 0.125), alt - 0.125);
-    c.fillStyle = '#a57541'; c.fillRect(x0 + 0.0625, topo + alt - 0.21, Math.max(0, vis - 0.125), 0.0625);
+    c.fillStyle = madeira; c.fillRect(x0 + 0.0625, topo + 0.0625, Math.max(0, vis - 0.125), alt - 0.125);
+    c.fillStyle = 'rgba(0,0,0,.14)'; c.fillRect(x0 + 0.0625, topo + alt - 0.21, Math.max(0, vis - 0.125), 0.0625);
     if (vis > 0.36) {
       c.fillStyle = '#5c8ea3'; c.fillRect(x0 + 0.14, topo + 0.12, vis - 0.28, 0.25); c.fillStyle = '#bfe3ee'; c.fillRect(x0 + 0.17, topo + 0.15, vis - 0.34, 0.19);
       c.fillStyle = 'rgba(255,255,255,.75)'; c.fillRect(x0 + 0.2, topo + 0.17, 0.05, 0.14);

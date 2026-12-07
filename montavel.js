@@ -30,6 +30,8 @@ function tira(L) {
   let cv = cache.get(chave); if (cv) return cv;
   const W = M.cw * 12; cv = document.createElement('canvas'); cv.width = W; cv.height = M.ch; const g = cv.getContext('2d');
   g.drawImage(img, 0, (M.pele + s) * M.ch, W, M.ch, 0, 0, W, M.ch);
+  // de lado, o braço de fora só aparece com manga curta (nas outras a manga cobre)
+  if (M.braco != null && (M.mangaCurta || []).includes(t)) g.drawImage(img, 0, (M.braco + s) * M.ch, W, M.ch, 0, 0, W, M.ch);
   g.drawImage(camada(M.roupa + t, cr), 0, 0);
   if (y < M.nCabelo) g.drawImage(camada(M.cabelo + y, ch), 0, 0);
   if (cache.size > 80) cache.delete(cache.keys().next().value);

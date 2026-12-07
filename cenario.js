@@ -300,7 +300,11 @@ function ladrilha(c, sx, sy, sw, sh, x, y, w, h, uw, uh) {
 function nine(c, r, x, y, w, h, k) {
   const meta = NV[k] || {}, C = meta.c || Math.round(Math.min(r[2], r[3]) * 0.24), q = Math.min(1, (w / 2.2) / (C / D), (h / 2.2) / (C / D)), dc = C / D * q;
   const sw = r[2] - 2 * C, sh = r[3] - 2 * C, uw = sw / D * q, uh = sh / D * q;
-  ladrilha(c, r[0] + C, r[1] + C, sw, sh, x + dc, y + dc, w - 2 * dc, h - 2 * dc, uw, uh);                 // miolo
+  if (meta.mio) {                                                                                       // miolo liso + o enfeite do meio uma vez só
+    const L = meta.liso, M = meta.mio, mw = M[2] / D * q, mh = M[3] / D * q;
+    c.drawImage(img, r[0] + L[0], r[1] + L[1], 2, 2, x + dc - 0.004, y + dc - 0.004, w - 2 * dc + 0.008, h - 2 * dc + 0.008);
+    if (mw < w - 2 * dc && mh < h - 2 * dc) c.drawImage(img, r[0] + M[0], r[1] + M[1], M[2], M[3], x + w / 2 - mw / 2, y + h / 2 - mh / 2, mw, mh);
+  } else ladrilha(c, r[0] + C, r[1] + C, sw, sh, x + dc, y + dc, w - 2 * dc, h - 2 * dc, uw, uh);           // miolo
   ladrilha(c, r[0] + C, r[1], sw, C, x + dc, y, w - 2 * dc, dc, uw, dc);                                       // borda de cima
   ladrilha(c, r[0] + C, r[1] + r[3] - C, sw, C, x + dc, y + h - dc, w - 2 * dc, dc, uw, dc);                   // de baixo
   ladrilha(c, r[0], r[1] + C, C, sh, x, y + dc, dc, h - 2 * dc, dc, uh);                                       // esquerda

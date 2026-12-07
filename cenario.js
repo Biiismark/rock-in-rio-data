@@ -19,7 +19,7 @@ const ready = new Promise((res) => {
   const t = setTimeout(res, 6000), done = () => { clearTimeout(t); res(); };
   fetch('atlas.json').then((r) => r.json()).then((j) => {
     const i = new Image();
-    i.onload = () => { AT = j.s; TW = j.tw || {}; D = j.d; img = i; ok = true; done(); try { const gm = document.querySelector('#game'); if (gm && !gm.hidden) window.dispatchEvent(new Event('resize')); } catch (e) {} };
+    i.onload = () => { AT = j.s; TW = j.tw || {}; NV = j.n || {}; D = j.d; img = i; ok = true; done(); try { const gm = document.querySelector('#game'); if (gm && !gm.hidden) window.dispatchEvent(new Event('resize')); } catch (e) {} };
     i.onerror = done; i.src = 'atlas.webp';
   }).catch(done);
 });
@@ -55,7 +55,7 @@ function sede(m) {
     E.wall('clock', x0 + 1, 0); E.wall(['wshelf', 'trophy'][i], x0 + 14, 0);
   });
   // Sala de jogos: videogame, sinuca, pebolim, xadrez e fliperamas
-  E.put('tv_F', 33, 1, 2); E.put('arcade', 46, 1); E.put('arcade', 47, 1);
+  E.put('tv_F', 33, 1, 2, 1, null, { x: 34.25 }); E.put('arcade', 45, 1); E.put('arcade', 47, 1);   // fliperamas maiores e separados, longe do canto
   E.floor('rteal', 35, 4, 5, 4, { nine: 1 }); E.put('pool', 36, 6, 3, 2);
   E.floor('rcoral', 41, 4, 4, 3, { nine: 1 }); E.put('foos', 42, 5, 2);
   E.put('chess', 44, 9, 2);
@@ -120,7 +120,7 @@ function sede(m) {
     [6, 9, 22, 25, 38, 41, 51, 54, 60, 63].forEach((x) => E.put('poinsettia', x, 10));
     // recepção com quebra-nozes e presépio; lareira com a poltrona do Papai Noel no lounge; chocolate quente no café
     E.put('nutcracker', 26, 17); E.put('nutcracker', 32, 17); E.put('nativity', 15, 17, 2);
-    E.floor('xr_white', 23.3, 34.9, 3.2, 1.6, {}); E.put('fireplace', 24, 34, 2); E.put('santachair', 26, 34, 1, 1, SOFA); E.glow(25, 34.55, 1.5);
+    E.floor('xr_white', 24.08, 34.95, 1.66, 1.6, {}); E.put('fireplace', 24, 34, 2); E.put('santachair', 26, 34, 1, 1, SOFA); E.glow(25, 34.55, 1.5);
     E.put('choco', 15, 42); E.wall('advent', 13, 33);
     m.cena.snow = { x: 20, y: 26, w: 19, h: 3 };
   }
@@ -164,7 +164,16 @@ function faces(m) {
     for (let i = 0; i < n; i++) c.face[(x + i) + ',' + y] = d;
   }
 }
-S.MAPS.forEach((m) => { try { if (m.id === 'sede') sede(m); else { editor(m); if (NATAL) natalAuto(m); } } catch (e) { console.warn('cenario', m.id, e); editor(m); } desks(m); faces(m); });
+// Planta solta no meio do chão (sem parede nem móvel do lado) sai: ficava parecendo jogada
+function arrumaPlantas(m) {
+  const g = m.g, at = (x, y) => (g[y] || [])[x], firme = (v) => v === WALL || v === DESK || v === COUNTER || v === SOFA || (v >= SHELF && v <= LAMP) || v === VENDING;
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+    if (g[y][x] !== PLANT) continue; let n = 0;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if ((i || j) && firme(at(x + i, y + j))) n++;
+    if (n <= 1) g[y][x] = FLOOR;
+  }
+}
+S.MAPS.forEach((m) => { try { arrumaPlantas(m); } catch (e) {} try { if (m.id === 'sede') sede(m); else { editor(m); if (NATAL) natalAuto(m); } } catch (e) { console.warn('cenario', m.id, e); editor(m); } desks(m); faces(m); });
 
 /* ---------- para onde vira quem senta ---------- */
 function seat(m, x, y, t) {
@@ -215,7 +224,7 @@ function scene(m) {
     else if (t === CHAIR) { const ck = chairKey(m, x, y); add(ck, x + 0.5, y, /(_B|^audB)$/.test(ck) ? { dy: 0.12, fgLow: ck === 'audB' ? 0.62 : 0.5 } : { dy: 0.12, nofg: 1 }); }
     else if (t === PLANT) add(pick(PLANTS, x, y), x + 0.5, y);
     else if (t === PUFF) add('puff', x + 0.5, y, { dy: 0.14, nofg: 1 });
-    else if (t === MAT && NATAL) { const n = run(); floor.push({ k: 'xmat', x: x + 0.06, y: y + 0.1, w: n - 0.12, h: 0.8 }); }
+    else if (t === MAT && NATAL) { const n = run(); const r = AT.xmat, h = 0.8, w = r ? Math.min(n - 0.12, h * r[2] / r[3]) : n - 0.12; floor.push({ k: 'xmat', x: x + n / 2 - w / 2, y: y + 0.1, w, h }); }   // capacho na proporção do desenho, centrado na porta
     else if (t === COOLER) add('cooler_F', x + 0.5, y);
     else if (t === PRINTER) add('copier_F', x + 0.5, y);
     else if (t === CABINET) add(pick(['file4', 'locker', 'file2', 'shelf_F'], x, y), x + 0.5, y);
@@ -254,10 +263,11 @@ function scene(m) {
         add('rtable_F', x + 1, y + 1, { w: 1.9, fh: 2 }); add(pick(NATAL ? ['dtree', 'panettone', 'ghouse', 'candle'] : ['succ', 'cake', 'fruit', 'mug'], x, y), x + 1, y, { b: y + 0.95, prop: 1 });
       } else {
         tables.push({ x, y, w, h });
-        const top = y + 0.05 + (h - 0.1) * 0.42;            // linha de baixo do tampo
-        if (w >= 3) for (let i = 0; i < w; i += 2) add(pick(NATAL ? ['dtree', 'cookies', 'panettone', 'choc', 'globe', 'candle', 'sgift', 'ghouse', 'turkey', 'toast', 'bowl', 'card', 'plush', 'gman', 'laptop'] : ['laptop', 'papers', 'mug', 'books', 'succ', 'penc', 'laptop'], x + i, y), x + i + 0.5 + (hash(x + i, y + 3) % 5 - 2) * 0.06, y, { b: top - (h > 1 ? 0.06 + (hash(x + i, y + 9) % 3) * 0.14 : 0.03), prop: 1 });
-        else add(pick(NATAL ? ['dtree', 'cookies', 'panettone', 'candle', 'globe'] : ['succ', 'mug', 'books', 'cake', 'fruit'], x, y), x + w / 2, y, { b: top - 0.05, prop: 1 });
-        if (w >= 5 && h > 1) add('phone', x + w / 2, y, { b: top - 0.2, prop: 1 });
+        const top = y + 0.04 + h - 0.5, big = (k) => (AT[k] ? AT[k][2] / D * 1.5 : null);   // frente do tampo; enfeites da mesa 50% maiores para dar para ver
+        if (w >= 3) for (let i = 0; i < w; i += 2) add(pick(NATAL ? ['dtree', 'cookies', 'panettone', 'choc', 'globe', 'candle', 'sgift', 'ghouse', 'turkey', 'toast', 'bowl', 'card', 'plush', 'gman', 'laptop'] : ['laptop', 'papers', 'mug', 'books', 'succ', 'penc', 'laptop'], x + i, y), x + i + 0.5 + (hash(x + i, y + 3) % 5 - 2) * 0.06, y, { b: top - (h > 1 ? 0.1 + (hash(x + i, y + 9) % 3) * 0.3 : 0.06), prop: 1 });
+        else add(pick(NATAL ? ['dtree', 'cookies', 'panettone', 'candle', 'globe'] : ['succ', 'mug', 'books', 'cake', 'fruit'], x, y), x + w / 2, y, { b: top - 0.08, prop: 1 });
+        if (w >= 5 && h > 1) add('phone', x + w / 2, y, { b: top - 0.45, prop: 1 });
+        objs.forEach((o) => { if (o.prop && o.y === y && o.x > x && o.x < x + w && o.w == null) o.w = big(o.k); });
       }
     }
   }
@@ -277,10 +287,33 @@ function rect(o) {
   return { r, l: o.x - w / 2, t: b - h, w, h };
 }
 function sprite(c, o) { const q = rect(o); if (q) c.drawImage(img, q.r[0], q.r[1], q.r[2], q.r[3], q.l, q.t, q.w, q.h); }
-function nine(c, r, x, y, w, h) {
-  const si = Math.round(Math.min(r[2], r[3]) * 0.24), di = Math.min(0.62, w / 2.2, h / 2.2), sx = [r[0], r[0] + si, r[0] + r[2] - si], sw = [si, r[2] - 2 * si, si], sy = [r[1], r[1] + si, r[1] + r[3] - si], sh = [si, r[3] - 2 * si, si];
-  const dx = [x, x + di, x + w - di], dw = [di, w - 2 * di, di], dy = [y, y + di, y + h - di], dh = [di, h - 2 * di, di];
-  for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) c.drawImage(img, sx[i], sy[j], sw[i], sh[j], dx[i] - 0.004, dy[j] - 0.004, dw[i] + 0.008, dh[j] + 0.008);
+// Tapete de qualquer tamanho sem distorcer: cantos no tamanho original, bordas e miolo repetidos (não esticados)
+// e, no tapete de flocos, os flocos pequenos carimbados de novo com o mesmo espaçamento do desenho.
+let NV = {};
+function ladrilha(c, sx, sy, sw, sh, x, y, w, h, uw, uh) {
+  if (w <= 0 || h <= 0) return;
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+  const nx = Math.max(1, Math.round(w / uw)), ny = Math.max(1, Math.round(h / uh)), tw = w / nx, th = h / ny;   // cópias inteiras, com ajuste mínimo
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) c.drawImage(img, sx, sy, sw, sh, x + i * tw - 0.004, y + j * th - 0.004, tw + 0.008, th + 0.008);
+  c.restore();
+}
+function nine(c, r, x, y, w, h, k) {
+  const meta = NV[k] || {}, C = meta.c || Math.round(Math.min(r[2], r[3]) * 0.24), q = Math.min(1, (w / 2.2) / (C / D), (h / 2.2) / (C / D)), dc = C / D * q;
+  const sw = r[2] - 2 * C, sh = r[3] - 2 * C, uw = sw / D * q, uh = sh / D * q;
+  ladrilha(c, r[0] + C, r[1] + C, sw, sh, x + dc, y + dc, w - 2 * dc, h - 2 * dc, uw, uh);                 // miolo
+  ladrilha(c, r[0] + C, r[1], sw, C, x + dc, y, w - 2 * dc, dc, uw, dc);                                       // borda de cima
+  ladrilha(c, r[0] + C, r[1] + r[3] - C, sw, C, x + dc, y + h - dc, w - 2 * dc, dc, uw, dc);                   // de baixo
+  ladrilha(c, r[0], r[1] + C, C, sh, x, y + dc, dc, h - 2 * dc, dc, uh);                                       // esquerda
+  ladrilha(c, r[0] + r[2] - C, r[1] + C, C, sh, x + w - dc, y + dc, dc, h - 2 * dc, dc, uh);                   // direita
+  [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([i, j]) => c.drawImage(img, r[0] + i * (r[2] - C), r[1] + j * (r[3] - C), C, C, x + i * (w - dc) - 0.004, y + j * (h - dc) - 0.004, dc + 0.008, dc + 0.008));
+  const st = meta.st && AT[meta.st];
+  if (st) {
+    const sw2 = st[2] / D * q, sh2 = st[3] / D * q, ins = meta.in / D * q, sp = meta.sp / D * q;
+    const carimba = (cx, cy) => c.drawImage(img, st[0], st[1], st[2], st[3], cx - sw2 / 2, cy - sh2 / 2, sw2, sh2);
+    const fila = (a0, len, f) => { const n = Math.max(1, Math.round(len / sp)); for (let i = 0; i < n; i++) f(a0 + (i + 0.5) * len / n); };
+    fila(x + dc, w - 2 * dc, (cx) => { carimba(cx, y + ins); carimba(cx, y + h - ins); });
+    fila(y + dc, h - 2 * dc, (cy) => { carimba(x + ins, cy); carimba(x + w - ins, cy); });
+  }
 }
 function floorPiece(c, f) {
   if (f.k === 'azulejo') {                                   // piso de banheiro: quadradinhos claros, desenhados aqui mesmo
@@ -292,46 +325,63 @@ function floorPiece(c, f) {
     c.save(); c.beginPath(); if (c.roundRect) c.roundRect(f.x, f.y, f.w, f.h, 0.35); else c.rect(f.x, f.y, f.w, f.h); c.clip();
     for (let j = 0; j < f.h; j += 2) for (let i = 0; i < f.w; i += 2) c.drawImage(img, r[0] + 1, r[1] + 1, r[2] - 2, r[3] - 2, f.x + i - 0.004, f.y + j - 0.004, 2.008, 2.008);
     c.restore(); c.strokeStyle = 'rgba(38,55,70,.55)'; c.lineWidth = 0.06; c.beginPath(); if (c.roundRect) c.roundRect(f.x, f.y, f.w, f.h, 0.35); else c.rect(f.x, f.y, f.w, f.h); c.stroke();
-  } else if (f.rot) {
-    c.save(); c.translate(f.x + f.w / 2, f.y + f.h / 2); c.rotate(Math.PI / 2); c.drawImage(img, r[0], r[1], r[2], r[3], -f.h / 2 + 0.1, -f.w / 2 + 0.08, f.h - 0.2, f.w - 0.16); c.restore();
+  } else if (f.rot) {          // passadeira em pé: desenha deitada e gira, sem esticar os enfeites
+    c.save(); c.translate(f.x + f.w / 2, f.y + f.h / 2); c.rotate(Math.PI / 2); nine(c, r, -f.h / 2 + 0.1, -f.w / 2 + 0.08, f.h - 0.2, f.w - 0.16, f.k); c.restore();
   } else if (f.three) {
     const k = f.h / (r[3] / D), a = Math.round(r[2] * 0.3), mid = (r[2] - 2 * a) / D * k, side = (f.w - mid) / 2;
     c.drawImage(img, r[0], r[1], a, r[3], f.x, f.y, side + 0.01, f.h);
     c.drawImage(img, r[0] + a, r[1], r[2] - 2 * a, r[3], f.x + side, f.y, mid, f.h);
     c.drawImage(img, r[0] + r[2] - a, r[1], a, r[3], f.x + side + mid - 0.01, f.y, side + 0.01, f.h);
-  } else if (f.nine) nine(c, r, f.x + 0.06, f.y + 0.06, f.w - 0.12, f.h - 0.12);
+  } else if (f.nine) nine(c, r, f.x + 0.06, f.y + 0.06, f.w - 0.12, f.h - 0.12, f.k);
   else c.drawImage(img, r[0], r[1], r[2], r[3], f.x, f.y, f.w, f.h);
 }
+// Mesa grande de reunião desenhada no tamanho exato da área (antes era um desenho esticado: contorno grosso e
+// proporção errada). Mesma paleta e mesmo contorno da arte: tampo de tábuas, borda da frente, saia e pés.
 function table(c, t) {
-  const r = AT.mtable_F;
-  if (r) {
-    const H = t.h - 0.1, k = H / (r[3] / D), a = Math.round(r[2] * 0.2), cap = Math.min(a / D * k, t.w / 2 - 0.05), x0 = t.x + 0.02, W = t.w - 0.04, y0 = t.y + 0.05;
-    c.fillStyle = 'rgba(22,32,48,.17)'; c.beginPath(); c.ellipse(t.x + t.w / 2, y0 + H - 0.03, W * 0.48, 0.14, 0, 0, 7); c.fill();
-    c.drawImage(img, r[0], r[1], a, r[3], x0, y0, cap + 0.01, H);
-    c.drawImage(img, r[0] + a, r[1], r[2] - 2 * a, r[3], x0 + cap, y0, W - 2 * cap, H);
-    c.drawImage(img, r[0] + r[2] - a, r[1], a, r[3], x0 + W - cap - 0.01, y0, cap + 0.01, H);
-    return;
+  const L = 0.045, x = t.x + 0.06, w = t.w - 0.12, y = t.y + 0.04, topo = t.h - 0.5, by = y + topo;
+  const ret = (a, b, ww, hh, cor) => { c.fillStyle = cor; c.fillRect(a, b, ww, hh); };
+  c.fillStyle = 'rgba(22,32,48,.2)'; c.beginPath(); c.ellipse(x + w / 2, by + 0.36, w * 0.5, 0.2, 0, 0, 7); c.fill();          // sombra no chão
+  [x + 0.1, x + w - 0.24].forEach((a) => { ret(a - L, by + 0.12, 0.14 + 2 * L, 0.34 + L, '#1d1b22'); ret(a, by + 0.12, 0.14, 0.34, '#8c4a30'); ret(a + 0.1, by + 0.12, 0.04, 0.34, '#653626'); });   // pés da frente
+  ret(x - L, y - L, w + 2 * L, topo + 0.26 + 2 * L, '#1d1b22');                                   // contorno
+  ret(x, y, w, topo, '#c87542');                                                                   // tampo
+  c.fillStyle = '#b0622f'; for (let a = y + 0.26, n = 0; a < y + topo - 0.08; a += 0.26, n++) {    // tábuas com emendas alternadas
+    c.fillRect(x, a, w, 0.03); const off = (n % 2) * 0.9; for (let b = x + 0.6 + off; b < x + w - 0.3; b += 1.8) c.fillRect(b, a - 0.23, 0.03, 0.23);
   }
-  const x = t.x + 0.06, y = t.y + 0.08, w = t.w - 0.12, h = t.h - 0.5, rr = (a, b, ww, hh, r, col) => { c.fillStyle = col; c.beginPath(); if (c.roundRect) c.roundRect(a, b, ww, hh, r); else c.rect(a, b, ww, hh); c.fill(); };
-  rr(x + 0.06, t.y + t.h - 0.3, w, 0.26, 0.08, 'rgba(25,35,50,.2)');
-  c.fillStyle = '#3d4b5b'; [x + 0.1, x + w - 0.22].forEach((a) => c.fillRect(a, y + h, 0.12, 0.34));
-  rr(x - 0.02, y - 0.02, w + 0.04, h + 0.26, 0.1, '#263746');
-  rr(x, y + h - 0.04, w, 0.24, 0.06, '#8c6a4c'); rr(x, y, w, h, 0.07, '#c69a6c');
-  c.fillStyle = '#b98b5d'; for (let a = y + 0.34; a < y + h - 0.08; a += 0.34) c.fillRect(x + 0.04, a, w - 0.08, 0.03);
-  c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(x + 0.06, y + 0.04, w - 0.12, 0.05);
+  ret(x, y, w, 0.05, '#df9259');                                                                   // brilho do fundo do tampo
+  ret(x, by, w, 0.08, '#f1c17a');                                                                  // quina da frente iluminada
+  ret(x, by + 0.08, w, 0.18, '#653626');                                                           // saia da mesa
+  ret(x, by + 0.08, w, 0.035, '#7a432c');
 }
 // --- Natal: festão, guirlandas e enfeites nas paredes; as luzinhas dos próprios desenhos piscam ---
 const wallish = (v) => v === WALL || (v >= WINDOW && v <= PICTURE);
+// Festão de pinheiro em arcos, preso por laços vermelhos, com um fio de luzinhas que piscam (antes era um desenho
+// repetido quadradinho a quadradinho, que ficava picotado)
+function festao(c, sc, xa, xb, y) {
+  const len = xb - xa; if (len < 0.8) return;
+  const n = Math.max(1, Math.round(len / 2.6)), seg = len / n, top = y + 0.16, sag = Math.min(0.3, seg * 0.12);
+  const ponto = (u) => { const k = Math.min(n - 1, Math.floor(u / seg)), f = (u - k * seg) / seg; return [xa + u, top + 4 * sag * f * (1 - f)]; };
+  const curva = (dy) => { c.beginPath(); for (let u = 0; u <= len + 1e-6; u += 0.05) { const [px, py] = ponto(Math.min(u, len)); if (u === 0) c.moveTo(px, py + dy); else c.lineTo(px, py + dy); } };
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+  c.strokeStyle = '#1d3b2a'; c.lineWidth = 0.2; curva(0); c.stroke();          // contorno escuro
+  c.strokeStyle = '#2f6b45'; c.lineWidth = 0.15; curva(0); c.stroke();
+  c.strokeStyle = '#4a8f5c'; c.lineWidth = 0.06; curva(-0.025); c.stroke();      // luz de cima
+  c.fillStyle = '#23533a'; for (let u = 0.07; u < len; u += 0.14) { const [px, py] = ponto(u); c.fillRect(px - 0.02, py + ((u * 37) % 2 > 1 ? -0.07 : 0.03), 0.04, 0.04); }   // agulhas
+  const cores = [0, 1, 3, 2], B = AT.bow;
+  for (let u = 0.2, i = 0; u < len - 0.1; u += 0.34, i++) { const [px, py] = ponto(u); const k = cores[i % 4]; c.fillStyle = '#1d1b22'; c.fillRect(px - 0.035, py + 0.04, 0.07, 0.04); c.fillStyle = CORES[k]; c.beginPath(); c.ellipse(px, py + 0.12, 0.04, 0.055, 0, 0, 7); c.fill(); sc.bulbs.push([px, py + 0.12, k]); }
+  for (let k = 0; k <= n; k++) { const px = xa + k * seg; if (B) { const w = 0.34, h = w * B[3] / B[2]; c.drawImage(img, B[0], B[1], B[2], B[3], px - w / 2, top - h * 0.45, w, h); } }
+  c.restore();
+}
 function natalParedes(c, sc, m) {
-  const g = m.g, at = (x, y) => (g[y] || [])[x], G = AT.garl; sc.bulbs = [];
+  const g = m.g, at = (x, y) => (g[y] || [])[x]; sc.bulbs = [];
   const put = (k, cx, cy) => { const r = AT[k]; if (!r) return; const w = r[2] / D, h = r[3] / D; c.drawImage(img, r[0], r[1], r[2], r[3], cx - w / 2, cy - h / 2, w, h); };
+  const borda = (x, y) => wallish(at(x, y)) && !wallish(at(x, y + 1)) && at(x, y + 1) != null;
   for (let y = 0; y < m.h - 1; y++) for (let x = 0; x < m.w; x++) {
-    if (!wallish(g[y][x]) || wallish(at(x, y + 1)) || at(x, y + 1) == null) continue;
-    if (G) { const w = 1.06, h = w * G[3] / G[2]; c.drawImage(img, G[0], G[1], G[2], G[3], x - 0.03, y + 0.01, w, h); (TW.garl || []).forEach(([u, v, k]) => sc.bulbs.push([x - 0.03 + u * w, y + 0.01 + v * h, k])); }
+    if (!borda(x, y)) continue;
+    if (!borda(x - 1, y)) { let e = x; while (borda(e + 1, y)) e++; festao(c, sc, x + 0.1, e + 0.9, y); }
     if (g[y][x] !== WALL || sc.walls.some((o) => o.y === y && Math.abs(o.x - (x + 0.5)) < 1.2)) continue;
     const q = (x * 7 + y * 3) % 5;
-    if (q === 0) put(pick(['wreath1', 'wreath2'], x, y), x + 0.5, y + 0.64);
-    else if (q === 3) put(pick(['stockings', 'star', 'bells', 'balls', 'flake', 'bow', 'mistletoe'], x, y), x + 0.5, y + 0.66);
+    if (q === 0) put(pick(['wreath1', 'wreath2'], x, y), x + 0.5, y + 0.66);
+    else if (q === 3) put(pick(['stockings', 'star', 'bells', 'balls', 'flake'], x, y), x + 0.5, y + 0.68);
   }
 }
 // A = pedaço do mapa (em quadradinhos) a desenhar; sem A, o mapa inteiro
@@ -356,7 +406,7 @@ function compose(m, P, isWall, A) {
   sc.objs.forEach((o) => {
     const q = rect(o); if (!q) return;
     if (longe(q.l, q.t, q.w, q.h)) { if (o.xmas) sc.xt.push({ b: (TW[o.k] || []).map(([u, v, k]) => [q.l + u * q.w, q.t + v * q.h, k]), cut: o.y + 1 - (o.fh || 1), r: Math.max(0.035, q.w * 0.026) }); return; }
-    if (!o.prop) { c.fillStyle = 'rgba(22,32,48,.17)'; c.beginPath(); c.ellipse(o.x, q.t + q.h - 0.04, q.w * 0.46, Math.min(0.16, q.w * 0.12), 0, 0, 7); c.fill(); }
+    if (!o.prop) { const ry = Math.max(0.08, Math.min(0.3, q.w * 0.1)); c.fillStyle = 'rgba(22,32,48,.2)'; c.beginPath(); c.ellipse(o.x, q.t + q.h - ry * 0.45, q.w * 0.48, ry, 0, 0, 7); c.fill(); }   // sombra de contato: móvel grande (sinuca, totó) não parece flutuar
     c.drawImage(img, q.r[0], q.r[1], q.r[2], q.r[3], q.l, q.t, q.w, q.h);
     const cut = o.y + 1 - (o.fh || 1);
     if (o.fgLow) { const k = o.fgLow; f.drawImage(img, q.r[0], q.r[1] + q.r[3] * (1 - k), q.r[2], q.r[3] * k, q.l, q.t + q.h * (1 - k), q.w, q.h * k); }
@@ -505,15 +555,20 @@ function placas(m) {
   });
   return (m._placas = L);
 }
+// Placas no padrão do site: na porta, etiqueta âmbar com degrau embaixo (como os botões da página); em área aberta,
+// etiqueta escura discreta. Nome do jeito que a sala foi chamada, sem caixa alta.
 function desenhaPlacas(c, m, x0, y0, x1, y1) {
-  const L = placas(m); if (!L.length) return; const T = c.getTransform(), s = T.a, f = Math.max(9, Math.min(15, s * 0.25));
+  const L = placas(m); if (!L.length) return; const T = c.getTransform(), s = T.a, dpr = window.devicePixelRatio || 1, f = Math.round(Math.max(11 * dpr, Math.min(16 * dpr, s * 0.3)));
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.font = '900 ' + f + 'px Nunito, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const caixa = (x, y, w, h, r, cor) => { c.fillStyle = cor; c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); c.fill(); };
   for (const p of L) {
     if (p.x < x0 - 4 || p.x > x1 + 4 || p.y < y0 - 2 || p.y > y1 + 2) continue;
-    const txt = p.t.toUpperCase(), w = c.measureText(txt).width + f * 1.3, h = f * 1.55, px = T.e + p.x * s, py = T.f + p.y * s;
-    c.fillStyle = p.porta ? 'rgba(20,22,31,.9)' : 'rgba(20,22,31,.5)'; c.beginPath(); c.roundRect(Math.round(px - w / 2), Math.round(py - h / 2), Math.round(w), Math.round(h), h * 0.32); c.fill();
-    if (p.porta) { c.strokeStyle = 'rgba(255,208,102,.6)'; c.lineWidth = Math.max(1, f * 0.09); c.stroke(); }
-    c.fillStyle = p.porta ? '#ffd98a' : '#f3f1ea'; c.fillText(txt, Math.round(px), Math.round(py + f * 0.06));
+    const txt = p.t, w = Math.round(c.measureText(txt).width + f * 1.4), h = Math.round(f * 1.7), px = Math.round(T.e + p.x * s - w / 2), py = Math.round(T.f + p.y * s - h / 2), r = Math.round(h * 0.36), d = Math.max(2, Math.round(f * 0.2));
+    if (p.porta) {
+      caixa(px, py + d, w, h, r, 'rgba(0,0,0,.25)'); caixa(px, py + d * 0.6, w, h, r, '#b97f1c'); caixa(px, py, w, h, r, '#f2b84b');
+      c.fillStyle = '#231a05';
+    } else { caixa(px, py, w, h, r, 'rgba(20,22,31,.72)'); c.fillStyle = '#f3f1ea'; }
+    c.fillText(txt, px + w / 2, py + h / 2 + f * 0.06);
   }
   c.restore();
 }

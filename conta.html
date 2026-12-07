@@ -249,7 +249,11 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
   pinta();
   if (convite) Promise.resolve(sb.rpc('salinha_info', { p_id: convite })).then(function (r) { if (r.data && r.data.nome) { predio = r.data.nome; pinta(); } }).catch(function () {});
   if (erroUrl) msg(traduz(decodeURIComponent(erroUrl[1].replace(/\+/g, ' '))));
-  else if (confirmou) msg('E-mail confirmado! Agora entre com o seu e-mail e a sua senha.', true);
+  else if (confirmou) {
+    msg('E-mail confirmado! Entrando…', true);
+    // se o link não abriu a sessão neste aparelho, pede a senha depois de um instante
+    setTimeout(function () { if (!saiuDaConfirmacao) msg('E-mail confirmado! Agora entre com o seu e-mail e a sua senha.', true); }, 4000);
+  }
   if (confirmou) { try { history.replaceState(null, '', location.pathname + (voltar ? '?voltar=' + encodeURIComponent(voltar) : '')); } catch (e) {} }
 
   // o botão do Google só aparece quando a entrada com Google estiver ligada no servidor
@@ -275,12 +279,9 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
   sb.auth.onAuthStateChange(function (ev, sessao) {
     if (ev === 'PASSWORD_RECOVERY') { recuperando = true; msg(''); ver('vNova'); return; }
     if (recuperando) return;
-    // a confirmação abre uma sessão neste aparelho; fechamos e pedimos para entrar com a senha
-    if (confirmou && !saiuDaConfirmacao && sessao && sessao.user && (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION')) {
-      saiuDaConfirmacao = true; $('#email').value = sessao.user.email || '';
-      sb.auth.signOut({ scope: 'local' }).then(function () { ver('vForm'); pinta(); $('#senha').focus(); });
-      return;
-    }
+    // o link de confirmação já abre a sessão: a pessoa segue direto (para o prédio do convite ou para o painel),
+    // sem pedir a senha de novo (antes a sessão era fechada aqui e parecia que o site tinha "deslogado")
+    if (confirmou && sessao && sessao.user) { saiuDaConfirmacao = true; if (voltar) { seguir(); return; } location.replace('/painel'); return; }
     if (sessao && sessao.user) {
       if (voltou || voltar) { seguir(); return; }
       dentro(sessao.user);

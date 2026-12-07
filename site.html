@@ -91,7 +91,9 @@ header.noite{position:relative}
 .anima .brilho::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);animation:brilho 4.5s ease-in-out infinite}
 @keyframes brilho{0%,70%{left:-60%}100%{left:130%}}
 /* gente passando na calçada, embaixo da capa */
-.calcada{position:relative;z-index:1;height:112px;overflow:hidden}
+.calcada{position:relative;z-index:1;height:126px;overflow:hidden}
+/* duas faixas: quem vai para a direita passa na frente, quem volta passa atrás, um pouco mais alto (não se embolam ao cruzar) */
+.passa.volta{bottom:26px;z-index:0;filter:brightness(.92)}.passa.vai{z-index:1}
 .passa{position:absolute;left:0;bottom:12px;width:60px;height:78px;background:url(/site-gente.webp) 0 0/1980px 78px no-repeat;image-rendering:pixelated;cursor:pointer;will-change:transform}
 .passa::before{content:attr(data-n);position:absolute;top:-17px;left:50%;transform:translateX(-50%);background:rgba(243,241,234,.14);color:var(--creme);font-size:11px;font-weight:700;line-height:1;padding:3px 7px;border-radius:7px;white-space:nowrap;transition:background .25s,color .25s}
 .passa::after{content:"";position:absolute;left:8px;right:8px;bottom:-3px;height:12px;border-radius:50%;border:3px solid transparent;transition:border-color .25s}
@@ -279,7 +281,7 @@ header.noite{position:relative}
   .passos,.dupla,.precos,.destaque{grid-template-columns:minmax(0,1fr)}
   .destaque{padding:24px 20px;gap:26px}.telinha .conteudo{height:180px}.destaque.ata{grid-template-columns:minmax(0,1fr)}.destaque.ata .atinha{order:2}
   .precos{gap:34px;max-width:440px}
-  .calcada{height:88px}.passa{width:48px;height:62px;background-size:1584px 62px}
+  .calcada{height:108px;margin-top:6px}.passa{width:48px;height:62px;background-size:1584px 62px}.passa.volta{bottom:24px}
   .chega{width:48px;height:62px;background-size:1584px 62px;left:calc(var(--porta) - 24px)}
   .trio{grid-template-columns:minmax(0,1fr);gap:28px}
   .trio .cel{max-width:230px}
@@ -704,9 +706,10 @@ html.modo-app #filme{display:none!important}
     var fundo = document.getElementById('fundo'), faixa = document.getElementById('calcada'), i;
     for (i = 0; i < (innerWidth < 600 ? 12 : 26); i++) { var l = document.createElement('i'); l.className = 'luz'; l.style.cssText = 'left:' + (Math.random() * 100) + '%;top:' + (Math.random() * 86) + '%;animation-delay:' + (-Math.random() * 5) + 's;animation-duration:' + (3.5 + Math.random() * 4) + 's'; fundo.append(l); }
     var G = [[0, 1, 'Beto', 46], [9, -1, 'Kai', 52], [3, 1, 'Duda', 64], [12, -1, 'Tonho', 34], [6, 1, 'Léo', 38], [15, -1, 'Rafa', 58]];
-    var L = faixa.clientWidth, W = L < 600 ? 48 : 60; if (L < 600) G.length = 4;
+    var L = faixa.clientWidth, W = 60; if (L < 600) G.length = 4;
     var gente = G.map(function (g, k) {
-      var e = document.createElement('div'); e.className = 'passa'; e.dataset.n = g[2]; faixa.append(e);
+      var e = document.createElement('div'); e.className = 'passa ' + (g[1] > 0 ? 'vai' : 'volta'); e.dataset.n = g[2]; faixa.append(e);
+      if (!k) W = e.offsetWidth || W;            // largura do quadro vem do CSS (48 no celular e no tablet, 60 no computador): antes vinha da largura da tela e mostrava pedaço de dois bonecos
       var o = { e: e, c: g[0], d: g[1], v: g[3], x: (k + .5) / G.length * L + (Math.random() - .5) * 60, para: 0 };
       e.addEventListener('pointerenter', function () { o.para = performance.now() + 1700; e.classList.add('oi'); });
       return o;
@@ -724,7 +727,7 @@ html.modo-app #filme{display:none!important}
     if (calmo) { desenha(0); return; }
     var antes = performance.now(), visivel = true;
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visivel = es[0].isIntersecting; }).observe(faixa);
-    addEventListener('resize', function () { L = faixa.clientWidth; });
+    addEventListener('resize', function () { L = faixa.clientWidth; W = gente[0].e.offsetWidth || W; });
     (function passo(now) {
       requestAnimationFrame(passo); var dt = Math.min(.05, (now - antes) / 1000); antes = now; if (!visivel) return;
       gente.forEach(function (o) {

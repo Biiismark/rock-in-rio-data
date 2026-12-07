@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Cobrinha · Fliperama da Salinha</title>
+<!-- Cobrinha: feita para a Salinha. -->
+<style>
+body{margin:0;background:#0f1119;color:#cfd3e4;font-family:Nunito,Arial,sans-serif;overflow:hidden;user-select:none}
+.topo{display:flex;justify-content:space-between;max-width:min(96vw,calc(100vh - 150px));margin:8px auto 6px;font-weight:800}
+.topo b{color:#f2b84b}
+canvas{display:block;margin:0 auto;width:min(96vw,calc(100vh - 150px));aspect-ratio:1;border-radius:14px;background:#151a2a;box-shadow:0 0 0 2px #2a2f42;touch-action:none}
+.ctl{display:grid;grid-template-columns:repeat(3,58px);gap:6px;justify-content:center;padding:8px}
+.ctl button{height:44px;border:0;border-radius:12px;background:#2a2f42;color:#f3f1ea;font:800 16px Nunito,Arial,sans-serif;touch-action:none}
+.ctl button:active{background:#f2b84b;color:#231a05}.ctl .v{visibility:hidden}
+</style></head><body data-jogo="cobrinha">
+<div class="topo"><span>Pontos: <b id="pts">0</b></span><span>Recorde: <b id="rec">0</b></span></div>
+<canvas id="c" width="420" height="420"></canvas>
+<div class="ctl"><span class="v"></span><button data-d="0,-1">▲</button><span class="v"></span><button data-d="-1,0">◀</button><button data-d="0,1">▼</button><button data-d="1,0">▶</button></div>
+<script>
+(function () {
+  var N = 21, T = 20, cv = document.getElementById('c'), g = cv.getContext('2d');
+  var cobra, dir, prox, fruta, pontos, vivo, parado, passo, acc, ult, rec = 0;
+  try { rec = +localStorage.getItem('salinhaCobrinhaRecorde') || 0; } catch (e) {}
+  document.getElementById('rec').textContent = rec;
+  function avisa(fim) { try { parent.postMessage({ fliper: 'cobrinha', pontos: pontos, fim: !!fim }, '*'); } catch (e) {} }
+  function nova() {
+    cobra = [[10, 10], [9, 10], [8, 10]]; dir = [1, 0]; prox = [1, 0]; pontos = 0; vivo = true; parado = true; passo = 140; acc = 0;
+    poeFruta(); document.getElementById('pts').textContent = 0; desenha();
+  }
+  function poeFruta() {
+    do { fruta = [Math.floor(Math.random() * N), Math.floor(Math.random() * N)]; } while (cobra.some(function (p) { return p[0] === fruta[0] && p[1] === fruta[1]; }));
+  }
+  function vira(dx, dy) {
+    if (!vivo) { nova(); return; }
+    if (dx === -dir[0] && dy === -dir[1]) return;
+    prox = [dx, dy]; parado = false;
+  }
+  function anda() {
+    dir = prox; var c = cobra[0], n = [c[0] + dir[0], c[1] + dir[1]];
+    if (n[0] < 0 || n[1] < 0 || n[0] >= N || n[1] >= N || cobra.some(function (p, i) { return i < cobra.length - 1 && p[0] === n[0] && p[1] === n[1]; })) {
+      vivo = false;
+      if (pontos > rec) { rec = pontos; try { localStorage.setItem('salinhaCobrinhaRecorde', rec); } catch (e) {} document.getElementById('rec').textContent = rec; }
+      avisa(true); return;
+    }
+    cobra.unshift(n);
+    if (n[0] === fruta[0] && n[1] === fruta[1]) { pontos += 10; document.getElementById('pts').textContent = pontos; passo = Math.max(70, passo - 3); poeFruta(); avisa(false); }
+    else cobra.pop();
+  }
+  function quad(x, y, cor, r) { g.fillStyle = cor; g.beginPath(); if (g.roundRect) g.roundRect(x * T + 1, y * T + 1, T - 2, T - 2, r); else g.rect(x * T + 1, y * T + 1, T - 2, T - 2); g.fill(); }
+  function desenha() {
+    g.clearRect(0, 0, cv.width, cv.height);
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) if ((x + y) % 2) { g.fillStyle = '#182036'; g.fillRect(x * T, y * T, T, T); }
+    quad(fruta[0], fruta[1], '#ef5b5b', 9);
+    cobra.forEach(function (p, i) { quad(p[0], p[1], i ? '#4fae93' : '#7fe0bd', 6); });
+    var h = cobra[0]; g.fillStyle = '#0f1119'; g.fillRect(h[0] * T + 6 + dir[0] * 3, h[1] * T + 6 + dir[1] * 3, 3, 3); g.fillRect(h[0] * T + 11 + dir[0] * 3, h[1] * T + 11 + dir[1] * 3, 3, 3);
+    if (parado || !vivo) {
+      g.fillStyle = 'rgba(15,17,25,.72)'; g.fillRect(0, 160, cv.width, 100); g.fillStyle = '#f3f1ea'; g.textAlign = 'center'; g.font = 'bold 24px Nunito, Arial, sans-serif';
+      g.fillText(vivo ? 'Use as setas para começar' : 'Fim de jogo! ' + pontos + ' pontos', cv.width / 2, 205);
+      g.font = '15px Nunito, Arial, sans-serif'; g.fillStyle = '#9aa0b8'; g.fillText(vivo ? 'ou arraste o dedo / toque nos botões' : 'Aperte uma seta para jogar de novo', cv.width / 2, 235);
+    }
+  }
+  function loop(t) {
+    if (ult == null) ult = t; acc += t - ult; ult = t;
+    if (vivo && !parado) { while (acc >= passo) { acc -= passo; anda(); if (!vivo) break; } } else acc = 0;
+    desenha(); requestAnimationFrame(loop);
+  }
+  var K = { 37: [-1, 0], 38: [0, -1], 39: [1, 0], 40: [0, 1], 65: [-1, 0], 87: [0, -1], 68: [1, 0], 83: [0, 1] };
+  addEventListener('keydown', function (e) { var d = K[e.keyCode]; if (d) { e.preventDefault(); vira(d[0], d[1]); } });
+  document.querySelectorAll('[data-d]').forEach(function (b) { var d = b.dataset.d.split(',').map(Number); b.addEventListener('pointerdown', function (e) { e.preventDefault(); vira(d[0], d[1]); }); });
+  var t0 = null;
+  cv.addEventListener('touchstart', function (e) { t0 = [e.touches[0].clientX, e.touches[0].clientY]; e.preventDefault(); }, { passive: false });
+  cv.addEventListener('touchend', function (e) {
+    if (!t0) return; var t = e.changedTouches[0], dx = t.clientX - t0[0], dy = t.clientY - t0[1]; t0 = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+    if (Math.abs(dx) > Math.abs(dy)) vira(dx > 0 ? 1 : -1, 0); else vira(0, dy > 0 ? 1 : -1);
+  });
+  nova(); requestAnimationFrame(loop);
+})();
+</script></body></html>

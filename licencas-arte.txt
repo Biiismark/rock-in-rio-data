@@ -32,3 +32,12 @@ SOFTWARE.
 
 3) Regras do xadrez: chess.js — https://github.com/jhlywa/chess.js — licença BSD de 2 cláusulas,
    reproduzida no topo de xadrez-regras.js.
+
+
+3) Fliperama (fliper-*.html): jogos de código aberto, adaptados para a Salinha, sem os sons, imagens e fontes originais.
+   - 2048, de Gabriele Cirulli — https://github.com/gabrielecirulli/2048 — licença MIT (Copyright (c) 2014 Gabriele Cirulli).
+   - Quebra-tijolos (javascript-breakout) e Pingue (javascript-pong), de Jake Gordon — https://github.com/jakesgordon — licença MIT
+     (Copyright (c) 2011-2016 Jake Gordon and contributors).
+   - Meteoros (HTML5-Asteroids), de Doug McInnes — https://github.com/dmcinnes/HTML5-Asteroids — licença MIT (Copyright (c) 2010 Doug McInnes).
+   - Cobrinha: feita para a Salinha.
+   O texto completo de cada licença MIT está no começo de cada página do jogo.

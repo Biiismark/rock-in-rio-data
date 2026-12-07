@@ -118,6 +118,8 @@ label{display:block;font-weight:900;font-size:15px}
 input{display:block;width:100%;margin-top:6px;padding:12px 13px;border-radius:12px;border:2px solid var(--linha);background:var(--noite);color:var(--creme);font-weight:700}
 input:focus{outline:0;border-color:var(--ambar)}
 .conta .bt{margin-top:14px}
+.conta form.perigo{border-color:rgba(239,91,91,.45)}.conta form.perigo b{display:block;font-weight:900;color:#ff8d8d}.conta form.perigo p{margin:6px 0 12px;color:var(--fraco);font-size:14px;line-height:1.45}
+.bt.perigo{background:#d94848;color:#fff;box-shadow:0 4px 0 #8f2a2a}
 
 #aviso{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:50;max-width:calc(100vw - 28px);padding:12px 18px;border-radius:14px;background:#262c4a;border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 40px rgba(0,0,0,.5);font-weight:900;font-size:15.5px}
 #aviso.ruim{border-color:var(--ruim)}
@@ -213,6 +215,13 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
 @media (max-width:420px){.predio .acoes{flex-direction:column}}
 @media (prefers-reduced-motion:reduce){.predio{transition:none}}
 </style>
+<script>
+// Modo app: dentro do app das lojas (ou instalado na tela inicial) não aparece nada de compra nem de planos.
+(function(){try{var q=/[?&]origem=app\b/.test(location.search);if(q)sessionStorage.setItem('salinha.app','1');
+var s=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||/SalinhaApp/i.test(navigator.userAgent)||document.referrer.indexOf('android-app://')===0;
+if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('salinha.app','1');document.documentElement.classList.add('modo-app');}}catch(e){}})();
+</script>
+<style>html.modo-app [data-tela="planos"],html.modo-app #tPlanos,html.modo-app .venda,html.modo-app a[href*="planos"],html.modo-app a[href*="azirt"],html.modo-app #dPagar,html.modo-app #dCheckout{display:none!important}</style>
 </head>
 <body>
 <div class="app">
@@ -262,6 +271,12 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
         <form id="fSenha" novalidate>
           <label>Nova senha<input id="iSenha" type="password" minlength="6" autocomplete="new-password" placeholder="Pelo menos 6 caracteres"></label>
           <button class="bt calmo" type="submit">Trocar a senha</button>
+        </form>
+        <form id="fApagar" class="perigo" novalidate>
+          <b>Apagar minha conta</b>
+          <p>Apaga a sua conta, todos os seus prédios e o que ficou guardado neles: histórico de reuniões, presença e arquivos do chat. Não dá para desfazer. Se tiver assinatura ativa, cancele antes.</p>
+          <label>Para confirmar, digite APAGAR<input id="iApagar" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+          <button class="bt perigo" type="submit">Apagar minha conta para sempre</button>
         </form>
       </div>
     </section>
@@ -482,7 +497,7 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
   }
   function teste() { var fim = new Date(new Date(user.created_at).getTime() + 7 * 864e5), dias = Math.ceil((fim - Date.now()) / 864e5); return { fim: fim.toLocaleDateString('pt-BR'), dias: dias }; }
   function pintaEstado() {
-    var a = dados.assinatura, e = $('#estado'), f = $('#faixa'), t = teste(), ver = el('button', 'lnk', 'Ver planos'), frase = el('span'); ver.type = 'button'; ver.onclick = function () { mostra('planos'); };
+    var a = dados.assinatura, e = $('#estado'), f = $('#faixa'), t = teste(), ver = el('button', 'lnk venda', 'Ver planos'), frase = el('span'); ver.type = 'button'; ver.onclick = function () { mostra('planos'); };
     e.className = 'estado'; e.textContent = ''; f.className = 'faixa'; f.textContent = ''; f.hidden = false; f.append(frase, ver);
     if (a && a.vale) {
       var st = a.status === 'ativa' ? 'Assinatura ativa' : a.status === 'atrasada' ? 'Pagamento atrasado' : 'Assinatura cancelada', quando = a.ate ? (a.status === 'ativa' ? ', paga até ' : ', vale até ') + dia(a.ate) : '';
@@ -554,6 +569,7 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
   $('#dFechar').onclick = function () { var d = $('#dPagar'); if (d.close) d.close(); else d.removeAttribute('open'); };
   var TELAS = { predios: 'tPredios', planos: 'tPlanos', conta: 'tConta' };
   function mostra(qual, semHash) {
+    if (qual === 'planos' && document.documentElement.classList.contains('modo-app')) qual = 'predios';
     if (!TELAS[qual]) qual = 'predios';
     Object.keys(TELAS).forEach(function (k) { $('#' + TELAS[k]).hidden = k !== qual; });
     document.querySelectorAll('.nav button').forEach(function (b) { if (b.getAttribute('data-tela') === qual) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -595,6 +611,27 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
   $('#fSenha').onsubmit = function (e) {
     e.preventDefault(); var s = $('#iSenha').value; if (s.length < 6) { aviso('A senha precisa de pelo menos 6 caracteres.', true); return; }
     sb.auth.updateUser({ password: s }).then(function (r) { if (r.error) { aviso('Não consegui trocar a senha: ' + (r.error.message || ''), true); return; } $('#iSenha').value = ''; aviso('Senha trocada.'); });
+  };
+  // apagar a conta (pedido das lojas de aplicativo): confirma duas vezes e chama a função do servidor
+  var apagando = false;
+  $('#fApagar').onsubmit = function (e) {
+    e.preventDefault(); if (apagando) return;
+    if ($('#iApagar').value.trim().toUpperCase() !== 'APAGAR') { aviso('Digite APAGAR para confirmar.', true); $('#iApagar').focus(); return; }
+    if (!window.confirm('Apagar a sua conta e todos os seus prédios para sempre?')) return;
+    apagando = true; var bt = $('#fApagar .bt'); bt.textContent = 'Apagando…';
+    sb.auth.getSession().then(function (r) {
+      var tk = r && r.data && r.data.session && r.data.session.access_token; if (!tk) throw new Error('sessao');
+      return fetch(CFG.supabaseUrl + '/functions/v1/salinha-apagar-conta', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tk, apikey: CFG.supabaseKey }, body: JSON.stringify({ confirmo: 'APAGAR' }) });
+    }).then(function (x) { return x.json().then(function (j) { return { st: x.status, j: j }; }); }).then(function (r) {
+      if (r.j && r.j.ok) {
+        try { localStorage.removeItem('salinha-conta'); } catch (x) {}
+        sb.auth.signOut({ scope: 'local' }).catch(function () {}).then(function () { aviso('Conta apagada. Obrigado por usar a Salinha.'); setTimeout(function () { location.replace('/'); }, 2200); });
+        return;
+      }
+      apagando = false; bt.textContent = 'Apagar minha conta para sempre';
+      aviso((r.j && r.j.erro) || 'Não consegui apagar agora.', true);
+      if (r.j && r.j.assinatura && !document.documentElement.classList.contains('modo-app')) mostra('planos');
+    }).catch(function () { apagando = false; bt.textContent = 'Apagar minha conta para sempre'; aviso('Não consegui apagar agora. Entre de novo e tente outra vez.', true); });
   };
 })();
 </script>

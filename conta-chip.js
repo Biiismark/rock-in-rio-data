@@ -1,3 +1,14 @@
+// Modo app: dentro do app das lojas (ou instalado na tela inicial) não aparece nada de compra nem de planos.
+(() => {
+  try {
+    const q = /[?&]origem=app\b/.test(location.search);
+    const s = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true || /SalinhaApp/i.test(navigator.userAgent) || document.referrer.indexOf('android-app://') === 0;
+    if (q || s || sessionStorage.getItem('salinha.app') === '1') { sessionStorage.setItem('salinha.app', '1'); document.documentElement.classList.add('modo-app'); }
+  } catch (e) {}
+  const st = document.createElement('style');
+  st.textContent = 'html.modo-app a[href*="planos"],html.modo-app a[href*="azirt"],html.modo-app .venda,html.modo-app #instalarApp,html.modo-app .as-pag{display:none!important}';
+  document.head.append(st);
+})();
 // Salinha: a conta dentro do app.
 // - mostra quem está com a conta aberta;
 // - quando o servidor de contas já deixa qualquer pessoa se cadastrar (Google ligado ou cadastro sem e-mail de

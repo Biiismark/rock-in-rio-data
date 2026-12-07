@@ -3,14 +3,64 @@
   "short_name": "Salinha",
   "description": "O escritório virtual do seu time",
   "lang": "pt-BR",
-  "start_url": "/app",
+  "start_url": "/app?origem=app",
   "scope": "/",
   "display": "standalone",
   "background_color": "#14161f",
   "theme_color": "#14161f",
   "icons": [
-    { "src": "/icone-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icone-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "/app",
+  "orientation": "any",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "screenshots": [
+    {
+      "src": "/app-tela-larga.jpg",
+      "sizes": "1280x760",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "O escritório da Salinha"
+    },
+    {
+      "src": "/app-tela-cel.jpg",
+      "sizes": "520x1013",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "A Salinha no celular"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Meus prédios",
+      "short_name": "Prédios",
+      "url": "/painel?origem=app",
+      "icons": [
+        {
+          "src": "/icone-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

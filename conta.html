@@ -88,6 +88,13 @@ button,.bt{font:inherit;cursor:pointer;border:0}
 input:focus-visible{outline:0}
 [hidden]{display:none!important}
 </style>
+<script>
+// Modo app: dentro do app das lojas (ou instalado na tela inicial) não aparece nada de compra nem de planos.
+(function(){try{var q=/[?&]origem=app\b/.test(location.search);if(q)sessionStorage.setItem('salinha.app','1');
+var s=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||/SalinhaApp/i.test(navigator.userAgent)||document.referrer.indexOf('android-app://')===0;
+if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('salinha.app','1');document.documentElement.classList.add('modo-app');}}catch(e){}})();
+</script>
+<style>html.modo-app [data-tela="planos"],html.modo-app #tPlanos,html.modo-app .venda,html.modo-app a[href*="planos"],html.modo-app a[href*="azirt"],html.modo-app #dPagar,html.modo-app #dCheckout{display:none!important}</style>
 </head>
 <body>
 <div class="fundo" id="fundo" aria-hidden="true"><div class="grade"></div></div>

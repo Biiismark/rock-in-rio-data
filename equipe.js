@@ -1,0 +1,409 @@
+// Equipe: o que ajuda o dono a liderar o time de dentro do mapa.
+// - Placa na mesa: em cima de cada boneco aparece o cliente, a tarefa e há quanto tempo a pessoa está nela.
+// - Modo foco: a pessoa fica numa cabine de vidro. Quem chega perto "bate na porta"; a voz só liga se ela deixar entrar.
+// - Mesa pesada: a pilha de papéis na mesa cresce com as tarefas abertas (e com as artes devolvidas do mural).
+// - Sino de venda: quando a venda é de alguém do time (pelo código dele no link), cai confete em cima do boneco.
+// - Daily na porta (o dono liga): três perguntas rápidas ao chegar; o dono vê o quadro do dia.
+// Tudo isso viaja na presença do prédio (S.meta.pl) e pelo canal de mensagens (k:'eq'); só os códigos de venda,
+// a daily e o mural ficam no servidor.
+(() => {
+const S = window.SALINHA, J = window.SALINHA_JOGOS, CFG = window.SALINHA_CONFIG || {}; if (!S || !J || J.TIPOS.equipe) return;
+const { $, el, store } = S, { TIPOS, bt } = J;
+const online = !!(CFG.supabaseUrl && CFG.supabaseKey), pid = () => new URLSearchParams(location.search).get('p') || '';
+const token = () => (store.get('donos', {}) || {})[pid()] || '';
+const dono = () => !!(S.dono && S.dono());
+const eu = () => S.me();
+const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const mesmo = (a, b) => { const x = norm(a), y = norm(b); return !!x && !!y && (x === y || x.split(/\s+/)[0] === y.split(/\s+/)[0]); };
+const dinheiro = (c) => { try { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format((c || 0) / 100); } catch (e) { return 'R$ ' + ((c || 0) / 100).toFixed(2); } };
+const dur = (ms) => { const m = Math.max(0, Math.floor((Date.now() - ms) / 60000)); return m < 1 ? 'agora' : m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0'); };
+const hoje = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+async function rpc(fn, args) {
+  const r = await fetch(CFG.supabaseUrl + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: CFG.supabaseKey, authorization: 'Bearer ' + CFG.supabaseKey, 'content-type': 'application/json' }, body: JSON.stringify(args) });
+  if (!r.ok) throw new Error('rpc ' + r.status); return r.json();
+}
+
+const css = el('style');
+css.textContent = `
+#canto #bEquipe{position:relative}#canto #bEquipe s{position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;background:#e5484d;border:2px solid #14161f;text-decoration:none}
+.eq-abas{display:flex;gap:6px;overflow-x:auto;padding:4px;border-radius:14px;background:rgba(0,0,0,.28);scrollbar-width:none}
+.eq-abas button{flex:1 0 auto;border-radius:11px;padding:9px 12px;font:900 13.5px Nunito,system-ui,sans-serif;background:none;color:#9aa0b8;white-space:nowrap}.eq-abas button.on{background:#f2b84b;color:#231a05}
+.eq-pag{display:flex;flex-direction:column;gap:12px}.eq-pag p{margin:0;color:#cfd3e4;font-size:13.5px;font-weight:700;line-height:1.45}.eq-pag p.fraco{color:#9aa0b8;font-size:12.5px}
+.eq-campo{display:flex;flex-direction:column;gap:6px;font:800 13px Nunito,system-ui,sans-serif;color:#cfd3e4;min-width:0;flex:1}
+.eq-campo input,.eq-campo textarea,.eq-add input{border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.12);color:#f3f1ea;font:700 15px Nunito,system-ui,sans-serif;min-width:0}
+.eq-campo textarea{min-height:58px;resize:vertical;font-size:14.5px}
+.eq-linha{display:flex;gap:10px;flex-wrap:wrap}.eq-linha>*{min-width:0}
+.eq-foco{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(90,169,230,.1);border:1px solid rgba(90,169,230,.35)}
+.eq-foco.on{background:rgba(90,169,230,.22);border-color:#5aa9e6}.eq-foco div{flex:1;min-width:0}.eq-foco b{display:block;font:900 15px "Bricolage Grotesque",Nunito,system-ui,sans-serif}.eq-foco small{color:#cfd3e4;font-weight:700;font-size:12.5px;line-height:1.4}
+.eq-tarefas{display:flex;flex-direction:column;gap:5px;max-height:min(30vh,240px);overflow-y:auto}
+.eq-t{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);font-weight:800;font-size:14px}
+.eq-t input{width:18px;height:18px;accent-color:#3fbf86;flex:none}.eq-t span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eq-t.ok span{text-decoration:line-through;color:#9aa0b8}
+.eq-t button{flex:none;border-radius:9px;padding:5px 8px;background:rgba(255,255,255,.07);color:#cfd3e4;font:900 12px Nunito,system-ui,sans-serif}
+.eq-add{display:flex;gap:8px}.eq-add input{flex:1}
+.eq-cod{padding:12px 14px;border-radius:16px;background:rgba(242,184,75,.08);border:1px solid rgba(242,184,75,.3);font-size:13.5px;font-weight:700;color:#cfd3e4;line-height:1.5}.eq-cod code{font:800 13px ui-monospace,Menlo,Consolas,monospace;color:#ffd066;background:rgba(0,0,0,.3);padding:2px 6px;border-radius:6px}
+.eq-pessoa{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05)}
+.eq-pessoa b{font-weight:900;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eq-pessoa small{grid-column:1/-1;color:#9aa0b8;font-weight:700;font-size:12.5px}
+.eq-pessoa .tags{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.eq-pessoa .tags i{font-style:normal;font:900 11.5px Nunito,system-ui,sans-serif;padding:3px 8px;border-radius:999px;background:#2c3352;color:#cfd3e4;white-space:nowrap}
+.eq-pessoa .tags i.foco{background:#1d4f78;color:#cfe8ff}.eq-pessoa .tags i.pesado{background:#7a2420;color:#ffd0cc}.eq-pessoa .tags i.volta{background:#6b4a10;color:#ffe3a1}
+.eq-lista{display:flex;flex-direction:column;gap:6px;max-height:min(44vh,380px);overflow-y:auto}
+.eq-resumo{display:flex;gap:8px;flex-wrap:wrap}.eq-resumo div{flex:1 1 120px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05)}.eq-resumo b{display:block;font:900 22px "Bricolage Grotesque",Nunito,system-ui,sans-serif}.eq-resumo small{color:#9aa0b8;font-weight:800;font-size:12px}
+.eq-daily{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);font-size:13.5px;line-height:1.45}.eq-daily b{font-weight:900;font-size:14.5px}.eq-daily p{margin:4px 0 0!important;color:#e6e7ee!important}.eq-daily em{font-style:normal;color:#9aa0b8;font-weight:800}
+.eq-daily.trava{background:rgba(229,72,77,.12);border:1px solid rgba(229,72,77,.4)}.eq-daily .tv{color:#ff9a8f!important}
+.eq-vazio{color:#9aa0b8;text-align:center;font-weight:700;padding:14px 6px;font-size:14px;line-height:1.45}
+#eqBater{position:absolute;left:50%;bottom:156px;transform:translateX(-50%);z-index:21;display:flex;align-items:center;gap:9px;padding:11px 16px 11px 13px;border-radius:999px;background:linear-gradient(160deg,#cfe8ff,#7fbcef);color:#0d2a44;font:900 14.5px Nunito,system-ui,sans-serif;box-shadow:0 5px 0 #3f7fb5,0 14px 30px rgba(0,0,0,.4);white-space:nowrap;animation:eqSobe .25s ease both}
+#eqBater:active{transform:translateX(-50%) translateY(4px);box-shadow:0 1px 0 #3f7fb5}
+@media (pointer:coarse){#eqBater{bottom:146px}}
+#eqPorta{position:absolute;left:50%;top:76px;transform:translateX(-50%);z-index:23;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);padding:12px 12px 12px 16px;border-radius:20px;background:rgba(14,28,44,.97);border:2px solid #5aa9e6;box-shadow:0 0 0 6px rgba(90,169,230,.15),0 18px 40px rgba(0,0,0,.5);color:#f3f1ea;font:800 14.5px Nunito,system-ui,sans-serif;animation:eqCai .4s cubic-bezier(.2,1.4,.4,1) both}
+#eqPorta span{min-width:0}#eqPorta b{color:#cfe8ff}
+@keyframes eqSobe{from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes eqCai{from{opacity:0;transform:translate(-50%,-40px)}to{opacity:1;transform:translate(-50%,0)}}
+#eqDaily{position:fixed;inset:0;z-index:62;display:grid;place-items:center;padding:14px;background:rgba(8,9,14,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:Nunito,system-ui,sans-serif;color:#f3f1ea}
+#eqDaily form{width:min(100%,480px);max-height:calc(100dvh - 28px);overflow:auto;display:flex;flex-direction:column;gap:11px;padding:18px;border-radius:24px;background:linear-gradient(170deg,#232842,#14161f 70%);border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px rgba(0,0,0,.6);animation:eqCai2 .3s cubic-bezier(.2,1.2,.4,1) both}
+#eqDaily h3{margin:0;font:900 21px/1.15 "Bricolage Grotesque",Nunito,system-ui,sans-serif}#eqDaily p{margin:0;color:#9aa0b8;font-weight:700;font-size:13.5px}
+@keyframes eqCai2{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#eqBater,#eqPorta,#eqDaily form{animation:none}}
+@media (pointer:coarse){#canto{flex-wrap:wrap-reverse;align-content:flex-start;max-height:calc(100dvh - 250px)}}
+`;
+document.head.append(css);
+
+// ---------- minha placa (fica guardada neste aparelho, por prédio) ----------
+const vazia = () => ({ c: '', t: '', d: 0, f: false, tarefas: [] });
+let pl = vazia(), lib = [], devolv = 0, ultimaPub = '';
+const chave = () => 'placa:' + pid();
+function carrega() { const v = store.get(chave(), null); pl = Object.assign(vazia(), v && typeof v === 'object' ? v : {}); if (!Array.isArray(pl.tarefas)) pl.tarefas = []; lib = []; }
+const abertas = () => pl.tarefas.filter((t) => !t.ok).length;
+function publica() {
+  store.set(chave(), pl);
+  const n = Math.min(99, abertas() + devolv), m = { c: pl.c.slice(0, 30), t: pl.t.slice(0, 40), d: pl.d || 0, f: pl.f ? 1 : 0, n, v: devolv, lib: pl.f ? lib.slice(0, 8) : [] };
+  const vazio = !m.c && !m.t && !m.f && !m.n && !m.v;
+  S.meta.pl = vazio ? undefined : m; const k = JSON.stringify(S.meta.pl || null); if (k === ultimaPub) return; ultimaPub = k;
+  try { S.retrack(); } catch (e) {} marcaBotao();
+}
+const placaDe = (p) => (p === eu() ? S.meta.pl : p && p.meta && p.meta.pl) || null;
+
+// ---------- voz: quem está em foco só conversa com quem ele deixou entrar ----------
+S.podeFalar = (p) => {
+  const me = eu(); if (!me || !p) return true;
+  if (pl.f && !lib.includes(p.id)) return false;
+  const o = p.meta && p.meta.pl; if (o && o.f && !(Array.isArray(o.lib) && o.lib.includes(me.id))) return false;
+  return true;
+};
+
+// ---------- sons pequenos ----------
+let ctxSom = null;
+function som(notas) { try { const A = window.AudioContext || window.webkitAudioContext, a = ctxSom || (ctxSom = new A()); if (a.state === 'suspended') a.resume(); notas.forEach(([f, t, d, v, tipo]) => { const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + t; o.type = tipo || 'sine'; o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(f * 0.6, t0 + d); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v || 0.2, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + d + 0.03); }); } catch (e) {} }
+const tocToc = () => som([[190, 0, 0.09, 0.35, 'triangle'], [170, 0.17, 0.09, 0.35, 'triangle']]);
+
+// ---------- festa em cima do boneco (venda e arte aprovada) ----------
+const CORES = ['#ffd066', '#5fd39c', '#e5484d', '#5aa9e6', '#c18cff', '#ff9f43'];
+function festa(p, tipo, txt) {
+  if (!p) return; const pts = [];
+  for (let i = 0; i < 90; i++) pts.push({ x: (Math.random() - 0.5) * 0.6, y: -1.5 - Math.random() * 0.3, vx: (Math.random() - 0.5) * 2.6, vy: -1.4 - Math.random() * 1.8, r: Math.random() * 6.3, vr: (Math.random() - 0.5) * 12, c: CORES[i % CORES.length], w: 0.08 + Math.random() * 0.07, d: Math.random() * 0.25 });
+  p._festa = { t0: performance.now(), tipo, txt: txt || '', pts };
+}
+function venda(lista) {
+  const gente = [eu(), ...S.peers.values()].filter((p) => p && !p.bot && (p === eu() || p.known));
+  lista.forEach((v, i) => { if (!v.vendedor) return; const p = gente.find((q) => norm(q.name) === norm(v.vendedor)) || gente.find((q) => mesmo(q.name, v.vendedor)); if (p) setTimeout(() => festa(p, 'venda', '+' + v.txt), i * 700); });
+}
+
+// ---------- desenho no mapa ----------
+function papeis(c, p, n, ox, oy, s, t) {
+  const g = S.map() && S.map().g; let tx = p.rx + 0.95, ty = p.ry + 0.55;
+  // na ponta da mesa, do lado do boneco (no meio da mesa ela ficaria escondida atrás do nome e da placa)
+  if (g && !p.moving) for (const [dx, dy] of [[0, -1], [-1, 0], [1, 0], [0, 1]]) if ((g[p.y + dy] || [])[p.x + dx] === 2) { if (dy < 0) { tx = p.rx + 0.98; ty = p.ry + 0.2; } else if (dy > 0) { tx = p.x + 0.85; ty = p.y + 1.35; } else { tx = p.x + dx + 0.5; ty = p.y + 0.45; } break; }
+  const k = Math.min(n, 12), bx = ox + tx * s, by = oy + ty * s, w = 0.34 * s, h = 0.07 * s, passo = 0.042 * s, balanca = n >= 8 ? Math.sin(t / 240) * 0.05 : 0;
+  c.save(); c.translate(bx, by);
+  c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(0, h * 0.6, w * 0.62, h * 0.7, 0, 0, 7); c.fill();
+  for (let i = 0; i < k; i++) {
+    const jx = (((i * 47) % 11) - 5) / 5 * 0.025 * s + balanca * i * 0.012 * s, y = -i * passo;
+    c.save(); c.translate(jx, y); c.rotate((((i * 31) % 7) - 3) * 0.02 + balanca * i * 0.02);
+    c.fillStyle = i === k - 1 && n >= 8 ? '#ffe1de' : i % 3 === 2 ? '#f1ead9' : '#fbf8f1'; c.strokeStyle = 'rgba(60,50,40,.35)'; c.lineWidth = Math.max(1, s * 0.012);
+    c.beginPath(); c.rect(-w / 2, -h / 2, w, h); c.fill(); c.stroke(); c.restore();
+  }
+  if (n >= 3) {
+    const r = Math.max(6, s * 0.11), yy = -k * passo - r * 0.4;
+    c.fillStyle = n >= 8 ? '#e5484d' : '#f2a23c'; c.beginPath(); c.arc(w * 0.42, yy, r, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.font = '900 ' + Math.round(r * 1.15) + 'px Nunito, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(n), w * 0.42, yy + r * 0.06);
+  }
+  c.restore();
+}
+function cabine(c, fx, fy, s, t) {
+  const w = 1.05 * s, h = 1.62 * s, x = fx - w / 2, y = fy - h + 0.08 * s, r = 0.32 * s;
+  c.save();
+  c.beginPath(); c.moveTo(x, y + h); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r); c.lineTo(x + w, y + h); c.closePath();
+  const g = c.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, 'rgba(200,232,255,.30)'); g.addColorStop(0.5, 'rgba(160,210,250,.12)'); g.addColorStop(1, 'rgba(200,232,255,.26)');
+  c.fillStyle = g; c.fill(); c.lineWidth = Math.max(1.5, s * 0.03); c.strokeStyle = 'rgba(214,238,255,.9)'; c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = Math.max(1, s * 0.022); const brilho = (Math.sin(t / 1400) + 1) / 2;
+  c.beginPath(); c.moveTo(x + w * (0.16 + brilho * 0.1), y + h * 0.18); c.lineTo(x + w * (0.08 + brilho * 0.1), y + h * 0.46); c.stroke();
+  c.beginPath(); c.moveTo(x + w * (0.3 + brilho * 0.1), y + h * 0.14); c.lineTo(x + w * (0.24 + brilho * 0.1), y + h * 0.27); c.stroke();
+  c.fillStyle = '#9cc9ef'; c.fillRect(x + w * 0.83, y + h * 0.55, Math.max(2, s * 0.04), h * 0.12);           // maçaneta da porta de vidro
+  c.restore();
+}
+function placa(c, d, cx, base, dpr, s, t, dim) {
+  const pequeno = s / dpr < 34; let txt = (d.c ? d.c : '') + (d.c && d.t ? ' · ' : '') + (d.t || '');
+  if (!txt && d.f) txt = 'Em foco'; if (!txt) return 0; if (d.f) txt = '🔒 ' + txt; if (d.d && (d.c || d.t)) txt += ' · ' + dur(d.d);
+  if (pequeno) return 0;
+  c.font = '800 ' + Math.round(10.5 * dpr) + 'px Nunito, system-ui, sans-serif'; const max = 210 * dpr; let tw = c.measureText(txt).width;
+  if (tw > max) { while (txt.length > 4 && c.measureText(txt + '…').width > max) txt = txt.slice(0, -1); txt += '…'; tw = c.measureText(txt).width; }
+  const w = tw + 14 * dpr, h = 17 * dpr, x = cx - w / 2, y = base - h;
+  c.globalAlpha = dim ? 0.45 : 1;
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.roundRect(x + 1 * dpr, y + 2 * dpr, w, h, 5 * dpr); c.fill();
+  c.fillStyle = d.f ? '#e6f3ff' : '#fff6dc'; c.beginPath(); c.roundRect(x, y, w, h, 5 * dpr); c.fill();
+  c.lineWidth = 1.5 * dpr; c.strokeStyle = d.f ? '#5aa9e6' : '#d39a32'; c.stroke();
+  c.fillStyle = d.f ? '#0d2a44' : '#2a1c08'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, cx, y + h / 2 + 0.5 * dpr);
+  c.globalAlpha = 1; return h;
+}
+function lampada(c, cx, cy, dpr, t, v) {
+  const a = 0.55 + 0.45 * Math.sin(t / 300), r = 9 * dpr;
+  const g = c.createRadialGradient(cx, cy, 0, cx, cy, r * 2.6); g.addColorStop(0, 'rgba(255,208,102,' + (0.75 * a).toFixed(2) + ')'); g.addColorStop(1, 'rgba(255,208,102,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(cx, cy, r * 2.6, 0, 7); c.fill();
+  c.fillStyle = '#f2a23c'; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill(); c.lineWidth = 1.5 * dpr; c.strokeStyle = '#231a05'; c.stroke();
+  c.fillStyle = '#231a05'; c.font = '900 ' + Math.round(11 * dpr) + 'px Nunito, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(v > 9 ? '9+' : '↩' + v, cx, cy + 0.5 * dpr);
+}
+function desenhaFesta(c, p, ox, oy, s, dpr, t) {
+  const f = p._festa, e = (t - f.t0) / 1000; if (e > 4.6) { p._festa = null; return; }
+  const fx = ox + (p.rx + 0.5) * s, fy = oy + (p.ry + 0.9) * s;
+  if (e < 3.2) { const a = Math.min(1, (3.2 - e) / 0.8), gr = c.createRadialGradient(fx, fy - 0.1 * s, 0, fx, fy - 0.1 * s, 0.9 * s); gr.addColorStop(0, 'rgba(255,208,102,' + (0.55 * a).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(255,208,102,0)'); c.fillStyle = gr; c.beginPath(); c.ellipse(fx, fy - 0.1 * s, 0.9 * s, 0.36 * s, 0, 0, 7); c.fill(); }
+  f.pts.forEach((q) => {
+    const k = Math.max(0, e - q.d), x = fx + (q.x + q.vx * k + Math.sin(k * 5 + q.r) * 0.12) * s, y = fy + (q.y + q.vy * k + 1.15 * k * k) * s; if (y > fy + s * 0.35) return;
+    c.save(); c.translate(x, y); c.rotate(q.r + q.vr * e); c.globalAlpha = Math.min(1, (4.6 - e) / 1.2); c.fillStyle = q.c; c.fillRect(-q.w * s / 2, -q.w * s * 0.3, q.w * s, q.w * s * 0.6); c.restore();
+  });
+  c.globalAlpha = 1;
+  if (f.tipo === 'venda') {                 // o sino balançando em cima da cabeça
+    const bx = fx + 0.85 * s, by = fy - 1.55 * s, ang = Math.sin(e * 11) * 0.5 * Math.max(0, 1 - e / 3.4), r = 0.34 * s;
+    c.save(); c.translate(bx, by - r); c.rotate(ang); c.translate(0, r);
+    c.fillStyle = '#f7c948'; c.strokeStyle = '#8a5a00'; c.lineWidth = Math.max(1.5, s * 0.03);
+    c.beginPath(); c.moveTo(-r * 0.95, r * 0.55); c.quadraticCurveTo(-r * 0.8, -r * 0.9, 0, -r * 0.95); c.quadraticCurveTo(r * 0.8, -r * 0.9, r * 0.95, r * 0.55); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#8a5a00'; c.beginPath(); c.arc(0, r * 0.66, r * 0.18, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(-r * 0.5, -r * 0.55, r * 0.14, r * 0.7); c.restore();
+  }
+  if (f.txt) {
+    const y = fy - (2.25 + e * 0.3) * s; c.globalAlpha = Math.max(0, Math.min(1, (4.6 - e) / 1)); c.font = '900 ' + Math.round(Math.max(17 * dpr, s * 0.42)) + 'px "Bricolage Grotesque", Nunito, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.lineWidth = 4 * dpr; c.strokeStyle = 'rgba(12,20,16,.85)'; c.strokeText(f.txt, fx, y); c.fillStyle = f.tipo === 'venda' ? '#7dffc0' : '#ffd066'; c.fillText(f.txt, fx, y); c.globalAlpha = 1;
+  }
+}
+function desenha(c, m, ox, oy, s) {
+  const me = eu(); if (!me) return; const cw = c.canvas.width, ch = c.canvas.height, dpr = Math.max(1, cw / (c.canvas.clientWidth || cw)), t = performance.now();
+  const tall = (window.SALINHA_AVATAR && window.SALINHA_AVATAR.tall) || 0.22, gente = [me]; for (const p of S.peers.values()) if (p.known) gente.push(p);
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+  for (const p of gente) {
+    const fx = ox + (p.rx + 0.5) * s, fy = oy + (p.ry + 0.9) * s; if (fx < -300 || fx > cw + 300 || fy < -300 || fy > ch + 300) continue;
+    const d = placaDe(p);
+    if (d) {
+      c.globalAlpha = p.dim ? 0.45 : 1;
+      if (d.n > 0) papeis(c, p, d.n, ox, oy, s, t);
+      if (d.f) cabine(c, fx, fy, s, t);
+      c.globalAlpha = 1;
+      const topo = oy + (p.ry - tall) * s - 11.5 * dpr, hp = placa(c, d, fx, topo, dpr, s, t, p.dim);
+      if (d.v > 0) lampada(c, fx + (hp ? 0 : 0), topo - (hp || 0) - 13 * dpr, dpr, t, d.v);
+    }
+    if (p._festa) desenhaFesta(c, p, ox, oy, s, dpr, t);
+  }
+  c.restore();
+}
+function gancho() { const C = window.SALINHA_CENA; if (!C || !C.over || C._equipe) return; C._equipe = 1; const antes = C.over; C.over = function (c, m, ox, oy, s) { antes.apply(this, arguments); try { desenha(c, m, ox, oy, s); } catch (e) {} }; }
+gancho(); setTimeout(gancho, 1800);
+
+// ---------- bater na porta ----------
+let botaoBater = null, alvoBater = null, ultimaBatida = {}, cartaoPorta = null;
+function ronda() {
+  const me = eu(), game = $('#game'); if (!me || !game || game.hidden) { if (botaoBater) { botaoBater.remove(); botaoBater = null; } return; }
+  // quem saiu do prédio sai da lista de liberados
+  const vivos = new Set([...S.peers.keys()]); const antes = lib.length; lib = lib.filter((id) => vivos.has(id)); if (lib.length !== antes) publica();
+  let alvo = null, bd = 2.4;
+  for (const p of S.peers.values()) { if (!p.known) continue; const o = p.meta && p.meta.pl; if (!o || !o.f || (Array.isArray(o.lib) && o.lib.includes(me.id))) continue; const d = Math.hypot(p.rx - me.rx, p.ry - me.ry); if (d < bd) { bd = d; alvo = p; } }
+  if (J.aberto && J.aberto()) alvo = null;
+  if ((alvo && alvo.id) !== (alvoBater && alvoBater.id)) {
+    alvoBater = alvo; if (botaoBater) { botaoBater.remove(); botaoBater = null; }
+    if (alvo) { botaoBater = el('button'); botaoBater.id = 'eqBater'; botaoBater.type = 'button'; botaoBater.append(el('span', null, '🚪'), 'Bater na porta de ' + alvo.name); botaoBater.onclick = () => bater(alvo); game.append(botaoBater); }
+  }
+}
+setInterval(ronda, 300);
+function bater(p) {
+  const agora = Date.now(); if (agora - (ultimaBatida[p.id] || 0) < 20000) { S.toast(p.name + ' já sabe que você bateu. Espere um pouquinho.'); return; }
+  ultimaBatida[p.id] = agora; tocToc(); S.send({ k: 'eq', t: 'bate', to: p.id }); S.toast('Você bateu na porta de ' + p.name + '. Esperando resposta…', 4500);
+}
+function responde(p, ok) {
+  if (cartaoPorta) { cartaoPorta.remove(); cartaoPorta = null; }
+  if (ok && !lib.includes(p.id)) { lib.push(p.id); if (lib.length > 8) lib.shift(); publica(); }
+  S.send({ k: 'eq', t: 'resp', to: p.id, ok: ok ? 1 : 0 });
+}
+S.on('msg', (d, p) => {
+  if (!d || d.k !== 'eq' || !p) return; const me = eu(); if (!me) return;
+  if (d.t === 'bate' && d.to === me.id) {
+    if (!pl.f) { responde(p, true); return; }
+    tocToc(); if (cartaoPorta) cartaoPorta.remove();
+    const game = $('#game'); if (!game) return; cartaoPorta = el('div'); cartaoPorta.id = 'eqPorta'; const tx = el('span'); tx.append(el('b', null, p.name), ' bateu na sua porta');
+    cartaoPorta.append(el('span', null, '🚪'), tx, bt('Deixar entrar', 'ouro', () => responde(p, true)), bt('Agora não', '', () => responde(p, false)));
+    game.append(cartaoPorta); const este = cartaoPorta; setTimeout(() => { if (cartaoPorta === este) responde(p, false); }, 25000);
+  } else if (d.t === 'resp' && d.to === me.id) {
+    S.toast(d.ok ? '🚪 ' + p.name + ' deixou você entrar. Pode falar.' : p.name + ' está concentrado agora. Tente mais tarde ou mande no chat.', 6000);
+  } else if (d.t === 'daily' && dono()) {
+    if (d.trava) S.toast('⚠️ ' + p.name + ' respondeu a daily: tem algo travando. Veja em Equipe → Daily.', 9000);
+    if (painelEq) painelEq.recarrega('Daily');
+  }
+});
+
+// ---------- daily na porta ----------
+async function daily() {
+  const me = eu(); if (!online || !pid() || !me || dono() || $('#eqDaily')) return;
+  const feitos = store.get('dailyFeito', {}) || {}; if (feitos[pid()] === hoje()) return;
+  let st = null; try { st = await rpc('salinha_daily_estado', { p_id: pid(), p_nome: me.name }); } catch (e) { return; }
+  if (!st || !st.ligada) return; if (st.respondeu) { feitos[pid()] = hoje(); store.set('dailyFeito', feitos); return; }
+  const fundo = el('div'), f = el('form'), ontem = el('textarea'), hj = el('textarea'), trava = el('textarea'), ac = el('div', 'jg-acoes');
+  fundo.id = 'eqDaily'; fundo.setAttribute('role', 'dialog'); fundo.setAttribute('aria-modal', 'true');
+  [ontem, hj, trava].forEach((x) => { x.maxLength = 400; x.rows = 2; });
+  ontem.placeholder = 'Ex.: subi 3 criativos novos da campanha X'; hj.placeholder = 'Ex.: ajustar os anúncios do cliente Y'; trava.placeholder = 'Ex.: falta o acesso da conta de anúncios (deixe vazio se nada trava)';
+  const campo = (rot, x) => { const l = el('label', 'eq-campo', rot); l.append(x); return l; };
+  const fecha = () => { fundo.remove(); };
+  ac.append(bt('Pular hoje', '', () => { feitos[pid()] = hoje(); store.set('dailyFeito', feitos); fecha(); }));
+  const env = el('button', 'jg-bt ouro', 'Enviar'); env.type = 'submit'; ac.append(env);
+  f.append(el('h3', null, 'Bom dia, ' + me.name + '! Daily rápida'), el('p', null, 'Três respostas curtas. O dono vê o quadro do time; quem está travado aparece primeiro.'), campo('O que você fez ontem?', ontem), campo('O que vai fazer hoje?', hj), campo('Tem algo travando você?', trava), ac);
+  f.onsubmit = async (e) => {
+    e.preventDefault(); if (!hj.value.trim() && !ontem.value.trim()) { S.toast('Conte pelo menos o que vai fazer hoje.'); hj.focus(); return; }
+    env.disabled = true; env.textContent = 'Enviando…';
+    try {
+      const r = await rpc('salinha_daily_responder', { p_id: pid(), p_nome: me.name, p_ontem: ontem.value, p_hoje: hj.value, p_trava: trava.value });
+      if (!r || !r.ok) throw new Error('x');
+      feitos[pid()] = hoje(); store.set('dailyFeito', feitos); fecha();
+      if (!pl.t && hj.value.trim()) { pl.t = hj.value.trim().split('\n')[0].slice(0, 40); pl.d = Date.now(); publica(); }
+      S.send({ k: 'eq', t: 'daily', trava: trava.value.trim() ? 1 : 0 }); S.toast('Daily enviada. Bom trabalho!');
+    } catch (err) { env.disabled = false; env.textContent = 'Enviar'; S.toast('Não consegui enviar agora. Tente de novo.'); }
+  };
+  fundo.append(f); document.body.append(fundo); setTimeout(() => hj.focus(), 80);
+}
+
+// ---------- o painel Equipe ----------
+let painelEq = null;
+TIPOS.equipe = {
+  nome: 'Equipe', icone: '🧭', acao: '', sub: 'Sua placa, foco e tarefas. O dono vê o time inteiro por aqui.', largura: 620,
+  novo: () => ({}),
+  monta(corpo, m, sub) {
+    const abas = el('div', 'eq-abas'), pag = el('div', 'eq-pag'); corpo.append(abas, pag);
+    if (sub) sub.textContent = dono() ? 'O time agora, vendas por pessoa, daily e criativos.' : 'Sua placa, modo foco e tarefas.';
+    let atual = 'Minha placa', vivo = true, relogio = 0;
+    const campo = (rot, inp) => { const l = el('label', 'eq-campo', rot); l.append(inp); return l; };
+    const telas = {
+      'Minha placa'() {
+        const cl = el('input'), ta = el('input'); cl.type = ta.type = 'text'; cl.maxLength = 30; ta.maxLength = 40; cl.placeholder = 'Ex.: Loja da Ana'; ta.placeholder = 'Ex.: criativos da Black Friday'; cl.value = pl.c; ta.value = pl.t;
+        const l1 = el('div', 'eq-linha'); l1.append(campo('Cliente', cl), campo('Tarefa agora', ta));
+        const a1 = el('div', 'jg-acoes'); a1.append(bt('Pôr na placa', 'ouro', () => { const nt = ta.value.trim(), nc = cl.value.trim(); if (nt !== pl.t || nc !== pl.c) pl.d = Date.now(); pl.t = nt; pl.c = nc; publica(); S.toast('Placa atualizada. Todo mundo vê em cima do seu boneco.'); abre('Minha placa'); }),
+          bt('Limpar placa', '', () => { pl.c = ''; pl.t = ''; pl.d = 0; publica(); abre('Minha placa'); }));
+        const fo = el('div', 'eq-foco' + (pl.f ? ' on' : '')), ft = el('div');
+        ft.append(el('b', null, pl.f ? '🔒 Você está em foco' : '🔓 Modo foco'), el('small', null, pl.f ? 'Você está numa cabine de vidro. Quem chegar perto bate na porta e você escolhe se deixa entrar. A voz só liga com quem você liberar.' : 'Entra numa cabine de vidro no mapa: ninguém puxa conversa por voz sem bater na porta antes.'));
+        fo.append(ft, bt(pl.f ? 'Sair do foco' : 'Entrar em foco', pl.f ? '' : 'ouro', () => { pl.f = !pl.f; lib = []; publica(); S.toast(pl.f ? '🔒 Foco ligado. Quem chegar perto vai bater na porta.' : 'Foco desligado.'); abre('Minha placa'); }));
+        const lista = el('div', 'eq-tarefas'), add = el('div', 'eq-add'), nova = el('input'); nova.type = 'text'; nova.maxLength = 80; nova.placeholder = 'Nova tarefa';
+        const poe = () => { const v = nova.value.trim(); if (!v) return; if (pl.tarefas.length >= 60) { S.toast('Muitas tarefas. Conclua ou apague algumas.'); return; } pl.tarefas.push({ id: Date.now().toString(36), t: v.slice(0, 80), ok: false }); nova.value = ''; publica(); abre('Minha placa'); setTimeout(() => { const i = pag.querySelector('.eq-add input'); if (i) i.focus(); }, 0); };
+        nova.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); poe(); } }; add.append(nova, bt('Adicionar', '', poe));
+        if (!pl.tarefas.length) lista.append(el('div', 'eq-vazio', 'Sem tarefas. Cada tarefa aberta vira um papel na sua mesa; o dono vê quem está com a mesa cheia.'));
+        pl.tarefas.slice().sort((a, b) => a.ok - b.ok).forEach((t) => {
+          const r = el('div', 'eq-t' + (t.ok ? ' ok' : '')), ck = el('input'); ck.type = 'checkbox'; ck.checked = !!t.ok; ck.onchange = () => { t.ok = ck.checked; publica(); abre('Minha placa'); };
+          r.append(ck, el('span', null, t.t)); if (!t.ok) { const u = el('button', null, 'Na placa'); u.type = 'button'; u.onclick = () => { pl.t = t.t.slice(0, 40); pl.d = Date.now(); publica(); abre('Minha placa'); }; r.append(u); }
+          const x = el('button', null, '✕'); x.type = 'button'; x.title = 'Apagar'; x.onclick = () => { pl.tarefas = pl.tarefas.filter((q) => q !== t); publica(); abre('Minha placa'); }; r.append(x); lista.append(r);
+        });
+        const n = abertas() + devolv, cod = el('div', 'eq-cod', 'Buscando seu código de venda…');
+        pag.append(el('p', null, 'A placa aparece em cima do seu boneco, com o tempo que você está na tarefa.'), l1, a1, fo,
+          el('p', null, 'Minhas tarefas · ' + (n ? n + (n === 1 ? ' papel' : ' papéis') + ' na mesa' + (devolv ? ' (' + devolv + ' do mural)' : '') : 'mesa limpa')), add, lista, cod);
+        if (!online || !pid()) { cod.remove(); return; }
+        rpc('salinha_meus_codigos', { p_id: pid(), p_nome: eu() ? eu().name : '' }).then((l) => {
+          cod.textContent = ''; if (!Array.isArray(l) || !l.length) { cod.append('Você ainda não tem código de venda. Peça ao dono para cadastrar (Equipe → Vendas por pessoa). Com ele, o sino toca e o confete cai em cima de você quando sair venda sua.'); return; }
+          cod.append('Seu código de venda: ', el('code', null, l[0]), '. Coloque no seu link de venda, por exemplo ', el('code', null, '?src=' + l[0]), ' (Hotmart e Kiwify), ', el('code', null, 'utm_content=' + l[0]), ' (Eduzz) ou no nome da campanha.');
+        }).catch(() => cod.remove());
+      },
+      'Time agora'() {
+        const gente = [eu(), ...[...S.peers.values()].filter((p) => p.known && !p.bot)].filter(Boolean), info = gente.map((p) => ({ p, d: placaDe(p) || {} }));
+        const foco = info.filter((x) => x.d.f).length, pesados = info.filter((x) => (x.d.n || 0) >= 8).length, volta = info.reduce((s, x) => s + (x.d.v || 0), 0);
+        const rs = el('div', 'eq-resumo'); [[gente.length, gente.length === 1 ? 'pessoa no prédio' : 'pessoas no prédio'], [foco, 'em foco'], [pesados, 'com a mesa cheia (8+)'], [volta, 'artes voltaram do mural']].forEach(([n, t]) => { const d = el('div'); d.append(el('b', null, String(n)), el('small', null, t)); rs.append(d); });
+        const lista = el('div', 'eq-lista');
+        info.sort((a, b) => (b.d.n || 0) - (a.d.n || 0)).forEach(({ p, d }) => {
+          const r = el('div', 'eq-pessoa'), tags = el('div', 'tags'), txt = (d.c ? d.c + ' · ' : '') + (d.t || '');
+          if (d.f) tags.append(el('i', 'foco', '🔒 foco')); if (d.n) tags.append(el('i', d.n >= 8 ? 'pesado' : '', d.n + (d.n === 1 ? ' papel' : ' papéis'))); if (d.v) tags.append(el('i', 'volta', '↩ ' + d.v + ' do mural'));
+          const z = S.zoneOf(p.x, p.y);
+          r.append(el('b', null, p.name + (p === eu() ? ' (você)' : '')), tags, el('small', null, (txt ? txt + (d.d ? (dur(d.d) === 'agora' ? ' · começou agora' : ' · há ' + dur(d.d)) : '') : 'Sem placa') + ' · ' + (z ? z.name : 'corredor'))); lista.append(r);
+        });
+        pag.append(rs, lista, el('p', 'fraco', 'Atualiza sozinho. Cada pessoa preenche a própria placa e as tarefas no botão Equipe.'));
+      },
+      'Vendas por pessoa'() {
+        const nome = el('input'), cod = el('input'), dl = el('datalist'), lista = el('div', 'eq-lista'); dl.id = 'eqNomes';
+        nome.type = cod.type = 'text'; nome.maxLength = 30; cod.maxLength = 30; nome.placeholder = 'Nome como aparece no prédio'; cod.placeholder = 'ex.: lucas'; nome.setAttribute('list', 'eqNomes');
+        [eu(), ...S.peers.values()].filter((p) => p && !p.bot).forEach((p) => dl.append(new Option(p.name)));
+        const slug = (s) => norm(s).split(/\s+/)[0].replace(/[^a-z0-9_-]/g, '').slice(0, 30);
+        nome.oninput = () => { if (!cod.dataset.mexeu) cod.value = slug(nome.value); }; cod.oninput = () => { cod.dataset.mexeu = '1'; cod.value = cod.value.toLowerCase().replace(/[^a-z0-9_-]/g, ''); };
+        const l1 = el('div', 'eq-linha'); l1.append(campo('Pessoa', nome), campo('Código', cod), dl);
+        const salva = async (c, n) => { try { const r = await rpc('salinha_codigo_salvar', { p_id: pid(), p_token: token(), p_codigo: c, p_nome: n }); if (r && r.ok) { abre('Vendas por pessoa'); return true; } S.toast(r && r.erro === 'codigo' ? 'Use de 2 a 30 letras minúsculas, números, - ou _.' : 'Não consegui salvar (só o dono, neste aparelho).'); } catch (e) { S.toast('Não consegui salvar agora.'); } return false; };
+        const a1 = el('div', 'jg-acoes'); a1.append(bt('Salvar código', 'ouro', () => { if (!nome.value.trim()) { S.toast('Escreva o nome da pessoa.'); return; } salva(cod.value.trim() || slug(nome.value), nome.value.trim()); }));
+        const ajuda = el('div', 'eq-cod');
+        ajuda.append('Como funciona: cada pessoa coloca o código dela no link de venda que usa nos anúncios. Exemplos com ', el('code', null, 'lucas'), ':', el('br'),
+          '• Hotmart e Kiwify: ', el('code', null, '?src=lucas'), el('br'), '• Eduzz: ', el('code', null, '?utm_content=lucas'), el('br'), '• Stripe (link de pagamento): ', el('code', null, '?client_reference_id=lucas'), el('br'), '• Shopify: ', el('code', null, '?src=lucas'), ' no link da loja', el('br'),
+          'Também vale o código no nome da campanha, como ', el('code', null, '[LUCAS] Black Friday'), '. Os endereços para colar nas plataformas ficam no telão do auditório, em "Conectar minhas vendas".');
+        pag.append(el('p', null, 'Quando a venda tem o código de alguém, ela conta no ranking dessa pessoa, o sino toca e cai confete em cima do boneco dela.'), l1, a1, lista, ajuda);
+        lista.append(el('div', 'eq-vazio', 'Buscando…'));
+        rpc('salinha_codigos', { p_id: pid(), p_token: token() }).then((r) => {
+          lista.textContent = ''; if (!r || !r.ok) { lista.append(el('div', 'eq-vazio', 'Só o dono do prédio vê esta lista (neste aparelho).')); return; }
+          if (!r.lista.length) lista.append(el('div', 'eq-vazio', 'Nenhum código ainda. Cadastre o primeiro acima.'));
+          r.lista.forEach((q) => { const l = el('div', 'eq-pessoa'), tags = el('div', 'tags'); tags.append(el('i', null, q.mes.n + (q.mes.n === 1 ? ' venda' : ' vendas') + ' · ' + dinheiro(q.mes.c)));
+            const x = el('button', 'jg-bt verm', 'Tirar'); x.type = 'button'; x.style.padding = '5px 10px'; x.onclick = () => salva(q.codigo, ''); tags.append(x);
+            l.append(el('b', null, q.nome), tags, el('small', null, 'código ' + q.codigo + ' · este mês')); lista.append(l); });
+          if (r.sem_codigo) lista.append(el('p', 'fraco', r.sem_codigo + (r.sem_codigo === 1 ? ' venda deste mês chegou' : ' vendas deste mês chegaram') + ' sem código de ninguém.'));
+        }).catch(() => { lista.textContent = ''; lista.append(el('div', 'eq-vazio', 'Não consegui buscar agora.')); });
+      },
+      Daily() {
+        const topo = el('div', 'jg-acoes'), lista = el('div', 'eq-lista'); let dia = hoje(), ligada = false;
+        topo.style.justifyContent = 'flex-start';
+        const carrega = async () => {
+          lista.textContent = ''; lista.append(el('div', 'eq-vazio', 'Buscando…')); let r = null; try { r = await rpc('salinha_daily_quadro', { p_id: pid(), p_token: token(), p_dia: dia }); } catch (e) {}
+          lista.textContent = ''; topo.textContent = ''; if (!r || !r.ok) { lista.append(el('div', 'eq-vazio', 'Só o dono do prédio vê a daily (neste aparelho).')); return; }
+          ligada = !!r.ligada;
+          topo.append(bt(ligada ? '✓ Daily ligada (desligar)' : 'Ligar a daily na porta', ligada ? '' : 'ouro', async () => { try { const q = await rpc('salinha_daily_config', { p_id: pid(), p_token: token(), p_ligada: !ligada }); if (q && q.ok) { S.toast(!ligada ? 'Daily ligada. Quem entrar no prédio responde três perguntas rápidas.' : 'Daily desligada.'); carrega(); } } catch (e) {} }),
+            bt(dia === hoje() ? 'Ver ontem' : 'Ver hoje', '', () => { dia = dia === hoje() ? new Date(Date.now() - 27 * 3600e3).toISOString().slice(0, 10) : hoje(); carrega(); }));
+          const tit = new Date(dia + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
+          lista.append(el('p', 'fraco', tit + ' · ' + r.lista.length + (r.lista.length === 1 ? ' resposta' : ' respostas')));
+          if (!r.lista.length) lista.append(el('div', 'eq-vazio', ligada ? 'Ninguém respondeu ainda.' : 'Ligue a daily: quem chegar no prédio responde o que fez ontem, o que vai fazer hoje e se algo está travando.'));
+          r.lista.forEach((q) => { const it = el('div', 'eq-daily' + (q.trava ? ' trava' : '')), hh = new Date(q.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            it.append(el('b', null, q.nome), el('em', null, ' · ' + hh)); if (q.ontem) it.append(el('p', null, 'Ontem: ' + q.ontem)); if (q.hoje) it.append(el('p', null, 'Hoje: ' + q.hoje)); if (q.trava) it.append(el('p', 'tv', '⚠️ Travando: ' + q.trava)); lista.append(it); });
+        };
+        pag.append(el('p', null, 'Ligada, a daily aparece para cada pessoa na primeira entrada do dia. Quem está travado aparece primeiro.'), topo, lista); carrega();
+      },
+      Criativos() {
+        const M = window.SALINHA_MURAL, lista = el('div', 'eq-lista'); pag.append(el('p', null, 'As artes penduradas nos murais de cortiça de cada sala. Vá até o mural para aprovar ou devolver.'), lista);
+        const pinta = () => {
+          lista.textContent = ''; const r = M ? M.resumo() : { salas: [] }, mp = S.map(), ws = (mp && mp.cena && (mp.cena.walls || mp.cena.wall) || []).filter((o) => o.k === 'cork');
+          if (!ws.length) { lista.append(el('div', 'eq-vazio', 'Este mapa não tem mural de cortiça.')); return; }
+          ws.forEach((o) => { const sala = M ? M.salaDo(o) : '', q = (r.salas || []).find((x) => x.sala === sala) || { aguardando: 0, devolvido: 0, aprovado: 0 }, l = el('div', 'eq-pessoa'), tags = el('div', 'tags');
+            if (q.aguardando) tags.append(el('i', 'volta', q.aguardando + ' esperando')); if (q.devolvido) tags.append(el('i', 'pesado', q.devolvido + ' devolvidas')); if (q.aprovado) tags.append(el('i', 'foco', q.aprovado + ' aprovadas'));
+            const ir = el('button', 'jg-bt', 'Ir até lá'); ir.type = 'button'; ir.style.padding = '5px 10px'; ir.onclick = () => { J.fechar(); S.goTo(Math.floor(o.x), o.y + 1); }; tags.append(ir);
+            l.append(el('b', null, 'Mural · ' + (sala || 'corredor')), tags, el('small', null, q.aguardando + q.devolvido + q.aprovado ? 'Só conta a versão mais nova de cada arte.' : 'Vazio por enquanto.')); lista.append(l); });
+        };
+        pinta(); if (M) M.busca().then(() => { if (vivo && atual === 'Criativos') pinta(); });
+      }
+    };
+    const nomes = dono() ? ['Minha placa', 'Time agora', 'Vendas por pessoa', 'Daily', 'Criativos'] : ['Minha placa'];
+    function abre(n) {
+      atual = n; pag.textContent = ''; [...abas.children].forEach((b) => b.classList.toggle('on', b.textContent === n));
+      if (n !== 'Minha placa' && (!online || !pid()) && n !== 'Time agora') { pag.append(el('div', 'eq-vazio', 'Funciona nos prédios criados online.')); return; }
+      telas[n]();
+    }
+    if (nomes.length > 1) nomes.forEach((n) => { const b = el('button', null, n); b.type = 'button'; b.onclick = () => abre(n); abas.append(b); }); else abas.remove();
+    abre(dono() ? 'Time agora' : 'Minha placa');
+    relogio = setInterval(() => { if (vivo && atual === 'Time agora') abre('Time agora'); }, 4000);
+    const ui = { recarrega: (n) => { if (vivo && (!n || n === atual)) abre(atual); }, fecha() { vivo = false; clearInterval(relogio); if (painelEq === ui) painelEq = null; } }; painelEq = ui;
+    return ui;
+  }
+};
+
+// ---------- botão no canto ----------
+function marcaBotao() { const b = $('#bEquipe'); if (!b) return; const tem = devolv > 0 || (dono() && ((window.SALINHA_MURAL && window.SALINHA_MURAL.resumo().salas) || []).some((q) => q.aguardando > 0)); let s = b.querySelector('s'); if (tem && !s) b.append(el('s')); else if (!tem && s) s.remove(); }
+function botao() {
+  const canto = $('#canto'); if (!canto || $('#bEquipe')) return;
+  const b = el('button'); b.id = 'bEquipe'; b.type = 'button'; b.title = dono() ? 'Equipe: o time agora, vendas por pessoa, daily e criativos' : 'Equipe: sua placa, modo foco e tarefas'; b.setAttribute('aria-label', b.title);
+  b.innerHTML = "<svg viewBox='0 0 24 24'><path d='M9 4h6v3H9z'/><path d='M7 5.5H5.5v15h13v-15H17'/><path d='M9 12h6M9 16h4'/></svg>";
+  b.onclick = () => { b.blur(); J.abrir({ k: 'equipe', id: 'equipe@0' }); };
+  const sup = $('#bSup'); if (sup && sup.nextSibling) canto.insertBefore(b, sup.nextSibling); else canto.prepend(b); marcaBotao();
+}
+
+S.on('enter', () => {
+  carrega(); devolv = 0; ultimaPub = ''; setTimeout(publica, 400);
+  setTimeout(botao, 700); setTimeout(daily, 3200);
+});
+setInterval(marcaBotao, 5000);
+window.SALINHA_EQUIPE = { venda, festa: (p, tipo) => festa(p, tipo, tipo === 'aprovado' ? 'Aprovada!' : ''), devolvidos: (n) => { if (n !== devolv) { devolv = n; publica(); } }, placa: () => pl };
+})();

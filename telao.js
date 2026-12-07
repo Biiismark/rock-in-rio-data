@@ -4,7 +4,7 @@
 const S = window.SALINHA, J = window.SALINHA_JOGOS, CFG = window.SALINHA_CONFIG || {}; if (!S || !J || J.TIPOS.screen) return;
 const { $, el } = S, { TIPOS, bt } = J;
 const online = !!(CFG.supabaseUrl && CFG.supabaseKey), pid = () => new URLSearchParams(location.search).get('p') || '';
-const NOMES = { shopify: 'Shopify', stripe: 'Stripe', utmify: 'UTMify', teste: 'Teste', outro: 'Checkout' };
+const NOMES = { shopify: 'Shopify', stripe: 'Stripe', hotmart: 'Hotmart', kiwify: 'Kiwify', eduzz: 'Eduzz', utmify: 'UTMify', teste: 'Teste', outro: 'Checkout' };
 let dados = null, visto = 0, primeira = true, quando = 0, buscando = false, painel = null, flash = 0, flashTxt = '', chave = '', somCtx = null;
 
 const css = el('style');
@@ -22,7 +22,7 @@ css.textContent = `
 .tl-lista{display:flex;flex-direction:column;gap:6px;max-height:min(30vh,250px);overflow-y:auto}
 .tl-lista div{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.05)}
 .tl-lista i{font-style:normal;flex:none;font:900 11.5px Nunito,system-ui,sans-serif;padding:4px 9px;border-radius:999px;background:#2c3352;color:#cfd3e4}
-.tl-lista i.shopify{background:#1f5c3a;color:#b9f5cf}.tl-lista i.stripe{background:#3b3486;color:#d5d0ff}.tl-lista i.utmify{background:#16527a;color:#c2e6ff}.tl-lista i.teste{background:#5a4a1c;color:#ffe3a1}
+.tl-lista i.shopify{background:#1f5c3a;color:#b9f5cf}.tl-lista i.hotmart{background:#7a2d14;color:#ffd2bf}.tl-lista i.kiwify{background:#1d5a2a;color:#c6f7c9}.tl-lista i.eduzz{background:#173f78;color:#cfe1ff}.tl-lista i.stripe{background:#3b3486;color:#d5d0ff}.tl-lista i.utmify{background:#16527a;color:#c2e6ff}.tl-lista i.teste{background:#5a4a1c;color:#ffe3a1}
 .tl-lista p{margin:0;min-width:0;flex:1;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tl-lista p span{display:block;color:#9aa0b8;font-size:12px;font-weight:700}
 .tl-lista b{font-weight:900;color:#7dffc0;white-space:nowrap}
 .tl-lista .tl-vazio{display:block;background:none}
@@ -56,13 +56,23 @@ function caixa() {          // som de caixa registradora, bem curtinho
     [[1319, 0, 0.09], [1760, 0.09, 0.09], [2637, 0.18, 0.5]].forEach(([f, t, d]) => { const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + t; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.15, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + d + 0.05); });
   } catch (e) {}
 }
+function sino() {          // sino de venda: duas badaladas de sino de verdade (parciais inarmônicos), feitas na hora
+  try {
+    const A = window.AudioContext || window.webkitAudioContext, a = somCtx || (somCtx = new A()); if (a.state === 'suspended') a.resume();
+    [0, 0.42].forEach((t0) => [[1, 0.16, 2.4], [2.0, 0.08, 1.6], [2.76, 0.07, 1.2], [5.4, 0.035, 0.7], [8.93, 0.02, 0.4]].forEach(([k, v, d]) => {
+      const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0; o.type = 'sine'; o.frequency.value = 784 * k;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + 0.05);
+    }));
+  } catch (e) {}
+}
 function festeja(novas) {
   const game = $('#game'); if (!game || game.hidden || !novas.length) return;
   const total = novas.reduce((s, v) => s + v.c, 0), v0 = novas[0], velho = $('#vendaNova'); if (velho) velho.remove();
   const b = el('div'), t = el('span'); b.id = 'vendaNova';
-  t.textContent = novas.length > 1 ? novas.length + ' vendas novas' : 'Nova venda · ' + (NOMES[v0.origem] || 'Checkout') + (v0.produto ? ' · ' + v0.produto : '');
+  t.textContent = novas.length > 1 ? novas.length + ' vendas novas' : 'Nova venda' + (v0.vendedor ? ' de ' + v0.vendedor : '') + ' · ' + (NOMES[v0.origem] || 'Checkout') + (v0.produto ? ' · ' + v0.produto : '');
   b.append(el('i', null, '💰'), el('b', null, dinheiro(total, v0.moeda)), t); game.append(b); setTimeout(() => b.remove(), 6500);
-  flash = performance.now(); flashTxt = dinheiro(total, v0.moeda); caixa();
+  flash = performance.now(); flashTxt = dinheiro(total, v0.moeda); sino(); setTimeout(caixa, 900);
+  const E = window.SALINHA_EQUIPE; if (E && E.venda) try { E.venda(novas.map((v) => ({ vendedor: v.vendedor, txt: dinheiro(v.c, v.moeda) }))); } catch (e) {}
 }
 async function busca() {
   if (buscando || !online || !pid()) return; buscando = true; quando = Date.now();
@@ -112,7 +122,7 @@ TIPOS.screen = {
     if (!online || !pid()) return;
     const mp = S.map(), o = mp && mp.cena && mp.cena.extra && mp.cena.extra.find((q) => q.k === 'screen'); if (!o) return;
     const z = S.zoneOf(Math.floor(o.x), o.y), aqui = painel || (z && z === S.zoneOf(me.x, me.y));
-    if (Date.now() - quando > (aqui ? 12000 : dados && dados.ligado ? 30000 : 120000)) busca();
+    if (Date.now() - quando > (aqui ? 10000 : dados && dados.ligado ? 15000 : 120000)) busca();
   },
   monta(corpo) {
     const quadro = el('div', 'tl-led'), duo = el('div', 'tl-duo'), extra = el('div', 'tl-extra'), lista = el('div', 'tl-lista'), liga = el('div');
@@ -136,9 +146,13 @@ TIPOS.screen = {
       }
       const base = CFG.supabaseUrl + '/functions/v1/salinha-vendas/' + pid() + '/' + chave; liga.className = 'tl-liga';
       liga.append(
+        campo('Hotmart', base + '/hotmart', 'Na Hotmart: Ferramentas → Webhook (API e notificações) → Cadastrar webhook. Cole o endereço abaixo e marque o evento "Compra aprovada".'),
+        campo('Kiwify', base + '/kiwify', 'Na Kiwify: Apps → Webhooks → Criar webhook. Cole o endereço abaixo e marque o evento "Compra aprovada".'),
+        campo('Eduzz', base + '/eduzz', 'Na Eduzz: Avançado → Webhooks → Novo webhook. Cole o endereço abaixo e escolha o evento de fatura paga.'),
         campo('Shopify', base + '/shopify', 'No admin da loja: Configurações → Notificações → Webhooks → Criar webhook. Evento "Pagamento do pedido", formato JSON, e cole o endereço abaixo.'),
         campo('Stripe', base + '/stripe', 'No painel: Desenvolvedores → Webhooks → Adicionar destino. Escolha o evento checkout.session.completed (ou payment_intent.succeeded) e cole o endereço abaixo.'),
         campo('Outros checkouts', base + '/venda', 'Qualquer plataforma que mande webhook em JSON quando a venda é paga. Aceita o mesmo formato que os checkouts enviam para a UTMify.'),
+        el('p', null, 'Quem trouxe cada venda: cadastre um código para cada pessoa no botão Equipe (canto da tela) e coloque o código no link de venda dela (por exemplo ?src=lucas). O sino toca e o confete cai em cima de quem vendeu.'),
         el('p', null, 'Guarde esses endereços como senha: quem tiver um deles consegue lançar venda no seu telão. Não guardamos nome, e-mail nem dados do cliente, só valor, produto e origem.')
       );
       const ac = el('div', 'jg-acoes');

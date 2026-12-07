@@ -142,8 +142,9 @@ S.on('msg', (d, p) => {
 // ---------- chegar perto ----------
 function pontos() {
   const mp = S.map(); if (!mp || !mp.cena || !mp.cena.extra) return [];
-  const n = Object.keys(TIPOS).length;
-  if (!mp._jg || mp._jgN !== n) { mp._jgN = n; mp._jg = mp.cena.extra.filter((o) => TIPOS[o.k]).map((o) => ({ k: o.k, id: o.k + '@' + o.x + ',' + o.y, x: o.x, y: o.y + 1 - (o.fh || 1) / 2, tx: Math.floor(o.x), ty: o.y })); }
+  const n = Object.keys(TIPOS).length + (mp.cena.walls ? 1000 : 0);
+  if (!mp._jg || mp._jgN !== n) { mp._jgN = n; mp._jg = mp.cena.extra.filter((o) => TIPOS[o.k]).map((o) => ({ k: o.k, id: o.k + '@' + o.x + ',' + o.y, x: o.x, y: o.y + 1 - (o.fh || 1) / 2, tx: Math.floor(o.x), ty: o.y }))
+    .concat((mp.cena.walls || mp.cena.wall || []).filter((o) => TIPOS[o.k]).map((o) => ({ k: o.k, id: o.k + '@' + o.x + ',' + o.y, x: o.x, y: o.y + 1.25, tx: Math.floor(o.x), ty: o.y }))); }   // e o que fica pendurado na parede (o mural de cortiça)
   return mp._jg;
 }
 function ronda() {
@@ -517,5 +518,5 @@ TIPOS.juke = {
 };
 
 // sinuca e totó, o telão de vendas e as peças do xadrez ficam em outros arquivos, carregados depois deste
-['portaria.js', 'planos.js', 'xadrez-pecas.js', 'jogos2.js', 'telao.js', 'reuniao.js', 'supremo.js', 'tutorial.js', 'voz.js', 'arquivos.js', 'montavel.js', 'fliperama.js'].forEach((f) => { const mais = document.createElement('script'); mais.src = f; mais.async = false; mais.onerror = () => {}; document.head.append(mais); });
+['portaria.js', 'planos.js', 'xadrez-pecas.js', 'jogos2.js', 'telao.js', 'reuniao.js', 'supremo.js', 'tutorial.js', 'voz.js', 'arquivos.js', 'montavel.js', 'fliperama.js', 'mural.js', 'equipe.js'].forEach((f) => { const mais = document.createElement('script'); mais.src = f; mais.async = false; mais.onerror = () => {}; document.head.append(mais); });
 })();

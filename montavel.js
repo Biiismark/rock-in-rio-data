@@ -24,9 +24,10 @@ function camada(linha, tinta) {
 // os 12 quadros do boneco desse visual, no formato de uma linha de bonecos.webp
 function tira(L) {
   if (!img || !L) return null;
-  const pc = parte('h'), pr = parte('c'); if (!pc || !pr) return null;
+  const pc = parte('h'), pr = parte('c'), pe = parte('e'); if (!pc || !pr) return null;
   const s = Math.abs(L.s | 0) % 8, y = Math.abs(L.y | 0) % (M.nCabelo + 1), t = Math.abs(L.t | 0) % M.nRoupa;
-  const ch = cor(pc.colors, L.h), cr = cor(pr.colors, L.c), chave = [s, y, ch, t, cr].join('|');
+  const na = M.nAcess || 0, av = Math.abs(L.a | 0) % (na + 1), ac = M.acess != null && av > 0 ? av - 1 : -1, ca = pe ? cor(pe.colors, L.e) : '#d9463d';
+  const ch = cor(pc.colors, L.h), cr = cor(pr.colors, L.c), chave = [s, y, ch, t, cr, ac, ca].join('|');
   let cv = cache.get(chave); if (cv) return cv;
   const W = M.cw * 12; cv = document.createElement('canvas'); cv.width = W; cv.height = M.ch; const g = cv.getContext('2d');
   g.drawImage(img, 0, (M.pele + s) * M.ch, W, M.ch, 0, 0, W, M.ch);
@@ -34,6 +35,7 @@ function tira(L) {
   if (M.braco != null && (M.mangaCurta || []).includes(t)) g.drawImage(img, 0, (M.braco + s) * M.ch, W, M.ch, 0, 0, W, M.ch);
   g.drawImage(camada(M.roupa + t, cr), 0, 0);
   if (y < M.nCabelo) g.drawImage(camada(M.cabelo + y, ch), 0, 0);
+  if (ac >= 0) g.drawImage(camada(M.acess + ac, ca), 0, 0);
   if (cache.size > 80) cache.delete(cache.keys().next().value);
   cache.set(chave, cv); return cv;
 }
@@ -41,11 +43,14 @@ function tira(L) {
 // troca as opções do editor de boneco: pele, cabelo, cor do cabelo, roupa e cor da roupa
 function ajusta() {
   const A = AVp(); if (!A || !M) return;
-  const pele = parte('s'), cab = parte('y'), corCab = parte('h'), roupa = parte('t'), corRoupa = parte('c');
+  const pele = parte('s'), cab = parte('y'), corCab = parte('h'), roupa = parte('t'), corRoupa = parte('c'), ace = parte('a'), corAce = parte('e');
   if (!pele || !cab || !corCab || !roupa || !corRoupa) return;
   cab.names = M.cabelos.concat('Careca'); roupa.names = M.roupas.slice();
-  A.parts.splice(0, A.parts.length, pele, cab, corCab, roupa, corRoupa);
-  A.randLook = () => ({ s: rnd(8), y: rnd(M.nCabelo + 1), h: rnd(corCab.colors.length), t: rnd(M.nRoupa), c: rnd(corRoupa.colors.length), p: 0, f: 0, a: 0, e: 0 });
+  const lista = [pele, cab, corCab, roupa, corRoupa];
+  if (ace && corAce && M.acessorios) { ace.names = ['Nenhum'].concat(M.acessorios); lista.push(ace, corAce); }
+  A.parts.splice(0, A.parts.length, ...lista);
+  const na = M.nAcess || 0;
+  A.randLook = () => ({ s: rnd(8), y: rnd(M.nCabelo + 1), h: rnd(corCab.colors.length), t: rnd(M.nRoupa), c: rnd(corRoupa.colors.length), p: 0, f: 0, a: na && Math.random() < 0.4 ? 1 + rnd(na) : 0, e: corAce ? rnd(corAce.colors.length) : 0 });
   refazLobby();
 }
 // a tela de entrada já pode ter montado as opções antigas (e separado em abas): troca o conteúdo de cada linha

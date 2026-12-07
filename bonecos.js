@@ -21,7 +21,9 @@ function install() {
     c.imageSmoothingEnabled = false; c.drawImage(tela, x - lado / 2 / s, y - lado * 0.82 / s, lado / s, lado / s);
   };
   AV.draw = (c, x, y, L, dir, t, moving, sit) => {
-    const i = img && L && L.pre != null ? idx[L.pre] : undefined;
+    let i = img && L && L.pre != null ? idx[L.pre] : undefined, fonte = img;
+    // sem boneco pronto: o montável em pixel art (montavel.js), se já carregou
+    if (i === undefined && L && window.SALINHA_MONTAVEL) { const tr = window.SALINHA_MONTAVEL.tira(L); if (tr) { fonte = tr; i = 0; } }
     if (i === undefined) return base(c, x, y, L, dir, t, moving, sit);
     const k = TALL / M.body, w = M.cw * k, h = M.ch * k, fr = moving ? [1, 0, 2, 0][Math.floor(t / 150) % 4] : 0;
     const sx = ((COL[dir] || 0) + fr) * M.cw, sy = i * M.ch;
@@ -31,10 +33,10 @@ function install() {
       const pe = M.ch * (1 - 2 / 124), hip = Math.round(pe - M.body * 0.3), legs = Math.round(pe) - hip, drop = 0.17, lado = dir === 'left' ? -0.07 : dir === 'right' ? 0.07 : 0;
       // de lado só aparece a perna da frente (a de trás some atrás do corpo); de frente e de costas, as duas
       const a0 = dir === 'left' ? 0 : dir === 'right' ? 0.42 : 0, a1 = dir === 'left' ? 0.58 : 1, lw = Math.round(M.cw * (a1 - a0)), lx = Math.round(M.cw * a0);
-      c.drawImage(img, sx + lx, sy + hip, lw, legs, x - w / 2 + lx * k + lado, y - h + drop + hip * k - 0.01, lw * k, legs * k * 0.55);
-      c.drawImage(img, sx, sy, M.cw, hip, x - w / 2, y - h + drop, w, hip * k);
+      c.drawImage(fonte, sx + lx, sy + hip, lw, legs, x - w / 2 + lx * k + lado, y - h + drop + hip * k - 0.01, lw * k, legs * k * 0.55);
+      c.drawImage(fonte, sx, sy, M.cw, hip, x - w / 2, y - h + drop, w, hip * k);
     }
-    else c.drawImage(img, sx, sy, M.cw, M.ch, x - w / 2, y - h + 0.03, w, h);
+    else c.drawImage(fonte, sx, sy, M.cw, M.ch, x - w / 2, y - h + 0.03, w, h);
   };
 }
 const ready = fetch('bonecos.json').then((r) => r.json()).then((j) => new Promise((res) => {

@@ -1,4 +1,4 @@
-// Fliperama da sala de jogos: 5 jogos clássicos para jogar sozinho, com o recorde do prédio em cada máquina.
+// Fliperama da sala de jogos: 8 jogos clássicos para jogar sozinho, com o recorde do prédio em cada máquina.
 // Os jogos são páginas à parte (fliper-*.html) e rodam dentro de um quadro; quando a partida acaba,
 // o jogo avisa os pontos e, se bater o recorde da máquina, o recorde vale para todo mundo do prédio.
 // Créditos e licenças de cada jogo ficam no começo de cada página e em licencas-arte.txt.
@@ -7,6 +7,9 @@ const S = window.SALINHA, J = window.SALINHA_JOGOS; if (!S || !J || J.TIPOS.arca
 const { el } = S, { TIPOS, publica, bt } = J;
 const eu = () => S.me();
 const JOGOS = [
+  { id: 'cafe', nome: 'Caça-café', sub: 'Pegue os grãos e fuja dos despertadores', cor: '#f2b84b', ic: '☕' },
+  { id: 'empilha', nome: 'Empilha', sub: 'Encaixe os blocos e complete as linhas', cor: '#7067cf', ic: '▦' },
+  { id: 'aviao', nome: 'Aviãozinho', sub: 'Voe entre as pilhas de caixas', cor: '#8fd8ec', ic: '✈' },
   { id: '2048', nome: '2048', sub: 'Junte os números até chegar no 2048', cor: '#edc22e', ic: '2048' },
   { id: 'tijolos', nome: 'Quebra-tijolos', sub: 'Rebata a bolinha e quebre todos os tijolos', cor: '#ef5b5b', ic: '▤' },
   { id: 'meteoros', nome: 'Meteoros', sub: 'Pilote a nave e destrua os meteoros', cor: '#8fd8ec', ic: '✦' },

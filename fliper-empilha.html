@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Empilha · Fliperama da Salinha</title>
+<!-- Empilha: feito para a Salinha (código e desenhos próprios). -->
+<style>
+body{margin:0;background:#0f1119;color:#cfd3e4;font-family:Nunito,Arial,sans-serif;overflow:hidden;user-select:none}
+.jogo{display:flex;gap:12px;justify-content:center;align-items:flex-start;padding:8px}
+canvas#c{height:min(calc(100vh - 110px),640px);aspect-ratio:1/2;border-radius:6px;background:#05060d;box-shadow:0 0 0 3px #3d7bff,0 0 26px rgba(61,123,255,.35);touch-action:none}
+.lado{display:flex;flex-direction:column;gap:10px;width:110px;font-weight:800;font-size:13px}
+.lado div{background:#0b1030;border:2px solid #22346e;border-radius:8px;padding:8px 10px}.lado b{display:block;color:#f2b84b;font-size:20px}
+canvas#p{width:90px;height:90px}
+.ctl{display:flex;gap:6px;justify-content:center;padding:0 8px 8px}
+.ctl button{min-width:52px;height:46px;border:0;border-radius:12px;background:#2a2f42;color:#f3f1ea;font:800 17px Nunito,Arial,sans-serif;touch-action:none}
+.ctl button:active{background:#f2b84b;color:#231a05}
+@media (max-width:460px){.lado{width:84px;font-size:12px}canvas#p{width:70px;height:70px}}
+</style></head><body>
+<div class="jogo"><canvas id="c" width="300" height="600"></canvas>
+<div class="lado"><div>Próxima<canvas id="p" width="120" height="120"></canvas></div><div>Pontos<b id="pts">0</b></div><div>Linhas<b id="lin">0</b></div><div>Nível<b id="niv">1</b></div><div>Recorde<b id="rec">0</b></div></div></div>
+<div class="ctl"><button data-a="esq">◀</button><button data-a="gira">↻</button><button data-a="dir">▶</button><button data-a="desce">▼</button><button data-a="cai">⤓</button></div>
+<script>
+(function () {
+  // efeitos sonoros gerados na hora (sem arquivos de áudio)
+  var AC = null, mudo = false;
+  try { mudo = localStorage.getItem('salinhaFliperMudo') === '1'; } catch (e) {}
+  function bip(f, d, tipo, vol, f2) {
+    if (mudo) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+      var o = AC.createOscillator(), gn = AC.createGain(), t0 = AC.currentTime; o.type = tipo || 'square'; o.frequency.setValueAtTime(f, t0);
+      if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d); gn.gain.setValueAtTime(vol || 0.05, t0); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+      o.connect(gn); gn.connect(AC.destination); o.start(t0); o.stop(t0 + d + 0.02);
+    } catch (e) {}
+  }
+  addEventListener('keydown', function (e) { if (e.keyCode === 77) { mudo = !mudo; try { localStorage.setItem('salinhaFliperMudo', mudo ? '1' : '0'); } catch (x) {} } });
+  var C = 10, L = 20, T = 30, cv = document.getElementById('c'), g = cv.getContext('2d'), pv = document.getElementById('p'), gp = pv.getContext('2d');
+  var FORMAS = [
+    { c: '#e3b53c', m: [[1, 1], [1, 1]] },
+    { c: '#4fae93', m: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]] },
+    { c: '#ef5b5b', m: [[1, 1, 0], [0, 1, 1], [0, 0, 0]] },
+    { c: '#3d9be9', m: [[0, 1, 1], [1, 1, 0], [0, 0, 0]] },
+    { c: '#f29e4c', m: [[0, 0, 1], [1, 1, 1], [0, 0, 0]] },
+    { c: '#7067cf', m: [[1, 0, 0], [1, 1, 1], [0, 0, 0]] },
+    { c: '#e56b9f', m: [[0, 1, 0], [1, 1, 1], [0, 0, 0]] }];
+  var campo, peca, prox, pontos, linhas, nivel, est = 'pronto', acc = 0, ult = null, saco = [], rec = 0, limpando = null;
+  try { rec = +localStorage.getItem('salinhaEmpilhaRecorde') || 0; } catch (e) {}
+  var $ = function (id) { return document.getElementById(id); }; $('rec').textContent = rec;
+  var avisa = function (fim) { try { parent.postMessage({ fliper: 'empilha', pontos: pontos, fim: !!fim }, '*'); } catch (e) {} };
+  function sorteia() { if (!saco.length) { saco = [0, 1, 2, 3, 4, 5, 6]; for (var i = 6; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = saco[i]; saco[i] = saco[j]; saco[j] = t; } } return saco.pop(); }
+  function nova(f) { var F = FORMAS[f]; return { f: f, c: F.c, m: F.m.map(function (l) { return l.slice(); }), x: Math.floor((C - F.m.length) / 2), y: f === 1 ? -1 : 0 }; }
+  function cabe(p, dx, dy, m) {
+    m = m || p.m;
+    for (var y = 0; y < m.length; y++) for (var x = 0; x < m.length; x++) if (m[y][x]) {
+      var nx = p.x + x + dx, ny = p.y + y + dy;
+      if (nx < 0 || nx >= C || ny >= L) return false; if (ny >= 0 && campo[ny][nx]) return false;
+    }
+    return true;
+  }
+  function gira(p) {
+    var n = p.m.length, r = []; for (var y = 0; y < n; y++) { r.push([]); for (var x = 0; x < n; x++) r[y].push(p.m[n - 1 - x][y]); }
+    for (var k of [0, -1, 1, -2, 2]) if (cabe(p, k, 0, r)) { p.m = r; p.x += k; return; }
+  }
+  function velocidade() { return Math.max(60, 800 - (nivel - 1) * 70); }
+  function novo() {
+    campo = []; for (var y = 0; y < L; y++) { campo.push(new Array(C).fill(null)); }
+    pontos = 0; linhas = 0; nivel = 1; saco = []; prox = sorteia(); peca = nova(sorteia()); est = 'jogando'; atualiza();
+  }
+  function atualiza() { $('pts').textContent = pontos; $('lin').textContent = linhas; $('niv').textContent = nivel; }
+  function fixa() {
+    peca.m.forEach(function (l, y) { l.forEach(function (v, x) { if (v) { var ny = peca.y + y; if (ny < 0) { fim(); return; } campo[ny][peca.x + x] = peca.c; } }); });
+    if (est !== 'jogando') return;
+    var cheias = []; for (var y = 0; y < L; y++) if (campo[y].every(Boolean)) cheias.push(y);
+    bip(120, 0.08, 'triangle', 0.06);
+    if (cheias.length) {
+      limpando = { ys: cheias, ate: performance.now() + 260 }; [523, 659, 784, 1047].slice(0, cheias.length + 1).forEach(function (f, i) { setTimeout(function () { bip(f, 0.16, 'square', 0.045); }, i * 70); });
+      pontos += [0, 100, 300, 500, 800][cheias.length] * nivel; linhas += cheias.length; nivel = 1 + Math.floor(linhas / 10); atualiza(); avisa(false);
+    }
+    peca = nova(prox); prox = sorteia(); if (!cabe(peca, 0, 0)) fim();
+  }
+  function tiraLinhas() { limpando.ys.forEach(function (y) { campo.splice(y, 1); campo.unshift(new Array(C).fill(null)); }); limpando = null; }
+  function fim() { est = 'fim'; bip(400, 0.9, 'sawtooth', 0.05, 60); if (pontos > rec) { rec = pontos; try { localStorage.setItem('salinhaEmpilhaRecorde', rec); } catch (e) {} $('rec').textContent = rec; } avisa(true); }
+  function acao(a) {
+    if (est !== 'jogando') { novo(); return; }
+    if (limpando) return;
+    if (a === 'esq' && cabe(peca, -1, 0)) { peca.x--; bip(220, 0.03, 'square', 0.025); }
+    else if (a === 'dir' && cabe(peca, 1, 0)) { peca.x++; bip(220, 0.03, 'square', 0.025); }
+    else if (a === 'gira') { gira(peca); bip(440, 0.05, 'triangle', 0.04); }
+    else if (a === 'desce') { if (cabe(peca, 0, 1)) { peca.y++; pontos += 1; atualiza(); } else fixa(); acc = 0; }
+    else if (a === 'cai') { var n = 0; while (cabe(peca, 0, 1)) { peca.y++; n++; } pontos += n * 2; atualiza(); fixa(); acc = 0; }
+  }
+  // bloco com relevo: luz em cima e à esquerda, sombra embaixo e à direita, brilho no meio
+  function clareia(h, k) { var n = parseInt(h.slice(1), 16), r = n >> 16, gg = (n >> 8) & 255, b = n & 255; var f = function (v) { return Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)); }; return 'rgb(' + f(r) + ',' + f(gg) + ',' + f(b) + ')'; }
+  function caixa(ctx, x, y, t, cor, alfa) {
+    ctx.globalAlpha = alfa == null ? 1 : alfa; var b = Math.max(3, Math.round(t * 0.14));
+    if (alfa != null && alfa < 1) { ctx.strokeStyle = cor; ctx.lineWidth = 2; ctx.strokeRect(x + 2, y + 2, t - 4, t - 4); ctx.globalAlpha = 1; return; }
+    ctx.fillStyle = cor; ctx.fillRect(x, y, t, t);
+    ctx.fillStyle = clareia(cor, 0.45); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + t, y); ctx.lineTo(x + t - b, y + b); ctx.lineTo(x + b, y + b); ctx.lineTo(x + b, y + t - b); ctx.lineTo(x, y + t); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = clareia(cor, -0.35); ctx.beginPath(); ctx.moveTo(x + t, y); ctx.lineTo(x + t, y + t); ctx.lineTo(x, y + t); ctx.lineTo(x + b, y + t - b); ctx.lineTo(x + t - b, y + t - b); ctx.lineTo(x + t - b, y + b); ctx.closePath(); ctx.fill();
+    var gr = ctx.createLinearGradient(x, y, x + t, y + t); gr.addColorStop(0, clareia(cor, 0.18)); gr.addColorStop(1, cor); ctx.fillStyle = gr; ctx.fillRect(x + b, y + b, t - 2 * b, t - 2 * b);
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x + b + 2, y + b + 2, Math.max(2, b), Math.max(2, b));
+    ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, t - 1, t - 1);
+    ctx.globalAlpha = 1;
+  }
+  function desenha() {
+    g.clearRect(0, 0, cv.width, cv.height);
+    g.fillStyle = '#05060d'; g.fillRect(0, 0, cv.width, cv.height); g.strokeStyle = 'rgba(80,100,180,.12)'; g.lineWidth = 1; for (var q = 1; q < C; q++) { g.beginPath(); g.moveTo(q * T + 0.5, 0); g.lineTo(q * T + 0.5, cv.height); g.stroke(); } for (q = 1; q < L; q++) { g.beginPath(); g.moveTo(0, q * T + 0.5); g.lineTo(cv.width, q * T + 0.5); g.stroke(); }
+    for (var y = 0; y < L; y++) for (var x = 0; x < C; x++) { if (campo && campo[y][x]) caixa(g, x * T, y * T, T, limpando && limpando.ys.includes(y) && Math.floor(performance.now() / 50) % 2 ? '#ffffff' : campo[y][x]); }
+    if (peca && est === 'jogando') {
+      var sy = 0; while (cabe(peca, 0, sy + 1)) sy++;
+      peca.m.forEach(function (l, y) { l.forEach(function (v, x) { if (v && peca.y + y + sy >= 0) caixa(g, (peca.x + x) * T, (peca.y + y + sy) * T, T, peca.c, 0.22); }); });
+      peca.m.forEach(function (l, y) { l.forEach(function (v, x) { if (v && peca.y + y >= 0) caixa(g, (peca.x + x) * T, (peca.y + y) * T, T, peca.c); }); });
+    }
+    gp.clearRect(0, 0, 120, 120);
+    if (prox != null) { var F = FORMAS[prox], n = F.m.length, t = 24, ox = (120 - n * t) / 2, oy = (120 - n * t) / 2; F.m.forEach(function (l, y) { l.forEach(function (v, x) { if (v) caixa(gp, ox + x * t, oy + y * t, t, F.c); }); }); }
+    if (est !== 'jogando') {
+      g.fillStyle = 'rgba(15,17,25,.8)'; g.fillRect(0, 230, cv.width, 130); g.textAlign = 'center'; g.fillStyle = '#f3f1ea'; g.font = 'bold 24px Nunito, Arial, sans-serif';
+      g.fillText(est === 'fim' ? 'Fim de jogo!' : 'Empilha', 150, 275); g.font = '14px Nunito, Arial, sans-serif'; g.fillStyle = '#9aa0b8';
+      g.fillText(est === 'fim' ? pontos + ' pontos' : 'Complete linhas com as caixas', 150, 303); g.fillText('Toque ou aperte uma tecla', 150, 328);
+    }
+  }
+  function loop(t) {
+    if (ult == null) ult = t; var dt = t - ult; ult = t;
+    if (limpando && t >= limpando.ate) tiraLinhas();
+    if (est === 'jogando' && !limpando) { acc += dt; if (acc >= velocidade()) { acc = 0; if (cabe(peca, 0, 1)) peca.y++; else fixa(); } }
+    desenha(); requestAnimationFrame(loop);
+  }
+  var K = { 37: 'esq', 39: 'dir', 38: 'gira', 40: 'desce', 32: 'cai', 65: 'esq', 68: 'dir', 87: 'gira', 83: 'desce' };
+  addEventListener('keydown', function (e) { var a = K[e.keyCode]; if (a) { e.preventDefault(); acao(a); } else if (est !== 'jogando' && e.keyCode === 13) novo(); });
+  document.querySelectorAll('[data-a]').forEach(function (b) {
+    var a = b.dataset.a, rep = null;
+    b.addEventListener('pointerdown', function (e) { e.preventDefault(); acao(a); if (a === 'esq' || a === 'dir' || a === 'desce') rep = setInterval(function () { acao(a); }, 110); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { clearInterval(rep); }); });
+  });
+  cv.addEventListener('pointerdown', function () { if (est !== 'jogando') novo(); else acao('gira'); });
+  requestAnimationFrame(loop);
+})();
+</script></body></html>

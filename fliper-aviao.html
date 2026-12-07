@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Aviãozinho · Fliperama da Salinha</title>
+<!-- Aviãozinho: feito para a Salinha (código e desenhos próprios). -->
+<style>
+body{margin:0;background:#0f1119;overflow:hidden;user-select:none;font-family:Nunito,Arial,sans-serif}
+canvas{display:block;margin:8px auto 0;height:min(calc(100vh - 40px),660px);aspect-ratio:9/14;border-radius:14px;touch-action:none;cursor:pointer}
+p{margin:6px 0 0;text-align:center;color:#8b91a8;font-size:12px;font-weight:700}
+</style></head><body>
+<canvas id="c" width="360" height="560"></canvas>
+<p>Toque, clique ou aperte espaço para subir.</p>
+<script>
+(function () {
+  // efeitos sonoros gerados na hora (sem arquivos de áudio)
+  var AC = null, mudo = false;
+  try { mudo = localStorage.getItem('salinhaFliperMudo') === '1'; } catch (e) {}
+  function bip(f, d, tipo, vol, f2) {
+    if (mudo) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+      var o = AC.createOscillator(), gn = AC.createGain(), t0 = AC.currentTime; o.type = tipo || 'square'; o.frequency.setValueAtTime(f, t0);
+      if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d); gn.gain.setValueAtTime(vol || 0.05, t0); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+      o.connect(gn); gn.connect(AC.destination); o.start(t0); o.stop(t0 + d + 0.02);
+    } catch (e) {}
+  }
+  addEventListener('keydown', function (e) { if (e.keyCode === 77) { mudo = !mudo; try { localStorage.setItem('salinhaFliperMudo', mudo ? '1' : '0'); } catch (x) {} } });
+  var cv = document.getElementById('c'), g = cv.getContext('2d'), W = 360, H = 560, CHAO = 510;
+  var av, canos = [], pontos = 0, est = "pronto", ult = null, t = 0, rec = 0, nuvens = [], pisca = 0;
+  try { rec = +localStorage.getItem('salinhaAviaoRecorde') || 0; } catch (e) {}
+  var avisa = function (fim) { try { parent.postMessage({ fliper: 'aviao', pontos: pontos, fim: !!fim }, '*'); } catch (e) {} };
+  // prédios ao fundo (duas camadas que andam em velocidades diferentes) e rastro do avião
+  var predios = [[], []], rastro = [];
+  [0, 1].forEach(function (k) { var x = 0; while (x < W + 120) { var w = 34 + Math.random() * 40, h = (k ? 90 : 140) + Math.random() * (k ? 80 : 120); predios[k].push({ x: x, w: w, h: h, j: Math.random() }); x += w + 2; } });
+  for (var i = 0; i < 5; i++) nuvens.push({ x: Math.random() * W, y: 40 + Math.random() * 260, s: 0.6 + Math.random() * 0.8 });
+  function novo() { av = { x: 100, y: 260, v: 0 }; canos = []; pontos = 0; est = 'jogando'; for (var i = 0; i < 3; i++) poeCano(W + 120 + i * 200); }
+  function poeCano(x) { var vao = Math.max(132, 168 - pontos * 1.2), topo = 70 + Math.random() * (CHAO - 140 - vao); canos.push({ x: x, topo: topo, vao: vao, passou: false }); }
+  function bate() { est = 'caindo'; pisca = 1; bip(160, 0.4, 'sawtooth', 0.07, 50); }
+  function sobe() { if (est === 'pronto' || est === 'fim') { novo(); } if (est === 'jogando') { av.v = -320; bip(380, 0.12, 'triangle', 0.04, 620); } }
+  // pilha de caixas de arquivo (de cima ou de baixo)
+  function pilha(x, y0, y1, deCima) {
+    var w = 62, h = 34; g.fillStyle = '#5a4126'; g.fillRect(x - 2, y0, w + 4, y1 - y0);
+    for (var y = deCima ? y1 - h : y0, k = 0; deCima ? y > y0 - h : y < y1; y += deCima ? -h : h, k++) {
+      var cor = k % 3 === 0 ? '#c79a5b' : k % 3 === 1 ? '#b68748' : '#d3a96a';
+      g.fillStyle = cor; g.fillRect(x, y + 1, w, h - 2);
+      g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x, y + h - 6, w, 4);
+      g.fillStyle = '#f3f1ea'; g.fillRect(x + 20, y + 9, 22, 11); g.fillStyle = '#9aa0b8'; g.fillRect(x + 23, y + 13, 16, 2);
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 27, y + 23, 8, 4);
+    }
+  }
+  function aviao(x, y, ang) {
+    g.save(); g.translate(x, y); g.rotate(ang);
+    g.fillStyle = '#f3f1ea'; g.beginPath(); g.moveTo(26, 0); g.lineTo(-20, -15); g.lineTo(-10, 0); g.lineTo(-20, 14); g.closePath(); g.fill();
+    g.fillStyle = '#c9cfdf'; g.beginPath(); g.moveTo(26, 0); g.lineTo(-10, 0); g.lineTo(-16, 8); g.closePath(); g.fill();
+    g.strokeStyle = '#8b91a8'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(26, 0); g.lineTo(-10, 0); g.stroke();
+    g.restore();
+  }
+  function desenha() {
+    var ceu = g.createLinearGradient(0, 0, 0, H); ceu.addColorStop(0, '#3a6fb0'); ceu.addColorStop(1, '#a9d4ee'); g.fillStyle = ceu; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#ffe9a8'; g.beginPath(); g.arc(290, 110, 34, 0, 7); g.fill(); g.fillStyle = 'rgba(255,233,168,.25)'; g.beginPath(); g.arc(290, 110, 52, 0, 7); g.fill();
+    [0, 1].forEach(function (k) { predios[k].forEach(function (b) { var y = CHAO - b.h; g.fillStyle = k ? '#6f93c7' : '#88abd9'; g.fillRect(b.x, y, b.w, b.h);
+      g.fillStyle = k ? 'rgba(255,240,190,.55)' : 'rgba(255,255,255,.35)'; for (var wy = y + 8; wy < CHAO - 10; wy += 14) for (var wx = b.x + 5; wx < b.x + b.w - 8; wx += 10) if ((wx * 7 + wy * 3 + b.j * 50) % 5 > 1.5) g.fillRect(wx, wy, 5, 7); }); });
+    nuvens.forEach(function (n) { g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.arc(n.x, n.y, 18 * n.s, 0, 7); g.arc(n.x + 20 * n.s, n.y - 8 * n.s, 22 * n.s, 0, 7); g.arc(n.x + 42 * n.s, n.y, 16 * n.s, 0, 7); g.fill(); });
+    canos.forEach(function (c) { pilha(c.x, 0, c.topo, true); pilha(c.x, c.topo + c.vao, CHAO, false); });
+    g.fillStyle = '#5fbf5a'; g.fillRect(0, CHAO, W, 10); g.fillStyle = '#4a9c47'; g.fillRect(0, CHAO + 10, W, 3); g.fillStyle = '#4c5a8a'; g.fillRect(0, CHAO + 13, W, H - CHAO - 13); g.fillStyle = '#5d6ca0'; for (var x = -((t * 140) % 40); x < W; x += 40) g.fillRect(x, CHAO + 8, 20, 6);
+    rastro.forEach(function (r) { g.fillStyle = 'rgba(255,255,255,' + (r.v * 0.6) + ')'; g.beginPath(); g.arc(r.x, r.y, 2 + r.v * 3, 0, 7); g.fill(); });
+    if (av) aviao(av.x, av.y, Math.max(-0.5, Math.min(1.2, av.v / 500)));
+    g.textAlign = 'center'; g.fillStyle = '#fff'; g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 5; g.font = 'bold 44px Nunito, Arial, sans-serif';
+    if (est !== 'pronto') { g.strokeText(pontos, W / 2, 70); g.fillText(pontos, W / 2, 70); }
+    if (pisca > 0) { g.fillStyle = 'rgba(255,255,255,' + pisca + ')'; g.fillRect(0, 0, W, H); }
+    if (est === 'pronto' || est === 'fim') {
+      g.fillStyle = 'rgba(15,17,25,.72)'; g.fillRect(30, 190, W - 60, 150); g.fillStyle = '#f3f1ea'; g.font = 'bold 28px Nunito, Arial, sans-serif';
+      g.fillText(est === 'fim' ? 'Fim de voo!' : 'Aviãozinho', W / 2, 238); g.font = '16px Nunito, Arial, sans-serif'; g.fillStyle = '#cfd3e4';
+      g.fillText(est === 'fim' ? pontos + ' pontos · recorde ' + rec : 'Passe entre as pilhas de caixas', W / 2, 270); g.fillStyle = '#f2b84b'; g.fillText('Toque para voar', W / 2, 305);
+    }
+  }
+  function passo(dt) {
+    t += dt; nuvens.forEach(function (n) { n.x -= 18 * n.s * dt; if (n.x < -80) { n.x = W + 20; n.y = 40 + Math.random() * 260; } });
+    if (pisca > 0) pisca = Math.max(0, pisca - dt * 3);
+    var vf = est === 'jogando' || est === 'pronto' ? 1 : 0;
+    [0, 1].forEach(function (k) { predios[k].forEach(function (b) { b.x -= (k ? 32 : 16) * vf * dt; }); var p0 = predios[k][0]; if (p0.x + p0.w < -10) { predios[k].shift(); var ul = predios[k][predios[k].length - 1]; p0.x = ul.x + ul.w + 2; predios[k].push(p0); } });
+    rastro.forEach(function (r) { r.x -= 150 * dt; r.v -= dt * 1.6; }); rastro = rastro.filter(function (r) { return r.v > 0; });
+    if (av && est !== 'fim' && Math.random() < 0.6) rastro.push({ x: av.x - 18, y: av.y + 2, v: 1 });
+    if (est === 'pronto') { av = av || { x: 100, y: 260, v: 0 }; av.y = 260 + Math.sin(t * 3) * 10; return; }
+    if (est === 'fim') return;
+    av.v += 980 * dt; av.y += av.v * dt;
+    if (est === 'jogando') {
+      var vel = 150 + Math.min(70, pontos * 2);
+      canos.forEach(function (c) { c.x -= vel * dt; if (!c.passou && c.x + 62 < av.x) { c.passou = true; pontos++; avisa(false); bip(880, 0.08, 'square', 0.04); setTimeout(function () { bip(1320, 0.12, 'square', 0.04); }, 70); } if (av.x + 18 > c.x && av.x - 18 < c.x + 62 && (av.y - 10 < c.topo || av.y + 10 > c.topo + c.vao)) bate(); });
+      if (canos[0].x < -80) { canos.shift(); poeCano(canos[canos.length - 1].x + 200); }
+      if (av.y < -40) { av.y = -40; av.v = 0; }
+    }
+    if (av.y + 12 >= CHAO) { av.y = CHAO - 12; if (est !== 'fim') { est = 'fim'; if (pontos > rec) { rec = pontos; try { localStorage.setItem('salinhaAviaoRecorde', rec); } catch (e) {} } avisa(true); } }
+  }
+  function loop(ts) { if (ult == null) ult = ts; var dt = Math.min(0.033, (ts - ult) / 1000); ult = ts; passo(dt); desenha(); requestAnimationFrame(loop); }
+  cv.addEventListener('pointerdown', function (e) { e.preventDefault(); sobe(); });
+  addEventListener('keydown', function (e) { if (e.keyCode === 32 || e.keyCode === 38 || e.keyCode === 87) { e.preventDefault(); sobe(); } });
+  requestAnimationFrame(loop);
+})();
+</script></body></html>

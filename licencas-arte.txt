@@ -39,5 +39,5 @@ SOFTWARE.
    - Quebra-tijolos (javascript-breakout) e Pingue (javascript-pong), de Jake Gordon — https://github.com/jakesgordon — licença MIT
      (Copyright (c) 2011-2016 Jake Gordon and contributors).
    - Meteoros (HTML5-Asteroids), de Doug McInnes — https://github.com/dmcinnes/HTML5-Asteroids — licença MIT (Copyright (c) 2010 Doug McInnes).
-   - Cobrinha: feita para a Salinha.
+   - Cobrinha, Caça-café, Empilha e Aviãozinho: feitos para a Salinha (código, desenhos e sons próprios).
    O texto completo de cada licença MIT está no começo de cada página do jogo.

@@ -5,7 +5,7 @@
 (() => {
 const S = window.SALINHA; if (!S || window.SALINHA_MONTAVEL) return;
 const { $, el } = S;
-let img = null, M = null; const cache = new Map();
+let img = null, M = null, BARBA = { k: 'b', label: 'Barba', names: ['Nenhuma'] }; const cache = new Map();
 const rnd = (n) => Math.floor(Math.random() * n);
 const AVp = () => window.SALINHA_AVATAR;
 const parte = (k) => { const A = AVp(); return A && A.parts.find((p) => p.k === k); };
@@ -27,14 +27,19 @@ function tira(L) {
   const pc = parte('h'), pr = parte('c'), pe = parte('e'); if (!pc || !pr) return null;
   const s = Math.abs(L.s | 0) % 8, y = Math.abs(L.y | 0) % (M.nCabelo + 1), t = Math.abs(L.t | 0) % M.nRoupa;
   const na = M.nAcess || 0, av = Math.abs(L.a | 0) % (na + 1), ac = M.acess != null && av > 0 ? av - 1 : -1, ca = pe ? cor(pe.colors, L.e) : '#d9463d';
-  const ch = cor(pc.colors, L.h), cr = cor(pr.colors, L.c), chave = [s, y, ch, t, cr, ac, ca].join('|');
+  const ch = cor(pc.colors, L.h), cr = cor(pr.colors, L.c), chave = [s, y, ch, t, cr, ac, ca, L.b | 0].join('|');
   let cv = cache.get(chave); if (cv) return cv;
   const W = M.cw * 12; cv = document.createElement('canvas'); cv.width = W; cv.height = M.ch; const g = cv.getContext('2d');
   g.drawImage(img, 0, (M.pele + s) * M.ch, W, M.ch, 0, 0, W, M.ch);
   // de lado, o braço de fora só aparece com manga curta (nas outras a manga cobre)
   if (M.braco != null && (M.mangaCurta || []).includes(t)) g.drawImage(img, 0, (M.braco + s) * M.ch, W, M.ch, 0, 0, W, M.ch);
   g.drawImage(camada(M.roupa + t, cr), 0, 0);
-  if (y < M.nCabelo) g.drawImage(camada(M.cabelo + y, ch), 0, 0);
+  // de lado, manga comprida: o braço que balança, com a manga na cor da roupa e a mão na cor da pele
+  if (M.manga != null && !(M.mangaCurta || []).includes(t)) { g.drawImage(camada(M.manga, cr), 0, 0); g.drawImage(img, 0, (M.mao + s) * M.ch, W, M.ch, 0, 0, W, M.ch); }
+  const bv = M.barba != null ? Math.abs(L.b | 0) % ((M.barbas || []).length + 1) : 0;
+  if (bv > 0) g.drawImage(camada(M.barba + bv - 1, ch), 0, 0);
+  const cobre = ac >= 0 && (M.cobreCabelo || []).includes(ac);
+  if (y < M.nCabelo && !cobre) g.drawImage(camada(M.cabelo + y, ch), 0, 0);
   if (ac >= 0) g.drawImage(camada(M.acess + ac, ca), 0, 0);
   if (cache.size > 80) cache.delete(cache.keys().next().value);
   cache.set(chave, cv); return cv;
@@ -46,11 +51,13 @@ function ajusta() {
   const pele = parte('s'), cab = parte('y'), corCab = parte('h'), roupa = parte('t'), corRoupa = parte('c'), ace = parte('a'), corAce = parte('e');
   if (!pele || !cab || !corCab || !roupa || !corRoupa) return;
   cab.names = M.cabelos.concat('Careca'); roupa.names = M.roupas.slice();
-  const lista = [pele, cab, corCab, roupa, corRoupa];
+  const lista = [pele, cab, corCab];
+  if (M.barbas) { let bb = A.parts.find((p) => p.k === 'b') || BARBA; bb.names = ['Nenhuma'].concat(M.barbas); BARBA = bb; lista.push(bb); }
+  lista.push(roupa, corRoupa);
   if (ace && corAce && M.acessorios) { ace.names = ['Nenhum'].concat(M.acessorios); lista.push(ace, corAce); }
   A.parts.splice(0, A.parts.length, ...lista);
   const na = M.nAcess || 0;
-  A.randLook = () => ({ s: rnd(8), y: rnd(M.nCabelo + 1), h: rnd(corCab.colors.length), t: rnd(M.nRoupa), c: rnd(corRoupa.colors.length), p: 0, f: 0, a: na && Math.random() < 0.4 ? 1 + rnd(na) : 0, e: corAce ? rnd(corAce.colors.length) : 0 });
+  A.randLook = () => ({ s: rnd(8), y: rnd(M.nCabelo + 1), h: rnd(corCab.colors.length), t: rnd(M.nRoupa), c: rnd(corRoupa.colors.length), p: 0, f: 0, a: na && Math.random() < 0.4 ? 1 + rnd(na) : 0, e: corAce ? rnd(corAce.colors.length) : 0, b: M.barbas && Math.random() < 0.2 ? 1 + rnd(M.barbas.length) : 0 });
   refazLobby();
 }
 // a tela de entrada já pode ter montado as opções antigas (e separado em abas): troca o conteúdo de cada linha
@@ -69,6 +76,11 @@ function refazLobby() {
     const pt = AVp().parts.find((p) => p.k === box.dataset.k);
     if (pt) { opcoes(box, pt); return; }
     const lab = box.previousElementSibling; if (lab && lab.classList.contains('swl')) lab.remove(); box.remove();
+  });
+  AVp().parts.forEach((pt, i) => {
+    if (lob.querySelector('.sw[data-k="' + pt.k + '"]')) return;
+    const ant = AVp().parts[i - 1], ref = ant && lob.querySelector('.sw[data-k="' + ant.k + '"]'); if (!ref) return;
+    const lab = el('div', 'swl', pt.label), box = el('div', 'sw'); box.dataset.k = pt.k; opcoes(box, pt); ref.after(lab, box);
   });
   // abas que ficaram vazias (calça, sapato e acessório ainda não têm arte nova) somem
   const tabs = lob.querySelector('.tabs'), opts = lob.querySelector('.opts');

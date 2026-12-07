@@ -334,11 +334,15 @@ function natalParedes(c, sc, m) {
     else if (q === 3) put(pick(['stockings', 'star', 'bells', 'balls', 'flake', 'bow', 'mistletoe'], x, y), x + 0.5, y + 0.66);
   }
 }
-function compose(m, P, isWall) {
-  const sc = scene(m), base = window.SALINHA_ARTE.render(sc.strip, 16, isWall);
-  const bg = mk(m.w * P, m.h * P), fg = mk(m.w * P, m.h * P), c = bg.getContext('2d'), f = fg.getContext('2d');
-  c.imageSmoothingEnabled = false; c.drawImage(base, 0, 0, bg.width, bg.height);
-  [c, f].forEach((q) => { q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.setTransform(P, 0, 0, P, 0, 0); });
+// A = pedaço do mapa (em quadradinhos) a desenhar; sem A, o mapa inteiro
+let baseCache = null;
+function compose(m, P, isWall, A) {
+  const sc = scene(m);
+  if (!baseCache || baseCache.id !== m.id) baseCache = { id: m.id, cv: window.SALINHA_ARTE.render(sc.strip, 16, isWall) };
+  const base = baseCache.cv, a = A || { x: 0, y: 0, w: m.w, h: m.h }, k = base.width / m.w;
+  const bg = mk(a.w * P, a.h * P), fg = mk(a.w * P, a.h * P), c = bg.getContext('2d'), f = fg.getContext('2d');
+  c.imageSmoothingEnabled = false; c.drawImage(base, a.x * k, a.y * k, a.w * k, a.h * k, 0, 0, bg.width, bg.height);
+  [c, f].forEach((q) => { q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.setTransform(P, 0, 0, P, -a.x * P, -a.y * P); });
   sc.floors.forEach((p) => floorPiece(c, p));
   sc.walls.forEach((o) => {
     const r = AT[NATAL && o.k === 'clock' ? 'xclock' : o.k]; if (!r) return;
@@ -348,8 +352,10 @@ function compose(m, P, isWall) {
   });
   sc.xt = []; if (NATAL) natalParedes(c, sc, m);
   sc.tables.forEach((t) => table(c, t));
+  const longe = A ? (l, t, w, h) => l + w < a.x - 0.5 || l > a.x + a.w + 0.5 || t + h < a.y - 0.5 || t > a.y + a.h + 0.5 : () => false;
   sc.objs.forEach((o) => {
     const q = rect(o); if (!q) return;
+    if (longe(q.l, q.t, q.w, q.h)) { if (o.xmas) sc.xt.push({ b: (TW[o.k] || []).map(([u, v, k]) => [q.l + u * q.w, q.t + v * q.h, k]), cut: o.y + 1 - (o.fh || 1), r: Math.max(0.035, q.w * 0.026) }); return; }
     if (!o.prop) { c.fillStyle = 'rgba(22,32,48,.17)'; c.beginPath(); c.ellipse(o.x, q.t + q.h - 0.04, q.w * 0.46, Math.min(0.16, q.w * 0.12), 0, 0, 7); c.fill(); }
     c.drawImage(img, q.r[0], q.r[1], q.r[2], q.r[3], q.l, q.t, q.w, q.h);
     const cut = o.y + 1 - (o.fh || 1);
@@ -361,23 +367,63 @@ function compose(m, P, isWall) {
   return { bg, fg };
 }
 let cur = null;                                           // camadas do mapa em que se está
+// Mapa grande demais para uma tela só (acima de ~9 milhões de pixels): é desenhado em pedaços, na resolução exata do zoom,
+// só os que aparecem na tela (com alguns guardados). Antes ele era desenhado menor e esticado, e ficava serrilhado de perto.
+const LIMITE = 9e6;
+function peca(L, i, j) {
+  const k = i + ',' + j; let p = L.pecas.get(k);
+  if (!p) { const N = L.N, m = L.m, A = { x: i * N, y: j * N, w: Math.min(N, m.w - i * N), h: Math.min(N, m.h - j * N) }; p = compose(m, L.P, L.isWall, A); p.A = A; L.pecas.set(k, p); }
+  p.uso = ++L.uso; return p;
+}
+function desenhaPecas(c, L, ox, oy, camada) {
+  const P = L.P, N = L.N, m = L.m, T = c.getTransform(), W = c.canvas.width, H = c.canvas.height;
+  const x0 = T.a * ox + T.e, y0 = T.d * oy + T.f;
+  const i0 = Math.max(0, Math.floor(-x0 / (N * P))), i1 = Math.min(Math.ceil(m.w / N) - 1, Math.floor((W - x0) / (N * P)));
+  const j0 = Math.max(0, Math.floor(-y0 / (N * P))), j1 = Math.min(Math.ceil(m.h / N) - 1, Math.floor((H - y0) / (N * P)));
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false;
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const p = peca(L, i, j); DI.call(c, p[camada], Math.round(x0) + p.A.x * P, Math.round(y0) + p.A.y * P); }
+  c.restore();
+  L.vista = [i0, i1, j0, j1]; adianta(L);
+  const max = L.max = (i1 - i0 + 1) * (j1 - j0 + 1) + 10;
+  if (L.pecas.size > max) [...L.pecas.entries()].sort((a, b) => a[1].uso - b[1].uso).slice(0, L.pecas.size - max).forEach(([k]) => L.pecas.delete(k));
+}
+// com o navegador folgado, deixa prontos os pedaços logo em volta da tela (andando, o próximo já está desenhado)
+function adianta(L) {
+  if (L.agendado || !L.vista) return; L.agendado = true;
+  const pede = window.requestIdleCallback || ((f) => setTimeout(() => f({ timeRemaining: () => 8 }), 60));
+  pede((dl) => {
+    L.agendado = false; if (cur !== L) return;
+    const [i0, i1, j0, j1] = L.vista, nI = Math.ceil(L.m.w / L.N), nJ = Math.ceil(L.m.h / L.N);
+    for (let j = Math.max(0, j0 - 1); j <= Math.min(nJ - 1, j1 + 1); j++) for (let i = Math.max(0, i0 - 1); i <= Math.min(nI - 1, i1 + 1); i++) {
+      if (L.pecas.has(i + ',' + j)) continue; if (L.pecas.size >= (L.max || 0)) return; if (dl.timeRemaining() < 6) { adianta(L); return; }
+      const p = peca(L, i, j); p.uso = 0;
+    }
+  });
+}
+// a tela do jogo desenha o mapa com drawImage(mapa, x, y, largura, altura): quando o "mapa" é o de pedaços, desenha os pedaços
+const DI = CanvasRenderingContext2D.prototype.drawImage;
+CanvasRenderingContext2D.prototype.drawImage = function (im) { const L = im && im.__pecas; if (L) { desenhaPecas(this, L, arguments[1] || 0, arguments[2] || 0, 'bg'); return; } return DI.apply(this, arguments); };
 function render(m, px, isWall) {
   if (!ok || !window.SALINHA_ARTE || !m.cena) return null;
   try {
+    if (px >= 32 && m.w * m.h * px * px > LIMITE) {
+      if (!cur || cur.id !== m.id || cur.P !== px || !cur.pecas) { const L = { id: m.id, P: px, m, isWall, pecas: new Map(), N: Math.max(4, Math.floor(768 / px)), uso: 0 }; L.bg = mk(1, 1); L.bg.__pecas = L; cur = L; }
+      return cur.bg;
+    }
     if (px >= 32) { if (!cur || cur.id !== m.id || cur.P !== px) { const L = compose(m, px, isWall); cur = { id: m.id, P: px, bg: L.bg, fg: L.fg }; } return cur.bg; }
-    const L = cur && cur.id === m.id ? cur : compose(m, 32, isWall), o = mk(m.w * px, m.h * px), c = o.getContext('2d');
+    const L = cur && cur.id === m.id && !cur.pecas ? cur : compose(m, 32, isWall), o = mk(m.w * px, m.h * px), c = o.getContext('2d');
     c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(L.bg, 0, 0, o.width, o.height); c.drawImage(L.fg, 0, 0, o.width, o.height);
     return o;
   } catch (e) { console.warn('cenario', e); return null; }
 }
-// Quantos pixels por quadradinho o mapa é pré-desenhado (sempre um divisor inteiro do zoom da tela)
-function px(m, s) { if (!ok || !m.cena) return 0; return m.w * m.h * s * s > 9e6 ? (s % 48 === 0 ? 48 : 32) : s; }
+// Quantos pixels por quadradinho o mapa é pré-desenhado: sempre o zoom da tela (mapas grandes vão em pedaços)
+function px(m, s) { if (!ok || !m.cena) return 0; return s; }
 // Parte alta dos objetos, por cima dos bonecos
 function over(c, m, ox, oy, s, zone) {
   if (!ok || !cur || cur.id !== m.id) return;
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.imageSmoothingEnabled = false;
   if (zone) { c.beginPath(); c.rect(ox + zone.x * s, oy + (zone.y - 1) * s, zone.w * s, (zone.h + 1) * s); c.clip(); }
-  c.drawImage(cur.fg, ox, oy, m.w * s, m.h * s);
+  if (cur.pecas) desenhaPecas(c, cur, ox, oy, 'fg'); else c.drawImage(cur.fg, ox, oy, m.w * s, m.h * s);
   if (NATAL && m.cena && m.cena.xt) { const t = performance.now(); c.setTransform(s, 0, 0, s, ox, oy); m.cena.xt.forEach((tr, n) => tr.b.forEach(([x, y, k], i) => { if (y < tr.cut) pisca(c, x, y, k, tr.r, t, i + n * 31); })); }
   c.restore();
 }

@@ -1,4 +1,4 @@
-// Fliperama da sala de jogos: 8 jogos clássicos para jogar sozinho, com o recorde do prédio em cada máquina.
+// Fliperama da sala de jogos: 8 jogos clássicos e o Freedoom (licença BSD, num motor GPL) para jogar sozinho, com o recorde do prédio em cada máquina.
 // Os jogos são páginas à parte (fliper-*.html) e rodam dentro de um quadro; quando a partida acaba,
 // o jogo avisa os pontos e, se bater o recorde da máquina, o recorde vale para todo mundo do prédio.
 // Créditos e licenças de cada jogo ficam no começo de cada página e em licencas-arte.txt.
@@ -14,7 +14,8 @@ const JOGOS = [
   { id: 'tijolos', nome: 'Quebra-tijolos', sub: 'Rebata a bolinha e quebre todos os tijolos', cor: '#ef5b5b', ic: '▤' },
   { id: 'meteoros', nome: 'Meteoros', sub: 'Pilote a nave e destrua os meteoros', cor: '#8fd8ec', ic: '✦' },
   { id: 'cobrinha', nome: 'Cobrinha', sub: 'Coma as frutas sem bater na parede', cor: '#4fae93', ic: '〰' },
-  { id: 'pingue', nome: 'Pingue', sub: 'Tênis de mesa contra o computador', cor: '#f3f1ea', ic: '▮·' }
+  { id: 'pingue', nome: 'Pingue', sub: 'Tênis de mesa contra o computador', cor: '#f3f1ea', ic: '▮·' },
+  { id: 'freedoom', nome: 'Freedoom', sub: 'Tiro clássico em primeira pessoa, estilo anos 90. Na primeira vez baixa uns 12 MB.', cor: '#c8432b', ic: 'FD', semRecorde: true }
 ];
 const css = el('style');
 css.textContent = `
@@ -57,7 +58,7 @@ TIPOS.arcade = {
       const topo = el('div', 'fp-topo'); rotRec = el('span');
       topo.append(bt('← Jogos', '', () => fechaJogo()), el('b', null, j.nome), rotRec);
       quadro = document.createElement('iframe'); quadro.title = j.nome; quadro.src = 'fliper-' + j.id + '.html';
-      quadro.setAttribute('allow', 'fullscreen'); quadro.onload = () => { try { quadro.focus(); } catch (e) {} };
+      quadro.setAttribute('allow', 'fullscreen; autoplay; gamepad'); quadro.onload = () => { try { quadro.focus(); } catch (e) {} };
       tela.append(topo, quadro, el('p', 'fp-nota', 'Clique no jogo antes de usar o teclado. No celular, use os botões e o dedo dentro do jogo.'));
       pinta();
     }
@@ -69,7 +70,8 @@ TIPOS.arcade = {
         t.append(el('b', null, j.nome), el('span', null, j.sub)); if (r) t.append(el('em', null, '🏆 ' + r.p.toLocaleString('pt-BR') + ' · ' + r.n));
         b.append(ic, t); b.onclick = () => abre(j); lista.append(b);
       });
-      if (jogando && rotRec) { const r = melhor(m, jogando.id); rotRec.textContent = r ? 'Recorde do prédio: ' + r.p.toLocaleString('pt-BR') + ' (' + r.n + ')' : 'Ainda sem recorde: seja o primeiro!'; }
+      if (jogando && rotRec && jogando.semRecorde) rotRec.textContent = '';
+      else if (jogando && rotRec) { const r = melhor(m, jogando.id); rotRec.textContent = r ? 'Recorde do prédio: ' + r.p.toLocaleString('pt-BR') + ' (' + r.n + ')' : 'Ainda sem recorde: seja o primeiro!'; }
     }
     tela.hidden = true; corpo.append(lista, tela); pinta();
     return { pinta, fecha() { removeEventListener('message', escuta); if (quadro) quadro.remove(); } };

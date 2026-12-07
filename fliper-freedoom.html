@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Freedoom</title>
+<!--
+  Freedoom 0.13.0 (Fase 1) — Copyright © 2001-2024 Contribuidores do projeto Freedoom. Licença BSD de 3 cláusulas
+  (texto completo em licencas-arte.txt). https://freedoom.github.io
+  Roda no núcleo PrBoom (libretro-prboom, GPL-2.0) dentro do EmulatorJS 4.2.3 (GPL-3.0), sem modificações.
+  Código-fonte: https://github.com/EmulatorJS/EmulatorJS e https://github.com/EmulatorJS/libretro-prboom
+  O projeto Freedoom não endossa nem promove a Salinha.
+-->
+<style>
+html,body{margin:0;height:100%;background:#0f1119;color:#f3f1ea;font:700 14px Nunito,system-ui,sans-serif;overflow:hidden}
+#jogo{position:absolute;inset:0}
+#aviso{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;color:#8b91a8;pointer-events:none;transition:opacity .6s}
+</style>
+</head>
+<body>
+<div id="jogo"></div>
+<div id="aviso">Enter abre o menu. Para ver ou trocar as teclas, use o ícone de controle na barra de baixo. No celular, aparece um controle na tela.</div>
+<script>
+// tudo vem do próprio site: nenhum arquivo é buscado em servidor de terceiros
+EJS_player = '#jogo';
+EJS_core = 'prboom';
+EJS_gameName = 'Freedoom';
+EJS_gameUrl = 'freedoom1.zip';
+EJS_pathtodata = './';
+EJS_language = 'pt-BR';
+EJS_color = '#f2b84b';
+EJS_backgroundColor = '#0f1119';
+EJS_startOnLoaded = true;
+EJS_threads = false;
+EJS_disableDatabases = false;
+EJS_Buttons = { netplay: false, cheat: false, screenRecord: false, cacheManager: false, exitEmulation: false, saveSavFiles: false, loadSavFiles: false, diskButton: false };
+EJS_paths = {
+  'emulator.min.js': 'doom-emu.js',
+  'emulator.min.css': 'doom-emu.css',
+  'pt-BR': 'doom-pt-BR.json',
+  'prboom.json': 'doom-prboom.json',
+  'prboom-wasm.data': 'doom-prboom-wasm.data',
+  'prboom-legacy-wasm.data': 'doom-prboom-legacy-wasm.data',
+  'extractzip.js': 'doom-extractzip.js',
+  'extract7z.js': 'doom-extract7z.js'
+};
+setTimeout(function () { var a = document.getElementById('aviso'); if (a) a.style.opacity = '0'; }, 9000);
+</script>
+<script src="doom-loader.js"></script>
+</body>
+</html>

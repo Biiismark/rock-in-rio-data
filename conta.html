@@ -255,7 +255,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
   // o botão do Google só aparece quando a entrada com Google estiver ligada no servidor
   fetch(CFG.supabaseUrl + '/auth/v1/settings', { headers: { apikey: CFG.supabaseKey } })
     .then(function (r) { return r.json(); })
-    .then(function (s) { if (s && s.external && s.external.google) $('#blocoGoogle').hidden = false; })
+    .then(function (s) { if (s && s.external && s.external.google && !/SalinhaApp/i.test(navigator.userAgent)) $('#blocoGoogle').hidden = false;   // no app do iPhone o Google não deixa entrar por dentro do app })
     .catch(function () {});
   $('#btGoogle').onclick = function () {
     msg('');

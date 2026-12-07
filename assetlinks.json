@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.usesalinha.app",
+      "sha256_cert_fingerprints": [
+        "7C:29:B1:51:5D:20:34:C5:A6:76:4D:3E:CA:F1:BC:15:6B:41:0A:5F:DD:D3:6C:A6:97:53:20:F5:FC:48:23:A1"
+      ]
+    }
+  }
+]

@@ -19,11 +19,12 @@ html,body{margin:0;height:100%;background:#0f1119;color:#f3f1ea;font:700 14px Nu
 </head>
 <body>
 <div id="jogo"></div>
-<div id="aviso">Enter abre o menu. Para ver ou trocar as teclas, use o ícone de controle na barra de baixo. No celular, aparece um controle na tela.</div>
+<div id="aviso">W A S D andam · mouse mira · clique ou Ctrl atira · E abre portas · Shift corre · Q/R trocam a arma · Tab mapa · Esc menu (Enter escolhe)</div>
 <script>
 // tudo vem do próprio site: nenhum arquivo é buscado em servidor de terceiros
 EJS_player = '#jogo';
 EJS_core = 'prboom';
+EJS_gameID = 2; // v2 dos controles: ignora teclas antigas salvas no navegador
 EJS_gameName = 'Freedoom';
 EJS_gameUrl = 'freedoom1.zip';
 EJS_pathtodata = './';
@@ -34,6 +35,37 @@ EJS_startOnLoaded = true;
 EJS_threads = false;
 EJS_disableDatabases = false;
 EJS_Buttons = { netplay: false, cheat: false, screenRecord: false, cacheManager: false, exitEmulation: false, saveSavFiles: false, loadSavFiles: false, diskButton: false };
+// Controles de jogo de tiro no PC (o núcleo PrBoom usa o controle padrão: X atira, B usa, Y corre, A segura para
+// andar de lado, L/R andam de lado, L2/R2 trocam de arma, Select mostra o mapa, Start abre o menu).
+// W/S andam, A/D andam de lado, mouse vira e o clique esquerdo atira, setas ←/→ também viram.
+var K = function (tecla, botao) { return { value: tecla, value2: botao }; };
+EJS_defaultControls = {
+  0: {
+    0: K('e', 'BUTTON_2'), 1: K('shift', 'BUTTON_4'), 2: K('tab', 'SELECT'), 3: K('escape', 'START'),
+    4: K('w', 'DPAD_UP'), 5: K('s', 'DPAD_DOWN'), 6: K('left arrow', 'DPAD_LEFT'), 7: K('right arrow', 'DPAD_RIGHT'),
+    8: K('enter', 'BUTTON_1'), 9: K('ctrl', 'BUTTON_3'), 10: K('a', 'LEFT_TOP_SHOULDER'), 11: K('d', 'RIGHT_TOP_SHOULDER'),
+    12: K('q', 'LEFT_BOTTOM_SHOULDER'), 13: K('r', 'RIGHT_BOTTOM_SHOULDER'), 14: K('', 'LEFT_STICK'), 15: K('', 'RIGHT_STICK'),
+    16: K('', 'LEFT_STICK_X:+1'), 17: K('', 'LEFT_STICK_X:-1'), 18: K('', 'LEFT_STICK_Y:+1'), 19: K('', 'LEFT_STICK_Y:-1'),
+    20: K('', 'RIGHT_STICK_X:+1'), 21: K('', 'RIGHT_STICK_X:-1'), 22: K('', 'RIGHT_STICK_Y:+1'), 23: K('', 'RIGHT_STICK_Y:-1'),
+    24: K('', ''), 25: K('', ''), 26: K('', '')
+  },
+  1: {}, 2: {}, 3: {}
+};
+// celular: alavanca de andar/virar à esquerda e botões com nome à direita
+EJS_VirtualGamepadSettings = [
+  { type: 'zone', id: 'mover', location: 'left', left: '50%', top: '50%', joystickInput: false, inputValues: [4, 5, 6, 7] },
+  { type: 'button', text: 'Atirar', id: 'atirar', location: 'right', left: 81, top: 40, fontSize: 14, bold: true, input_value: 9 },
+  { type: 'button', text: 'Usar', id: 'usar', location: 'right', left: 40, top: 0, fontSize: 14, bold: true, input_value: 0 },
+  { type: 'button', text: 'Correr', id: 'correr', location: 'right', left: 0, top: 40, fontSize: 13, bold: true, input_value: 1 },
+  { type: 'button', text: 'OK', id: 'ok', location: 'right', left: 40, top: 80, fontSize: 14, bold: true, input_value: 8 },
+  { type: 'button', text: '◀ Lado', id: 'ladoe', location: 'left', left: 3, top: -100, fontSize: 13, bold: true, block: true, input_value: 10 },
+  { type: 'button', text: 'Lado ▶', id: 'ladod', location: 'right', right: 3, top: -100, fontSize: 13, bold: true, block: true, input_value: 11 },
+  { type: 'button', text: 'Mapa', id: 'mapa', location: 'center', left: -35, fontSize: 14, block: true, input_value: 2 },
+  { type: 'button', text: 'Arma', id: 'arma', location: 'center', left: 30, fontSize: 14, block: true, input_value: 13 },
+  { type: 'button', text: 'Menu', id: 'menu', location: 'center', left: 95, fontSize: 14, block: true, input_value: 3 }
+];
+// mouse vira a câmera e o clique atira; o cursor fica preso no jogo depois do primeiro clique (Esc solta)
+EJS_defaultOptions = { 'prboom-mouse_on': 'enabled', 'lockMouse': 'enabled' };
 EJS_paths = {
   'emulator.min.js': 'doom-emu.js',
   'emulator.min.css': 'doom-emu.css',
@@ -44,6 +76,8 @@ EJS_paths = {
   'extractzip.js': 'doom-extractzip.js',
   'extract7z.js': 'doom-extract7z.js'
 };
+(function () { var a = document.getElementById('aviso'); var toque = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  if (a && toque) a.textContent = 'Alavanca anda e vira · Atirar · Usar abre portas · Correr · Arma troca · Menu pausa (OK escolhe)'; })();
 setTimeout(function () { var a = document.getElementById('aviso'); if (a) a.style.opacity = '0'; }, 9000);
 </script>
 <script src="doom-loader.js"></script>

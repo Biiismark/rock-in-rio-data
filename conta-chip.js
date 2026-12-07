@@ -92,7 +92,7 @@ function portaria(predio) {
   criar.href = '/conta?criar=1' + ir; entrar.href = '/conta?entrar=1' + ir;
   box.append(
     el('h2', convite ? (predio ? 'Você foi convidado para o prédio ' + predio : 'Você foi convidado para um prédio') : 'Crie sua conta para abrir um prédio'),
-    el('p', convite ? 'Para entrar, crie sua conta. É grátis e leva um minuto. Com ela você também pode criar o seu próprio prédio quando quiser.' : 'É grátis por 7 dias, sem cartão. Depois é só mandar o link para o time.'),
+    el('p', convite ? 'Para entrar, crie sua conta. É grátis e leva um minuto. Com ela você também pode criar o seu próprio prédio quando quiser.' : document.documentElement.classList.contains('modo-app') ? 'Crie o seu prédio e mande o link para o time.' : 'É grátis por 7 dias, sem cartão. Depois é só mandar o link para o time.'),
     criar, entrar);
   fundo.append(box); document.body.append(fundo); criar.focus();
 }
@@ -100,7 +100,8 @@ function portaria(predio) {
 function pausa() {
   if (document.querySelector('#portaria')) return; const fundo = el('div'), box = el('div'), a1 = el('a', 'Ativar um plano'), a2 = el('a', 'Abrir meu painel');
   fundo.id = 'portaria'; fundo.setAttribute('role', 'dialog'); fundo.setAttribute('aria-modal', 'true'); a1.href = '/painel#planos'; a2.href = '/painel';
-  box.append(el('h2', 'Seu teste grátis terminou'), el('p', 'Para criar ou abrir prédios, ative um plano na sua conta. O que você já montou continua guardado.'), a1, a2);
+  if (document.documentElement.classList.contains('modo-app')) box.append(el('h2', 'Seu teste grátis terminou'), el('p', 'Enviamos para o seu e-mail como continuar. O que você já montou continua guardado.'), a2);
+  else box.append(el('h2', 'Seu teste grátis terminou'), el('p', 'Para criar ou abrir prédios, ative um plano na sua conta. O que você já montou continua guardado.'), a1, a2);
   fundo.append(box); document.body.append(fundo); a1.focus();
 }
 

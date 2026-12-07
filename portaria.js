@@ -16,6 +16,7 @@ css.textContent = `
 #ptEspera .sino{width:74px;height:74px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:36px;background:linear-gradient(160deg,#ffd066,#f2a23c);box-shadow:0 0 0 0 rgba(255,208,102,.5);animation:ptOnda 1.8s ease-out infinite}
 @keyframes ptOnda{to{box-shadow:0 0 0 22px rgba(255,208,102,0)}}
 #ptEspera .sino.parado{animation:none;background:linear-gradient(160deg,#cfd3e4,#8f96b3)}
+#ptEspera button.vai{display:block;width:100%;margin-top:18px;padding:13px 18px;font-size:16px;background:linear-gradient(160deg,#ffd066,#f2a23c);color:#231a05;box-shadow:0 4px 0 #b97f1c}#ptEspera button.vai:disabled{opacity:.7}
 #ptEspera a.vai{display:block;margin-top:18px;border-radius:13px;padding:13px 18px;font:900 16px Nunito,system-ui,sans-serif;background:linear-gradient(160deg,#ffd066,#f2a23c);color:#231a05;text-decoration:none;box-shadow:0 4px 0 #b97f1c}
 #ptEspera h3{margin:0;font:900 22px/1.15 "Bricolage Grotesque",Nunito,system-ui,sans-serif}
 #ptEspera p{margin:10px 0 0;font-size:15px;line-height:1.5;color:#cfd3e4;font-weight:700}#ptEspera p b{color:#ffd066}
@@ -68,8 +69,9 @@ document.addEventListener('click', (e) => {
   if (!ocupado) confere(b);
 }, true);
 const segue = (b) => { liberado = true; ocupado = false; b.click(); };
+let porta = null;
 async function confere(b) {
-  ocupado = true;
+  ocupado = true; porta = b;
   try {
     await infoP; if (!info) { try { info = await rpc('salinha_info', { p_id: pid() }); } catch (e) {} }
     if ((info && info.bloqueado) || /[?&]bloqueio=1/.test(location.search)) { ocupado = false; pausado(); return; }          // teste vencido e nenhum plano: ninguém entra
@@ -86,19 +88,33 @@ async function confere(b) {
 }
 // prédio pausado: o teste grátis acabou e a conta dona não tem plano
 const PLANO_NOME = { essencial: 'Essencial', time: 'Time', supremo: 'Supremo' };
+// no app das lojas não aparece preço, link nem botão de pagamento: o dono recebe por e-mail como continuar
+const noApp = () => document.documentElement.classList.contains('modo-app');
+function botaoAtualiza(tela) {
+  const b = el('button', 'vai', 'Já ativei, atualizar'); b.type = 'button';
+  b.onclick = async () => {
+    b.disabled = true; b.textContent = 'Conferindo…';
+    try { const d = await rpc('salinha_info', { p_id: pid() }); if (d) info = d; } catch (e) {}
+    if (info && !info.bloqueado && !info.excedente) { tela.remove(); if (porta) segue(porta); return; }
+    b.disabled = false; b.textContent = 'Já ativei, atualizar'; if (S.toast) S.toast('Ainda aparece como pausado. Tente de novo em alguns minutos.', 5000);
+  };
+  return b;
+}
 function pausado(motivo) {
   if ($('#ptEspera')) return; const dono = !!token(), nome = (info && info.nome) || 'este prédio';
   if (motivo === 'excedente') {
     const tela = el('div'), cx = el('div', 'cx'), txt = el('p'), sair = el('button', null, dono ? 'Agora não' : 'Fechar'); tela.id = 'ptEspera'; tela.setAttribute('role', 'dialog'); sair.type = 'button'; sair.onclick = () => tela.remove();
     const pl = PLANO_NOME[info.plano] || 'atual', lim = info.limite_predios;
     cx.append(el('div', 'sino parado', '🏢'), el('h3', null, dono ? 'Este prédio passou do limite do plano' : 'Este prédio está pausado'), txt);
-    if (dono) { const a = el('a', 'vai', 'Ver planos'); a.href = '/painel#planos'; txt.append('O plano ', el('b', null, pl), ' da sua conta inclui ' + (lim === 1 ? '1 prédio' : 'até ' + lim + ' prédios') + '. Para abrir o ', el('b', null, nome), ', mude para um plano com mais prédios. Os outros prédios continuam funcionando.'); cx.append(a); }
+    if (dono && noApp()) { txt.append('O plano ', el('b', null, pl), ' da sua conta inclui ' + (lim === 1 ? '1 prédio' : 'até ' + lim + ' prédios') + ', por isso o ', el('b', null, nome), ' está fechado. Os outros prédios continuam funcionando.'); cx.append(botaoAtualiza(tela)); }
+    else if (dono) { const a = el('a', 'vai', 'Ver planos'); a.href = '/painel#planos'; txt.append('O plano ', el('b', null, pl), ' da sua conta inclui ' + (lim === 1 ? '1 prédio' : 'até ' + lim + ' prédios') + '. Para abrir o ', el('b', null, nome), ', mude para um plano com mais prédios. Os outros prédios continuam funcionando.'); cx.append(a); }
     else txt.append('O dono de ', el('b', null, nome), ' precisa ajustar o plano da conta para este prédio voltar a abrir. Avise quem te convidou.');
     cx.append(sair); tela.append(cx); document.body.append(tela); return;
   }
   const tela = el('div'), cx = el('div', 'cx'), txt = el('p'), sair = el('button', null, dono ? 'Agora não' : 'Fechar'); tela.id = 'ptEspera'; tela.setAttribute('role', 'dialog'); sair.type = 'button'; sair.onclick = () => tela.remove();
   cx.append(el('div', 'sino parado', '🔒'), el('h3', null, dono ? 'O teste grátis terminou' : 'Este prédio está pausado'), txt);
-  if (dono) { const a = el('a', 'vai', 'Ativar um plano'); a.href = '/painel#planos'; txt.append('Para continuar usando o ', el('b', null, nome), ', ative um plano na sua conta. As salas e as configurações continuam guardadas.'); cx.append(a); }
+  if (dono && noApp()) { txt.append('O ', el('b', null, nome), ' está pausado. Enviamos para o seu e-mail como continuar. As salas e as configurações continuam guardadas.'); cx.append(botaoAtualiza(tela)); }
+  else if (dono) { const a = el('a', 'vai', 'Ativar um plano'); a.href = '/painel#planos'; txt.append('Para continuar usando o ', el('b', null, nome), ', ative um plano na sua conta. As salas e as configurações continuam guardadas.'); cx.append(a); }
   else txt.append('O teste grátis de ', el('b', null, nome), ' terminou. Avise quem te convidou: assim que o dono ativar um plano, o prédio volta a abrir.');
   cx.append(sair); tela.append(cx); document.body.append(tela);
 }

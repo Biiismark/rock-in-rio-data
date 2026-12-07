@@ -234,7 +234,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
   function pinta() {
     $('#titulo').textContent = esqueci ? 'Recuperar senha' : criar ? 'Criar conta' : 'Entrar';
     var onde = predio ? 'o prédio ' + predio : 'um prédio';
-    $('#subt').textContent = esqueci ? 'Enviamos um link para você escolher outra senha.' : convite ? (criar ? 'Você foi convidado para ' + onde + '. A conta é grátis e, com ela, você também pode criar o seu próprio prédio.' : 'Entre para ir para ' + onde + '.') : criar ? 'Grátis por 7 dias, sem cartão. Crie seu prédio e convide o time.' : 'Entre para abrir os seus prédios.';
+    $('#subt').textContent = esqueci ? 'Enviamos um link para você escolher outra senha.' : convite ? (criar ? 'Você foi convidado para ' + onde + '. A conta é grátis e, com ela, você também pode criar o seu próprio prédio.' : 'Entre para ir para ' + onde + '.') : criar ? (document.documentElement.classList.contains('modo-app') ? 'Crie seu prédio e convide o time.' : 'Grátis por 7 dias, sem cartão. Crie seu prédio e convide o time.') : 'Entre para abrir os seus prédios.';
     $('#lNome').hidden = !criar || esqueci; $('#lSenha').hidden = esqueci;
     $('#senha').autocomplete = criar ? 'new-password' : 'current-password';
     $('#btIr').textContent = esqueci ? 'Enviar link' : criar ? 'Criar conta' : 'Entrar';

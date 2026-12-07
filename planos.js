@@ -70,7 +70,9 @@ function caixa(titulo, txt, icone) {
 }
 // convite para mudar de plano
 function convite(titulo, qual) {
-  const p = qual || 'time', dono = S.dono && S.dono(), a = caixa(titulo, dono ? 'Por ' + PRECO[p] + ' por mês no plano ' + NOMES[p] + '.' : 'Quem libera é o dono do prédio, mudando para o plano ' + NOMES[p] + '.'); if (!a) return;
+  const p = qual || 'time', dono = S.dono && S.dono(), app = document.documentElement.classList.contains('modo-app');
+  if (app) { const b = caixa(titulo, dono ? 'Não faz parte do plano atual deste prédio.' : 'Quem libera é o dono do prédio.'); if (b) b.append(b._x); return; }
+  const a = caixa(titulo, dono ? 'Por ' + PRECO[p] + ' por mês no plano ' + NOMES[p] + '.' : 'Quem libera é o dono do prédio, mudando para o plano ' + NOMES[p] + '.'); if (!a) return;
   const l = el('a', null, 'Ver planos'); l.href = dono ? '/painel#planos' : '/#planos'; l.target = '_blank'; l.rel = 'noopener'; a.append(l, a._x);
 }
 // pedido de senha de uma sala

@@ -510,7 +510,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
       e.append(el('strong', null, 'Teste grátis'), el('p', null, 'Vai até ' + t.fim + ' (' + t.dias + (t.dias === 1 ? ' dia' : ' dias') + '). Durante o teste os seus prédios ficam com tudo do plano Time, inclusive para quem você convidar.'));
       frase.append('Teste grátis até ', el('b', null, t.fim), ' (' + t.dias + (t.dias === 1 ? ' dia' : ' dias') + ').');
     } else {
-      e.classList.add('ruim'); f.classList.add('ruim'); e.append(el('strong', null, 'Teste grátis encerrado'), el('p', null, 'Terminou em ' + t.fim + '. Escolha um plano para a conta.'));
+      e.classList.add('ruim'); f.classList.add('ruim'); e.append(el('strong', null, 'Teste grátis encerrado'), el('p', null, 'Terminou em ' + t.fim + (document.documentElement.classList.contains('modo-app') ? '. Enviamos para o seu e-mail como continuar.' : '. Escolha um plano para a conta.')));
       frase.append('Seu teste grátis terminou em ', el('b', null, t.fim), '.'); ver.textContent = 'Escolher um plano';
     }
   }

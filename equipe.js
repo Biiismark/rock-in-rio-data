@@ -18,16 +18,46 @@ const mesmo = (a, b) => { const x = norm(a), y = norm(b); return !!x && !!y && (
 const dinheiro = (c) => { try { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format((c || 0) / 100); } catch (e) { return 'R$ ' + ((c || 0) / 100).toFixed(2); } };
 const dur = (ms) => { const m = Math.max(0, Math.floor((Date.now() - ms) / 60000)); return m < 1 ? 'agora' : m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0'); };
 const hoje = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+// vai com a sessão da conta (quando a pessoa está logada): é por ela que o servidor confere os cargos
+async function jwt() { const C = window.SALINHA_CONTA; if (!C || !C.token) return null; try { return await C.token(); } catch (e) { return null; } }
 async function rpc(fn, args) {
-  const r = await fetch(CFG.supabaseUrl + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: CFG.supabaseKey, authorization: 'Bearer ' + CFG.supabaseKey, 'content-type': 'application/json' }, body: JSON.stringify(args) });
+  const t = await jwt();
+  const r = await fetch(CFG.supabaseUrl + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: CFG.supabaseKey, authorization: 'Bearer ' + (t || CFG.supabaseKey), 'content-type': 'application/json' }, body: JSON.stringify(args) });
   if (!r.ok) throw new Error('rpc ' + r.status); return r.json();
 }
 
+// ---------- cargos do prédio ----------
+// O dono cria cargos (CEO, Gestor de tráfego, Designer…) e dá um ou mais para cada pessoa, clicando no boneco dela.
+// Cada cargo libera funções; quem tem vários cargos soma as permissões. O dono pode tudo.
+const PERMS = [['mural_enviar', 'Pendurar artes no mural'], ['mural_aprovar', 'Aprovar e devolver artes'], ['ver_time', 'Ver o time (Time agora, Daily e Criativos)'], ['vendas', 'Ver e cadastrar vendas por pessoa']];
+let cargos = { cargos: [], pessoas: [], restrito: {} }, quandoCargos = 0;
+const minhaConta = () => (window.SALINHA_CONTA && window.SALINHA_CONTA.uid) || '';
+const cargosDe = (conta) => { const q = conta && cargos.pessoas.find((x) => x.conta === conta); return q ? cargos.cargos.filter((c) => q.cargos.includes(c.id)) : []; };
+const contaDe = (p) => (p === eu() ? minhaConta() : (p && p.meta && p.meta.cid) || '');
+const pode = (perm) => dono() || cargosDe(minhaConta()).some((c) => (c.perms || []).includes(perm));
+const restrito = (perm) => !!(cargos.restrito && cargos.restrito[perm]);
+async function buscaCargos() {
+  if (!online || !pid()) return; quandoCargos = Date.now();
+  try { const r = await rpc('salinha_cargos', { p_id: pid() }); if (r && r.ok) { cargos = r; const b = $('#bEquipe'); if (b) b.title = titulo(); } } catch (e) {}
+}
+const titulo = () => (dono() ? 'Equipe: o time agora, vendas por pessoa, daily, criativos e cargos' : 'Equipe: sua placa, modo foco e tarefas');
+function chipCargo(c, on) { const x = el('span', 'eq-cargo' + (on === false ? ' off' : '')); x.style.setProperty('--c', c.cor || '#f2b84b'); x.append(el('i', null, c.emoji || '🏷️'), c.nome); return x; }
+
 const css = el('style');
 css.textContent = `
+.eq-cargo{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 7px;border-radius:999px;background:color-mix(in srgb,var(--c) 22%,transparent);border:1.5px solid var(--c);color:#f3f1ea;font:900 12.5px Nunito,system-ui,sans-serif;white-space:nowrap}
+.eq-cargo i{font-style:normal}.eq-cargo.off{background:none;border-style:dashed;border-color:rgba(255,255,255,.25);color:#9aa0b8}.eq-cargo.off i{filter:grayscale(1);opacity:.6}
+button.eq-cargo{cursor:pointer}button.eq-cargo:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.eq-cargos{display:flex;flex-wrap:wrap;gap:6px}
+#pcard .eq-pc .eq-cargos{max-height:min(34vh,290px);overflow-y:auto;gap:5px}#pcard .eq-pc .eq-cargo{padding:3px 9px 3px 6px;font-size:12px}#pcard .eq-pc{margin:4px 0 12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05)}#pcard .eq-pc b{display:block;font:900 12.5px Nunito,system-ui,sans-serif;color:#9aa0b8;margin-bottom:7px}#pcard .eq-pc small{display:block;margin-top:7px;color:#9aa0b8;font-weight:700;font-size:12px;line-height:1.4}
+.eq-cg{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:rgba(255,255,255,.05)}.eq-cg .l{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.eq-cg input[type=text]{border-radius:10px;padding:8px 10px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.12);color:#f3f1ea;font:800 14px Nunito,system-ui,sans-serif;min-width:0}
+.eq-cg input.em{width:52px;text-align:center;font-size:18px;padding:5px}.eq-cg input.nm{flex:1}
+.eq-cg label{display:flex;align-items:center;gap:8px;font:700 13px Nunito,system-ui,sans-serif;color:#cfd3e4}.eq-cg label input{width:17px;height:17px;accent-color:#f2b84b}
+.eq-cg .jg-acoes span{color:#9aa0b8;font:800 12.5px Nunito,system-ui,sans-serif;align-self:center}.eq-cg .cores{display:flex;gap:5px}.eq-cg .cores button{width:22px;height:22px;border-radius:50%;border:2px solid transparent}.eq-cg .cores button.on{border-color:#fff}
 #canto #bEquipe{position:relative}#canto #bEquipe s{position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;background:#e5484d;border:2px solid #14161f;text-decoration:none}
-.eq-abas{display:flex;gap:6px;overflow-x:auto;padding:4px;border-radius:14px;background:rgba(0,0,0,.28);scrollbar-width:none}
-.eq-abas button{flex:1 0 auto;border-radius:11px;padding:9px 12px;font:900 13.5px Nunito,system-ui,sans-serif;background:none;color:#9aa0b8;white-space:nowrap}.eq-abas button.on{background:#f2b84b;color:#231a05}
+.eq-abas{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.28)}
+.eq-abas button{flex:1 1 auto;border-radius:11px;padding:9px 12px;font:900 13.5px Nunito,system-ui,sans-serif;background:none;color:#9aa0b8;white-space:nowrap}.eq-abas button.on{background:#f2b84b;color:#231a05}
 .eq-pag{display:flex;flex-direction:column;gap:12px}.eq-pag p{margin:0;color:#cfd3e4;font-size:13.5px;font-weight:700;line-height:1.45}.eq-pag p.fraco{color:#9aa0b8;font-size:12.5px}
 .eq-campo{display:flex;flex-direction:column;gap:6px;font:800 13px Nunito,system-ui,sans-serif;color:#cfd3e4;min-width:0;flex:1}
 .eq-campo input,.eq-campo textarea,.eq-add input{border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.12);color:#f3f1ea;font:700 15px Nunito,system-ui,sans-serif;min-width:0}
@@ -76,7 +106,7 @@ function publica() {
   store.set(chave(), pl);
   const n = Math.min(99, abertas() + devolv), m = { c: pl.c.slice(0, 30), t: pl.t.slice(0, 40), d: pl.d || 0, f: pl.f ? 1 : 0, n, v: devolv, lib: pl.f ? lib.slice(0, 8) : [] };
   const vazio = !m.c && !m.t && !m.f && !m.n && !m.v;
-  S.meta.pl = vazio ? undefined : m; const k = JSON.stringify(S.meta.pl || null); if (k === ultimaPub) return; ultimaPub = k;
+  S.meta.pl = vazio ? undefined : m; S.meta.cid = minhaConta() || undefined; const k = JSON.stringify([S.meta.pl || null, S.meta.cid || '']); if (k === ultimaPub) return; ultimaPub = k;
   try { S.retrack(); } catch (e) {} marcaBotao();
 }
 const placaDe = (p) => (p === eu() ? demo || S.meta.pl : p && p.meta && p.meta.pl) || null;
@@ -238,6 +268,8 @@ S.on('msg', (d, p) => {
     game.append(cartaoPorta); const este = cartaoPorta; setTimeout(() => { if (cartaoPorta === este) responde(p, false); }, 25000);
   } else if (d.t === 'resp' && d.to === me.id) {
     S.toast(d.ok ? '🚪 ' + p.name + ' deixou você entrar. Pode falar.' : p.name + ' está concentrado agora. Tente mais tarde ou mande no chat.', 6000);
+  } else if (d.t === 'cargos') {
+    buscaCargos().then(() => { if (painelEq) painelEq.recarrega(); if (d.conta && d.conta === minhaConta()) S.toast('🏷️ ' + p.name + ' mudou os seus cargos no prédio.', 6000); });
   } else if (d.t === 'daily' && dono()) {
     if (d.trava) S.toast('⚠️ ' + p.name + ' respondeu a daily: tem algo travando. Veja em Equipe → Daily.', 9000);
     if (painelEq) painelEq.recarrega('Daily');
@@ -280,7 +312,7 @@ TIPOS.equipe = {
   novo: () => ({}),
   monta(corpo, m, sub) {
     const abas = el('div', 'eq-abas'), pag = el('div', 'eq-pag'); corpo.append(abas, pag);
-    if (sub) sub.textContent = dono() ? 'O time agora, vendas por pessoa, daily e criativos.' : 'Sua placa, modo foco e tarefas.';
+    if (sub) sub.textContent = dono() ? 'O time agora, vendas por pessoa, daily, criativos e cargos.' : 'Sua placa, modo foco e tarefas.';
     let atual = 'Minha placa', vivo = true, relogio = 0;
     const campo = (rot, inp) => { const l = el('label', 'eq-campo', rot); l.append(inp); return l; };
     const telas = {
@@ -301,8 +333,9 @@ TIPOS.equipe = {
           r.append(ck, el('span', null, t.t)); if (!t.ok) { const u = el('button', null, 'Na placa'); u.type = 'button'; u.onclick = () => { pl.t = t.t.slice(0, 40); pl.d = Date.now(); publica(); abre('Minha placa'); }; r.append(u); }
           const x = el('button', null, '✕'); x.type = 'button'; x.title = 'Apagar'; x.onclick = () => { pl.tarefas = pl.tarefas.filter((q) => q !== t); publica(); abre('Minha placa'); }; r.append(x); lista.append(r);
         });
-        const n = abertas() + devolv, cod = el('div', 'eq-cod', 'Buscando seu código de venda…');
-        pag.append(el('p', null, 'A placa aparece em cima do seu boneco, com o tempo que você está na tarefa.'), l1, a1, fo,
+        const n = abertas() + devolv, cod = el('div', 'eq-cod', 'Buscando seu código de venda…'), meus = cargosDe(minhaConta()), mc = el('div', 'eq-cargos');
+        if (dono()) mc.append(el('span', 'eq-cargo', '👑 Dono do prédio · acesso a tudo')); else if (meus.length) meus.forEach((c) => mc.append(chipCargo(c))); else mc.append(el('p', 'fraco', minhaConta() ? 'Você ainda não tem cargo neste prédio. O dono dá cargos clicando no seu boneco.' : 'Entre com a sua conta para receber cargos neste prédio.'));
+        pag.append(mc, el('p', null, 'A placa aparece em cima do seu boneco, com o tempo que você está na tarefa.'), l1, a1, fo,
           el('p', null, 'Minhas tarefas · ' + (n ? n + (n === 1 ? ' papel' : ' papéis') + ' na mesa' + (devolv ? ' (' + devolv + ' do mural)' : '') : 'mesa limpa')), add, lista, cod);
         if (!online || !pid()) { cod.remove(); return; }
         rpc('salinha_meus_codigos', { p_id: pid(), p_nome: eu() ? eu().name : '' }).then((l) => {
@@ -319,6 +352,7 @@ TIPOS.equipe = {
           const r = el('div', 'eq-pessoa'), tags = el('div', 'tags'), txt = (d.c ? d.c + ' · ' : '') + (d.t || '');
           if (d.f) tags.append(el('i', 'foco', '🔒 foco')); if (d.n) tags.append(el('i', d.n >= 8 ? 'pesado' : '', d.n + (d.n === 1 ? ' papel' : ' papéis'))); if (d.v) tags.append(el('i', 'volta', '↩ ' + d.v + ' do mural'));
           const z = S.zoneOf(p.x, p.y);
+          cargosDe(contaDe(p)).forEach((c) => tags.prepend(el('i', null, c.emoji + ' ' + c.nome)));
           r.append(el('b', null, p.name + (p === eu() ? ' (você)' : '')), tags, el('small', null, (txt ? txt + (d.d ? (dur(d.d) === 'agora' ? ' · começou agora' : ' · há ' + dur(d.d)) : '') : 'Sem placa') + ' · ' + (z ? z.name : 'corredor'))); lista.append(r);
         });
         pag.append(rs, lista, el('p', 'fraco', 'Atualiza sozinho. Cada pessoa preenche a própria placa e as tarefas no botão Equipe.'));
@@ -354,8 +388,8 @@ TIPOS.equipe = {
           lista.textContent = ''; lista.append(el('div', 'eq-vazio', 'Buscando…')); let r = null; try { r = await rpc('salinha_daily_quadro', { p_id: pid(), p_token: token(), p_dia: dia }); } catch (e) {}
           lista.textContent = ''; topo.textContent = ''; if (!r || !r.ok) { lista.append(el('div', 'eq-vazio', 'Só o dono do prédio vê a daily (neste aparelho).')); return; }
           ligada = !!r.ligada;
-          topo.append(bt(ligada ? '✓ Daily ligada (desligar)' : 'Ligar a daily na porta', ligada ? '' : 'ouro', async () => { try { const q = await rpc('salinha_daily_config', { p_id: pid(), p_token: token(), p_ligada: !ligada }); if (q && q.ok) { S.toast(!ligada ? 'Daily ligada. Quem entrar no prédio responde três perguntas rápidas.' : 'Daily desligada.'); carrega(); } } catch (e) {} }),
-            bt(dia === hoje() ? 'Ver ontem' : 'Ver hoje', '', () => { dia = dia === hoje() ? new Date(Date.now() - 27 * 3600e3).toISOString().slice(0, 10) : hoje(); carrega(); }));
+          if (r.pode_ligar !== false) topo.append(bt(ligada ? '✓ Daily ligada (desligar)' : 'Ligar a daily na porta', ligada ? '' : 'ouro', async () => { try { const q = await rpc('salinha_daily_config', { p_id: pid(), p_token: token(), p_ligada: !ligada }); if (q && q.ok) { S.toast(!ligada ? 'Daily ligada. Quem entrar no prédio responde três perguntas rápidas.' : 'Daily desligada.'); carrega(); } } catch (e) {} }));
+          topo.append(bt(dia === hoje() ? 'Ver ontem' : 'Ver hoje', '', () => { dia = dia === hoje() ? new Date(Date.now() - 27 * 3600e3).toISOString().slice(0, 10) : hoje(); carrega(); }));
           const tit = new Date(dia + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
           lista.append(el('p', 'fraco', tit + ' · ' + r.lista.length + (r.lista.length === 1 ? ' resposta' : ' respostas')));
           if (!r.lista.length) lista.append(el('div', 'eq-vazio', ligada ? 'Ninguém respondeu ainda.' : 'Ligue a daily: quem chegar no prédio responde o que fez ontem, o que vai fazer hoje e se algo está travando.'));
@@ -363,6 +397,32 @@ TIPOS.equipe = {
             it.append(el('b', null, q.nome), el('em', null, ' · ' + hh)); if (q.ontem) it.append(el('p', null, 'Ontem: ' + q.ontem)); if (q.hoje) it.append(el('p', null, 'Hoje: ' + q.hoje)); if (q.trava) it.append(el('p', 'tv', '⚠️ Travando: ' + q.trava)); lista.append(it); });
         };
         pag.append(el('p', null, 'Ligada, a daily aparece para cada pessoa na primeira entrada do dia. Quem está travado aparece primeiro.'), topo, lista); carrega();
+      },
+      Cargos() {
+        const lista = el('div', 'eq-lista'), CORES_C = ['#c18cff', '#5fd39c', '#5aa9e6', '#ff9f43', '#f2b84b', '#e5484d', '#4fd1c5', '#9aa0b8'];
+        const salva = async (c, campos) => { try { const r = await rpc('salinha_cargo_salvar', Object.assign({ p_id: pid(), p_token: token(), p_cid: c ? c.id : null }, campos)); if (!r || !r.ok) { S.toast(r && r.erro === 'nome' ? 'Dê um nome para o cargo.' : r && r.erro === 'limite' ? 'Chegou no limite de 30 cargos.' : 'Só o dono mexe nos cargos (neste aparelho).'); return false; } await buscaCargos(); S.send({ k: 'eq', t: 'cargos' }); return true; } catch (e) { S.toast('Não consegui salvar agora.'); return false; } };
+        function editor(c) {
+          const box = el('div', 'eq-cg'), l = el('div', 'l'), em = el('input'), nm = el('input'), cores = el('div', 'cores'); let cor = c ? c.cor : CORES_C[0];
+          em.type = nm.type = 'text'; em.className = 'em'; nm.className = 'nm'; em.maxLength = 4; nm.maxLength = 24; em.value = c ? c.emoji : '🏷️'; nm.value = c ? c.nome : ''; nm.placeholder = 'Nome do cargo (ex.: Social media)'; em.setAttribute('aria-label', 'Emoji do cargo');
+          CORES_C.forEach((k) => { const b = el('button', k === cor ? 'on' : ''); b.type = 'button'; b.style.background = k; b.setAttribute('aria-label', 'Cor ' + k); b.onclick = () => { cor = k; [...cores.children].forEach((x) => x.classList.toggle('on', x === b)); }; cores.append(b); });
+          l.append(em, nm, cores); box.append(l);
+          const marcas = PERMS.map(([k, t]) => { const lb = el('label'), ck = el('input'); ck.type = 'checkbox'; ck.checked = !!(c && c.perms.includes(k)); lb.append(ck, t); box.append(lb); return [k, ck]; });
+          const ac = el('div', 'jg-acoes'), q = c ? cargos.pessoas.filter((x) => x.cargos.includes(c.id)).length : 0;
+          ac.append(bt(c ? 'Salvar' : 'Criar cargo', 'ouro', async () => { if (await salva(c, { p_nome: nm.value, p_emoji: em.value, p_cor: cor, p_perms: marcas.filter(([, ck]) => ck.checked).map(([k]) => k) })) { S.toast(c ? 'Cargo salvo.' : 'Cargo criado. Clique no boneco de alguém para dar o cargo.'); abre('Cargos'); } }));
+          if (c) ac.append(bt('Apagar', 'verm', async () => { if (!confirm('Apagar o cargo "' + c.nome + '"?' + (q ? ' ' + q + (q === 1 ? ' pessoa perde' : ' pessoas perdem') + ' esse cargo.' : ''))) return; try { const r = await rpc('salinha_cargo_apagar', { p_id: pid(), p_token: token(), p_cid: c.id }); if (r && r.ok) { await buscaCargos(); S.send({ k: 'eq', t: 'cargos' }); abre('Cargos'); } } catch (e) {} }));
+          if (c) ac.append(el('span', 'fraco', q + (q === 1 ? ' pessoa' : ' pessoas')));
+          box.append(ac); return box;
+        }
+        pag.append(el('p', null, 'Para dar cargo, clique no boneco da pessoa no mapa (ou em Pessoas) e toque nos cargos. Dá para ter vários: as permissões somam.'));
+        const quem = el('div', 'eq-lista'); pag.append(el('p', 'fraco', 'Quem tem cargo'), quem);
+        if (!cargos.pessoas.length) quem.append(el('div', 'eq-vazio', 'Ninguém tem cargo ainda.'));
+        cargos.pessoas.forEach((q) => { const r = el('div', 'eq-pessoa'), cs = el('div', 'tags'); cargosDe(q.conta).forEach((c) => cs.append(el('i', null, c.emoji + ' ' + c.nome))); r.append(el('b', null, q.nome), cs); quem.append(r); });
+        if (restrito('mural_enviar')) pag.append(el('p', 'fraco', '🔒 Mural: como já tem gente com permissão de pendurar artes, só essas pessoas (e você) penduram agora.'));
+        else pag.append(el('p', 'fraco', 'Mural: enquanto ninguém tiver um cargo que pendura artes, qualquer pessoa pendura. Dê o cargo Designer (ou outro que pendure artes) para alguém e só quem tem esse tipo de cargo passa a pendurar.'));
+        pag.append(el('p', 'fraco', 'Os cargos'), lista);
+        cargos.cargos.forEach((c) => lista.append(editor(c)));
+        const novo = el('div'); novo.append(bt('+ Novo cargo', '', () => { novo.textContent = ''; novo.append(editor(null)); })); lista.append(novo);
+        buscaCargos();
       },
       Criativos() {
         const M = window.SALINHA_MURAL, lista = el('div', 'eq-lista'); pag.append(el('p', null, 'As artes penduradas nos murais de cortiça de cada sala. Vá até o mural para aprovar ou devolver.'), lista);
@@ -377,7 +437,7 @@ TIPOS.equipe = {
         pinta(); if (M) M.busca().then(() => { if (vivo && atual === 'Criativos') pinta(); });
       }
     };
-    const nomes = dono() ? ['Minha placa', 'Time agora', 'Vendas por pessoa', 'Daily', 'Criativos'] : ['Minha placa'];
+    const nomes = ['Minha placa'].concat(pode('ver_time') ? ['Time agora'] : [], pode('vendas') ? ['Vendas por pessoa'] : [], pode('ver_time') ? ['Daily', 'Criativos'] : [], dono() ? ['Cargos'] : []);
     function abre(n) {
       atual = n; pag.textContent = ''; [...abas.children].forEach((b) => b.classList.toggle('on', b.textContent === n));
       if (n !== 'Minha placa' && (!online || !pid()) && n !== 'Time agora') { pag.append(el('div', 'eq-vazio', 'Funciona nos prédios criados online.')); return; }
@@ -386,7 +446,7 @@ TIPOS.equipe = {
     if (nomes.length > 1) nomes.forEach((n) => { const b = el('button', null, n); b.type = 'button'; b.onclick = () => abre(n); abas.append(b); }); else abas.remove();
     const tut = el('button', 'jg-bt', '▶ Como usar'); tut.type = 'button'; tut.style.cssText = 'align-self:center;padding:7px 12px;font-size:12.5px;background:none;color:#9aa0b8';
     tut.onclick = () => { const T = window.SALINHA_TUTORIAL; J.fechar(); if (T) setTimeout(() => T.abre('equipe'), 150); }; corpo.append(tut);
-    abre(dono() ? 'Time agora' : 'Minha placa');
+    abre(pode('ver_time') ? 'Time agora' : 'Minha placa');
     relogio = setInterval(() => { if (vivo && atual === 'Time agora') abre('Time agora'); }, 4000);
     const ui = { recarrega: (n) => { if (vivo && (!n || n === atual)) abre(atual); }, fecha() { vivo = false; clearInterval(relogio); if (painelEq === ui) painelEq = null; } }; painelEq = ui;
     return ui;
@@ -397,16 +457,45 @@ TIPOS.equipe = {
 function marcaBotao() { const b = $('#bEquipe'); if (!b) return; const tem = devolv > 0 || (dono() && ((window.SALINHA_MURAL && window.SALINHA_MURAL.resumo().salas) || []).some((q) => q.aguardando > 0)); let s = b.querySelector('s'); if (tem && !s) b.append(el('s')); else if (!tem && s) s.remove(); }
 function botao() {
   const canto = $('#canto'); if (!canto || $('#bEquipe')) return;
-  const b = el('button'); b.id = 'bEquipe'; b.type = 'button'; b.title = dono() ? 'Equipe: o time agora, vendas por pessoa, daily e criativos' : 'Equipe: sua placa, modo foco e tarefas'; b.setAttribute('aria-label', b.title);
+  const b = el('button'); b.id = 'bEquipe'; b.type = 'button'; b.title = titulo(); b.setAttribute('aria-label', b.title);
   b.innerHTML = "<svg viewBox='0 0 24 24'><path d='M9 4h6v3H9z'/><path d='M7 5.5H5.5v15h13v-15H17'/><path d='M9 12h6M9 16h4'/></svg>";
   b.onclick = () => { b.blur(); J.abrir({ k: 'equipe', id: 'equipe@0' }); };
   const sup = $('#bSup'); if (sup && sup.nextSibling) canto.insertBefore(b, sup.nextSibling); else canto.prepend(b); marcaBotao();
 }
 
+// clicar num boneco abre o cartão dele: aqui entram os cargos (o dono liga e desliga tocando)
+S.on('person', (p) => {
+  if (!p || p.bot || !online || !pid()) return; const pop = $('#pcard'); if (!pop) return;
+  const box = el('div', 'eq-pc'), lista = el('div', 'eq-cargos'), conta = contaDe(p), ehDono = dono(), eu1 = p === eu();
+  box.append(el('b', null, 'Cargos no prédio'), lista);
+  const pinta = () => {
+    lista.textContent = ''; const tem = cargosDe(conta).map((c) => c.id);
+    if (eu1 && ehDono) { lista.append(el('span', 'eq-cargo', '👑 Dono do prédio · acesso a tudo')); return; }
+    if (!ehDono) { const cs = cargosDe(conta); if (cs.length) cs.forEach((c) => lista.append(chipCargo(c))); else lista.append(el('span', 'eq-cargo off', 'Sem cargo')); return; }
+    if (!conta) { if (!box.querySelector('small')) box.append(el('small', null, p.name + ' entrou sem conta. Para receber cargo, a pessoa precisa entrar com a conta dela.')); return; }
+    cargos.cargos.forEach((c) => {
+      const on = tem.includes(c.id), b = chipCargo(c, on), x = el('button', b.className); x.type = 'button'; x.style.cssText = b.style.cssText; x.append(...b.childNodes); x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      x.title = (on ? 'Tirar' : 'Dar') + ' o cargo ' + c.nome + ' · ' + (c.perms.length ? PERMS.filter(([k]) => c.perms.includes(k)).map(([, t]) => t).join(', ') : 'só a etiqueta');
+      x.onclick = async () => {
+        const novos = on ? tem.filter((i) => i !== c.id) : tem.concat(c.id);
+        try { const r = await rpc('salinha_cargo_dar', { p_id: pid(), p_token: token(), p_conta: conta, p_nome: p.name, p_cargos: novos }); if (!r || !r.ok) { S.toast('Não consegui salvar (só o dono, neste aparelho).'); return; }
+          await buscaCargos(); S.send({ k: 'eq', t: 'cargos', conta }); S.toast((on ? 'Tirei o cargo ' : 'Dei o cargo ') + c.emoji + ' ' + c.nome + (on ? ' de ' : ' para ') + p.name + '.'); pinta(); } catch (e) { S.toast('Não consegui salvar agora.'); }
+      };
+      lista.append(x);
+    });
+    if (!box.querySelector('small')) box.append(el('small', null, 'Toque para dar ou tirar. Dá para ter vários cargos; crie novos em Equipe → Cargos.'));
+  };
+  pinta(); const antes = pop.querySelector('.cta') || pop.querySelector('.ghost'); pop.insertBefore(box, antes);
+  if (Date.now() - quandoCargos > 20000) buscaCargos().then(pinta);
+});
+
 S.on('enter', () => {
+  cargos = { cargos: [], pessoas: [], restrito: {} }; setTimeout(buscaCargos, 1500);
   carrega(); devolv = 0; ultimaPub = ''; setTimeout(publica, 400);
+  let n = 0; const t = setInterval(() => { n++; if (minhaConta() && S.meta.cid !== minhaConta()) { ultimaPub = ''; publica(); } if (n > 20 || S.meta.cid) clearInterval(t); }, 1500);   // a conta chega um pouco depois
   setTimeout(botao, 700); setTimeout(daily, 3200);
 });
 setInterval(marcaBotao, 5000);
-window.SALINHA_EQUIPE = { venda, demo: (d) => { demo = d || null; }, festa: (p, tipo, txt) => festa(p, tipo, txt || (tipo === 'aprovado' ? 'Aprovada!' : '')), devolvidos: (n) => { if (n !== devolv) { devolv = n; publica(); } }, placa: () => pl };
+setInterval(() => { const g = $('#game'); if (g && !g.hidden && Date.now() - quandoCargos > 120000) buscaCargos(); }, 20000);
+window.SALINHA_EQUIPE = { pode, restrito, cargosDe, contaDe, jwt, venda, demo: (d) => { demo = d || null; }, festa: (p, tipo, txt) => festa(p, tipo, txt || (tipo === 'aprovado' ? 'Aprovada!' : '')), devolvidos: (n) => { if (n !== devolv) { devolv = n; publica(); } }, placa: () => pl };
 })();

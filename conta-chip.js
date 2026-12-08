@@ -113,6 +113,8 @@ sb.auth.getSession().then(({ data }) => {
     return;
   }
   const m = u.user_metadata || {}, inteiro = m.nome || m.full_name || m.name || '', nome = (inteiro || u.email || '').split(' ')[0];
+  // a conta de quem está aqui: os cargos do prédio ficam presos a ela (o servidor confere pela sessão, não pelo nome)
+  window.SALINHA_CONTA = { uid: u.id, nome: inteiro, token: () => sb.auth.getSession().then((r) => (r.data && r.data.session ? r.data.session.access_token : null)) };
   const dias = Math.ceil((new Date(u.created_at).getTime() + 7 * 864e5 - Date.now()) / 864e5);
   txt.textContent = nome + (!convite && dias > 0 ? ' (teste grátis: ' + dias + (dias === 1 ? ' dia)' : ' dias)') : '');
   chip.title = 'Seu painel: prédios e assinatura'; chip.href = '/painel'; chip.hidden = noJogo();

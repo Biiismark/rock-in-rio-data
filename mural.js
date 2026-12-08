@@ -51,8 +51,14 @@ css.textContent = `
 `;
 document.head.append(css);
 
+// com a sessão da conta, para o servidor conferir os cargos (quem pendura e quem aprova)
+async function jwt() { const C = window.SALINHA_CONTA; if (!C || !C.token) return null; try { return await C.token(); } catch (e) { return null; } }
+const E = () => window.SALINHA_EQUIPE;
+const pode = (perm) => dono() || !!(E() && E().pode && E().pode(perm));
+const podePendurar = () => pode('mural_enviar') || !(E() && E().restrito && E().restrito('mural_enviar'));
 async function rpc(fn, args) {
-  const r = await fetch(CFG.supabaseUrl + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: CFG.supabaseKey, authorization: 'Bearer ' + CFG.supabaseKey, 'content-type': 'application/json' }, body: JSON.stringify(args) });
+  const t = await jwt();
+  const r = await fetch(CFG.supabaseUrl + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: CFG.supabaseKey, authorization: 'Bearer ' + (t || CFG.supabaseKey), 'content-type': 'application/json' }, body: JSON.stringify(args) });
   if (!r.ok) throw new Error('rpc ' + r.status); return r.json();
 }
 async function fn(corpo) {
@@ -106,7 +112,7 @@ S.on('msg', (d, p) => {
   if (!d || d.k !== 'mural') return;
   setTimeout(buscaResumo, 600); if (painel) painel.recarrega();
   const quem = p ? p.name : 'Alguém', tit = String(d.titulo || 'arte').slice(0, 60), sala = String(d.sala || '').slice(0, 40);
-  if (d.t === 'novo' && dono()) S.toast('🖼️ ' + quem + ' pendurou "' + tit + '"' + (d.v > 1 ? ' (v' + d.v + ')' : '') + ' no mural ' + (sala ? 'do ' + sala : ''), 7000);
+  if (d.t === 'novo' && pode('mural_aprovar')) S.toast('🖼️ ' + quem + ' pendurou "' + tit + '"' + (d.v > 1 ? ' (v' + d.v + ')' : '') + ' no mural ' + (sala ? 'do ' + sala : ''), 7000);
   if (d.t === 'decidiu' && eu() && mesmoNome(d.autor, eu().name)) {
     if (d.status === 'aprovado') { S.toast('✅ "' + tit + '" foi aprovada!', 7000); const E = window.SALINHA_EQUIPE; if (E && E.festa) E.festa(eu(), 'aprovado'); }
     else if (d.status === 'devolvido') S.toast('↩️ "' + tit + '" voltou com ajuste. Passe no mural ' + (sala ? 'do ' + sala : '') + ' para ver o comentário.', 9000);
@@ -130,7 +136,7 @@ function desenha(c, m, ox, oy, s) {
       c.fillStyle = cor === '#ffc4c0' ? '#e5484d' : cor === '#c9f1dc' ? '#2f9e6c' : '#d98a1c'; c.beginPath(); c.arc(0, -ch / 2 + ch * 0.1, Math.max(1.5, s * 0.035), 0, 7); c.fill(); c.restore();
     });
     if (r.aguardando > 0) {           // bolinha com quantas artes esperam o dono
-      const bx = x0 + w + s * 0.02, by = y0 + s * 0.02, br = Math.max(7, s * 0.15), pulsa = dono() ? 1 + 0.08 * Math.sin(t / 260) : 1;
+      const bx = x0 + w + s * 0.02, by = y0 + s * 0.02, br = Math.max(7, s * 0.15), pulsa = pode('mural_aprovar') ? 1 + 0.08 * Math.sin(t / 260) : 1;
       c.fillStyle = '#f2a23c'; c.beginPath(); c.arc(bx, by, br * pulsa, 0, 7); c.fill(); c.lineWidth = Math.max(1.5, s * 0.025); c.strokeStyle = '#231a05'; c.stroke();
       c.fillStyle = '#231a05'; c.font = '900 ' + Math.round(br * 1.15) + 'px Nunito, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(Math.min(99, r.aguardando)), bx, by + br * 0.05);
     }
@@ -146,10 +152,10 @@ TIPOS.cork = {
   novo: () => ({}),
   monta(corpo, m, sub) {
     const xy = /@([\d.]+),(\d+)/.exec(m && m.id ? m.id : '') || []; const sala = salaDo({ x: +xy[1] || 0, y: +xy[2] || 0 }) || 'Corredor';
-    if (sub) sub.textContent = sala + ' · ' + (dono() ? 'você aprova ou devolve as artes daqui' : 'pendure a arte e acompanhe a aprovação');
+    if (sub) sub.textContent = sala + ' · ' + (pode('mural_aprovar') ? 'você aprova ou devolve as artes daqui' : podePendurar() ? 'pendure a arte e acompanhe a aprovação' : 'acompanhe as artes desta sala');
     const topo = el('div', 'mu-topo'), area = el('div'), entrada = el('input'); entrada.type = 'file'; entrada.accept = 'image/png,image/jpeg,image/webp'; entrada.hidden = true;
     corpo.append(topo, area, entrada);
-    let lista = [], filtro = dono() ? 'aguardando' : 'todos', vivo = true, aberto = null, grupoNovo = null;
+    let lista = [], filtro = pode('mural_aprovar') ? 'aguardando' : 'todos', vivo = true, aberto = null, grupoNovo = null;
     if (!online || !pid()) { area.append(el('div', 'mu-vazio', 'O mural funciona nos prédios criados online.')); return {}; }
 
     const ultimas = () => { const g = new Map(); lista.forEach((a) => { const q = g.get(a.grupo); if (!q || a.versao > q.versao) g.set(a.grupo, a); }); return [...g.values()].sort((a, b) => new Date(b.em) - new Date(a.em)); };
@@ -166,9 +172,10 @@ TIPOS.cork = {
       [['aguardando', 'Esperando'], ['devolvido', 'Devolvidas'], ['aprovado', 'Aprovadas'], ['todos', 'Todas']].forEach(([k, rot]) => {
         const b = el('button', 'mu-filtro' + (filtro === k ? ' on' : ''), rot); b.type = 'button'; const q = k === 'todos' ? ul.length : n(k); if (q) b.append(el('em', null, String(q))); b.onclick = () => { filtro = k; pinta(); }; topo.append(b);
       });
-      const pend = bt('📌 Pendurar arte', 'ouro', () => { grupoNovo = null; entrada.value = ''; entrada.click(); }); pend.style.marginLeft = 'auto'; topo.append(pend);
+      if (podePendurar()) { const pend = bt('📌 Pendurar arte', 'ouro', () => { grupoNovo = null; entrada.value = ''; entrada.click(); }); pend.style.marginLeft = 'auto'; topo.append(pend); }
+      else { const av = el('span', 'mu-dica', '🔒 Só quem tem cargo que pendura artes (ex.: Designer) pendura aqui'); av.style.marginLeft = 'auto'; topo.append(av); }
       const vis = ul.filter((a) => filtro === 'todos' || a.status === filtro);
-      if (!vis.length) { area.append(el('div', 'mu-vazio', !ul.length ? 'O mural desta sala está vazio. Toque em "Pendurar arte" para mandar a primeira para aprovação.' : filtro === 'aguardando' ? 'Nenhuma arte esperando. Tudo em dia por aqui.' : 'Nada nesta lista.')); return; }
+      if (!vis.length) { area.append(el('div', 'mu-vazio', !ul.length ? (podePendurar() ? 'O mural desta sala está vazio. Toque em "Pendurar arte" para mandar a primeira para aprovação.' : 'O mural desta sala está vazio.') : filtro === 'aguardando' ? 'Nenhuma arte esperando. Tudo em dia por aqui.' : 'Nada nesta lista.')); return; }
       const grade = el('div', 'mu-grade');
       vis.forEach((a, i) => {
         const card = el('button', 'mu-card'), im = el('div', 'im'), tx = el('div', 'tx'), stt = ST[a.status] || ST.aguardando, pill = el('span', 'mu-pill', stt[0]);
@@ -188,7 +195,7 @@ TIPOS.cork = {
       palco.append(img); let pino = a.status === 'devolvido' && a.pino ? a.pino : null, pinEl = null;
       const poePino = (pp) => { if (pinEl) pinEl.remove(); pinEl = null; if (!pp) return; pinEl = el('div', 'mu-pin'); pinEl.style.left = (pp.x * 100).toFixed(2) + '%'; pinEl.style.top = (pp.y * 100).toFixed(2) + '%'; palco.append(pinEl); };
       img.onload = () => poePino(pino);
-      const podeDecidir = dono() && a.status === 'aguardando';
+      const podeDecidir = pode('mural_aprovar') && a.status === 'aguardando';
       if (podeDecidir) { palco.classList.add('marca'); palco.onclick = (e) => { const r = img.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; if (x < 0 || y < 0 || x > 1 || y > 1) return; pino = { x: +x.toFixed(4), y: +y.toFixed(4) }; poePino(pino); }; }
       det.append(el('div', 'mu-dica', a.titulo + ' · v' + a.versao + ' · por ' + a.autor + ' · ' + faz(a.em)), palco);
       if (vs.length > 1) { const vv = el('div', 'mu-vers'); vs.forEach((q) => { const b = el('button', q.id === a.id ? 'on' : '', 'v' + q.versao); b.type = 'button'; b.append(el('i', null, q.status === 'aprovado' ? '✓' : q.status === 'devolvido' ? '↩' : '…')); b.onclick = () => { aberto = q.id; verLinks([q.caminho]).catch(() => {}).then(() => pinta()); }; vv.append(b); }); det.append(vv); }
@@ -200,15 +207,15 @@ TIPOS.cork = {
       if (podeDecidir) {
         const txt = el('textarea'); txt.placeholder = 'O que precisa ajustar? (para devolver). Dica: toque na imagem para pôr um alfinete no ponto exato.'; txt.maxLength = 600; det.append(txt);
         ac.append(bt('✓ Aprovar', 'ouro', () => decide(a, 'aprovado', txt.value, null)), bt('↩ Devolver para ajuste', 'verm', () => { if (!txt.value.trim() && !pino) { S.toast('Escreva o que precisa ajustar (ou toque na imagem para marcar o ponto).'); txt.focus(); return; } decide(a, 'devolvido', txt.value, pino); }));
-      } else if (dono()) ac.append(bt('Voltar para "esperando"', '', () => decide(a, 'aguardando', '', null)), bt('Arquivar', 'verm', () => decide(a, 'arquivado', '', null)));
-      if (a.status === 'devolvido' && vs[vs.length - 1].id === a.id) ac.append(bt('📌 Enviar nova versão', 'ouro', () => { grupoNovo = a; entrada.value = ''; entrada.click(); }));
+      } else if (pode('mural_aprovar')) { ac.append(bt('Voltar para "esperando"', '', () => decide(a, 'aguardando', '', null))); if (dono()) ac.append(bt('Arquivar', 'verm', () => decide(a, 'arquivado', '', null))); }
+      if (a.status === 'devolvido' && vs[vs.length - 1].id === a.id && podePendurar()) ac.append(bt('📌 Enviar nova versão', 'ouro', () => { grupoNovo = a; entrada.value = ''; entrada.click(); }));
       if (img.src || links[a.caminho]) { const ab = el('a', 'jg-bt', 'Abrir em tamanho real'); ab.href = linkDe(a.caminho); ab.target = '_blank'; ab.rel = 'noopener'; ab.style.textDecoration = 'none'; ac.append(ab); }
       det.append(ac); area.append(det);
     }
     async function decide(a, status, comentario, pino) {
       try {
         const r = await rpc('salinha_mural_decidir', { p_id: pid(), p_token: token(), p_mid: a.id, p_status: status, p_comentario: comentario || '', p_pino: pino, p_revisor: eu() ? eu().name : '' });
-        if (!r || !r.ok) { S.toast(r && r.erro === 'dono' ? 'Só o dono do prédio aprova as artes (neste aparelho).' : 'Não consegui salvar agora.'); return; }
+        if (!r || !r.ok) { S.toast(r && r.erro === 'dono' ? 'Só o dono ou quem tem cargo de aprovar artes pode fazer isso.' : 'Não consegui salvar agora.'); return; }
         S.send({ k: 'mural', t: 'decidiu', sala, titulo: a.titulo, autor: a.autor, status, v: a.versao });
         S.toast(status === 'aprovado' ? '✅ Aprovada. ' + a.autor + ' já foi avisado.' : status === 'devolvido' ? '↩️ Devolvida. ' + a.autor + ' recebe o comentário agora.' : 'Pronto.');
         if (status === 'arquivado') aberto = null; await carrega(); buscaResumo();
@@ -230,8 +237,8 @@ TIPOS.cork = {
           const blob = await prepara(f), pedido = await fn({ acao: 'pedir', tipo: blob.type, tamanho: blob.size });
           await sobe(pedido.envio, blob, (k) => { fio.style.width = (k * 100).toFixed(0) + '%'; });
           const g = sel.value ? Number(sel.value) : null;
-          const r = await rpc('salinha_mural_pendurar', { p_id: pid(), p_sala: sala, p_titulo: nome.value.trim(), p_caminho: pedido.caminho, p_autor: eu() ? eu().name : 'Alguém', p_grupo: g });
-          if (!r || !r.ok) throw new Error(r && r.erro === 'limite' ? 'Muitas artes hoje neste prédio.' : 'Não consegui pendurar agora.');
+          const r = await rpc('salinha_mural_pendurar', { p_id: pid(), p_sala: sala, p_titulo: nome.value.trim(), p_caminho: pedido.caminho, p_autor: eu() ? eu().name : 'Alguém', p_grupo: g, p_token: token() || null });
+          if (!r || !r.ok) throw new Error(r && r.erro === 'limite' ? 'Muitas artes hoje neste prédio.' : r && r.erro === 'cargo' ? 'Só quem tem cargo que pendura artes (ex.: Designer) pendura neste prédio. Peça o cargo ao dono.' : 'Não consegui pendurar agora.');
           S.send({ k: 'mural', t: 'novo', sala, titulo: nome.value.trim() || 'Arte', v: r.versao });
           S.toast('📌 Pendurada' + (r.versao > 1 ? ' (v' + r.versao + ')' : '') + '. O dono recebe o aviso agora.'); grupoNovo = null; filtro = 'todos'; await carrega(); buscaResumo();
         } catch (e) { S.toast(e.message || 'Não consegui enviar.'); ir.disabled = false; ir.textContent = '📌 Pendurar no mural'; barra.hidden = true; }

@@ -5,6 +5,9 @@ const S = window.SALINHA, J = window.SALINHA_JOGOS; if (!S || !J || window.SALIN
 const O = window.SALINHA_OBJ = window.SALINHA_OBJ || { defs: {} };
 const { el } = S, { TIPOS, bt } = J;
 const agora = () => Date.now();
+// arte desenhada (máquina de café e as 7 fases da planta); enquanto não carrega, vale o desenho feito por código
+const ARTE = { cafe: [4, 4, 110, 236], planta0: [118, 4, 118, 120], planta1: [240, 4, 117, 142], planta2: [361, 4, 117, 170], planta3: [482, 4, 127, 187], planta4: [613, 4, 156, 216], planta5: [773, 4, 166, 224], planta6: [943, 4, 150, 173] };
+const img = new Image(); let imgOk = false; img.onload = () => { imgOk = true; }; img.src = 'objetos-arte.webp';
 
 /* =====================================================================
    ☕ MÁQUINA DE CAFÉ
@@ -26,6 +29,18 @@ O.defs.cafe = {
   desenha(c, m, o, t) {
     const x = o.x, y = o.y, usando = [...pausas.values()].some((p) => p.onde === o.id && p.ate > agora()) || (minha && minha.onde === o.id && minha.ate > agora());
     O.sombra(c, x + 0.5, y + 0.93, 0.86);
+    if (imgOk) {
+      const [sx, sy, sw, sh] = ARTE.cafe, w = 0.8, h = w * sh / sw, top = y + 0.96 - h;
+      c.imageSmoothingEnabled = true; c.drawImage(img, sx, sy, sw, sh, x + 0.5 - w / 2, top, w, h);
+      const cy = top + h * 0.555, n = usando ? 3 : 1;
+      for (let i = 0; i < n; i++) {
+        const f = ((t / 1600) + i / n) % 1, a = (usando ? 0.6 : 0.28) * Math.sin(f * Math.PI);
+        c.strokeStyle = 'rgba(255,255,255,' + a.toFixed(3) + ')'; c.lineWidth = 0.03; c.beginPath();
+        const bx = x + 0.47 + i * 0.05, by = cy - f * 0.42;
+        c.moveTo(bx, by); c.bezierCurveTo(bx - 0.05, by - 0.07, bx + 0.05, by - 0.12, bx, by - 0.19); c.stroke();
+      }
+      return;
+    }
     // corpo
     let g = c.createLinearGradient(x + 0.12, 0, x + 0.88, 0); g.addColorStop(0, '#2a2e38'); g.addColorStop(0.5, '#454b59'); g.addColorStop(1, '#2a2e38');
     c.fillStyle = g; O.redondo(c, x + 0.12, y - 0.5, 0.76, 1.42, 0.12); c.fill();
@@ -126,6 +141,12 @@ O.defs.planta = {
   desenha(c, m, o, t) {
     const x = o.x + 0.5, y = o.y, st = fase(), mur = planta.parado, H = [0.38, 0.62, 0.92, 1.22, 1.5, 1.72][st], nf = [3, 5, 8, 11, 14, 17][st];
     O.sombra(c, x, y + 0.93, 0.8);
+    if (imgOk) {
+      const [sx, sy, sw, sh] = ARTE['planta' + (mur ? 6 : st)], k = 0.95 / 128, w = sw * k, h = sh * k, ang = Math.sin(t / 1600 + o.x) * (mur ? 0.006 : 0.018);
+      c.save(); c.translate(x, y + 0.95); c.rotate(ang); c.imageSmoothingEnabled = true; c.drawImage(img, sx, sy, sw, sh, -w / 2, -h, w, h); c.restore();
+      const me = S.me(); if (me && Math.hypot(me.x - o.x, me.y - o.y) < 4.5) O.texto(c, (mur ? '🥀 ' : '🪴 ') + 'Planta do time', x, y + 0.95 - h - 0.14, { tam: 0.2, fundo: 'rgba(20,22,31,.82)', cor: '#f3f1ea' });
+      return;
+    }
     // folhas e caules (balançam de leve; murcha = caídas e amareladas)
     const base = y + 0.5, vento = Math.sin(t / 1400 + o.x) * (mur ? 0.02 : 0.05);
     for (let i = 0; i < nf; i++) {

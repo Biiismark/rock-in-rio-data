@@ -69,6 +69,16 @@ document.addEventListener('click', (e) => {
   if (!ocupado) confere(b);
 }, true);
 const segue = (b) => { liberado = true; ocupado = false; b.click(); };
+// quem entrou com a conta dona do prédio recebe a chave de dono neste aparelho
+async function chaveDaConta() {
+  const C = window.SALINHA_CONTA; if (!C || !C.token) return false;
+  try {
+    const jwt = await C.token(); if (!jwt) return false;
+    const r = await fetch(CFG.supabaseUrl + '/rest/v1/rpc/salinha_predio_chave', { method: 'POST', headers: { apikey: CFG.supabaseKey, authorization: 'Bearer ' + jwt, 'content-type': 'application/json' }, body: JSON.stringify({ p_id: pid() }) });
+    const j = r.ok ? await r.json() : null; if (!j || !j.ok || !j.token) return false;
+    const d = store.get('donos', {}) || {}; d[pid()] = j.token; store.set('donos', d); return true;
+  } catch (e) { return false; }
+}
 let porta = null;
 async function confere(b) {
   ocupado = true; porta = b;
@@ -76,7 +86,11 @@ async function confere(b) {
     await infoP; if (!info) { try { info = await rpc('salinha_info', { p_id: pid() }); } catch (e) {} }
     if ((info && info.bloqueado) || /[?&]bloqueio=1/.test(location.search)) { ocupado = false; pausado(); return; }          // teste vencido e nenhum plano: ninguém entra
     if (info && info.excedente) { ocupado = false; pausado('excedente'); return; }                                            // a conta tem mais prédios do que o plano inclui
-    if (token() || !info || info.portaria === false || info.portaria == null) { segue(b); return; }
+    // dono: confere se a chave deste aparelho ainda vale (chave velha fazia a página recarregar sem parar);
+    // dono com conta e sem chave neste aparelho (ex.: celular) ganha uma chave nova e entra direto
+    if (token()) { let ok = true; try { ok = await rpc('salinha_dono_ok', { p_id: pid(), p_token: token() }); } catch (e) {} if (ok !== false) { segue(b); return; } const d = store.get('donos', {}) || {}; delete d[pid()]; store.set('donos', d); }
+    if (await chaveDaConta()) { segue(b); return; }
+    if (!info || info.portaria === false || info.portaria == null) { segue(b); return; }
     const passes = store.get('passes', {}) || {}, meu = passes[pid()];
     if (meu) {
       let r = null; try { r = await rpc('salinha_portaria_passe', { p_id: pid(), p_passe: meu }); } catch (e) { ocupado = false; S.toast('Sem conexão com o servidor. Tente de novo.'); return; }

@@ -127,7 +127,7 @@ function bemVindo(novo) {
   chip((novo ? '🎉 Você entrou no ' : '🏢 Você é do ') + nomeTime(o) + '. O escritório do time é a sala ' + o.sala + '.', [['Ir pra lá', () => irPara(o.sala), 'ok']]);
 }
 function convite() {
-  if (!dono() || lista.length || store.get('escConvite', 0)) return; store.set('escConvite', 1);
+  if (!dono() || lista.length || store.get('escConvite', 0)) return; if (document.querySelector('#ttCaixa,#ttMenu')) { setTimeout(convite, 20000); return; } store.set('escConvite', 1);
   chip('🆕 Agora dá para separar um escritório para cada time, com nome na porta e cartaz na parede.', [['Ver como', () => { const E = window.SALINHA_EQUIPE; if (E) E.abrePainel('Escritórios'); }, 'ok']]);
 }
 S.on('enter', () => { tiraAviso(); lista = []; carregado = false; cache.clear(); busca().then(() => setTimeout(() => { bemVindo(false); convite(); }, 2600)); });

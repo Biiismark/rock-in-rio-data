@@ -32,6 +32,7 @@ css.textContent = `
 .ru-lista p{margin:0}.ru-lista p b{color:#ffd066;font-weight:900}.ru-lista p small{color:#7d839c;font-weight:700;font-size:11.5px;margin-right:6px;font-variant-numeric:tabular-nums}
 .ru-lista p.parcial{color:#9aa0b8;font-style:italic}.ru-lista .vazio{color:#9aa0b8;font-weight:700;text-align:center;padding:14px 4px}
 .ru-resumo{border-top:1px solid rgba(255,255,255,.08);max-height:44%;overflow-y:auto;padding:12px 16px;font-size:13.5px;line-height:1.45;background:rgba(242,184,75,.06)}
+.ru-tar{margin-top:10px;padding:10px;border-radius:12px;background:rgba(95,211,156,.08);border:1px solid rgba(95,211,156,.35)}.ru-tar h4{color:#7dffc0!important}.ru-tar label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-weight:700}.ru-tar label input{margin-top:3px;accent-color:#3fbf86}.ru-tar label span{flex:1;min-width:0}.ru-tar select{max-width:42%;border-radius:8px;padding:3px 6px;background:rgba(0,0,0,.35);color:#f3f1ea;border:1px solid rgba(255,255,255,.15);font:700 12px Nunito,system-ui,sans-serif}.ru-tar .ok{color:#7dffc0;font-weight:800;margin:6px 0 0}.ru-tar button{margin-top:6px;border-radius:10px;padding:8px 12px;background:#3fbf86;color:#06281a;font:900 13px Nunito,system-ui,sans-serif}
 .ru-resumo h4{margin:10px 0 4px;font:900 14.5px "Bricolage Grotesque",Nunito,system-ui,sans-serif;color:#ffd066}.ru-resumo h4:first-child{margin-top:0}.ru-resumo p{margin:0 0 6px}.ru-resumo ul{margin:0 0 6px;padding-left:18px}
 .ru-acoes{display:flex;flex-wrap:wrap;gap:7px;padding:10px 12px 12px;border-top:1px solid rgba(255,255,255,.08)}
 .ru-acoes button{border-radius:11px;padding:9px 12px;font:900 13px Nunito,system-ui,sans-serif;background:rgba(255,255,255,.08);color:#f3f1ea}.ru-acoes button:hover{background:rgba(255,255,255,.15)}
@@ -67,7 +68,7 @@ function fala(txt) {
   if (para.length && !fora) S.send({ k: 'ru', t: 'fala', to: para, x: txt.slice(0, 700) });
 }
 function linha(nome, txt) { if (!tx) return; tx.linhas.push({ t: Date.now(), n: String(nome).slice(0, 18), x: String(txt).slice(0, 700) }); if (tx.linhas.length % 8 === 0) guarda(); pintaLista(); if (tx.linhas.length === 1) pintaAcoes(); }
-const guarda = () => { if (tx) store.set('reuniao', { ini: tx.ini, fim: tx.fim || 0, linhas: tx.linhas.slice(-3000), resumo: tx.resumo || '', ia: !!tx.ia }); };
+const guarda = () => { if (tx) store.set('reuniao', { ini: tx.ini, fim: tx.fim || 0, linhas: tx.linhas.slice(-3000), resumo: tx.resumo || '', ia: !!tx.ia, tarefas: tx.tarefas || [], mandadas: !!tx.mandadas }); };
 const hoje = () => new Date().toDateString();
 const restam = () => { const r = store.get('resumosHoje', null); return r && r.dia === hoje() && r.p === pid() && typeof r.n === 'number' ? r.n : null; };
 const texto = () => tx.linhas.map((l) => '[' + hora(l.t) + '] ' + l.n + ': ' + l.x).join('\n');
@@ -121,6 +122,37 @@ function pintaResumo() {
     else if (/^[-•*]\s+/.test(l)) { if (!ul) { ul = el('ul'); box.append(ul); } ul.append(el('li', null, l.replace(/^[-•*]\s+/, ''))); }
     else { ul = null; box.append(el('p', null, l)); }
   });
+  pintaTarefas(box);
+}
+// ata automática: as tarefas que a IA achou, cada uma com o responsável; um toque manda para a mesa de cada um
+const normN = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+function quem(nome) {
+  const gente = [eu(), ...S.peers.values()].filter((p) => p && !p.bot && (p === eu() || p.known)), n = normN(nome); if (!n) return null;
+  return gente.find((p) => normN(p.name) === n) || gente.find((p) => normN(p.name).split(/\s+/)[0] === n.split(/\s+/)[0]) || null;
+}
+function pintaTarefas(box) {
+  const ts = tx && Array.isArray(tx.tarefas) ? tx.tarefas : []; if (!ts.length) return;
+  const sec = el('div', 'ru-tar'); sec.append(el('h4', null, '📋 Tarefas para as mesas'));
+  if (tx.mandadas) { sec.append(el('p', 'ok', '✓ Tarefas mandadas para as mesas de cada um.')); ts.forEach((t) => sec.append(el('p', null, '• ' + (t.responsavel || '?') + ': ' + t.tarefa + (t.prazo ? ' (' + t.prazo + ')' : '')))); box.append(sec); return; }
+  const gente = [eu(), ...S.peers.values()].filter((p) => p && !p.bot && (p === eu() || p.known)), linhas = [];
+  ts.forEach((t) => {
+    const lb = el('label'), ck = el('input'), sel = el('select'), alvo = quem(t.responsavel); ck.type = 'checkbox';
+    sel.append(new Option('Ninguém', '')); gente.forEach((p) => sel.append(new Option(p === eu() ? p.name + ' (você)' : p.name, p.id)));
+    if (alvo) sel.value = alvo.id; ck.checked = !!alvo; sel.onchange = () => { ck.checked = !!sel.value; };
+    lb.append(ck, el('span', null, t.tarefa + (t.prazo ? ' (' + t.prazo + ')' : '') + (alvo ? '' : ' · ' + (t.responsavel || 'sem responsável') + ' não está no prédio')), sel); sec.append(lb); linhas.push([t, ck, sel]);
+  });
+  const ir = el('button', null, 'Mandar para as mesas'); ir.type = 'button';
+  ir.onclick = () => {
+    let n = 0;
+    linhas.forEach(([t, ck, sel]) => {
+      if (!ck.checked || !sel.value) return; const txt = t.tarefa + (t.prazo ? ' (' + t.prazo + ')' : '');
+      if (eu() && sel.value === eu().id) { const E = window.SALINHA_EQUIPE; if (E && E.addTarefa) E.addTarefa(txt.slice(0, 80)); } else S.send({ k: 'eq', t: 'tarefa', to: sel.value, txt: txt.slice(0, 80) });
+      n++;
+    });
+    if (!n) { S.toast('Marque pelo menos uma tarefa com alguém do prédio.'); return; }
+    tx.mandadas = true; guarda(); pintaResumo(); S.toast('📋 ' + n + (n === 1 ? ' tarefa mandada' : ' tarefas mandadas') + '. Cada uma vira um papel na mesa da pessoa.', 6000);
+  };
+  sec.append(ir); box.append(sec);
 }
 function pintaAcoes() {
   if (!painel || !tx) return; const ac = painel.querySelector('.ru-acoes'); ac.textContent = ''; painel.classList.toggle('ativa', !!tx.ativa);
@@ -156,17 +188,19 @@ function escolhe() {
   h.append(el('i'), el('b', null, 'Transcrever a conversa'), el('span', null, ''), x);
   corpo.append(el('p', null, 'Quem está na conversa vê um aviso e pode ficar de fora. Você escolhe se esta reunião vai ter resumo por IA:'),
     op('Só transcrever', 'Anota quem falou o quê. Não gasta resumo.', store.get('reuniaoIA', 0) ? '' : 'pref', false),
-    op('Transcrever com resumo por IA', 'No fim você pede o resumo com um toque' + (n != null ? '. Restam ' + n + ' hoje.' : '. São 15 por dia neste prédio.'), store.get('reuniaoIA', 0) ? 'pref' : '', true));
+    op('Transcrever com ata por IA', 'Quando você parar, sai a ata com as tarefas de cada um' + (n != null ? '. Restam ' + n + ' hoje.' : '. São 15 por dia neste prédio.'), store.get('reuniaoIA', 0) ? 'pref' : '', true));
   painel.append(h, corpo); game.append(painel);
 }
-function parar() { if (!tx || !tx.ativa) return; tx.ativa = false; tx.fim = Date.now(); guarda(); pulso(); ciclo(); botoes(); pintaLista(); pintaAcoes(); }
+function parar() { if (!tx || !tx.ativa) return; tx.ativa = false; tx.fim = Date.now(); guarda(); pulso(); ciclo(); botoes(); pintaLista(); pintaAcoes();
+  // ata automática: com o resumo por IA ligado, a ata sai sozinha quando a reunião acaba
+  if (tx.ia && !tx.resumo && tx.linhas.length >= 3) { S.toast('Reunião encerrada. Fazendo a ata com as tarefas de cada um…', 5000); resumir(); } }
 async function resumir() {
   if (!tx || tx.pedindo || !tx.linhas.length) return;
   if (!CFG.supabaseUrl || !pid()) { S.toast('O resumo por IA funciona nos prédios criados online.'); return; }
   tx.pedindo = true; pintaAcoes();
   try {
     const r = await fetch(CFG.supabaseUrl + '/functions/v1/salinha-resumo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ predio: pid(), titulo: new Date(tx.ini).toLocaleString('pt-BR'), texto: texto() }) }), d = await r.json();
-    if (d && d.ok && d.resumo) { tx.resumo = String(d.resumo); if (typeof d.restam === 'number') store.set('resumosHoje', { dia: hoje(), p: pid(), n: d.restam }); guarda(); pintaResumo(); }
+    if (d && d.ok && d.resumo) { tx.resumo = String(d.resumo); tx.tarefas = Array.isArray(d.tarefas) ? d.tarefas.slice(0, 20) : []; tx.mandadas = false; if (typeof d.restam === 'number') store.set('resumosHoje', { dia: hoje(), p: pid(), n: d.restam }); guarda(); pintaResumo(); }
     else S.toast({ sem_chave: 'O resumo por IA ainda não foi ligado neste servidor. A transcrição você já pode baixar.', limite: 'O limite de resumos de hoje deste prédio foi atingido. Tente amanhã.', curto: 'Ainda tem pouca conversa para resumir.' }[d && d.erro] || 'Não consegui gerar o resumo agora. Tente de novo em instantes.', 6500);
   } catch (e) { S.toast('Não consegui falar com o servidor do resumo. Tente de novo.', 5000); }
   if (tx) { tx.pedindo = false; pintaAcoes(); }
@@ -177,7 +211,7 @@ function cliqueTrans() {
   if (tx) { if (painel) { painel.remove(); painel = null; } else abrePainel(); return; }
   if (painel) { painel.remove(); painel = null; return; }
   const velha = store.get('reuniao', null);
-  if (velha && Array.isArray(velha.linhas) && velha.linhas.length && Date.now() - (velha.fim || velha.ini) < 6 * 3600e3) { tx = { ini: velha.ini, fim: velha.fim || Date.now(), ativa: false, linhas: velha.linhas, resumo: velha.resumo || '', pedindo: false, ia: !!velha.ia || !!velha.resumo, confirma: false }; abrePainel(); S.toast('Esta é a sua última transcrição. Toque em "Nova transcrição" para começar outra.', 5500); return; }
+  if (velha && Array.isArray(velha.linhas) && velha.linhas.length && Date.now() - (velha.fim || velha.ini) < 6 * 3600e3) { tx = { ini: velha.ini, fim: velha.fim || Date.now(), ativa: false, linhas: velha.linhas, resumo: velha.resumo || '', pedindo: false, ia: !!velha.ia || !!velha.resumo, confirma: false, tarefas: Array.isArray(velha.tarefas) ? velha.tarefas : [], mandadas: !!velha.mandadas }; abrePainel(); S.toast('Esta é a sua última transcrição. Toque em "Nova transcrição" para começar outra.', 5500); return; }
   escolhe();
 }
 

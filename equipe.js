@@ -141,10 +141,11 @@ function cabine(c, fx, fy, s, t) {
 }
 function placa(c, d, cx, base, dpr, s, t, dim) {
   const pequeno = s / dpr < 34; let txt = (d.c ? d.c : '') + (d.c && d.t ? ' · ' : '') + (d.t || '');
-  if (!txt && d.f) txt = 'Em foco'; if (!txt) return 0; if (d.f) txt = '🔒 ' + txt; if (d.d && (d.c || d.t)) txt += ' · ' + dur(d.d);
+  if (!txt && d.f) txt = 'Em foco'; if (!txt) return 0; if (d.f) txt = '🔒 ' + txt; const tempo = d.d && (d.c || d.t) ? ' · ' + dur(d.d) : '';
   if (pequeno) return 0;
-  c.font = '800 ' + Math.round(10.5 * dpr) + 'px Nunito, system-ui, sans-serif'; const max = 210 * dpr; let tw = c.measureText(txt).width;
-  if (tw > max) { while (txt.length > 4 && c.measureText(txt + '…').width > max) txt = txt.slice(0, -1); txt += '…'; tw = c.measureText(txt).width; }
+  c.font = '800 ' + Math.round(10.5 * dpr) + 'px Nunito, system-ui, sans-serif'; const max = 210 * dpr - c.measureText(tempo).width;   // o tempo nunca é cortado
+  if (c.measureText(txt).width > max) { while (txt.length > 4 && c.measureText(txt + '…').width > max) txt = txt.slice(0, -1); txt = txt.trimEnd() + '…'; }
+  txt += tempo; const tw = c.measureText(txt).width;
   const w = tw + 14 * dpr, h = 17 * dpr, x = cx - w / 2, y = base - h;
   c.globalAlpha = dim ? 0.45 : 1;
   c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.roundRect(x + 1 * dpr, y + 2 * dpr, w, h, 5 * dpr); c.fill();
@@ -193,7 +194,7 @@ function desenha(c, m, ox, oy, s) {
       if (d.n > 0) papeis(c, p, d.n, ox, oy, s, t);
       if (d.f) cabine(c, fx, fy, s, t);
       c.globalAlpha = 1;
-      const topo = oy + (p.ry - tall) * s - 11.5 * dpr, hp = placa(c, d, fx, topo, dpr, s, t, p.dim);
+      const topo = oy + (p.ry - tall) * s - 21 * dpr, hp = placa(c, d, fx, topo, dpr, s, t, p.dim);
       if (d.v > 0) lampada(c, fx + (hp ? 0 : 0), topo - (hp || 0) - 13 * dpr, dpr, t, d.v);
     }
     if (p._festa) desenhaFesta(c, p, ox, oy, s, dpr, t);

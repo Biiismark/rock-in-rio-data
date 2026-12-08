@@ -17,7 +17,7 @@ O.texto = (c, txt, x, y, o) => {
   o = o || {}; const T = c.getTransform(), s = T.a, px = Math.max(o.min || 7, (o.tam || 0.22) * s);
   if (o.minZoom && s < o.minZoom) return;
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
-  c.font = (o.peso || 800) + ' ' + px.toFixed(1) + 'px Nunito, system-ui, sans-serif'; c.textAlign = o.alinha || 'center'; c.textBaseline = 'middle';
+  c.font = (o.peso || 800) + ' ' + px.toFixed(1) + 'px Nunito, system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif'; c.textAlign = o.alinha || 'center'; c.textBaseline = 'middle';
   const X = T.a * x + T.e, Y = T.d * y + T.f;
   if (o.fundo) { const w = c.measureText(txt).width + px * 0.9, h = px * 1.55; c.fillStyle = o.fundo; O.redondo(c, X - (o.alinha === 'left' ? px * 0.45 : w / 2), Y - h / 2, w, h, h / 2); c.fill(); if (o.borda) { c.strokeStyle = o.borda; c.lineWidth = Math.max(1, px * 0.1); c.stroke(); } }
   if (o.contorno) { c.lineWidth = px * 0.28; c.strokeStyle = o.contorno; c.lineJoin = 'round'; c.strokeText(txt, X, Y); }

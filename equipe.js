@@ -400,7 +400,7 @@ TIPOS.equipe = {
         const mcTexto = !!mc.querySelector('p'); if (!mcTexto) ptExtra.append(...mc.childNodes);
         const card = (ic, tit, sub, extra) => { const c = el('section', 'eq-card'), h = el('header'), t = el('div'); t.append(el('b', null, tit)); if (sub) t.append(el('small', null, sub)); h.append(el('i', null, ic), t); if (extra) h.append(extra); c.append(h); return c; };
         const prev = el('div', 'eq-prev' + (pl.t || pl.c ? '' : ' vazia'));
-        if (pl.t || pl.c) prev.append(el('span', null, '🪧 ' + [pl.c, pl.t].filter(Boolean).join(' · ')), el('em', null, pl.d ? (dur(pl.d) === 'agora' ? 'começou agora' : 'há ' + dur(pl.d)) : '')); else prev.append(el('span', null, 'Placa vazia: ninguém sabe no que você está.'));
+        if (pl.t || pl.c) prev.append(el('span', null, '📋 ' + [pl.c, pl.t].filter(Boolean).join(' · ')), el('em', null, pl.d ? (dur(pl.d) === 'agora' ? 'começou agora' : 'há ' + dur(pl.d)) : '')); else prev.append(el('span', null, 'Placa vazia: ninguém sabe no que você está.'));
         a1.classList.add('eq-dir'); a1.textContent = ''; a1.append(bt('Limpar', '', () => { pl.c = ''; pl.t = ''; pl.d = 0; publica(); abre('Minha placa'); }), a1._por);
         const cP = card('📌', 'No que estou agora', 'Vira a placa em cima do seu boneco, com o tempo que você está nisso.'); cP.append(prev, l1, a1);
         const cont = el('span', 'eq-conta' + (n >= 8 ? ' cheia' : n ? '' : ' limpa'), n ? n + (n === 1 ? ' aberta' : ' abertas') + (devolv ? ' · ' + devolv + ' do mural' : '') : 'mesa limpa');
@@ -588,7 +588,7 @@ TIPOS.equipe = {
 // ---------- menu do botão Equipe: cada parte com o nome, para ninguém precisar caçar nas abas ----------
 const GRUPOS = [['Eu', ['Minha placa']], ['Time', null], ['Resultados', ['Vendas por pessoa', 'Campanhas', 'Relatório']], ['Ajustes', ['Cargos']]];
 const DESC = { 'Minha placa': 'O que você está fazendo agora, seu foco e suas tarefas do dia.', 'Time agora': 'Quem está fazendo o quê, quem está em foco e quem está com a mesa cheia.', 'Vendas por pessoa': 'O código de cada pessoa, para o sino tocar com o nome certo.', Daily: 'As respostas de hoje: o que cada um fez, vai fazer e se tem algo travando.', Criativos: 'As artes penduradas nos murais, esperando aprovação.', 'Relatório': 'O resumo da semana do time, pronto para mandar no WhatsApp.', Cargos: 'Quem pode o quê: dê cargos clicando no boneco da pessoa.', 'Escritórios': 'Uma sala para cada time, com nome na porta e cartaz na parede.', Campanhas: 'Os anúncios dos clientes no Meta Ads, com alerta quando o custo sobe.' };
-const ITENS = { 'Minha placa': ['🪧', 'Cliente, foco e tarefas (dá para falar 🎤)'], 'Time agora': ['👀', 'Quem está fazendo o quê'], 'Vendas por pessoa': ['💰', 'Códigos de venda do time'], Campanhas: ['📈', 'Meta Ads dos clientes'],
+const ITENS = { 'Minha placa': ['📋', 'Cliente, foco e tarefas (dá para falar 🎤)'], 'Time agora': ['👀', 'Quem está fazendo o quê'], 'Vendas por pessoa': ['💰', 'Códigos de venda do time'], Campanhas: ['📈', 'Meta Ads dos clientes'],
   Daily: ['☀️', 'Respostas do dia'], Criativos: ['🖼️', 'Artes nos murais'], 'Relatório': ['📊', 'Resumo da semana'], Cargos: ['🏷️', 'Quem pode o quê'], 'Escritórios': ['🏢', 'Sala de cada time, porta e cartaz'] };
 function abasVisiveis() {
   const extras = (window.SALINHA_EQUIPE_ABAS || []).filter((a) => { try { return a.ver(); } catch (e) { return false; } });

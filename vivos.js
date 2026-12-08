@@ -125,7 +125,7 @@ TIPOS.cafe = {
 };
 
 /* =====================================================================
-   🪴 PLANTA DO TIME
+   🌱 PLANTA DO TIME
    ===================================================================== */
 let planta = { semana: 0, parado: false, hoje: 0, ok: false };
 const FASES = [[0, 'Sementinha'], [1, 'Broto'], [5, 'Mudinha'], [12, 'Crescendo'], [25, 'Frondosa'], [40, 'Florida']];
@@ -144,7 +144,7 @@ O.defs.planta = {
     if (imgOk) {
       const [sx, sy, sw, sh] = ARTE['planta' + (mur ? 6 : st)], k = 0.95 / 128, w = sw * k, h = sh * k, ang = Math.sin(t / 1600 + o.x) * (mur ? 0.006 : 0.018);
       c.save(); c.translate(x, y + 0.95); c.rotate(ang); c.imageSmoothingEnabled = true; c.drawImage(img, sx, sy, sw, sh, -w / 2, -h, w, h); c.restore();
-      const me = S.me(); if (me && Math.hypot(me.x - o.x, me.y - o.y) < 4.5) O.texto(c, (mur ? '🥀 ' : '🪴 ') + 'Planta do time', x, y + 0.95 - h - 0.14, { tam: 0.2, fundo: 'rgba(20,22,31,.82)', cor: '#f3f1ea' });
+      const me = S.me(); if (me && Math.hypot(me.x - o.x, me.y - o.y) < 4.5) O.texto(c, (mur ? '🥀 ' : '🌱 ') + 'Planta do time', x, y + 0.95 - h - 0.14, { tam: 0.2, fundo: 'rgba(20,22,31,.82)', cor: '#f3f1ea' });
       return;
     }
     // folhas e caules (balançam de leve; murcha = caídas e amareladas)
@@ -167,7 +167,7 @@ O.defs.planta = {
     c.fillStyle = '#f7f0df'; O.redondo(c, x - 0.2, y + 0.62, 0.4, 0.18, 0.03); c.fill();
     c.fillStyle = mur ? '#a0522d' : '#2f7d47'; c.fillRect(x - 0.13, y + 0.68, 0.26, 0.035); c.fillRect(x - 0.09, y + 0.73, 0.18, 0.025);
     // nome quando alguém chega perto
-    const me = S.me(); if (me && Math.hypot(me.x - o.x, me.y - o.y) < 4.5) O.texto(c, (mur ? '🥀 ' : '🪴 ') + 'Planta do time', x, y - H - 0.12, { tam: 0.2, fundo: 'rgba(20,22,31,.82)', cor: '#f3f1ea' });
+    const me = S.me(); if (me && Math.hypot(me.x - o.x, me.y - o.y) < 4.5) O.texto(c, (mur ? '🥀 ' : '🌱 ') + 'Planta do time', x, y - H - 0.12, { tam: 0.2, fundo: 'rgba(20,22,31,.82)', cor: '#f3f1ea' });
   }
 };
 async function buscaPlanta() {
@@ -177,12 +177,12 @@ async function buscaPlanta() {
 S.on('enter', () => { planta = { semana: 0, parado: false, hoje: 0, ok: false }; setTimeout(buscaPlanta, 2500); });
 setInterval(buscaPlanta, 4 * 60000);
 TIPOS.planta = {
-  nome: 'Planta do time', icone: '🪴', acao: 'Ver a planta do time', sub: 'Ela cresce com as tarefas que o time conclui.', largura: 460, raio: 1.9,
+  nome: 'Planta do time', icone: '🌱', acao: 'Ver a planta do time', sub: 'Ela cresce com as tarefas que o time conclui.', largura: 460, raio: 1.9,
   novo: () => ({}),
   monta(corpo) {
     const pinta = () => {
       corpo.textContent = ''; const st = fase(), prox = FASES[st + 1];
-      const c = el('div', 'ob-card'); c.append(el('b', null, (planta.parado ? '🥀 ' : '🪴 ') + FASES[st][1] + (planta.parado ? ' (murchando)' : '')), el('div', 'ob-grande', planta.semana + (planta.semana === 1 ? ' tarefa' : ' tarefas')), el('p', 'ob-nota', 'concluídas pelo time nos últimos 7 dias' + (planta.hoje ? ' · ' + planta.hoje + ' hoje' : '') + '.'));
+      const c = el('div', 'ob-card'); c.append(el('b', null, (planta.parado ? '🥀 ' : '🌱 ') + FASES[st][1] + (planta.parado ? ' (murchando)' : '')), el('div', 'ob-grande', planta.semana + (planta.semana === 1 ? ' tarefa' : ' tarefas')), el('p', 'ob-nota', 'concluídas pelo time nos últimos 7 dias' + (planta.hoje ? ' · ' + planta.hoje + ' hoje' : '') + '.'));
       if (prox) c.append(el('p', null, 'Faltam ' + (prox[0] - planta.semana) + ' para ela virar "' + prox[1] + '".')); else c.append(el('p', null, '🌸 No máximo! O time está voando esta semana.'));
       corpo.append(c, el('p', 'ob-nota', 'Conta toda tarefa marcada como feita em Equipe → Minha placa (as tarefas ditadas por voz também). Se o time passar 3 dias sem concluir nenhuma, ela começa a murchar.'));
       if (!O.online || !O.pid()) corpo.append(el('p', 'ob-nota', 'Funciona nos prédios criados online.'));

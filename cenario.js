@@ -548,14 +548,15 @@ function portas(c, m, t, x0, y0, x1, y1, people) {
 const portasDe = (m) => m._portas || (m._portas = achaPortas(m));
 // Placas com o nome das salas. Sala com porta: a placa fica na parede, em cima da porta. Área aberta: num trecho de chão
 // livre perto do topo; se não houver espaço livre, fica sem placa (o nome aparece ao entrar e no mapa).
+const nomeSala = (n) => { try { return (window.SALINHA_NOME_SALA && window.SALINHA_NOME_SALA(n)) || n; } catch (e) { return n; } };   // o nome do time (escritorios.js) vai na placa
 function placas(m) {
   if (m._placas) return m._placas; const L = [], g = m.g, livre = (x, y) => { const v = (g[y] || [])[x]; return v === FLOOR || v === RUG || v === MAT; };
   const P = portasDe(m);
   (m.zones || []).forEach((z) => {
     const ds = P.filter((d) => d.sala === z.name);
-    if (ds.length) { ds.forEach((d) => L.push(d.v ? { t: z.name, x: d.x + 0.5, y: d.y - 0.42, porta: 1 } : { t: z.name, x: d.x + d.n / 2, y: d.y + 0.2, porta: 1 })); return; }
-    const larg = Math.max(2, Math.ceil(z.name.length * 0.2) + 1), cx = z.x + z.w / 2, xi = Math.floor(cx - larg / 2);
-    for (let y = z.y; y < z.y + Math.min(z.h, 4); y++) { let ok = true; for (let i = 0; i < larg; i++) if (!livre(xi + i, y)) { ok = false; break; } if (ok) { L.push({ t: z.name, x: cx, y: y + 0.5, porta: 0 }); return; } }
+    if (ds.length) { const t = nomeSala(z.name); ds.forEach((d) => L.push(d.v ? { t, x: d.x + 0.5, y: d.y - 0.42, porta: 1 } : { t, x: d.x + d.n / 2, y: d.y + 0.2, porta: 1 })); return; }
+    const nm = nomeSala(z.name), larg = Math.max(2, Math.ceil(nm.length * 0.2) + 1), cx = z.x + z.w / 2, xi = Math.floor(cx - larg / 2);
+    for (let y = z.y; y < z.y + Math.min(z.h, 4); y++) { let ok = true; for (let i = 0; i < larg; i++) if (!livre(xi + i, y)) { ok = false; break; } if (ok) { L.push({ t: nm, x: cx, y: y + 0.5, porta: 0 }); return; } }
   });
   return (m._placas = L);
 }

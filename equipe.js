@@ -529,10 +529,10 @@ TIPOS.equipe = {
 
 // ---------- menu do botão Equipe: cada parte com o nome, para ninguém precisar caçar nas abas ----------
 const ITENS = { 'Minha placa': ['🪧', 'Cliente, tarefa, foco e minhas tarefas'], 'Time agora': ['👀', 'Quem está fazendo o quê'], 'Vendas por pessoa': ['💰', 'Códigos de venda do time'], Campanhas: ['📈', 'Meta Ads dos clientes'],
-  Daily: ['☀️', 'Respostas do dia'], Criativos: ['🖼️', 'Artes nos murais'], 'Relatório': ['📊', 'Resumo da semana'], Cargos: ['🏷️', 'Quem pode o quê'] };
+  Daily: ['☀️', 'Respostas do dia'], Criativos: ['🖼️', 'Artes nos murais'], 'Relatório': ['📊', 'Resumo da semana'], Cargos: ['🏷️', 'Quem pode o quê'], 'Escritórios': ['🏢', 'Sala de cada time, porta e cartaz'] };
 function abasVisiveis() {
   const extras = (window.SALINHA_EQUIPE_ABAS || []).filter((a) => { try { return a.ver(); } catch (e) { return false; } });
-  return ['Minha placa'].concat(pode('ver_time') ? ['Time agora'] : [], pode('vendas') ? ['Vendas por pessoa'] : [], extras.map((a) => a.nome), pode('ver_time') ? ['Daily', 'Criativos', 'Relatório'] : [], dono() ? ['Cargos'] : []);
+  return ['Minha placa'].concat(pode('ver_time') ? ['Time agora'] : [], pode('vendas') ? ['Vendas por pessoa'] : [], extras.filter((a) => !a.fim).map((a) => a.nome), pode('ver_time') ? ['Daily', 'Criativos', 'Relatório'] : [], dono() ? ['Cargos'] : [], extras.filter((a) => a.fim).map((a) => a.nome));
 }
 function abrePainel(aba) { abaPedida = aba || null; if (J.aberto && J.aberto()) J.fechar(); J.abrir({ k: 'equipe', id: 'equipe@0' }); }
 let menuEq = null;
@@ -542,7 +542,7 @@ function menuEquipe(b) {
   if (abas.length === 1) { abrePainel('Minha placa'); return; }
   menuEq = el('div'); menuEq.id = 'eqMenu'; menuEq.setAttribute('role', 'menu');
   menuEq.append(el('b', null, 'Equipe'));
-  abas.forEach((n) => { const [ic, sub] = ITENS[n] || ['•', ''], x = el('button'), t = el('span'); x.type = 'button'; x.setAttribute('role', 'menuitem'); t.append(n, el('small', null, sub)); x.append(el('i', null, ic), t); x.onclick = () => { fechaMenuEq(); abrePainel(n); }; menuEq.append(x); });
+  abas.forEach((n) => { const [ic, sub] = ITENS[n] || ['•', ''], x = el('button'), t = el('span'); x.type = 'button'; x.setAttribute('role', 'menuitem'); t.append(n, el('small', null, sub)); if (n === 'Escritórios' && !store.get('escIntro', 0)) t.firstChild.after(el('em', 'novo', 'novo')); x.append(el('i', null, ic), t); x.onclick = () => { fechaMenuEq(); abrePainel(n); }; menuEq.append(x); });
   document.body.append(menuEq); const r = b.getBoundingClientRect(), m = menuEq.getBoundingClientRect();
   menuEq.style.left = Math.max(8, r.left - m.width - 10) + 'px'; menuEq.style.top = Math.min(innerHeight - m.height - 8, Math.max(8, r.top + r.height / 2 - m.height / 2)) + 'px';
   const primeiro = menuEq.querySelector('button'); if (primeiro) primeiro.focus({ preventScroll: true });
@@ -622,5 +622,5 @@ S.on('enter', () => {
 });
 setInterval(marcaBotao, 5000);
 setInterval(() => { const g = $('#game'); if (g && !g.hidden && Date.now() - quandoCargos > 120000) buscaCargos(); }, 20000);
-window.SALINHA_EQUIPE = { abrePainel, addTarefa: (txt) => { const t = String(txt || '').trim().slice(0, 80); if (!t || pl.tarefas.some((x) => !x.ok && x.t === t)) return; pl.tarefas.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t, ok: false, de: 'reunião' }); publica(); }, pode, restrito, cargosDe, contaDe, jwt, venda, demo: (d) => { demo = d || null; }, festa: (p, tipo, txt) => festa(p, tipo, txt || (tipo === 'aprovado' ? 'Aprovada!' : '')), devolvidos: (n) => { if (n !== devolv) { devolv = n; publica(); } }, placa: () => pl };
+window.SALINHA_EQUIPE = { abrePainel, pessoas: () => cargos.pessoas.slice(), addTarefa: (txt) => { const t = String(txt || '').trim().slice(0, 80); if (!t || pl.tarefas.some((x) => !x.ok && x.t === t)) return; pl.tarefas.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t, ok: false, de: 'reunião' }); publica(); }, pode, restrito, cargosDe, contaDe, jwt, venda, demo: (d) => { demo = d || null; }, festa: (p, tipo, txt) => festa(p, tipo, txt || (tipo === 'aprovado' ? 'Aprovada!' : '')), devolvidos: (n) => { if (n !== devolv) { devolv = n; publica(); } }, placa: () => pl };
 })();

@@ -37,10 +37,11 @@ function aplica() {
   const portas = C && C.portasDe ? C.portasDe(m) : []; portas.forEach((d) => { d.tranca = ''; d.motivo = ''; });
   const doPlano = plano === 'essencial' ? TRANCADAS[m.id] || [] : [], livres = abertas(), dono = !!(S.dono && S.dono());
   const comSenha = tem('supremo') && !dono ? (info.salas || []).filter((n) => !livres.includes(n)) : [];
-  m._salasTrancadas = doPlano.concat(comSenha);
+  const ES = window.SALINHA_ESC, doTime = ES && ES.trancadas ? ES.trancadas().map((q) => q.sala).filter((n) => !doPlano.includes(n) && !comSenha.includes(n)) : [];   // escritórios com "só o time entra"
+  m._salasTrancadas = doPlano.concat(comSenha, doTime);
   if (!m._salasTrancadas.length) return;
   for (const z of m.zones || []) {
-    const motivo = doPlano.includes(z.name) ? 'plano' : comSenha.includes(z.name) ? 'senha' : ''; if (!motivo) continue;
+    const motivo = doPlano.includes(z.name) ? 'plano' : comSenha.includes(z.name) ? 'senha' : doTime.includes(z.name) ? 'time' : ''; if (!motivo) continue;
     const x0 = z.x - 1, y0 = z.y - 1, x1 = z.x + z.w, y1 = z.y + z.h;
     for (const d of portas) {
       const noMuro = d.v ? (d.x === x0 || d.x === x1) && d.y >= y0 && d.y <= y1 : (d.y === y0 || d.y === y1) && d.x >= x0 && d.x <= x1; if (!noMuro) continue;
@@ -93,7 +94,8 @@ setInterval(() => {
   let perto = null; for (const d of m._portas || []) { if (!d.tranca) continue; const cx = d.v ? d.x + 0.5 : d.x + d.n / 2, cy = d.v ? d.y + d.n / 2 : d.y + 0.5; if (Math.hypot(cx - (me.rx + 0.5), cy - (me.ry + 0.5)) < 2.1) perto = d; }
   if (!perto) { if (aviso && aviso.dataset.porta) tira(); return; }
   if (aviso && aviso.dataset.porta === perto.tranca) return; if (Date.now() - fechado < 20000) return;
-  if (perto.motivo === 'senha') pedeSenha(perto.tranca); else convite(perto.tranca + ' abre no plano Time', 'time');
+  if (perto.motivo === 'time') { const ES = window.SALINHA_ESC, q = ES ? ES.trancadas().find((o) => o.sala === perto.tranca) : null, b = caixa((q ? q.nome : perto.tranca) + ': só o time entra', 'Quem coloca as pessoas no time é o dono do prédio (em Equipe → Escritórios).', '🏢'); if (b) b.append(b._x); }
+  else if (perto.motivo === 'senha') pedeSenha(perto.tranca); else convite(perto.tranca + ' abre no plano Time', 'time');
   if (aviso) aviso.dataset.porta = perto.tranca;
 }, 350);
 

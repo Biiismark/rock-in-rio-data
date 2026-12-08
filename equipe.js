@@ -343,6 +343,16 @@ TIPOS.equipe = {
         const lista = el('div', 'eq-tarefas'), add = el('div', 'eq-add'), nova = el('input'); nova.type = 'text'; nova.maxLength = 80; nova.placeholder = 'Nova tarefa';
         const poe = () => { const v = nova.value.trim(); if (!v) return; if (pl.tarefas.length >= 60) { S.toast('Muitas tarefas. Conclua ou apague algumas.'); return; } pl.tarefas.push({ id: Date.now().toString(36), t: v.slice(0, 80), ok: false }); nova.value = ''; publica(); abre('Minha placa'); setTimeout(() => { const i = pag.querySelector('.eq-add input'); if (i) i.focus(); }, 0); };
         nova.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); poe(); } }; add.append(nova, bt('Adicionar', '', poe));
+        // 🎤 falar as tarefas: a IA separa e entende os prazos (tarefas-voz.js)
+        const DT = window.SALINHA_DITADO, voz = el('div');
+        if (DT) {
+          const bv = bt('🎤 Falar', 'ouro tv-bt', () => { add.hidden = true; dica.remove(); store.set('tvVisto', 1); DT.abre(voz, { fechou: () => { add.hidden = false; }, adiciona: (itens) => {
+            let n = 0; for (const x of itens) { if (pl.tarefas.length >= 60) { S.toast('Muitas tarefas. Conclua ou apague algumas.'); break; } const t = (x.tarefa + (x.prazo ? ' · ' + x.prazo : '')).slice(0, 80); if (pl.tarefas.some((q) => !q.ok && q.t === t)) continue; pl.tarefas.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t, ok: false, de: 'voz' }); n++; }
+            publica(); S.toast(n ? '✅ ' + n + (n === 1 ? ' tarefa foi' : ' tarefas foram') + ' para a sua mesa.' : 'Essas tarefas já estavam na lista.'); abre('Minha placa');
+          } }); });
+          bv.title = 'Fale suas tarefas e a IA organiza a lista'; add.append(bv);
+        }
+        const dica = el('p', 'fraco', store.get('tvVisto', 0) || !DT ? '' : '🆕 Com preguiça de digitar? Toque em 🎤 Falar, diga tudo o que tem para fazer hoje e a IA monta a lista, com os prazos.'); if (!dica.textContent) dica.hidden = true;
         if (!pl.tarefas.length) lista.append(el('div', 'eq-vazio', 'Sem tarefas. Cada tarefa aberta vira um papel na sua mesa; o dono vê quem está com a mesa cheia.'));
         pl.tarefas.slice().sort((a, b) => a.ok - b.ok).forEach((t) => {
           const r = el('div', 'eq-t' + (t.ok ? ' ok' : '')), ck = el('input'); ck.type = 'checkbox'; ck.checked = !!t.ok; ck.onchange = () => { t.ok = ck.checked; publica(); if (t.ok && online && pid() && eu()) rpc('salinha_evento', { p_id: pid(), p_nome: eu().name, p_tipo: 'tarefa', p_texto: t.t }).catch(() => {}); abre('Minha placa'); };
@@ -352,7 +362,7 @@ TIPOS.equipe = {
         const n = abertas() + devolv, cod = el('div', 'eq-cod', 'Buscando seu código de venda…'), meus = cargosDe(minhaConta()), mc = el('div', 'eq-cargos');
         if (dono()) mc.append(el('span', 'eq-cargo', '👑 Dono do prédio · acesso a tudo')); else if (meus.length) meus.forEach((c) => mc.append(chipCargo(c))); else mc.append(el('p', 'fraco', minhaConta() ? 'Você ainda não tem cargo neste prédio. O dono dá cargos clicando no seu boneco.' : 'Entre com a sua conta para receber cargos neste prédio.'));
         pag.append(mc, el('p', null, 'A placa aparece em cima do seu boneco, com o tempo que você está na tarefa.'), l1, a1, fo,
-          el('p', null, 'Minhas tarefas · ' + (n ? n + (n === 1 ? ' papel' : ' papéis') + ' na mesa' + (devolv ? ' (' + devolv + ' do mural)' : '') : 'mesa limpa')), add, lista, cod);
+          el('p', null, 'Minhas tarefas · ' + (n ? n + (n === 1 ? ' papel' : ' papéis') + ' na mesa' + (devolv ? ' (' + devolv + ' do mural)' : '') : 'mesa limpa')), add, voz, dica, lista, cod);
         if (!online || !pid()) { cod.remove(); return; }
         rpc('salinha_meus_codigos', { p_id: pid(), p_nome: eu() ? eu().name : '' }).then((l) => {
           cod.textContent = ''; if (!Array.isArray(l) || !l.length) { cod.append('Você ainda não tem código de venda. Peça ao dono para cadastrar (Equipe → Vendas por pessoa). Com ele, o sino toca e o confete cai em cima de você quando sair venda sua.'); return; }
@@ -528,7 +538,7 @@ TIPOS.equipe = {
 };
 
 // ---------- menu do botão Equipe: cada parte com o nome, para ninguém precisar caçar nas abas ----------
-const ITENS = { 'Minha placa': ['🪧', 'Cliente, tarefa, foco e minhas tarefas'], 'Time agora': ['👀', 'Quem está fazendo o quê'], 'Vendas por pessoa': ['💰', 'Códigos de venda do time'], Campanhas: ['📈', 'Meta Ads dos clientes'],
+const ITENS = { 'Minha placa': ['🪧', 'Cliente, foco e tarefas (dá para falar 🎤)'], 'Time agora': ['👀', 'Quem está fazendo o quê'], 'Vendas por pessoa': ['💰', 'Códigos de venda do time'], Campanhas: ['📈', 'Meta Ads dos clientes'],
   Daily: ['☀️', 'Respostas do dia'], Criativos: ['🖼️', 'Artes nos murais'], 'Relatório': ['📊', 'Resumo da semana'], Cargos: ['🏷️', 'Quem pode o quê'], 'Escritórios': ['🏢', 'Sala de cada time, porta e cartaz'] };
 function abasVisiveis() {
   const extras = (window.SALINHA_EQUIPE_ABAS || []).filter((a) => { try { return a.ver(); } catch (e) { return false; } });

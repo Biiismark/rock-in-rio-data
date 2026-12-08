@@ -77,6 +77,7 @@ function equipe() {
     { i: '🖼️', t: () => 'Mural de criativos', alto: true, x: cork ? 'O <b>quadro de cortiça</b> na parede de cada sala é o mural de aprovação. O designer <b>pendura a arte</b>; o dono <b>aprova</b> ou <b>devolve com comentário</b> e um alfinete no ponto do ajuste. Cada arte guarda as versões (v1, v2, v3), sem "qual é a final?".' : 'Nos mapas com <b>quadro de cortiça</b> na parede, ele vira o mural de aprovação: o designer pendura a arte e o dono aprova ou devolve com comentário.',
       tarefa: cork ? 'Chegue perto do quadro de cortiça' : null, ok: () => { const b = $('#jgPerto'); return !!(b && /mural/i.test(b.textContent)); },
       botao: cork ? { t: 'Me leva até lá', f: () => { const o = corkPerto(); if (o) S.goTo(Math.floor(o.x), o.y + 1); } } : null }
+    ,{ i: '🎤', t: () => 'Tarefas por voz', alvo: ['#bEquipe'], x: 'Com preguiça de digitar? Em <b>Equipe</b> → <b>Minha placa</b>, toque em <b>🎤 Falar</b> e diga tudo o que tem para fazer, do jeito que vier: "ligar pro João até as 15h, mandar a proposta da Clínica Sol…". A <b>IA separa em tarefas</b>, entende os <b>prazos</b> e você confere antes de pôr na mesa.' }
     ,{ i: '🎙️', t: () => 'Ata automática da reunião', alvo: ['#bTrans'], x: 'Na reunião, toque no botão de <b>transcrever</b> e escolha <b>com ata por IA</b>. Quando você parar, sai a <b>ata</b> e a lista de <b>tarefas de cada um</b>. Um toque em <b>"Mandar para as mesas"</b> e cada tarefa vira um papel na mesa da pessoa.' }
   ];
   if (dono) l.push(

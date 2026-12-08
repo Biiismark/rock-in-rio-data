@@ -518,5 +518,5 @@ TIPOS.juke = {
 };
 
 // sinuca e totó, o telão de vendas e as peças do xadrez ficam em outros arquivos, carregados depois deste
-['portaria.js', 'planos.js', 'xadrez-pecas.js', 'jogos2.js', 'telao.js', 'reuniao.js', 'supremo.js', 'tutorial.js', 'voz.js', 'arquivos.js', 'montavel.js', 'fliperama.js', 'mural.js', 'equipe.js', 'campanhas.js', 'escritorios.js'].forEach((f) => { const mais = document.createElement('script'); mais.src = f; mais.async = false; mais.onerror = () => {}; document.head.append(mais); });
+['portaria.js', 'planos.js', 'xadrez-pecas.js', 'jogos2.js', 'telao.js', 'reuniao.js', 'supremo.js', 'tutorial.js', 'voz.js', 'arquivos.js', 'montavel.js', 'fliperama.js', 'mural.js', 'equipe.js', 'campanhas.js', 'escritorios.js', 'tarefas-voz.js'].forEach((f) => { const mais = document.createElement('script'); mais.src = f; mais.async = false; mais.onerror = () => {}; document.head.append(mais); });
 })();

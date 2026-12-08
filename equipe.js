@@ -67,8 +67,42 @@ button.eq-cargo{cursor:pointer}button.eq-cargo:focus-visible{outline:2px solid #
 @keyframes eqMenuEntra{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#eqMenu{animation:none}#canto > button[data-rotulo]::after{transition:none}}
 #canto #bEquipe{position:relative}#canto #bEquipe s{position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;background:#e5484d;border:2px solid #14161f;text-decoration:none}
-.eq-abas{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.28)}
-.eq-abas button{flex:1 1 auto;border-radius:11px;padding:9px 12px;font:900 13.5px Nunito,system-ui,sans-serif;background:none;color:#9aa0b8;white-space:nowrap}.eq-abas button.on{background:#f2b84b;color:#231a05}
+.eq-casca{display:grid;grid-template-columns:196px minmax(0,1fr);gap:18px;align-items:start}
+.eq-casca.so1{grid-template-columns:minmax(0,1fr)}
+.eq-lado{position:sticky;top:0;display:flex;flex-direction:column;gap:12px;padding:10px;border-radius:18px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.06)}
+.eq-abas{display:flex;flex-direction:column;gap:2px}
+.eq-abas h4{margin:8px 8px 3px;font:800 11.5px Nunito,system-ui,sans-serif;color:#7d839c;letter-spacing:.02em}.eq-abas h4:first-child{margin-top:2px}
+.eq-abas button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-radius:11px;padding:8px 10px;font:800 13.5px Nunito,system-ui,sans-serif;background:none;color:#c3c8da;white-space:nowrap;transition:background .15s,color .15s}
+.eq-abas button i{font-style:normal;font-size:16px;width:20px;text-align:center;flex:none}
+.eq-abas button:hover{background:rgba(255,255,255,.07);color:#f3f1ea}
+.eq-abas button.on{background:#f2b84b;color:#231a05;font-weight:900}
+.eq-abas button:focus-visible{outline:2px solid #ffd066;outline-offset:1px}
+.eq-lado .eq-ajuda{align-self:stretch;border-radius:11px;padding:8px 10px;background:none;color:#8a90a8;font:800 12.5px Nunito,system-ui,sans-serif;text-align:left;border-top:1px solid rgba(255,255,255,.07)}.eq-lado .eq-ajuda:hover{color:#f3f1ea}
+.eq-direita{display:flex;flex-direction:column;gap:14px;min-width:0}
+.eq-ptopo{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.eq-ptopo>i{font-style:normal;flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:21px;background:rgba(242,184,75,.14)}
+.eq-ptopo>div{flex:1;min-width:0}.eq-ptopo b{display:block;font:900 19px/1.15 "Bricolage Grotesque",Nunito,system-ui,sans-serif}.eq-ptopo small{display:block;color:#9aa0b8;font-weight:700;font-size:12.5px;margin-top:2px}
+.eq-ptopo .eq-cargos{flex:none;max-width:45%;justify-content:flex-end}
+.eq-card{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
+.eq-card>header{display:flex;align-items:center;gap:10px}.eq-card>header>i{font-style:normal;font-size:18px;flex:none}
+.eq-card>header>div{flex:1;min-width:0}.eq-card>header b{display:block;font:900 15.5px "Bricolage Grotesque",Nunito,system-ui,sans-serif}.eq-card>header small{display:block;color:#9aa0b8;font-weight:700;font-size:12.5px;line-height:1.35}
+.eq-conta{flex:none;font:900 12px Nunito,system-ui,sans-serif;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:#cfd3e4;white-space:nowrap}.eq-conta.cheia{background:rgba(229,72,77,.2);color:#ffb3ad}.eq-conta.limpa{background:rgba(63,191,134,.16);color:#8de0b9}
+.eq-prev{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.25);border:1px dashed rgba(255,255,255,.14);font-weight:800;font-size:13.5px;color:#cfd3e4;min-width:0}
+.eq-prev span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eq-prev em{font-style:normal;color:#ffd066;flex:none;font-size:12.5px}.eq-prev.vazia{color:#8a90a8;font-weight:700}
+.jg-acoes.eq-dir{justify-content:flex-end}
+@media (max-width:700px){
+  .eq-casca{grid-template-columns:minmax(0,1fr);gap:12px}
+  .eq-lado{position:static;padding:0;background:none;border:0;gap:0}
+  .eq-abas{flex-direction:row;overflow-x:auto;gap:6px;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.eq-abas::-webkit-scrollbar{display:none}
+  .eq-abas h4{display:none}.eq-abas button{width:auto;flex:none;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.06)}
+  .eq-lado .eq-ajuda{display:none}
+  .eq-ptopo .eq-cargos{display:none}
+  .eq-card{padding:12px}
+  .eq-card .eq-add input{flex-basis:100%}.eq-card .eq-add .jg-bt{flex:1}
+  .eq-card .eq-t span{white-space:normal;line-height:1.3}
+  .eq-prev.vazia span{white-space:normal}
+}
+
 .eq-pag{display:flex;flex-direction:column;gap:12px}.eq-pag p{margin:0;color:#cfd3e4;font-size:13.5px;font-weight:700;line-height:1.45}.eq-pag p.fraco{color:#9aa0b8;font-size:12.5px}
 .eq-campo{display:flex;flex-direction:column;gap:6px;font:800 13px Nunito,system-ui,sans-serif;color:#cfd3e4;min-width:0;flex:1}
 .eq-campo input,.eq-campo textarea,.eq-add input{border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.12);color:#f3f1ea;font:700 15px Nunito,system-ui,sans-serif;min-width:0}
@@ -76,11 +110,11 @@ button.eq-cargo{cursor:pointer}button.eq-cargo:focus-visible{outline:2px solid #
 .eq-linha{display:flex;gap:10px;flex-wrap:wrap}.eq-linha>*{min-width:0}
 .eq-foco{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(90,169,230,.1);border:1px solid rgba(90,169,230,.35)}
 .eq-foco.on{background:rgba(90,169,230,.22);border-color:#5aa9e6}.eq-foco div{flex:1;min-width:0}.eq-foco b{display:block;font:900 15px "Bricolage Grotesque",Nunito,system-ui,sans-serif}.eq-foco small{color:#cfd3e4;font-weight:700;font-size:12.5px;line-height:1.4}
-.eq-tarefas{display:flex;flex-direction:column;gap:5px;max-height:min(30vh,240px);overflow-y:auto}
+.eq-tarefas{display:flex;flex-direction:column;gap:5px;max-height:min(36vh,300px);overflow-y:auto}
 .eq-t{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);font-weight:800;font-size:14px}
 .eq-t input{width:18px;height:18px;accent-color:#3fbf86;flex:none}.eq-t span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eq-t.ok span{text-decoration:line-through;color:#9aa0b8}
 .eq-t button{flex:none;border-radius:9px;padding:5px 8px;background:rgba(255,255,255,.07);color:#cfd3e4;font:900 12px Nunito,system-ui,sans-serif}
-.eq-add{display:flex;gap:8px}.eq-add input{flex:1}
+.eq-add{display:flex;gap:8px;flex-wrap:wrap}.eq-add input{flex:1 1 180px}.eq-add .jg-bt{padding:10px 14px}
 .eq-cod{padding:12px 14px;border-radius:16px;background:rgba(242,184,75,.08);border:1px solid rgba(242,184,75,.3);font-size:13.5px;font-weight:700;color:#cfd3e4;line-height:1.5}.eq-cod code{font:800 13px ui-monospace,Menlo,Consolas,monospace;color:#ffd066;background:rgba(0,0,0,.3);padding:2px 6px;border-radius:6px}
 .eq-pessoa{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05)}
 .eq-pessoa b{font-weight:900;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eq-pessoa small{grid-column:1/-1;color:#9aa0b8;font-weight:700;font-size:12.5px}
@@ -324,18 +358,20 @@ async function daily() {
 // ---------- o painel Equipe ----------
 let painelEq = null, abaPedida = null;
 TIPOS.equipe = {
-  nome: 'Equipe', icone: '🧭', acao: '', sub: 'Sua placa, foco e tarefas. O dono vê o time inteiro por aqui.', largura: 620,
+  nome: 'Equipe', icone: '🧭', acao: '', sub: 'Tudo do time num lugar só.', largura: 900,
   novo: () => ({}),
   monta(corpo, m, sub) {
-    const abas = el('div', 'eq-abas'), pag = el('div', 'eq-pag'); corpo.append(abas, pag);
-    if (sub) sub.textContent = dono() ? 'O time agora, vendas por pessoa, daily, criativos e cargos.' : 'Sua placa, modo foco e tarefas.';
+    const casca = el('div', 'eq-casca'), lado = el('div', 'eq-lado'), abas = el('nav', 'eq-abas'), dir = el('div', 'eq-direita'), ptopo = el('div', 'eq-ptopo'), pag = el('div', 'eq-pag');
+    abas.setAttribute('aria-label', 'Partes da Equipe'); lado.append(abas); dir.append(ptopo, pag); casca.append(lado, dir); corpo.append(casca);
+    if (sub) sub.textContent = dono() ? 'Tudo do time num lugar só: o que cada um faz, vendas, campanhas e ajustes.' : 'Sua placa, foco e tarefas.';
+    let ptExtra = el('div');
     let atual = 'Minha placa', vivo = true, relogio = 0;
     const campo = (rot, inp) => { const l = el('label', 'eq-campo', rot); l.append(inp); return l; };
     const telas = {
       'Minha placa'() {
         const cl = el('input'), ta = el('input'); cl.type = ta.type = 'text'; cl.maxLength = 30; ta.maxLength = 40; cl.placeholder = 'Ex.: Loja da Ana'; ta.placeholder = 'Ex.: criativos da Black Friday'; cl.value = pl.c; ta.value = pl.t;
         const l1 = el('div', 'eq-linha'); l1.append(campo('Cliente', cl), campo('Tarefa agora', ta));
-        const a1 = el('div', 'jg-acoes'); a1.append(bt('Pôr na placa', 'ouro', () => { const nt = ta.value.trim(), nc = cl.value.trim(); if (nt !== pl.t || nc !== pl.c) pl.d = Date.now(); pl.t = nt; pl.c = nc; publica(); S.toast('Placa atualizada. Todo mundo vê em cima do seu boneco.'); abre('Minha placa'); }),
+        const a1 = el('div', 'jg-acoes'); a1.append(a1._por = bt('Pôr na placa', 'ouro', () => { const nt = ta.value.trim(), nc = cl.value.trim(); if (nt !== pl.t || nc !== pl.c) pl.d = Date.now(); pl.t = nt; pl.c = nc; publica(); S.toast('Placa atualizada. Todo mundo vê em cima do seu boneco.'); abre('Minha placa'); }),
           bt('Limpar placa', '', () => { pl.c = ''; pl.t = ''; pl.d = 0; publica(); abre('Minha placa'); }));
         const fo = el('div', 'eq-foco' + (pl.f ? ' on' : '')), ft = el('div');
         ft.append(el('b', null, pl.f ? '🔒 Você está em foco' : '🔓 Modo foco'), el('small', null, pl.f ? 'Você está numa cabine de vidro. Quem chegar perto bate na porta e você escolhe se deixa entrar. A voz só liga com quem você liberar.' : 'Entra numa cabine de vidro no mapa: ninguém puxa conversa por voz sem bater na porta antes.'));
@@ -353,7 +389,7 @@ TIPOS.equipe = {
           bv.title = 'Fale suas tarefas e a IA organiza a lista'; add.append(bv);
         }
         const dica = el('p', 'fraco', store.get('tvVisto', 0) || !DT ? '' : '🆕 Com preguiça de digitar? Toque em 🎤 Falar, diga tudo o que tem para fazer hoje e a IA monta a lista, com os prazos.'); if (!dica.textContent) dica.hidden = true;
-        if (!pl.tarefas.length) lista.append(el('div', 'eq-vazio', 'Sem tarefas. Cada tarefa aberta vira um papel na sua mesa; o dono vê quem está com a mesa cheia.'));
+        if (!pl.tarefas.length) lista.append(el('div', 'eq-vazio', 'Nenhuma tarefa por aqui. Escreva acima ou toque em 🎤 Falar.'));
         pl.tarefas.slice().sort((a, b) => a.ok - b.ok).forEach((t) => {
           const r = el('div', 'eq-t' + (t.ok ? ' ok' : '')), ck = el('input'); ck.type = 'checkbox'; ck.checked = !!t.ok; ck.onchange = () => { t.ok = ck.checked; publica(); if (t.ok && online && pid() && eu()) rpc('salinha_evento', { p_id: pid(), p_nome: eu().name, p_tipo: 'tarefa', p_texto: t.t }).catch(() => {}); abre('Minha placa'); };
           r.append(ck, el('span', null, t.t)); if (!t.ok) { const u = el('button', null, 'Na placa'); u.type = 'button'; u.onclick = () => { pl.t = t.t.slice(0, 40); pl.d = Date.now(); publica(); abre('Minha placa'); }; r.append(u); }
@@ -361,8 +397,15 @@ TIPOS.equipe = {
         });
         const n = abertas() + devolv, cod = el('div', 'eq-cod', 'Buscando seu código de venda…'), meus = cargosDe(minhaConta()), mc = el('div', 'eq-cargos');
         if (dono()) mc.append(el('span', 'eq-cargo', '👑 Dono do prédio · acesso a tudo')); else if (meus.length) meus.forEach((c) => mc.append(chipCargo(c))); else mc.append(el('p', 'fraco', minhaConta() ? 'Você ainda não tem cargo neste prédio. O dono dá cargos clicando no seu boneco.' : 'Entre com a sua conta para receber cargos neste prédio.'));
-        pag.append(mc, el('p', null, 'A placa aparece em cima do seu boneco, com o tempo que você está na tarefa.'), l1, a1, fo,
-          el('p', null, 'Minhas tarefas · ' + (n ? n + (n === 1 ? ' papel' : ' papéis') + ' na mesa' + (devolv ? ' (' + devolv + ' do mural)' : '') : 'mesa limpa')), add, voz, dica, lista, cod);
+        const mcTexto = !!mc.querySelector('p'); if (!mcTexto) ptExtra.append(...mc.childNodes);
+        const card = (ic, tit, sub, extra) => { const c = el('section', 'eq-card'), h = el('header'), t = el('div'); t.append(el('b', null, tit)); if (sub) t.append(el('small', null, sub)); h.append(el('i', null, ic), t); if (extra) h.append(extra); c.append(h); return c; };
+        const prev = el('div', 'eq-prev' + (pl.t || pl.c ? '' : ' vazia'));
+        if (pl.t || pl.c) prev.append(el('span', null, '🪧 ' + [pl.c, pl.t].filter(Boolean).join(' · ')), el('em', null, pl.d ? (dur(pl.d) === 'agora' ? 'começou agora' : 'há ' + dur(pl.d)) : '')); else prev.append(el('span', null, 'Placa vazia: ninguém sabe no que você está.'));
+        a1.classList.add('eq-dir'); a1.textContent = ''; a1.append(bt('Limpar', '', () => { pl.c = ''; pl.t = ''; pl.d = 0; publica(); abre('Minha placa'); }), a1._por);
+        const cP = card('📌', 'No que estou agora', 'Vira a placa em cima do seu boneco, com o tempo que você está nisso.'); cP.append(prev, l1, a1);
+        const cont = el('span', 'eq-conta' + (n >= 8 ? ' cheia' : n ? '' : ' limpa'), n ? n + (n === 1 ? ' aberta' : ' abertas') + (devolv ? ' · ' + devolv + ' do mural' : '') : 'mesa limpa');
+        const cT = card('✅', 'Minhas tarefas', 'Cada tarefa aberta vira um papel na sua mesa.', cont); cT.append(add, voz, dica, lista);
+        pag.append(cP, fo, cT, cod); if (mcTexto) pag.append(mc);
         if (!online || !pid()) { cod.remove(); return; }
         rpc('salinha_meus_codigos', { p_id: pid(), p_nome: eu() ? eu().name : '' }).then((l) => {
           cod.textContent = ''; if (!Array.isArray(l) || !l.length) { cod.append('Você ainda não tem código de venda. Peça ao dono para cadastrar (Equipe → Vendas por pessoa). Com ele, o sino toca e o confete cai em cima de você quando sair venda sua.'); return; }
@@ -521,14 +564,19 @@ TIPOS.equipe = {
     const extras = (window.SALINHA_EQUIPE_ABAS || []).filter((a) => { try { return a.ver(); } catch (e) { return false; } });
     const nomes = abasVisiveis();
     function abre(n) {
-      atual = n; pag.textContent = ''; [...abas.children].forEach((b) => b.classList.toggle('on', b.textContent === n));
+      atual = n; pag.textContent = ''; [...abas.querySelectorAll('button')].forEach((b) => { const on = b.dataset.n === n; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+      const it = ITENS[n] || ['•', '']; ptopo.textContent = ''; ptExtra = el('div', 'eq-cargos'); const pt = el('div'); pt.append(el('b', null, n), el('small', null, DESC[n] || it[1])); ptopo.append(el('i', null, it[0]), pt, ptExtra);
+      const ab = abas.querySelector('button.on'); if (ab && ab.scrollIntoView && matchMedia('(max-width:700px)').matches) try { ab.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
       if (n !== 'Minha placa' && (!online || !pid()) && n !== 'Time agora') { pag.append(el('div', 'eq-vazio', 'Funciona nos prédios criados online.')); return; }
       const ex = extras.find((a) => a.nome === n); if (ex) { ex.tela(pag, { rpc, abre, vivo: () => vivo && atual === n }); return; }
       telas[n]();
     }
-    if (nomes.length > 1) nomes.forEach((n) => { const b = el('button', null, n); b.type = 'button'; b.onclick = () => abre(n); abas.append(b); }); else abas.remove();
-    const tut = el('button', 'jg-bt', '▶ Como usar'); tut.type = 'button'; tut.style.cssText = 'align-self:center;padding:7px 12px;font-size:12.5px;background:none;color:#9aa0b8';
-    tut.onclick = () => { const T = window.SALINHA_TUTORIAL; J.fechar(); if (T) setTimeout(() => T.abre('equipe'), 150); }; corpo.append(tut);
+    if (nomes.length > 1) {
+      GRUPOS.forEach(([g, lst]) => { const ns = nomes.filter((n) => (lst ? lst.includes(n) : !GRUPOS.some(([, l]) => l && l.includes(n)))); if (!ns.length) return; abas.append(el('h4', null, g));
+        ns.forEach((n) => { const b = el('button'); b.type = 'button'; b.dataset.n = n; b.append(el('i', null, (ITENS[n] || ['•'])[0]), el('span', null, n)); b.onclick = () => abre(n); abas.append(b); }); });
+    } else { casca.classList.add('so1'); lado.remove(); const j = corpo.closest('.jg'); if (j) j.style.setProperty('--jgw', '620px'); }
+    const tut = el('button', 'eq-ajuda', '▶ Como usar a Equipe'); tut.type = 'button';
+    tut.onclick = () => { const T = window.SALINHA_TUTORIAL; J.fechar(); if (T) setTimeout(() => T.abre('equipe'), 150); }; if (nomes.length > 1) lado.append(tut); else { tut.className = 'jg-bt'; tut.style.cssText = 'align-self:center;padding:7px 12px;font-size:12.5px;background:none;color:#9aa0b8'; corpo.append(tut); }
     const pedida = abaPedida; abaPedida = null;
     abre(pedida && nomes.includes(pedida) ? pedida : pode('ver_time') ? 'Time agora' : 'Minha placa');
     relogio = setInterval(() => { if (vivo && atual === 'Time agora') abre('Time agora'); }, 4000);
@@ -538,6 +586,8 @@ TIPOS.equipe = {
 };
 
 // ---------- menu do botão Equipe: cada parte com o nome, para ninguém precisar caçar nas abas ----------
+const GRUPOS = [['Eu', ['Minha placa']], ['Time', null], ['Resultados', ['Vendas por pessoa', 'Campanhas', 'Relatório']], ['Ajustes', ['Cargos']]];
+const DESC = { 'Minha placa': 'O que você está fazendo agora, seu foco e suas tarefas do dia.', 'Time agora': 'Quem está fazendo o quê, quem está em foco e quem está com a mesa cheia.', 'Vendas por pessoa': 'O código de cada pessoa, para o sino tocar com o nome certo.', Daily: 'As respostas de hoje: o que cada um fez, vai fazer e se tem algo travando.', Criativos: 'As artes penduradas nos murais, esperando aprovação.', 'Relatório': 'O resumo da semana do time, pronto para mandar no WhatsApp.', Cargos: 'Quem pode o quê: dê cargos clicando no boneco da pessoa.', 'Escritórios': 'Uma sala para cada time, com nome na porta e cartaz na parede.', Campanhas: 'Os anúncios dos clientes no Meta Ads, com alerta quando o custo sobe.' };
 const ITENS = { 'Minha placa': ['🪧', 'Cliente, foco e tarefas (dá para falar 🎤)'], 'Time agora': ['👀', 'Quem está fazendo o quê'], 'Vendas por pessoa': ['💰', 'Códigos de venda do time'], Campanhas: ['📈', 'Meta Ads dos clientes'],
   Daily: ['☀️', 'Respostas do dia'], Criativos: ['🖼️', 'Artes nos murais'], 'Relatório': ['📊', 'Resumo da semana'], Cargos: ['🏷️', 'Quem pode o quê'], 'Escritórios': ['🏢', 'Sala de cada time, porta e cartaz'] };
 function abasVisiveis() {

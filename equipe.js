@@ -68,7 +68,7 @@ document.head.append(css);
 
 // ---------- minha placa (fica guardada neste aparelho, por prédio) ----------
 const vazia = () => ({ c: '', t: '', d: 0, f: false, tarefas: [] });
-let pl = vazia(), lib = [], devolv = 0, ultimaPub = '';
+let pl = vazia(), lib = [], devolv = 0, ultimaPub = '', demo = null;   // demo: a placa de mentira que o tutorial mostra no boneco
 const chave = () => 'placa:' + pid();
 function carrega() { const v = store.get(chave(), null); pl = Object.assign(vazia(), v && typeof v === 'object' ? v : {}); if (!Array.isArray(pl.tarefas)) pl.tarefas = []; lib = []; }
 const abertas = () => pl.tarefas.filter((t) => !t.ok).length;
@@ -79,7 +79,7 @@ function publica() {
   S.meta.pl = vazio ? undefined : m; const k = JSON.stringify(S.meta.pl || null); if (k === ultimaPub) return; ultimaPub = k;
   try { S.retrack(); } catch (e) {} marcaBotao();
 }
-const placaDe = (p) => (p === eu() ? S.meta.pl : p && p.meta && p.meta.pl) || null;
+const placaDe = (p) => (p === eu() ? demo || S.meta.pl : p && p.meta && p.meta.pl) || null;
 
 // ---------- voz: quem está em foco só conversa com quem ele deixou entrar ----------
 S.podeFalar = (p) => {
@@ -383,6 +383,8 @@ TIPOS.equipe = {
       telas[n]();
     }
     if (nomes.length > 1) nomes.forEach((n) => { const b = el('button', null, n); b.type = 'button'; b.onclick = () => abre(n); abas.append(b); }); else abas.remove();
+    const tut = el('button', 'jg-bt', '▶ Como usar'); tut.type = 'button'; tut.style.cssText = 'align-self:center;padding:7px 12px;font-size:12.5px;background:none;color:#9aa0b8';
+    tut.onclick = () => { const T = window.SALINHA_TUTORIAL; J.fechar(); if (T) setTimeout(() => T.abre('equipe'), 150); }; corpo.append(tut);
     abre(dono() ? 'Time agora' : 'Minha placa');
     relogio = setInterval(() => { if (vivo && atual === 'Time agora') abre('Time agora'); }, 4000);
     const ui = { recarrega: (n) => { if (vivo && (!n || n === atual)) abre(atual); }, fecha() { vivo = false; clearInterval(relogio); if (painelEq === ui) painelEq = null; } }; painelEq = ui;
@@ -405,5 +407,5 @@ S.on('enter', () => {
   setTimeout(botao, 700); setTimeout(daily, 3200);
 });
 setInterval(marcaBotao, 5000);
-window.SALINHA_EQUIPE = { venda, festa: (p, tipo) => festa(p, tipo, tipo === 'aprovado' ? 'Aprovada!' : ''), devolvidos: (n) => { if (n !== devolv) { devolv = n; publica(); } }, placa: () => pl };
+window.SALINHA_EQUIPE = { venda, demo: (d) => { demo = d || null; }, festa: (p, tipo, txt) => festa(p, tipo, txt || (tipo === 'aprovado' ? 'Aprovada!' : '')), devolvidos: (n) => { if (n !== devolv) { devolv = n; publica(); } }, placa: () => pl };
 })();

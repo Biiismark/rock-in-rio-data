@@ -1,9 +1,11 @@
 // Tutorial do primeiro acesso: um passeio guiado pelo que a Salinha faz, com destaque nos botões e passos que avançam
 // sozinhos quando a pessoa faz o que foi pedido. Dá para pular a qualquer momento e rever depois pelo botão "?" no canto.
+// Tem também o passeio das ferramentas da Equipe (placa, foco, mesa pesada, mural, sino de venda, daily): ele mostra
+// cada coisa acontecendo no próprio boneco da pessoa, e o dono vê os passos a mais de quem lidera o time.
 (() => {
 const S = window.SALINHA; if (!S || window.SALINHA_TUTORIAL) return;
 const { $, el, store } = S, toque = matchMedia('(pointer: coarse)').matches;
-let passo = -1, caixa = null, foco = null, tm = 0, base = null;
+let passo = -1, caixa = null, foco = null, tm = 0, base = null, lista = null, menu = null;
 
 const css = el('style');
 css.textContent = `
@@ -28,6 +30,12 @@ css.textContent = `
 #ttCaixa .pe button.vai{background:linear-gradient(160deg,#ffd066,#f2a23c);color:#231a05;box-shadow:0 4px 0 #b97f1c}#ttCaixa .pe button.vai:active{transform:translateY(3px);box-shadow:0 1px 0 #b97f1c}
 #ttCaixa .pular{background:none!important;color:#9aa0b8!important;padding:10px 6px!important;font-size:13px!important}
 #canto #bAjuda{font:900 19px "Bricolage Grotesque",Nunito,system-ui,sans-serif}
+#ttCaixa .pe button.extra{background:rgba(95,211,156,.16);color:#b9f5d8;border:1px solid rgba(95,211,156,.45)}
+#ttMenu{position:fixed;z-index:72;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:18px;background:rgba(20,22,31,.97);border:1.5px solid rgba(255,208,102,.5);box-shadow:0 18px 44px rgba(0,0,0,.55);font-family:Nunito,system-ui,sans-serif;animation:ttEntra2 .22s ease both}
+#ttMenu button{display:flex;align-items:center;gap:10px;text-align:left;border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.06);color:#f3f1ea;font:800 14px Nunito,system-ui,sans-serif;white-space:nowrap}
+#ttMenu button:hover{background:rgba(255,255,255,.13)}#ttMenu button i{font-style:normal;font-size:19px}#ttMenu button small{display:block;color:#9aa0b8;font-weight:700;font-size:12px}
+#ttMenu button.novo::after{content:"novo";margin-left:auto;padding:2px 7px;border-radius:999px;background:#5fd39c;color:#06281a;font:900 11px Nunito,system-ui,sans-serif}
+@keyframes ttEntra2{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
 @media (max-width:760px){#ttCaixa{bottom:96px;padding:15px 14px 12px}#ttCaixa p{font-size:14.5px}#ttCaixa.alto{top:70px}}
 @media (prefers-reduced-motion:reduce){#ttFoco,#ttCaixa,#ttCaixa .topo i{animation:none;transition:none}}
 `;
@@ -35,7 +43,7 @@ document.head.append(css);
 
 const K = (t) => '<kbd>' + t + '</kbd>';
 // cada passo: ícone, título, texto (HTML fixo, escrito aqui), alvo a destacar, e uma tarefa opcional que avança sozinha
-const PASSOS = [
+const GERAL = [
   { i: '👋', t: () => 'Bem-vindo à Salinha, ' + (S.me() ? S.me().name : '') + '!', x: 'Este é o escritório do seu time. Em <b>um minuto</b> você aprende a andar, conversar, mostrar a tela e usar tudo o que tem por aqui.' },
   { i: '🕹️', t: () => 'Ande pelo prédio', x: toque ? 'Use o <b>controle</b> no canto da tela para andar, ou toque em qualquer lugar do chão que o boneco vai até lá. Empurre o controle até a borda para <b>correr</b>.' : 'Ande com ' + K('W') + K('A') + K('S') + K('D') + ' ou as setas, ou <b>clique no chão</b> que o boneco vai até lá. Segure ' + K('Shift') + ' para correr e aperte ' + K('Espaço') + ' para pular.',
     tarefa: 'Dê alguns passos para continuar', ini: () => { const m = S.me(); base = m ? [m.x, m.y] : null; }, ok: () => { const m = S.me(); return !!(m && base && Math.abs(m.x - base[0]) + Math.abs(m.y - base[1]) >= 2); } },
@@ -48,45 +56,94 @@ const PASSOS = [
   { i: '🔍', t: () => 'Zoom e tela cheia', alvo: ['#bZin', '#bZout', '#bFull'], alto: true, x: 'Aproxime, afaste ou coloque em <b>tela cheia</b>. ' + (toque ? 'Com dois dedos você dá zoom e, arrastando, olha em volta.' : 'A rodinha do mouse também dá zoom, e arrastando o mapa você olha em volta.') },
   { i: '🎱', t: () => 'Hora do intervalo', x: 'Na <b>sala de jogos</b> tem sinuca, totó e xadrez. No <b>lounge</b> a jukebox toca rádio ou Spotify. No <b>auditório</b> o telão mostra as vendas ao vivo. Chegue perto de cada um e aperte ' + (toque ? 'o botão amarelo' : K('E')) + '.' },
   { i: '🔗', t: () => 'Chame o time', alvo: ['#bLink'], x: 'Toque em <b>Convidar</b> para copiar o link do prédio e mandar para quem você quiser. A pessoa escolhe um boneco e pede para entrar; o dono do prédio aceita no aviso que aparece no alto da tela, e nas próximas vezes ela entra direto.' },
-  { i: '🎉', t: () => 'Pronto, é com você!', x: 'Você já sabe o essencial. Para rever este passeio é só tocar no <b>?</b> no canto direito. Bom trabalho por aí!' }
+  { i: '🎉', t: () => 'Pronto, é com você!', x: 'Você já sabe o essencial. Para rever este passeio é só tocar no <b>?</b> no canto direito. Bom trabalho por aí!',
+    botao: { t: 'Ver as ferramentas da equipe', f: () => { store.set('tutorial', 1); mostraLista(equipe(), 'tutorialEquipe'); } } }
 ];
 
+// ---------- passeio das ferramentas da Equipe ----------
+const E = () => window.SALINHA_EQUIPE, demo = (d) => { const e = E(); if (e && e.demo) e.demo(d); };
+function corkPerto() {
+  const m = S.map(), me = S.me(); if (!m || !m.cena || !me) return null; let best = null, bd = 1e9;
+  (m.cena.walls || m.cena.wall || []).forEach((o) => { if (o.k !== 'cork') return; const d = Math.hypot(o.x - me.x, o.y + 1 - me.y); if (d < bd) { bd = d; best = o; } }); return best;
+}
+function equipe() {
+  const dono = !!(S.dono && S.dono()), cork = corkPerto(), clique = toque ? 'Toque' : 'Clique', E2 = toque ? 'o botão amarelo' : K('E');
+  const l = [
+    { i: '🧭', t: () => 'Ferramentas da equipe', alvo: ['#bEquipe'], x: 'Tudo o que ajuda a <b>tocar o time</b> fica neste botão de prancheta: <b>Equipe</b>. Vou mostrar cada coisa acontecendo no <b>seu boneco</b>, assim fica fácil de entender.' },
+    { i: '🪧', t: () => 'Placa na mesa', demo: { c: 'Loja da Bia', t: 'Criativos Black Friday', d: Date.now() - 42 * 60000 }, x: 'Olha em cima do seu boneco: é a sua <b>placa</b>. Ela mostra o <b>cliente</b>, a <b>tarefa</b> e <b>há quanto tempo</b> você está nela. Todo mundo vê, então ninguém precisa perguntar "o que você está fazendo?".<br>Você preenche em <b>Equipe → Minha placa</b>.' },
+    { i: '📚', t: () => 'Mesa pesada', demo: { c: 'Loja da Bia', t: 'Criativos Black Friday', d: Date.now() - 42 * 60000, n: 9 }, x: 'Cada <b>tarefa aberta</b> vira um papel na pilha do seu lado. Com 8 ou mais, a pilha fica <b>vermelha e balança</b>: o dono vê de longe quem está sobrecarregado.<br>Suas tarefas ficam em <b>Equipe → Minha placa</b>; marque como feita e a pilha diminui.' },
+    { i: '🔒', t: () => 'Modo foco', demo: { c: 'Loja da Bia', t: 'Criativos Black Friday', d: Date.now() - 42 * 60000, f: 1 }, x: 'Precisa se concentrar? Ligue o <b>modo foco</b>: você fica numa <b>cabine de vidro</b> e ninguém puxa conversa por voz. Quem chegar perto vê o botão <b>"Bater na porta"</b> e você escolhe se deixa entrar.' },
+    { i: '🔔', t: () => 'Sino de venda', venda: 1, x: dono ? 'Quando sai uma venda, o <b>sino toca</b> e cai <b>confete em cima de quem vendeu</b>. Para saber de quem é, cada pessoa tem um <b>código</b> (ex.: <b>lucas</b>) que vai no link de venda dela: <b>?src=lucas</b> na Hotmart e Kiwify, <b>utm_content=lucas</b> na Eduzz. Você cadastra os códigos em <b>Equipe → Vendas por pessoa</b>.' : 'Quando sai uma venda sua, o <b>sino toca</b> e cai <b>confete em cima de você</b>. Para isso, o dono cadastra o seu <b>código de venda</b>, e você coloca ele no seu link (ex.: <b>?src=seunome</b>). Veja o seu em <b>Equipe → Minha placa</b>.' },
+    { i: '🖼️', t: () => 'Mural de criativos', alto: true, x: cork ? 'O <b>quadro de cortiça</b> na parede de cada sala é o mural de aprovação. O designer <b>pendura a arte</b>; o dono <b>aprova</b> ou <b>devolve com comentário</b> e um alfinete no ponto do ajuste. Cada arte guarda as versões (v1, v2, v3), sem "qual é a final?".' : 'Nos mapas com <b>quadro de cortiça</b> na parede, ele vira o mural de aprovação: o designer pendura a arte e o dono aprova ou devolve com comentário.',
+      tarefa: cork ? 'Chegue perto do quadro de cortiça' : null, ok: () => { const b = $('#jgPerto'); return !!(b && /mural/i.test(b.textContent)); },
+      botao: cork ? { t: 'Me leva até lá', f: () => { const o = corkPerto(); if (o) S.goTo(Math.floor(o.x), o.y + 1); } } : null }
+  ];
+  if (dono) l.push(
+    { i: '🔌', t: () => 'Ligar as vendas', x: 'Para as vendas chegarem, vá até o <b>telão do auditório</b>, aperte ' + E2 + ' e toque em <b>"Conectar minhas vendas"</b>. Lá estão os endereços para colar na <b>Hotmart, Kiwify, Eduzz, Stripe e Shopify</b>, com o passo a passo de cada uma. Depois mande uma <b>venda de teste</b> para ver o sino tocar.' },
+    { i: '☀️', t: () => 'Daily na porta', x: 'Em <b>Equipe → Daily</b> você liga a daily. Na primeira entrada do dia, cada pessoa responde 3 perguntas: <b>o que fez ontem</b>, <b>o que vai fazer hoje</b> e <b>se algo está travando</b>. Quem está travado aparece primeiro, e você recebe um aviso.' },
+    { i: '👀', t: () => 'O time inteiro num olhar', alvo: ['#bEquipe'], x: 'Em <b>Equipe → Time agora</b> você vê quem está no prédio, quem está em foco, quem está com a mesa cheia e o que cada um está fazendo. Em <b>Criativos</b>, quantas artes esperam você em cada mural, com um botão para ir até lá.' });
+  l.push({ i: '🚀', t: () => 'Agora é com você!', alvo: ['#bEquipe'], x: dono ? 'Comece cadastrando os <b>códigos de venda</b> do time e ligando a <b>daily</b>. Para rever este passeio, toque no <b>?</b> e escolha <b>Ferramentas da equipe</b>.' : 'Comece preenchendo a sua <b>placa</b> e as suas <b>tarefas</b>. Para rever este passeio, toque no <b>?</b> e escolha <b>Ferramentas da equipe</b>.',
+    botao: { t: dono ? 'Abrir o Equipe' : 'Preencher minha placa', f: () => { fecha(); const J = window.SALINHA_JOGOS; if (J) J.abrir({ k: 'equipe', id: 'equipe@0' }); } } });
+  return l;
+}
+
+let marca = 'tutorial';
 function alvoDe(p) {
   if (!p.alvo) return null; let r = null;
   for (const sel of p.alvo) { const e = $(sel); if (!e || e.hidden || !e.offsetParent) continue; const b = e.getBoundingClientRect(); if (!b.width) continue; r = r ? { l: Math.min(r.l, b.left), t: Math.min(r.t, b.top), r: Math.max(r.r, b.right), b: Math.max(r.b, b.bottom) } : { l: b.left, t: b.top, r: b.right, b: b.bottom }; }
   return r;
 }
 function ajusta() {
-  if (passo < 0) return; const p = PASSOS[passo], r = alvoDe(p);
+  if (passo < 0) return; const p = lista[passo], r = alvoDe(p);
   if (r) { if (!foco) { foco = el('div'); foco.id = 'ttFoco'; document.body.append(foco); } foco.style.left = r.l - 7 + 'px'; foco.style.top = r.t - 7 + 'px'; foco.style.width = r.r - r.l + 14 + 'px'; foco.style.height = r.b - r.t + 14 + 'px'; }
   else if (foco) { foco.remove(); foco = null; }
-  if (caixa) caixa.classList.toggle('alto', !!(r && r.b > innerHeight - 190) || (!r && false));
+  if (caixa) caixa.classList.toggle('alto', !!(r && r.b > innerHeight - 190) || !!p.alto);
 }
 function mostra(n) {
-  passo = n; const p = PASSOS[n], ultimo = n === PASSOS.length - 1; if (caixa) caixa.remove(); if (p.ini) p.ini();
+  passo = n; const p = lista[n], ultimo = n === lista.length - 1; if (caixa) caixa.remove(); if (p.ini) p.ini();
+  demo(p.demo ? Object.assign({ c: '', t: '', d: 0, f: 0, n: 0, v: 0 }, p.demo) : null);
+  if (p.venda) setTimeout(() => { const e = E(); if (passo === n && e && e.festa) e.festa(S.me(), 'venda', '+R$ 197,90'); }, 500);
   caixa = el('div'); caixa.id = 'ttCaixa'; caixa.setAttribute('role', 'dialog'); caixa.setAttribute('aria-label', 'Tutorial da Salinha');
   const topo = el('div', 'topo'), tit = el('div'), x = el('button', 'x', '✕'), txt = el('p'), pe = el('div', 'pe'), pontos = el('div', 'pontos');
-  x.type = 'button'; x.title = 'Fechar o tutorial'; x.onclick = fecha; tit.append(el('h3', null, p.t()), el('small', null, 'Passo ' + (n + 1) + ' de ' + PASSOS.length)); topo.append(el('i', null, p.i), tit, x);
+  x.type = 'button'; x.title = 'Fechar o tutorial'; x.onclick = fecha; tit.append(el('h3', null, p.t()), el('small', null, 'Passo ' + (n + 1) + ' de ' + lista.length)); topo.append(el('i', null, p.i), tit, x);
   txt.innerHTML = p.x; caixa.append(topo, txt);
   let tar = null; if (p.tarefa) { tar = el('div', 'tarefa'); tar.append(el('s', null, ''), p.tarefa); caixa.append(tar); }
-  PASSOS.forEach((_, k) => pontos.append(el('s', k === n ? 'on' : '')));
+  lista.forEach((_, k) => pontos.append(el('s', k === n ? 'on' : '')));
   const b = (t, c, f) => { const e = el('button', c, t); e.type = 'button'; e.onclick = f; return e; };
-  pe.append(pontos); if (!ultimo) pe.append(b('Pular', 'pular', fecha)); if (n > 0) pe.append(b('Voltar', '', () => mostra(n - 1))); pe.append(b(ultimo ? 'Começar a usar' : 'Próximo', 'vai', () => (ultimo ? fecha() : mostra(n + 1))));
+  pe.append(pontos); if (!ultimo) pe.append(b('Pular', 'pular', fecha)); if (n > 0) pe.append(b('Voltar', '', () => mostra(n - 1))); if (p.botao) pe.append(b(p.botao.t, 'extra', p.botao.f)); pe.append(b(ultimo ? (p.botao ? 'Fechar' : 'Começar a usar') : 'Próximo', 'vai', () => (ultimo ? fecha() : mostra(n + 1))));
   caixa.append(pe); document.body.append(caixa); ajusta();
   clearInterval(tm); tm = setInterval(() => {
     if (passo !== n) return; ajusta(); const game = $('#game'); if (!game || game.hidden) { fecha(true); return; }
     if (tar && !tar.classList.contains('feito') && p.ok && p.ok()) { tar.classList.add('feito'); tar.firstChild.textContent = '✓'; tar.lastChild.textContent = 'Isso! Vamos para o próximo.'; setTimeout(() => { if (passo === n) mostra(n + 1); }, 900); }
   }, 250);
 }
-function fecha(semGuardar) { clearInterval(tm); passo = -1; if (caixa) { caixa.remove(); caixa = null; } if (foco) { foco.remove(); foco = null; } if (semGuardar !== true) store.set('tutorial', 1); }
-function abre() { if (passo >= 0) return; const game = $('#game'); if (!game || game.hidden || !S.me()) return; if (S.closePops) S.closePops(); mostra(0); }
-addEventListener('keydown', (e) => { if (passo < 0) return; if (e.key === 'Escape') fecha(); else if (e.key === 'Enter' && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) { e.preventDefault(); if (passo === PASSOS.length - 1) fecha(); else mostra(passo + 1); } });
+function fecha(semGuardar) { clearInterval(tm); passo = -1; demo(null); if (caixa) { caixa.remove(); caixa = null; } if (foco) { foco.remove(); foco = null; } if (semGuardar !== true) store.set(marca, 1); }
+function mostraLista(l, chave) { if (caixa) { caixa.remove(); caixa = null; } passo = -1; lista = l; marca = chave; mostra(0); }
+function abre(qual) {
+  if (passo >= 0) return; const game = $('#game'); if (!game || game.hidden || !S.me()) return; if (S.closePops) S.closePops();
+  const J = window.SALINHA_JOGOS; if (J && J.fechar) J.fechar(); fechaMenu();
+  if (qual === 'equipe') mostraLista(equipe(), 'tutorialEquipe'); else mostraLista(GERAL, 'tutorial');
+}
+function fechaMenu() { if (menu) { menu.remove(); menu = null; } }
+function escolhe(b) {
+  if (menu) { fechaMenu(); return; } const r = b.getBoundingClientRect(); menu = el('div'); menu.id = 'ttMenu';
+  const op = (i, t, sub, f, cls) => { const x = el('button', cls || ''); x.type = 'button'; const d = el('span'); d.append(t, el('small', null, sub)); x.append(el('i', null, i), d); x.onclick = f; return x; };
+  menu.append(op('🏢', 'Passeio pela Salinha', 'Andar, conversar, salas e botões', () => abre()), op('🧭', 'Ferramentas da equipe', 'Placa, foco, mural, sino de venda e daily', () => abre('equipe'), store.get('tutorialEquipe', 0) ? '' : 'novo'));
+  document.body.append(menu); const m = menu.getBoundingClientRect();
+  menu.style.left = Math.max(8, r.left - m.width - 10) + 'px'; menu.style.top = Math.min(innerHeight - m.height - 8, Math.max(8, r.top + r.height / 2 - m.height / 2)) + 'px';
+  setTimeout(() => addEventListener('pointerdown', function f(e) { if (menu && !menu.contains(e.target) && e.target !== b) { fechaMenu(); removeEventListener('pointerdown', f, true); } else if (!menu) removeEventListener('pointerdown', f, true); }, true), 0);
+}
+addEventListener('keydown', (e) => { if (e.key === 'Escape') fechaMenu(); if (passo < 0) return; if (e.key === 'Escape') fecha(); else if (e.key === 'Enter' && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) { e.preventDefault(); if (passo === lista.length - 1) fecha(); else mostra(passo + 1); } });
 addEventListener('resize', ajusta);
 
 function botao() {
   const canto = $('#canto'); if (!canto || $('#bAjuda')) return;
-  const b = el('button', null, '?'); b.id = 'bAjuda'; b.type = 'button'; b.title = 'Rever o tutorial'; b.setAttribute('aria-label', 'Rever o tutorial'); b.onclick = () => { b.blur(); abre(); }; canto.append(b);
+  const b = el('button', null, '?'); b.id = 'bAjuda'; b.type = 'button'; b.title = 'Rever o tutorial'; b.setAttribute('aria-label', 'Rever o tutorial'); b.onclick = () => { b.blur(); escolhe(b); }; canto.append(b);
 }
-S.on('enter', () => { setTimeout(botao, 700); if (!store.get('tutorial', 0) && !navigator.webdriver) setTimeout(abre, 1800); });          // navegador de teste automático não abre sozinho
+S.on('enter', () => {
+  setTimeout(botao, 700); if (navigator.webdriver) return;          // navegador de teste automático não abre sozinho
+  if (!store.get('tutorial', 0)) setTimeout(abre, 1800);
+  else if (!store.get('tutorialEquipe', 0)) { let n = 0; const t = setInterval(() => { n++; if (n > 60) { clearInterval(t); return; } if (n < 4 || $('#eqDaily') || $('#portaria') || $('#jogo') || passo >= 0) return; clearInterval(t); abre('equipe'); }, 1000);}   // quem já conhece a Salinha vê as novidades uma vez
+});
 window.SALINHA_TUTORIAL = { abre, fecha, passo: () => passo };
 })();

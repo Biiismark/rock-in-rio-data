@@ -292,6 +292,34 @@ header.noite{position:relative}
   .plano{box-shadow:6px 6px 0 var(--tinta)}.plano.cheio{box-shadow:6px 6px 0 var(--ambar-fundo)}
 }
 
+/* dor: antes e depois */
+#dor{--piso:#e7dfd0;--porta:40%}
+#paraquem{--piso:#f3d58f;--porta:62%}
+.versus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:36px}
+.lado{border-radius:18px;padding:28px 26px;border:3px solid var(--tinta)}
+.lado h3{font-size:24px}
+.lado ul{list-style:none;margin:16px 0 0;padding:0}
+.lado li{position:relative;padding:9px 0 9px 32px;border-top:1px solid rgba(128,128,128,.25)}
+.lado.sem{background:#f1ede4;color:#5b5f6e;box-shadow:6px 6px 0 rgba(20,22,31,.25)}
+.lado.sem li::before,.lado.sem li::after{content:"";position:absolute;left:4px;top:1.05em;width:15px;height:3px;border-radius:2px;background:#d0524f;transform:rotate(45deg)}
+.lado.sem li::after{transform:rotate(-45deg)}
+.lado.com{background:var(--tinta);color:var(--creme);box-shadow:6px 6px 0 var(--ambar-fundo)}
+.lado.com li::before{content:"";position:absolute;left:4px;top:.9em;width:14px;height:8px;border-left:3px solid var(--verde-voz);border-bottom:3px solid var(--verde-voz);transform:rotate(-45deg)}
+.publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:36px}
+.publico{background:var(--papel);border:3px solid var(--tinta);border-radius:18px;padding:26px 22px;box-shadow:6px 6px 0 var(--tinta);display:flex;flex-direction:column}
+.publico:nth-child(2){background:var(--tinta);color:var(--creme);box-shadow:6px 6px 0 var(--ambar-fundo)}
+.publico .tag{align-self:flex-start;font-size:13px;font-weight:900;padding:5px 11px;border-radius:999px;background:var(--ambar);color:#231a05;border:2px solid var(--tinta)}
+.publico h3{font-size:23px;margin-top:14px}
+.publico ul{list-style:none;margin:16px 0 18px;padding:0}
+.publico li{position:relative;padding:6px 0 6px 26px}
+.publico li::before{content:"";position:absolute;left:2px;top:.85em;width:12px;height:7px;border-left:3px solid var(--verde-voz);border-bottom:3px solid var(--verde-voz);transform:rotate(-45deg)}
+.publico .ind{margin-top:auto;font-size:15px;font-weight:800;opacity:.7}
+.nota b{font-weight:900}
+.barra-cta{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;display:none;transform:translateY(140%);transition:transform .3s ease}
+.barra-cta.on{transform:none}
+.barra-cta .bt{display:block;width:100%;box-shadow:0 5px 0 var(--ambar-fundo),0 10px 30px rgba(0,0,0,.35)}
+@media (max-width:900px){.versus,.publicos{grid-template-columns:minmax(0,1fr)}.barra-cta{display:block}}
+@media (prefers-reduced-motion:reduce){.barra-cta{transition:none}}
 /* novidades para quem cuida do time */
 #novidades{--piso:#ecc9c1;--porta:58%}
 #baixar{--piso:#c5e2d8;--porta:36%}
@@ -318,6 +346,18 @@ header.noite{position:relative}
 .app ol li{padding:4px 0}
 .app .bt{margin-top:auto}
 .app .loja{font-size:14px;font-weight:800;margin-top:14px;opacity:.7}
+.plats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.plats span{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:800;padding:4px 10px 4px 7px;border-radius:999px;background:rgba(20,22,31,.08)}
+.app.seu .plats span{background:rgba(243,241,234,.12)}
+.plats svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.plats .via{background:none!important;font-weight:700;opacity:.65;padding-left:2px}
+.baixe{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:40px;padding-top:28px;border-top:1px solid rgba(243,241,234,.14)}
+.baixe .t{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:20px;margin-right:8px}
+.baixe a{display:inline-flex;align-items:center;gap:10px;padding:9px 16px 9px 12px;border-radius:12px;background:#0b0c12;color:var(--creme);text-decoration:none;border:1px solid rgba(243,241,234,.28);transition:border-color .15s,transform .15s}
+.baixe a:hover{border-color:var(--ambar);transform:translateY(-2px)}
+.baixe svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.baixe a span{display:flex;flex-direction:column;line-height:1.1;font-weight:900;font-size:16px}
+.baixe small{font-weight:700;font-size:11px;opacity:.7;text-transform:none}
 .app .pronto{font-weight:900;color:var(--verde-voz);margin-top:auto}
 .app .vitrine{height:190px;display:grid;place-items:end center;margin:-4px 0 18px;border-radius:12px;background:radial-gradient(ellipse at 50% 100%,rgba(242,184,75,.35),transparent 70%)}
 .app.seu .vitrine{background:radial-gradient(ellipse at 50% 100%,rgba(242,184,75,.45),transparent 70%)}
@@ -337,7 +377,7 @@ header.noite{position:relative}
 .novo .ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;margin-bottom:14px;border:2px solid var(--tinta);box-shadow:3px 3px 0 var(--tinta)}
 .novo .ico svg{width:26px;height:26px;fill:none;stroke:var(--tinta);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .novo:nth-child(1) .ico{background:var(--azul)}.novo:nth-child(2) .ico{background:#f4b9a8}.novo:nth-child(3) .ico{background:var(--lilas)}
-.novo:nth-child(4) .ico{background:var(--areia)}.novo:nth-child(5) .ico{background:var(--ambar)}.novo:nth-child(6) .ico{background:var(--verde)}
+.novo:nth-child(4) .ico{background:var(--areia)}.novo:nth-child(5) .ico{background:var(--ambar)}.novo:nth-child(6) .ico{background:var(--verde)}.novo:nth-child(7) .ico{background:var(--cinza)}.novo:nth-child(8) .ico{background:#f4b9a8}.novo:nth-child(9) .ico{background:var(--azul)}
 @media (max-width:900px){.app.seu{order:-1}.novos,.apps{grid-template-columns:minmax(0,1fr)}.apps{gap:34px;max-width:440px}.portinha{min-height:0}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.perto.junto .fala i b{animation:none;height:12px}.toque{animation:none}.planta{transition:none}}
 </style>
@@ -377,33 +417,33 @@ html.modo-app #filme{display:none!important}
       <a class="marca" href="/"><img src="/icone-192.png" alt="" width="36" height="36">Salinha</a>
       <nav aria-label="Seções">
         <a href="#como">Como funciona</a>
+        <a href="#paraquem">Para quem é</a>
         <a href="#recursos">Recursos</a>
         <a href="#novidades">Novidades</a>
-        <a href="#baixar">Baixar</a>
         <a href="#planos">Planos</a>
-        <a href="#duvidas">Dúvidas</a>
+        <a href="#baixar">Baixar</a>
       </nav>
       <a class="entrar" id="lnkEntrar" href="/conta">Entrar</a>
       <a class="bt pequeno brilho" id="lnkCriar" href="/conta?criar=1">Criar conta</a>
     </div>
     <div class="capa">
       <div>
-        <h1>Seu time remoto no mesmo escritório, sem sair de casa.</h1>
-        <p class="sub">A Salinha é um escritório virtual que abre no navegador. Cada pessoa anda com um boneco pelo prédio e, chegando perto de alguém, a voz liga na hora. Mostre a tela, grave a conversa e saia com a reunião transcrita e resumida por IA, sem marcar horário nem caçar link.</p>
+        <h1>Seu time no mesmo escritório. Cada um na sua casa.</h1>
+        <p class="sub">A Salinha é um prédio virtual onde o seu time trabalha junto de verdade. Cada pessoa tem um boneco: chegou perto de alguém, a voz liga na hora. Sem marcar reunião, sem caçar link, sem aquela sensação de trabalhar sozinho.</p>
         <div class="acoes">
           <a class="bt brilho" href="/conta?criar=1">Criar meu escritório grátis</a>
-          <a class="bt calmo" href="#planos">Ver planos</a>
+          <a class="bt calmo" href="#como">Como funciona</a>
         </div>
         <ul class="fatos">
           <li>7 dias grátis, sem cartão</li>
-          <li>Abre no computador e no celular, sem instalar</li>
-          <li>Convidado entra pelo link e não paga nada</li>
+          <li>Pronto em 2 minutos, no computador e no celular</li>
+          <li>Quem você convida entra de graça</li>
         </ul>
       </div>
       <div class="planta" id="planta"><div class="mapa" id="mapa"><img src="/site-predio.webp" width="1452" height="968" alt="Planta do prédio da Salinha vista de cima: escritórios, recepção, sala de jogos, salas de reunião, auditório, café, lounge, banheiros e um jardim no meio, com os nomes das pessoas em cima de cada boneco."></div><p class="legenda" id="legenda" hidden></p></div>
     </div>
     <div class="filme" id="filme">
-      <h2>Veja a Salinha funcionando</h2>
+      <h2>Um minuto e você entende tudo</h2>
       <div class="tela">
         <video id="filmeV" controls preload="none" playsinline poster="/salinha-video-capa.webp" aria-label="Vídeo de apresentação da Salinha">
           <source src="/salinha-video.mp4" type="video/mp4">
@@ -427,10 +467,40 @@ html.modo-app #filme{display:none!important}
 </header>
 
 <main>
+<section class="sala" id="dor">
+  <div class="miolo">
+    <h2>O home office levou o trânsito embora. E levou o corredor junto.</h2>
+    <p class="abre">A conversa rápida no café, a dúvida tirada na mesa do lado, o "tem um minutinho?". Foi aí que o time remoto ficou mais lento, mais calado e mais sozinho.</p>
+    <div class="versus">
+      <div class="lado sem">
+        <h3>O dia sem a Salinha</h3>
+        <ul>
+          <li>Uma dúvida de 2 minutos vira reunião de 30, com link, convite e espera</li>
+          <li>A mensagem no grupo fica sem resposta até o fim da tarde</li>
+          <li>Ninguém sabe quem está trabalhando, quem está ocupado e quem saiu</li>
+          <li>O combinado da call some no dia seguinte</li>
+          <li>Cada um na sua tela, o dia inteiro, sem ver o time</li>
+        </ul>
+      </div>
+      <div class="lado com">
+        <h3>O dia com a Salinha</h3>
+        <ul>
+          <li>Você anda até a pessoa, pergunta e volta para a sua mesa</li>
+          <li>Quem está perto ouve na hora, como no escritório</li>
+          <li>O mapa mostra quem está em cada sala, e o status diz se dá para chamar</li>
+          <li>A reunião termina com resumo e tarefa de cada um, escritos pela IA</li>
+          <li>O café, a sinuca e a conversa à toa voltam a existir</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
 <section class="sala" id="como">
   <div class="miolo">
-    <h2>Conversar é andar até a pessoa.</h2>
-    <p class="abre">Dúvida de dois minutos não precisa virar reunião de meia hora. Você vê quem está no prédio, leva o boneco até lá e fala.</p>
+    <h2>Conversar é só andar até a pessoa.</h2>
+    <p class="abre">Experimente aqui mesmo: leve a Ana até a Carla. É assim que a voz funciona no prédio inteiro.</p>
     <div class="perto" id="perto" tabindex="0" role="group" aria-label="Demonstração: leve a Ana até a Carla para a voz ligar. Arraste o boneco ou use as setas do teclado.">
       <div class="raio"></div>
       <div class="bon" id="bonA" data-n="Ana"></div>
@@ -439,12 +509,55 @@ html.modo-app #filme{display:none!important}
       <div class="toque" id="toque" hidden></div>
     </div>
     <ol class="passos">
-      <li><h3>Crie seu prédio</h3><p>Leva dois minutos: escolha um mapa, dê um nome e, se quiser, ponha senha na porta.</p></li>
-      <li><h3>Mande o link</h3><p>Quem recebe cria uma conta grátis, escolhe um boneco e entra pelo navegador.</p></li>
-      <li><h3>Ande e fale</h3><p>A voz liga quando dois bonecos se aproximam e desliga quando se afastam, como no corredor da empresa.</p></li>
+      <li><h3>Crie seu prédio</h3><p>Escolha um mapa, dê um nome e, se quiser, ponha senha na porta. Leva dois minutos.</p></li>
+      <li><h3>Mande o link no grupo</h3><p>Quem recebe cria uma conta grátis, escolhe um boneco e entra pelo navegador ou pelo celular.</p></li>
+      <li><h3>Ande e fale</h3><p>Chegou perto, a voz liga. Afastou, desliga. Entrou numa sala, só quem está lá dentro ouve.</p></li>
     </ol>
   </div>
 </section>
+
+<section class="sala" id="paraquem">
+  <div class="miolo">
+    <h2>Um prédio para cada jeito de juntar gente.</h2>
+    <p class="abre">Do time de 50 pessoas à turma de 5 amigos: o prédio é o mesmo, muda o que acontece lá dentro.</p>
+    <div class="publicos">
+      <div class="publico">
+        <span class="tag">Empresas e times remotos</span>
+        <h3>Para tocar a operação sem perder ninguém de vista</h3>
+        <ul>
+          <li>Cada time no seu escritório, com nome na porta</li>
+          <li>Daily sem reunião e relatório da semana</li>
+          <li>Tarefas ditadas por voz, organizadas pela IA</li>
+          <li>Quem está, onde está e se está livre, num olhar</li>
+        </ul>
+        <p class="ind">Indicado: planos Time e Supremo</p>
+      </div>
+      <div class="publico">
+        <span class="tag">Agências e times de vendas</span>
+        <h3>Para quem vive de meta, campanha e aprovação</h3>
+        <ul>
+          <li>Cada venda aparece ao vivo no telão do auditório</li>
+          <li>Termômetro da meta do mês, com comemoração</li>
+          <li>Alerta quando a campanha do cliente passa do custo</li>
+          <li>Mural para aprovar as artes sem caçar versão</li>
+        </ul>
+        <p class="ind">Indicado: plano Supremo</p>
+      </div>
+      <div class="publico">
+        <span class="tag">Amigos, comunidades e estudos</span>
+        <h3>Para quem só quer estar junto, mesmo longe</h3>
+        <ul>
+          <li>Sinuca, totó, xadrez 3D e fliperama para jogar junto</li>
+          <li>Jukebox com rádios e Spotify no lounge</li>
+          <li>Relógio de foco para estudar junto</li>
+          <li>Cada um com o seu boneco, e convidado não paga</li>
+        </ul>
+        <p class="ind">Indicado: plano Time, que abre a sala de jogos e o lounge</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 
 <section class="sala" id="recursos">
   <div class="miolo">
@@ -509,7 +622,7 @@ html.modo-app #filme{display:none!important}
 <section class="sala" id="novidades">
   <div class="miolo">
     <h2>Novidades para quem cuida do time.</h2>
-    <p class="abre">O prédio agora ajuda a organizar a empresa: cada time no seu canto, tarefas que se escrevem sozinhas e a meta do mês à vista de todo mundo.</p>
+    <p class="abre">O prédio agora ajuda a organizar a empresa: cada time no seu canto, tarefas que se escrevem sozinhas, os números da semana numa tela e a meta do mês à vista de todo mundo.</p>
     <div class="destaque">
       <div>
         <h3>Cada time no seu escritório</h3>
@@ -532,58 +645,14 @@ html.modo-app #filme{display:none!important}
     </div>
     <div class="novos">
       <div class="novo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></span><h3>Tarefas por voz</h3><p>Fale a lista do jeito que vier na cabeça. A IA separa em tarefas, com responsável e prazo, e já coloca na placa de cada pessoa.</p><p class="uso">Fim da reunião: diga o que cada um faz e pronto.</p></div>
+      <div class="novo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span><h3>Relatório da semana</h3><p>Presença, tarefas feitas, artes enviadas e vendas de cada pessoa, numa tela só, com as vendas comparadas à semana anterior.</p><p class="uso">A conversa de segunda já começa com os números.</p></div>
+      <div class="novo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg></span><h3>Alerta de campanha</h3><p>Conecte o Meta Ads e a sala de cada cliente fica vermelha no mapa quando o custo por resultado passa da meta. O gestor da conta ouve um alarme.</p><p class="uso">Para agências: ninguém descobre o prejuízo no fim do mês.</p></div>
+      <div class="novo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span><h3>Daily sem reunião</h3><p>Ao chegar, cada um responde o que fez ontem, o que faz hoje e se algo está travando. Você recebe um aviso na hora quando alguém trava.</p><p class="uso">Quinze minutos de reunião a menos, todo dia.</p></div>
+      <div class="novo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 14l3-3 3 3 2-2 3 3M15 8h.01"/></svg></span><h3>Mural de aprovação</h3><p>O designer pendura a arte no quadro da sala e você aprova ou devolve com um comentário preso no ponto exato da imagem. Cada versão fica guardada.</p><p class="uso">Acabou o "qual é a versão final?".</p></div>
       <div class="novo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v8"/></svg></span><h3>A meta do mês num termômetro</h3><p>No palco do auditório, um termômetro enche conforme as vendas entram. Em 50%, 75% e 100% o prédio inteiro comemora.</p><p class="uso">Funciona junto com o telão de vendas.</p></div>
       <div class="novo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15h2"/></svg></span><h3>Agenda na porta da reunião</h3><p>Cada sala de reunião tem um tablet na porta. Marque o horário, chame as pessoas e a Salinha avisa 5 minutos antes e na hora de começar.</p><p class="uso">Acabou o "a sala está ocupada?".</p></div>
-      <div class="novo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10l8-6 8 6v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 10l8 5 8-5"/></svg></span><h3>Recado na mesa</h3><p>Cada mesa tem um escaninho. Quem não está deixa o recado lá, e a pessoa recebe quando chegar.</p><p class="uso">Para o recado que não precisa de reunião.</p></div>
       <div class="novo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2h4"/></svg></span><h3>Relógio de foco</h3><p>Ligue um sprint de foco no escritório do time, com a opção de deixar a sala em silêncio até o fim. Quando acaba, a Salinha chama todo mundo para uma pausa no café.</p><p class="uso">Menos interrupção nas horas que importam.</p></div>
-      <div class="novo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21v-8M12 13c0-4-3-6-7-6 0 4 3 6 7 6zM12 11c0-4 3-6 7-6 0 4-3 6-7 6zM8 21h8"/></svg></span><h3>A planta do time</h3><p>Uma planta no saguão cresce conforme o time conclui tarefas na semana, e murcha se ficar três dias parado.</p><p class="uso">Um jeito leve de ver o ritmo da equipe.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="sala" id="baixar">
-  <div class="miolo">
-    <h2>Leve a Salinha no computador e no celular.</h2>
-    <p class="abre">Instale como aplicativo: ícone próprio, janela só dela e o prédio a um toque. Em breve também na Microsoft Store, na App Store e no Google Play.</p>
-    <div class="apps">
-      <div class="app" data-app="pc">
-        <span class="selo">O seu aparelho</span>
-        <div class="vitrine" aria-hidden="true"><div class="monitor"><div class="tela-m"><img src="/site-jogo.webp" width="1280" height="760" loading="lazy" alt=""></div><div class="pe"></div><div class="base"></div></div></div>
-        <h3>Computador</h3>
-        <p class="onde">Windows e Mac</p>
-        <ol>
-          <li>Abra usesalinha.com no Chrome ou no Edge.</li>
-          <li>Clique no ícone de instalar, no fim da barra de endereço.</li>
-          <li>Confirme em "Instalar". No Mac com Safari: menu Arquivo e depois "Adicionar ao Dock".</li>
-        </ol>
-        <button class="bt brilho" type="button" data-instala hidden>Instalar no computador</button>
-        <p class="loja">Microsoft Store: em breve</p>
-      </div>
-      <div class="app" data-app="ios">
-        <span class="selo">O seu aparelho</span>
-        <div class="vitrine" aria-hidden="true"><div class="fone"><img src="/site-cel.webp" width="520" height="1013" loading="lazy" alt=""></div></div>
-        <h3>iPhone e iPad</h3>
-        <p class="onde">Pelo Safari</p>
-        <ol>
-          <li>Abra usesalinha.com no Safari.</li>
-          <li>Toque em Compartilhar, o quadrado com a seta para cima.</li>
-          <li>Escolha "Adicionar à Tela de Início" e depois "Adicionar".</li>
-        </ol>
-        <p class="loja">App Store: em breve</p>
-      </div>
-      <div class="app" data-app="android">
-        <span class="selo">O seu aparelho</span>
-        <div class="vitrine" aria-hidden="true"><div class="fone andr"><img src="/site-cel.webp" width="520" height="1013" loading="lazy" alt=""></div></div>
-        <h3>Android</h3>
-        <p class="onde">Pelo Chrome</p>
-        <ol>
-          <li>Abra usesalinha.com no Chrome.</li>
-          <li>Toque no menu de três pontinhos.</li>
-          <li>Escolha "Instalar app" e confirme.</li>
-        </ol>
-        <button class="bt brilho" type="button" data-instala hidden>Instalar no celular</button>
-        <p class="loja">Google Play: em breve</p>
-      </div>
+      <div class="novo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10l8-6 8 6v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 10l8 5 8-5"/></svg></span><h3>Recado na mesa</h3><p>Cada mesa tem um escaninho. Quem não está deixa o recado lá, e a pessoa recebe quando chegar.</p><p class="uso">Para o recado que não precisa de reunião.</p></div>
     </div>
   </div>
 </section>
@@ -611,7 +680,7 @@ html.modo-app #filme{display:none!important}
 <section class="sala" id="planos">
   <div class="miolo">
     <h2>O preço não sobe a cada pessoa que entra.</h2>
-    <p class="abre">Você paga pelo prédio. O time inteiro entra pelo link com uma conta grátis, sem custo por cabeça.</p>
+    <p class="abre">Você paga pelo prédio, não por pessoa. No plano Time, 20 pessoas ao mesmo tempo saem por menos de R$ 5 por pessoa no mês. Quem você convida entra com uma conta grátis.</p>
     <div class="troca" role="group" aria-label="Forma de pagamento">
       <button type="button" id="pMes" aria-pressed="true">Mensal</button>
       <button type="button" id="pAno" aria-pressed="false">Anual, 20% a menos</button>
@@ -619,7 +688,7 @@ html.modo-app #filme{display:none!important}
     <div class="precos">
       <div class="plano">
         <h3>Essencial</h3>
-        <p class="para">O básico para um time pequeno começar.</p>
+        <p class="para">Para a turma pequena ou o time que está começando.</p>
         <p class="valor">R$ <span data-mes="49,90" data-ano="39,90">49,90</span> <small>por mês</small></p>
         <p class="obs" data-mes="" data-ano="R$ 478,80 cobrados uma vez por ano"></p>
         <ul>
@@ -677,13 +746,60 @@ html.modo-app #filme{display:none!important}
         <a class="bt brilho" data-plano="supremo" href="/conta?criar=1">Começar 7 dias grátis</a>
       </div>
     </div>
-    <p class="nota">Nos 7 dias de teste tudo fica liberado e ninguém pede cartão. Depois você escolhe o plano que faz sentido.</p>
+    <p class="nota"><b>Teste sem risco.</b> São 7 dias com tudo liberado e sem cartão. Gostou, escolhe o plano. Não gostou, é só não assinar. Depois de assinar, dá para cancelar quando quiser.</p>
+  </div>
+</section>
+
+<section class="sala" id="baixar">
+  <div class="miolo">
+    <h2>Leve a Salinha no computador e no celular.</h2>
+    <p class="abre">Instale como aplicativo: ícone próprio, janela só dela e o prédio a um toque. Em breve também na Microsoft Store, na App Store e no Google Play.</p>
+    <div class="apps">
+      <div class="app" data-app="pc">
+        <span class="selo">O seu aparelho</span>
+        <div class="vitrine" aria-hidden="true"><div class="monitor"><div class="tela-m"><img src="/site-jogo.webp" width="1280" height="760" loading="lazy" alt=""></div><div class="pe"></div><div class="base"></div></div></div>
+        <h3>Computador</h3>
+        <p class="plats"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>Windows</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>Mac</span></p>
+        <ol>
+          <li>Abra usesalinha.com no Chrome ou no Edge.</li>
+          <li>Clique no ícone de instalar, no fim da barra de endereço.</li>
+          <li>Confirme em "Instalar". No Mac com Safari: menu Arquivo e depois "Adicionar ao Dock".</li>
+        </ol>
+        <button class="bt brilho" type="button" data-instala hidden>Instalar no computador</button>
+        <p class="loja">Microsoft Store: em breve</p>
+      </div>
+      <div class="app" data-app="ios">
+        <span class="selo">O seu aparelho</span>
+        <div class="vitrine" aria-hidden="true"><div class="fone"><img src="/site-cel.webp" width="520" height="1013" loading="lazy" alt=""></div></div>
+        <h3>iPhone e iPad</h3>
+        <p class="plats"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>iPhone</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>iPad</span><span class="via">pelo Safari</span></p>
+        <ol>
+          <li>Abra usesalinha.com no Safari.</li>
+          <li>Toque em Compartilhar, o quadrado com a seta para cima.</li>
+          <li>Escolha "Adicionar à Tela de Início" e depois "Adicionar".</li>
+        </ol>
+        <p class="loja">App Store: em breve</p>
+      </div>
+      <div class="app" data-app="android">
+        <span class="selo">O seu aparelho</span>
+        <div class="vitrine" aria-hidden="true"><div class="fone andr"><img src="/site-cel.webp" width="520" height="1013" loading="lazy" alt=""></div></div>
+        <h3>Android</h3>
+        <p class="plats"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Celular</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Tablet</span><span class="via">pelo Chrome</span></p>
+        <ol>
+          <li>Abra usesalinha.com no Chrome.</li>
+          <li>Toque no menu de três pontinhos.</li>
+          <li>Escolha "Instalar app" e confirme.</li>
+        </ol>
+        <button class="bt brilho" type="button" data-instala hidden>Instalar no celular</button>
+        <p class="loja">Google Play: em breve</p>
+      </div>
+    </div>
   </div>
 </section>
 
 <section class="sala" id="duvidas">
   <div class="miolo">
-    <h2>Dúvidas de quem está chegando.</h2>
+    <h2>Antes de você perguntar.</h2>
     <div class="faq">
       <details><summary>Precisa instalar alguma coisa?</summary><p>Não. A Salinha abre no navegador do computador e do celular. Quem preferir pode instalar como aplicativo pelo próprio Chrome ou Edge, e ela ganha ícone e janela próprios.</p></details>
       <details><summary>Meus convidados precisam criar conta?</summary><p>Precisam, e é grátis: leva um minuto, com e-mail ou com o Google. Convidado não paga nada; só quem cria o prédio assina um plano. E com a mesma conta ele pode criar o prédio dele quando quiser.</p></details>
@@ -695,6 +811,9 @@ html.modo-app #filme{display:none!important}
       <details><summary>Funciona no celular?</summary><p>Funciona. Aparece um controle na tela para andar, e a voz, a câmera e o chat funcionam do mesmo jeito.</p></details>
       <details><summary>Quantas pessoas cabem num prédio?</summary><p>Até 5 ao mesmo tempo no plano Essencial, 20 no Time e 50 no Supremo. Como a voz é por proximidade e por sala, cada conversa acontece só entre quem está junto.</p></details>
       <details><summary>Dá para deixar o prédio fechado?</summary><p>Dá. Você põe uma senha na porta e só entra quem souber. Sem senha, entra quem tiver o link.</p></details>
+      <details><summary>E se o meu time não se acostumar?</summary><p>Em poucos minutos todo mundo já está andando e conversando: é mover o boneco e falar. E você tem 7 dias com tudo liberado para ver o time usando de verdade antes de pagar qualquer coisa.</p></details>
+      <details><summary>Quem pode entrar no meu prédio?</summary><p>Só quem tem o link e uma conta. Se quiser, você põe senha na porta do prédio, e no plano Supremo dá para ter salas com senha própria, como diretoria e financeiro. Dentro de uma sala, só quem entrou ouve a conversa.</p></details>
+      <details><summary>Dá para cancelar quando quiser?</summary><p>Dá. O plano é cobrado todo mês ou uma vez por ano, conforme a sua escolha, e você cancela quando quiser.</p></details>
       <details><summary>Como funciona o teste grátis?</summary><p>São 7 dias com tudo do plano Time, sem cartão, para você e para quem você convidar. No fim você escolhe um plano para continuar, ou simplesmente para de usar.</p></details>
     </div>
   </div>
@@ -704,10 +823,17 @@ html.modo-app #filme{display:none!important}
 <footer class="noite saida">
   <div class="miolo">
     <h2>Seu prédio fica pronto em dois minutos.</h2>
-    <p class="dica" style="font-size:19px;color:#c9cbd8">Crie agora, mande o link e veja o time chegando.</p>
+    <p class="dica" style="font-size:19px;color:#c9cbd8">Crie agora, mande o link no grupo e veja o time chegando. Sem cartão, sem instalar nada.</p>
     <div class="acoes">
       <a class="bt brilho" href="/conta?criar=1">Criar meu escritório grátis</a>
       <a class="bt calmo" href="#baixar">Baixar o aplicativo</a>
+    </div>
+    <div class="baixe" aria-label="Baixe a Salinha">
+      <span class="t">Baixe a Salinha</span>
+      <a href="#baixar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg><span><small>para</small>Windows</span></a>
+      <a href="#baixar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg><span><small>para</small>Mac</span></a>
+      <a href="#baixar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span><small>para</small>iPhone e iPad</span></a>
+      <a href="#baixar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span><small>para</small>Android</span></a>
     </div>
     <div class="fim">
       <span>© 2026 Salinha</span>
@@ -721,6 +847,7 @@ html.modo-app #filme{display:none!important}
     </div>
   </div>
 </footer>
+<div class="barra-cta" id="barraCta"><a class="bt brilho" href="/conta?criar=1">Criar meu escritório grátis</a></div>
 
 <script>
 (function () {
@@ -896,7 +1023,7 @@ html.modo-app #filme{display:none!important}
   if (!calmo && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('anima');
     var obs = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var n = e.target; n.classList.add('vis'); obs.unobserve(n); setTimeout(function () { n.style.transitionDelay = ''; }, 1000); } }); }, { threshold: .12 });
-    ['.sala h2', '.sala .abre', '.destaque', '.perto', '.passos li', '.tela', '.lista div', '.trio .txt', '.troca', '.plano', '.novo', '.app', '.nota', '.faq details', '.saida h2'].forEach(function (sel) {
+    ['.sala h2', '.sala .abre', '.destaque', '.perto', '.passos li', '.tela', '.lista div', '.trio .txt', '.troca', '.plano', '.novo', '.app', '.lado', '.publico', '.nota', '.faq details', '.saida h2'].forEach(function (sel) {
       document.querySelectorAll(sel).forEach(function (n, i) { n.classList.add('rev'); if (/li|div|plano|details/.test(sel)) n.style.transitionDelay = (i % 6) * 70 + 'ms'; obs.observe(n); });
     });
   }
@@ -909,6 +1036,14 @@ html.modo-app #filme{display:none!important}
   });
 
   // instalar como aplicativo
+  // no celular, um botão fixo aparece depois da capa e some perto do fim da página
+  (function () {
+    var b = document.getElementById('barraCta'), capa = document.querySelector('header.noite'), fim = document.querySelector('footer');
+    if (!b || !('IntersectionObserver' in window)) return; var passou = false, noFim = false;
+    var pinta = function () { b.classList.toggle('on', passou && !noFim); };
+    new IntersectionObserver(function (es) { passou = !es[0].isIntersecting; pinta(); }).observe(capa);
+    new IntersectionObserver(function (es) { noFim = es[0].isIntersecting; pinta(); }).observe(fim);
+  })();
   // marca o cartão do aparelho de quem está vendo e liga o botão de instalar quando o navegador deixa
   var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), andr = /Android/.test(ua);
   var meu = document.querySelector('.app[data-app="' + (ios ? 'ios' : andr ? 'android' : 'pc') + '"]');

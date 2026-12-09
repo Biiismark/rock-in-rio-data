@@ -69,6 +69,11 @@ css.textContent = `
 .xq-tab button img{width:90%;height:90%;pointer-events:none;filter:drop-shadow(0 .5cqw .4cqw rgba(0,0,0,.32));transition:transform .12s}
 .xq-tab button.sel img{transform:scale(1.12) translateY(-3%)}
 .xq-tab button.ult{background:#f0cf6b}.xq-tab button.ult.e{background:#d4a63f}
+.xq-palco.tem3d{width:min(100%,60vh,580px);background:radial-gradient(ellipse at 50% 40%,#2b3a32 0%,#151a1c 70%);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.06);overflow:hidden}
+.xq-3d{display:block;touch-action:manipulation;border-radius:12px}
+.jg-status.pensa::after{content:'';display:inline-block;width:1.2em;text-align:left;animation:xqPont 1.2s steps(4) infinite}
+@keyframes xqPont{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.jg-bt.nivel{min-width:0;padding-inline:14px;opacity:.92}
 .xq-tab button.sel{background:#8fd9b4!important}
 .xq-tab button.xeque{background:radial-gradient(circle,#ff6b5e 15%,#c93b30 80%)!important}
 .xq-tab button.alvo::after{content:"";width:28%;height:28%;border-radius:50%;background:rgba(28,40,34,.34);position:absolute}
@@ -298,22 +303,58 @@ function lanca(m, mv) {
   if (!r) return false;
   m.st.fen = g.fen(); m.st.ult = [r.from, r.to]; m.st.n = (m.st.n || 0) + 1; publica(m); return true;
 }
-// o computador joga no aparelho de quem está sentado contra ele
+// o computador joga no aparelho de quem está sentado contra ele. Pensa num "worker" (o tabuleiro não trava)
+// e leva um tempinho de gente: mais rápido com lance óbvio, mais demorado em posição complicada e no nível difícil.
+const NIVEIS = { 1: 'fácil', 2: 'médio', 3: 'difícil' };
+let motor = null, motorId = 0, motorCb = new Map(), cpuPensando = null;
+function pedeLance(fen, nivel) {
+  return new Promise((ok) => {
+    if (motor === null) { try { motor = new Worker(new URL('xadrez-motor.js', document.baseURI).href, { type: 'module' }); motor.onmessage = (e) => { const f = motorCb.get(e.data.id); motorCb.delete(e.data.id); if (f) f(e.data.mv); }; motor.onerror = () => { motor = false; motorCb.forEach((f) => f(undefined)); motorCb.clear(); }; } catch (e) { motor = false; } }
+    if (!motor) { ok(melhorLance(fen)); return; }
+    const id = ++motorId; motorCb.set(id, (mv) => ok(mv === undefined ? melhorLance(fen) : mv)); motor.postMessage({ id, fen, nivel });
+  });
+}
 function cpuPensa(m) {
   clearTimeout(cpuT); if (!Chess) return;
   const st = m.st, g = new Chess(st.fen), vez = g.turn() === 'w' ? 0 : 1, outro = st.j[1 - vez];
   if (!st.j[vez] || st.j[vez].id !== 'cpu' || !outro || !eu() || outro.id !== eu().id || g.isGameOver()) return;
-  cpuT = setTimeout(() => { if (m.st !== st && m.st.fen !== st.fen) return; const mv = melhorLance(m.st.fen); if (mv) lanca(m, mv); }, 520);
+  const fen = st.fen; if (cpuPensando === fen) return; cpuPensando = fen;
+  const nivel = st.j[vez].nivel || 2, n = g.moves().length, lance = Number(fen.split(' ')[5] || 1);
+  const [lo, hi] = n === 1 ? [650, 900] : lance <= 3 ? [800, 1500] : { 1: [900, 1900], 2: [1300, 2800], 3: [1700, 3600] }[nivel];
+  const alvo = lo + Math.random() * (hi - lo) + (g.inCheck() ? 400 : 0) + Math.min(600, n * 12), t0 = performance.now();
+  cpuT = setTimeout(() => {
+    pedeLance(fen, nivel).then((mv) => {
+      const falta = Math.max(0, alvo - (performance.now() - t0));
+      setTimeout(() => { if (cpuPensando === fen) cpuPensando = null; if (m.st.fen !== fen || !mv) return; lanca(m, mv); }, falta);
+    });
+  }, 280);
 }
 TIPOS.chess = {
-  nome: 'Xadrez', icone: '♞', acao: 'Jogar xadrez', comSom: true, sub: 'Brancas começam. Toque na peça e depois na casa.', largura: 520,
+  nome: 'Xadrez', icone: '♞', acao: 'Jogar xadrez', comSom: true, sub: 'Brancas começam. Toque na peça e depois na casa.', largura: 620,
   novo: () => ({ fen: INICIO, ult: null, n: 0, j: [null, null] }),
   chegou(m) { regras().then(() => cpuPensa(m)).catch(() => {}); },
   monta(corpo, m) {
     const topo = el('div'), palco = el('div', 'xq-palco'), tab = el('div', 'xq-tab'), base = el('div'), status = el('div', 'jg-status'), acoes = el('div', 'jg-acoes');
     palco.append(tab); corpo.append(topo, palco, base, status, acoes);
-    let sel = null, alvos = [], eraMinha = false, fimVisto = false, nAntes = null, pecasAntes = 0;
+    let sel = null, alvos = [], eraMinha = false, fimVisto = false, nAntes = null, pecasAntes = 0, agora = null, v3 = null, fechou = false, quer3d = !!store.get('xq3d', 1);
     regras().then(() => { pinta(); cpuPensa(m); }).catch(() => { status.textContent = 'Não consegui carregar as regras do xadrez. Feche e abra de novo.'; });
+    // tabuleiro em 3D (carrega à parte; se o aparelho não tiver 3D, fica o de sempre)
+    function liga3d() {
+      if (v3 || fechou) return;
+      import(new URL('xadrez-3d.js', document.baseURI).href).then((L) => {
+        if (fechou || v3 || !quer3d) return; let v = null; try { v = L.cria(palco, { aoClicar: clica }); } catch (e) { v = null; }
+        if (!v) { quer3d = false; pinta(); return; }
+        v3 = v; tab.hidden = true; palco.classList.add('tem3d'); pinta();
+      }).catch(() => { quer3d = false; pinta(); });
+    }
+    function desliga3d() { if (v3) { v3.destroi(); v3 = null; } tab.hidden = false; palco.classList.remove('tem3d'); }
+    if (quer3d) liga3d();
+    function clica(sq) {
+      if (!agora || !agora.minhaVez) return; const g = agora.g, pc = g.get(sq);
+      if (sel && alvos.includes(sq)) { const de = sel; sel = null; alvos = []; lanca(m, { from: de, to: sq }); return; }
+      if (pc && pc.color === g.turn()) { if (sel === sq) { sel = null; alvos = []; } else { sel = sq; alvos = g.moves({ square: sq, verbose: true }).map((x) => x.to); } efeito('peca', 0.35); } else { sel = null; alvos = []; }
+      pinta();
+    }
     function capturadas(g, cor) {           // peças da cor "cor" que já saíram do tabuleiro
       const tem = { p: 0, n: 0, b: 0, r: 0, q: 0 }; g.board().forEach((row) => row.forEach((c) => { if (c && c.color === cor && tem[c.type] != null) tem[c.type]++; }));
       const ini = { q: 1, r: 2, b: 2, n: 2, p: 8 }, box = el('span', 'xq-cap'); for (const t in ini) for (let i = tem[t]; i < ini[t]; i++) box.append(peca(cor, t));
@@ -336,13 +377,14 @@ TIPOS.chess = {
         if (minhaVez && ((pc && pc.color === g.turn()) || alvos.includes(sq))) cl += ' pode';
         b.className = cl.trim(); if (pc) b.append(peca(pc.color, pc.type));
         if (c === 0) b.append(el('em', 'l', String(rk))); if (r === 7) b.append(el('em', 'c', 'abcdefgh'[f]));
-        b.onclick = () => {
-          if (!minhaVez) return;
-          if (sel && alvos.includes(sq)) { const de = sel; sel = null; alvos = []; lanca(m, { from: de, to: sq }); return; }
-          if (pc && pc.color === g.turn()) { sel = sq; alvos = g.moves({ square: sq, verbose: true }).map((x) => x.to); } else { sel = null; alvos = []; }
-          pinta();
-        };
+        b.onclick = () => clica(sq);
         tab.append(b);
+      }
+      agora = { g, minhaVez };
+      if (v3) {
+        const lista = []; g.board().forEach((row) => row.forEach((c) => { if (c) lista.push({ sq: c.square, cor: c.color, tipo: c.type }); }));
+        const pode = minhaVez ? lista.filter((p) => p.cor === g.turn()).map((p) => p.sq).concat(alvos) : [];
+        v3.atualiza({ pecas: lista, viro, sel, alvos, ult: st.ult, xeque: rei ? rei.square : null, pode, reinicio: !st.n });
       }
       const linha = (i) => { const cor = el('span', 'cor'); cor.style.background = i === 0 ? '#fffaf0' : '#20232e'; return faixa(j[i], !fim && vez === i && !!j[0] && !!j[1], i === 0 ? 'Brancas' : 'Pretas', [capturadas(g, i === 0 ? 'b' : 'w'), cor]); };
       topo.textContent = ''; base.textContent = ''; topo.append(linha(viro ? 0 : 1)); base.append(linha(viro ? 1 : 0));
@@ -356,6 +398,7 @@ TIPOS.chess = {
         if (!j[0] && !j[1]) vezTxt(status, '', 'Sente para jogar: chame alguém ou enfrente o computador.');
         else if (!j[0] || !j[1]) vezTxt(status, '', 'Falta um jogador. Quem estiver na sala pode sentar.');
         else if (minhaVez) vezTxt(status, 'minha', solo ? 'Vez das ' + (vez ? 'pretas' : 'brancas') : 'Sua vez' + (g.inCheck() ? ' · xeque!' : ''));
+        else if (j[vez].id === 'cpu') vezTxt(status, 'dele pensa', (g.inCheck() ? 'Xeque! ' : '') + 'Computador pensando');
         else vezTxt(status, 'dele', 'Vez de ' + j[vez].n + (g.inCheck() ? ' · xeque!' : ''));
         if (minhaVez && !eraMinha && !solo && st.n > 0) anuncia(palco, g.inCheck() ? 'Xeque! Sua vez' : 'Sua vez');
       }
@@ -366,12 +409,18 @@ TIPOS.chess = {
         if (!j[1]) acoes.append(bt('Sentar de pretas', j[0] ? 'ouro' : '', () => sentar(m, 1)));
       } else {
         const livre = j.findIndex((q) => !q);
-        if (livre >= 0) acoes.append(bt('Contra o computador', 'ouro', () => { m.st.j[livre] = { id: 'cpu', n: 'Computador' }; publica(m); }), bt('Jogar dos dois lados', '', () => { m.st.j[livre] = { id: eu().id, n: eu().name }; publica(m); }));
+        if (livre >= 0) {
+          const nv = Number(store.get('xqNivel', 2)) || 2;
+          acoes.append(bt('Contra o computador', 'ouro', () => { m.st.j[livre] = { id: 'cpu', n: 'Computador (' + NIVEIS[nv] + ')', nivel: nv }; publica(m); }),
+            bt('Nível: ' + NIVEIS[nv], 'nivel', () => { store.set('xqNivel', nv % 3 + 1); pinta(); }),
+            bt('Jogar dos dois lados', '', () => { m.st.j[livre] = { id: eu().id, n: eu().name }; publica(m); }));
+        }
         if (st.n > 0 || fim) acoes.append(bt('Nova partida', fim ? 'ouro' : '', () => { m.st.fen = INICIO; m.st.ult = null; m.st.n = 0; publica(m); }));
         acoes.append(bt('Levantar', 'verm', () => { m.st.j = m.st.j.map((q) => (q && (q.id === eu().id || q.id === 'cpu') ? null : q)); publica(m); }));
       }
+      acoes.append(bt(v3 ? 'Ver em 2D' : 'Ver em 3D', 'nivel', () => { quer3d = !v3; store.set('xq3d', quer3d ? 1 : 0); if (quer3d) liga3d(); else { desliga3d(); pinta(); } }));
     }
-    return { pinta };
+    return { pinta, fecha() { fechou = true; desliga3d(); } };
   }
 };
 

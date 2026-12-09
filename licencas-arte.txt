@@ -33,6 +33,11 @@ SOFTWARE.
 3) Regras do xadrez: chess.js — https://github.com/jhlywa/chess.js — licença BSD de 2 cláusulas,
    reproduzida no topo de xadrez-regras.js.
 
+   Tabuleiro 3D do xadrez: three.js r170 — https://github.com/mrdoob/three.js — licença MIT
+   (Copyright © 2010-2024 three.js authors). Arquivos: xadrez-three.js (sem alteração) e xadrez-sala3d.js
+   (RoomEnvironment do three.js, só com o caminho do import trocado). As peças 3D, o tabuleiro e o adversário
+   (xadrez-3d.js, xadrez-motor.js) foram feitos para a Salinha.
+
 
 3) Fliperama (fliper-*.html): jogos de código aberto, adaptados para a Salinha, sem os sons, imagens e fontes originais.
    - 2048, de Gabriele Cirulli — https://github.com/gabrielecirulli/2048 — licença MIT (Copyright (c) 2014 Gabriele Cirulli).

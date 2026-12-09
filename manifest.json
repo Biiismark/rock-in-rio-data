@@ -10,7 +10,7 @@
   "theme_color": "#14161f",
   "icons": [
     {
-      "src": "/icone-1024.png",
+      "src": "https://raw.githubusercontent.com/Biiismark/rock-in-rio-data/53d8e9be444aa75da42a5f7578456e86a5d774ce/icone-1024.png",
       "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any"

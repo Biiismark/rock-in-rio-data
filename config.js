@@ -63,7 +63,7 @@ window.SALINHA_CONFIG = {
       b.room("WC 2", 60, 33, 6, 11, [[61, 33]], "cinza"); b.set(63, 41, T.WALL); b.set(63, 42, T.WALL);
       [[26, 19], [32, 19], [26, 24], [32, 24], [14, 17], [44, 17], [14, 28], [44, 28], [1, 13], [64, 13], [1, 31], [64, 31],
        [22, 34], [42, 34], [22, 42], [42, 42], [20, 42]].forEach(function (p) { b.set(p[0], p[1], T.PLANT); });
-      b.spawn(29, 14);
+      b.spawn(53, 7); // todo mundo chega pela recepção (a porta dela dá para o pátio)
     }
   }]
 };

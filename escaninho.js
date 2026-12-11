@@ -14,6 +14,7 @@ const ha = (d) => { const s = (Date.now() - new Date(d).getTime()) / 1000; if (s
 O.defs.caixa = {
   tipo: 'caixa',
   lugares(m) {
+    if (m.cena && m.cena.gamer) return [];      // na lan house os PCs são de jogar, não mesa de trabalho
     const g = m.g, out = [], at = (x, y) => (g[y] || [])[x];
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
       if (at(x, y) !== DESK) continue; const baixo = at(x, y + 1) === CHAIR, cima = at(x, y - 1) === CHAIR; if (!baixo && !cima) continue;

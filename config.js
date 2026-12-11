@@ -65,5 +65,61 @@ window.SALINHA_CONFIG = {
        [22, 34], [42, 34], [22, 42], [42, 42], [20, 42]].forEach(function (p) { b.set(p[0], p[1], T.PLANT); });
       b.spawn(53, 7); // todo mundo chega pela recepção (a porta dela dá para o pátio)
     }
+  }, {
+    id: "praia", name: "Praia", desc: "Pequena e reservada (até 5 pessoas): guarda-sóis, quiosque, fogueira e rede",
+    w: 30, h: 20, max: 5,
+    theme: { floorA: "#ecd29b", floorB: "#e6ca90", zoneA: "#ecd29b", zoneB: "#e6ca90", wallTop: "#2f8fc9", wallFace: "#5cc3e0", rug: "#e5484d", sofa: "#4c8dff", chair: "#e9e4d6" },
+    build: function (b) {
+      // o mar, as pedras, os coqueiros e o quiosque são desenhados pelo cenário (cenario.js); aqui ficam só as conversas
+      b.zone("Quiosque", 2, 10, 7, 6);
+      b.zone("Guarda-sol azul", 10, 7, 6, 6);
+      b.zone("Guarda-sol vermelho", 17, 7, 6, 6);
+      b.zone("Fogueira", 23, 11, 6, 5);
+      b.spawn(15, 17);
+    }
+  }, {
+    id: "restaurante", name: "Restaurante", desc: "Mesas com conversa própria, bar, reservado para jantar de negócios e cozinha",
+    w: 34, h: 24,
+    theme: { floorA: "#c99d6b", floorB: "#c0935f", zoneA: "#c99d6b", zoneB: "#c0935f", wallTop: "#43261f", wallFace: "#8a4b3c", rug: "#9c3b3b", sofa: "#9c3b3b", chair: "#6d4729" },
+    build: function (b) {
+      var T = b.T;
+      b.room("Reservado", 0, 0, 11, 9, [[10, 4]], "rosa"); b.meet(2, 3, 7);
+      b.set(1, 1, T.PLANT); b.set(9, 7, T.PLANT); b.set(5, 0, T.PICTURE);
+      b.zone("Bar", 11, 1, 13, 7);
+      b.fill(13, 4, 8, 1, T.COUNTER); [14, 16, 18, 20].forEach(function (x) { b.set(x, 5, T.CHAIR); });
+      b.room("Cozinha", 24, 0, 10, 9, [[28, 8]], "cinza"); b.fill(27, 4, 4, 1, T.TABLE);
+      // salão: quatro mesas para quatro e três mesinhas para dois
+      var n = 1;
+      [1, 9, 17, 25].forEach(function (x0) {
+        b.zone("Mesa " + n++, x0, 10, 6, 5);
+        b.fill(x0 + 2, 11, 2, 2, T.TABLE); [x0 + 2, x0 + 3].forEach(function (x) { b.set(x, 10, T.CHAIR); b.set(x, 13, T.CHAIR); });
+      });
+      [1, 7, 12, 17, 22].forEach(function (x0) {
+        b.zone("Mesa " + n++, x0, 16, 5, 4);
+        b.set(x0 + 2, 17, T.TABLE); b.set(x0 + 1, 17, T.CHAIR); b.set(x0 + 3, 17, T.CHAIR);
+      });
+      b.set(4, 8, T.PICTURE); b.set(8, 8, T.PICTURE); b.set(26, 8, T.PICTURE); b.set(31, 8, T.PICTURE);
+      [[1, 15], [32, 9], [32, 20], [12, 20], [21, 20], [1, 21]].forEach(function (p) { b.set(p[0], p[1], T.PLANT); });
+      // entrada
+      b.set(16, 23, T.FLOOR); b.set(17, 23, T.FLOOR); b.fill(16, 22, 2, 1, T.MAT);
+      b.spawn(16, 21);
+    }
+  }, {
+    id: "lanhouse", name: "Lan house", desc: "PCs gamer em dois times, fliperama, sinuca, videogame no sofá e balcão de lanches",
+    w: 32, h: 20,
+    theme: { floorA: "#2d3044", floorB: "#292b3e", zoneA: "#33364d", zoneB: "#2f3247", wallTop: "#14151f", wallFace: "#2b2e4a", rug: "#3a3f6b", sofa: "#6a5ae0", chair: "#2a2d36" },
+    build: function (b) {
+      var T = b.T;
+      b.room("Time Azul", 0, 0, 17, 10, [[7, 9], [8, 9]], "azul"); b.desks(2, 2, 10); b.desks(2, 6, 10);
+      b.room("Time Vermelho", 16, 0, 16, 10, [[23, 9], [24, 9]], "rosa"); b.desks(18, 2, 10); b.desks(18, 6, 10);
+      b.set(1, 8, T.PLANT); b.set(30, 8, T.PLANT); b.set(14, 8, T.COOLER); b.set(17, 8, T.COOLER);
+      b.zone("Fliperama", 10, 11, 12, 7);
+      b.zone("Videogame", 23, 11, 8, 7); b.fill(24, 13, 6, 2, T.RUG); b.fill(25, 15, 4, 1, T.SOFA); b.set(24, 15, T.PUFF); b.set(29, 15, T.PUFF);
+      b.zone("Balcão", 1, 11, 8, 7); b.fill(2, 13, 3, 1, T.COUNTER);
+      [[3, 16], [6, 16]].forEach(function (p) { b.set(p[0], p[1], T.TABLE); b.set(p[0] - 1, p[1], T.CHAIR); b.set(p[0] + 1, p[1], T.CHAIR); });
+      [[1, 18], [30, 18], [9, 18], [22, 18]].forEach(function (p) { b.set(p[0], p[1], T.PLANT); });
+      b.set(15, 19, T.FLOOR); b.set(16, 19, T.FLOOR); b.fill(15, 18, 2, 1, T.MAT);
+      b.spawn(15, 17);
+    }
   }]
 };

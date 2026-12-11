@@ -34,7 +34,7 @@ document.head.append(css);
 
 const recorde = (m, id) => (m.st.r && m.st.r[id]) || null;
 function maquinas(m) {
-  const mp = S.map(), ids = mp && mp.cena ? mp.cena.extra.filter((o) => o.k === 'arcade').map((o) => 'arcade@' + o.x + ',' + o.y) : [];
+  const mp = S.map(), ids = mp && mp.cena ? mp.cena.extra.filter((o) => o.k === 'arcade' || o.k === 'pcg_F').map((o) => o.k + '@' + o.x + ',' + o.y) : [];
   const l = ids.map((id) => J.mesa(id)).filter(Boolean); if (!l.includes(m)) l.push(m); return l;
 }
 // o melhor de cada jogo entre as máquinas do prédio
@@ -77,4 +77,6 @@ TIPOS.arcade = {
     return { pinta, fecha() { removeEventListener('message', escuta); if (quadro) quadro.remove(); } };
   }
 };
+// na lan house, cada PC gamer abre os mesmos jogos (e divide o recorde com os fliperamas)
+TIPOS.pcg_F = Object.assign({}, TIPOS.arcade, { nome: 'PC gamer', icone: '🖥', acao: 'Jogar no PC', raio: 1.3 });
 })();

@@ -114,10 +114,11 @@ ouvintes.push(botaoSoco);
 const LOTACAO = { essencial: 5, time: 20, supremo: 50 };
 function confereLotacao() {
   if (!online() || teste || (S.dono && S.dono()) || !S.peers) return;
-  const lim = LOTACAO[real]; if (!lim) return;
+  // mapas pequenos (a Praia) têm lotação própria, menor que a do plano
+  const mp = S.map && S.map(), doMapa = (mp && mp.max) || 0, lim = Math.min(LOTACAO[real] || Infinity, doMapa || Infinity); if (!isFinite(lim)) return;
   let n = 1; for (const q of S.peers.values()) if (q && !q.bot) n++;
   if (n <= lim) return;
-  try { sessionStorage.setItem('salinha.lotado', JSON.stringify({ p: pid(), lim, plano: real, em: Date.now() })); } catch (e) {}
+  try { sessionStorage.setItem('salinha.lotado', JSON.stringify({ p: pid(), lim, plano: real, mapa: doMapa && lim === doMapa ? mp.name : '', em: Date.now() })); } catch (e) {}
   location.replace(location.pathname + '?p=' + encodeURIComponent(pid()));
 }
 S.on('enter', () => setTimeout(confereLotacao, 4500));
@@ -127,7 +128,8 @@ S.on('enter', () => setTimeout(confereLotacao, 4500));
   if (!d || d.p !== pid() || Date.now() - d.em > 60000) return;
   const mostra = () => {
     const tela = el('div'), cx = el('div', 'cx'), ok = el('button', null, 'Entendi'), txt = el('p'); tela.id = 'ptEspera'; tela.setAttribute('role', 'dialog'); ok.type = 'button'; ok.onclick = () => tela.remove();
-    txt.append('Este prédio está no plano ', el('b', null, NOMES[d.plano] || 'atual'), ', que recebe até ' + d.lim + ' pessoas ao mesmo tempo, e todas as vagas estão ocupadas agora. Tente de novo daqui a pouco ou avise quem te convidou.');
+    if (d.mapa) txt.append('Este prédio usa o mapa ', el('b', null, d.mapa), ', que é reservado e recebe até ' + d.lim + ' pessoas ao mesmo tempo. Todas as vagas estão ocupadas agora. Tente de novo daqui a pouco ou avise quem te convidou.');
+    else txt.append('Este prédio está no plano ', el('b', null, NOMES[d.plano] || 'atual'), ', que recebe até ' + d.lim + ' pessoas ao mesmo tempo, e todas as vagas estão ocupadas agora. Tente de novo daqui a pouco ou avise quem te convidou.');
     cx.append(el('div', 'sino parado', '🚪'), el('h3', null, 'O prédio está cheio'), txt, ok); tela.append(cx); document.body.append(tela);
   };
   if (document.body) mostra(); else addEventListener('DOMContentLoaded', mostra);

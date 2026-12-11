@@ -354,7 +354,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
   if (!window.supabase || !CFG.supabaseUrl) { $('#rua').textContent = 'Não foi possível falar com o servidor de contas. Confira sua internet e recarregue a página.'; return; }
   var sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { storageKey: 'salinha-conta', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
 
-  var MAPAS = { sede: 'Sede', escritorio: 'Escritório', estudio: 'Estúdio', cafe: 'Café' };
+  var MAPAS = { sede: 'Sede', praia: 'Praia', restaurante: 'Restaurante', lanhouse: 'Lan house', escritorio: 'Escritório', estudio: 'Estúdio', cafe: 'Café' };
   var NOME = { essencial: 'Essencial', time: 'Time', supremo: 'Supremo' };
   var PLANOS = [
     { id: 'essencial', mes: '49,90', anoMes: '39,90', ano: '478,80', pts: ['1 prédio', 'Até 5 pessoas ao mesmo tempo', 'Voz, câmera, chat e tela', 'Salas básicas da sede'] },

@@ -39,7 +39,11 @@ function editor(m) {
     floor(k, x, y, w, h, o) { c.floor.push(Object.assign({ k, x, y, w, h }, o)); },
     wall(k, x, y, o) { c.wall.push(Object.assign({ k, x: x + 0.5, y }, o)); },
     hang() {},          // os lustres pendurados saíram do mapa: pareciam flutuar
-    glow(x, y, r) { c.glow.push([x, y, r]); },
+    glow(x, y, r, cor) { c.glow.push(cor ? [x, y, r, cor] : [x, y, r]); },
+    // chão desenhado aqui mesmo, em pixel art (areia, mar, deck, tacos, xadrez, carpete)
+    chao(k, x, y, w, h, o) { (c.chao || (c.chao = [])).push(Object.assign({ k, x, y, w, h }, o)); },
+    bloq(x, y, w, h) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) { g[j][i] = CABINET; c.skip.add(i + ',' + j); } },
+    senta(x, y, w, h) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) { g[j][i] = CHAIR; c.skip.add(i + ',' + j); } },
     prop(k, x, b, w) { c.extra.push({ k, x, y: Math.floor(b), b, prop: 1, w }); },
     arvore(x, y, w) { this.put('xtree_s', x, y, 1, 1, CABINET, { xmas: 1, w: w || 1.0, dy: 0.04 }); }
   };
@@ -173,7 +177,175 @@ function arrumaPlantas(m) {
     if (n <= 1) g[y][x] = FLOOR;
   }
 }
-S.MAPS.forEach((m) => { try { arrumaPlantas(m); } catch (e) {} try { if (m.id === 'sede') sede(m); else { editor(m); if (NATAL) natalAuto(m); } } catch (e) { console.warn('cenario', m.id, e); editor(m); } desks(m); faces(m); });
+/* ---------- chão desenhado aqui (16 pontos por quadradinho, por cima do desenho de base) ---------- */
+const hs = (x, y, k) => (Math.imul(x + 17 * (k || 1), 73856093) ^ Math.imul(y + 31, 19349663) ^ Math.imul(k || 7, 83492791)) >>> 0;
+const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, f) => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * f));
+const luz = (a, f) => a.map((v) => Math.max(0, Math.min(255, Math.round(v * f))));
+function pintaChao(cv, m) {
+  const c = cv.getContext('2d'), T = Math.round(cv.width / m.w), W = cv.width, H = cv.height;
+  const im = c.getImageData(0, 0, W, H), d = im.data, fora = !!m.cena.fora, g = m.g;
+  const put = (x, y, col) => { const i = (y * W + x) * 4; d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255; };
+  const parede = (tx, ty) => { const v = (g[ty] || [])[tx]; return v === WALL || (v >= WINDOW && v <= PICTURE); };
+  const mar = m.cena.chao.find((r) => r.k === 'mar'), praia = mar ? mar.y + mar.h : -1;
+  for (const r of m.cena.chao) {
+    const base = r.cor ? hexRgb(r.cor) : null;
+    for (let py = r.y * T; py < (r.y + r.h) * T; py++) for (let px = r.x * T; px < (r.x + r.w) * T; px++) {
+      const tx = Math.floor(px / T), ty = Math.floor(py / T); if (!fora && parede(tx, ty)) continue;
+      const n = hs(px, py, 3) % 100, lx = px % T, ly = py % T;
+      let col;
+      if (r.k === 'areia') {
+        const v = 1 + ((hs(px >> 3, py >> 3, 9) % 7) - 3) * 0.008;
+        col = n < 7 ? [247, 228, 186] : n < 14 ? [224, 193, 136] : n === 99 && hs(px, py, 5) % 9 === 0 ? [244, 196, 186] : [236, 211, 157];
+        col = luz(col, v);
+        if (praia >= 0 && py >= praia * T && py < praia * T + T * 1.1) col = mix(luz(col, 0.84), col, (py - praia * T) / (T * 1.1));   // areia molhada
+      } else if (r.k === 'mar') {
+        const fundo = (r.y + r.h) * T - py, f = Math.min(1, fundo / (T * 4.5));
+        col = mix([104, 206, 224], [34, 116, 182], f);
+        const onda = (py % 7 === 0) && ((px + Math.floor(py / 7) * 11) % 29 < 7);
+        if (onda) col = mix(col, [190, 238, 246], 0.6 - f * 0.3);
+        if (n < 2) col = luz(col, 1.08);
+        const esp = 2 + (hs(px >> 2, 0, 4) % 3);
+        if (fundo <= esp) col = [244, 250, 250]; else if (fundo <= esp + 2) col = mix(col, [220, 244, 248], 0.55);
+      } else if (r.k === 'deck') {
+        const tab = Math.floor(py / 4), off = (hs(tab, 0, 6) % 24), jun = (px + off) % 24;
+        const tons = [[184, 136, 86], [172, 124, 76], [194, 146, 94]];
+        col = tons[hs(Math.floor((px + off) / 24), tab, 2) % 3];
+        if (py % 4 === 3) col = [116, 78, 46]; else if (jun === 0) col = [128, 88, 52]; else if (py % 4 === 0) col = luz(col, 1.08);
+        if (jun === 3 && py % 4 === 1) col = [96, 70, 50];
+        if (n < 6 && py % 4 !== 3) col = luz(col, 0.94);
+      } else if (r.k === 'parquet') {
+        const tab = Math.floor(py / 5), off = hs(tab, 1, 6) % 40, jun = (px + off) % 40;
+        const tons = [[168, 104, 62], [178, 112, 68], [160, 98, 58]];
+        col = tons[hs(Math.floor((px + off) / 40), tab, 2) % 3];
+        if (py % 5 === 4) col = [122, 72, 42]; else if (jun === 0) col = [132, 80, 48]; else if (py % 5 === 0) col = luz(col, 1.05);
+        if (n < 4 && py % 5 !== 4) col = luz(col, 0.95);
+      } else if (r.k === 'xadrez') {
+        const q = ((px >> 3) + (py >> 3)) % 2 === 0;
+        col = q ? [236, 230, 214] : [52, 50, 60];
+        if (px % 8 === 0 || py % 8 === 0) col = q ? [214, 206, 188] : [40, 38, 46];
+        else if (n < 4) col = luz(col, q ? 0.97 : 1.15);
+      } else if (r.k === 'carpete') {
+        col = base || [38, 40, 58];
+        if (n < 12) col = luz(col, 0.9); else if (n < 16) col = luz(col, 1.08);
+        else if (n === 99) { const q = hs(px, py, 8) % 12; if (q === 0) col = [255, 92, 186]; else if (q === 1) col = [70, 220, 255]; else if (q === 2) col = [255, 214, 90]; }
+        if ((lx === 0 || ly === 0) && r.grade) col = luz(col, 0.9);
+      } else continue;
+      put(px, py, col);
+    }
+  }
+  c.putImageData(im, 0, 0);
+}
+// o mar mexe: brilhos que piscam e a espuma que vai e vem na beira
+function mexeMar(c, m, t, x0, y0, x1, y1) {
+  const r = m.cena.mar, yb = r.y + r.h;
+  for (let ty = Math.max(r.y, y0); ty < Math.min(yb, y1 + 1); ty++) for (let tx = Math.max(r.x, x0); tx < Math.min(r.x + r.w, x1 + 1); tx++) {
+    const s = hs(tx, ty, 11), k = Math.floor(t / 650 + (s % 97) / 97 * 5);
+    if ((k + s) % 5 !== 0) continue;
+    c.fillStyle = 'rgba(255,255,255,.8)'; c.fillRect(tx + (s % 10) / 16, ty + ((s >> 5) % 12) / 16, 3 / 16, 1 / 16);
+    if ((s >> 9) % 2) c.fillRect(tx + (s % 10 + 4) / 16, ty + ((s >> 5) % 12 + 2) / 16, 2 / 16, 1 / 16);
+  }
+  if (yb < y0 - 1 || yb > y1 + 2) return;
+  for (let tx = Math.max(r.x, x0 - 1); tx < Math.min(r.x + r.w, x1 + 2); tx++) {
+    for (let k = 0; k < 4; k++) {
+      const x = tx + k / 4, sobe = Math.sin(t / 1400 + x * 0.55), y = yb - 0.08 + 0.16 * sobe;
+      c.fillStyle = 'rgba(255,255,255,' + (0.5 + 0.25 * sobe).toFixed(2) + ')'; c.fillRect(x, y, 0.26, 0.09);
+      c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(x, y + 0.12, 0.26, 0.05);
+    }
+  }
+}
+
+/* ---------- mapas novos ---------- */
+const NOVOS = {
+  praia(m) {
+    const E = editor(m), c = m.cena; c.fora = 1;
+    E.chao('areia', 0, 0, 30, 20); E.chao('mar', 0, 0, 30, 6); E.chao('deck', 0, 16, 30, 4);
+    c.mar = { x: 0, y: 0, w: 30, h: 6 }; E.bloq(1, 1, 28, 5);
+    // no mar: pedras nas pontas, um barquinho e uma boia
+    E.prop('pedra_c', 1.6, 5.9, 1.9); E.prop('pedra_a', 0.7, 4.9, 1.1); E.prop('pedra_c', 28.4, 5.85, 1.8); E.prop('pedra_b', 29.2, 4.6, 0.9);
+    E.prop('barco', 20.5, 3.3, 2.0); E.prop('boia', 8.5, 2.7, 0.5); E.prop('boia', 25.5, 1.9, 0.45);
+    // laterais: pedras e mato (são parede, ninguém passa)
+    [[0, 7, 'pedra_a'], [29, 8, 'pedra_b'], [0, 12, 'bush'], [29, 13, 'bush'], [0, 15, 'pedra_b'], [29, 15, 'pedra_a']].forEach(([x, y, k]) => E.prop(k, x + 0.5, y + 1, k === 'bush' ? 1.1 : null));
+    E.put('pedra_a', 1, 6); E.put('pedra_c', 27, 6, 2);
+    // coqueiros, a rede entre dois deles e as pranchas
+    const cq = { sombra: 0.45 }; E.put('coqueiro', 1, 10, 1, 1, CABINET, cq); E.put('coqueiro2', 28, 10, 1, 1, CABINET, cq); E.put('coqueiro2', 9, 15, 1, 1, CABINET, cq); E.put('coqueiro', 13, 15, 1, 1, CABINET, cq); E.put('coqueiro', 21, 15, 1, 1, CABINET, cq);
+    E.put('rede', 10, 15, 3, 1, CHAIR, { nofg: 1 });
+    E.put('prancha_a', 8, 8); E.put('prancha_b', 9, 8, 1, 1, CABINET, { x: 9.35 });
+    E.put('castelo', 16, 7);
+    // guarda-sol azul: duas espreguiçadeiras, toalha e isopor
+    E.put('gsol_b', 12, 9, 1, 1, FLOOR, { dy: 0.02, w: 2.9, sombra: 0.6 });
+    E.put('espre_a', 11, 10, 1, 2, CHAIR, { nofg: 1 }); E.put('espre_a', 13, 10, 1, 2, CHAIR, { nofg: 1 });
+    E.floor('toalha_a', 14.04, 9.08, 0.92, 1.84); E.senta(14, 9, 1, 2); E.put('isopor', 15, 11);
+    // guarda-sol vermelho
+    E.put('gsol_r', 19, 9, 1, 1, FLOOR, { dy: 0.02, w: 2.9, sombra: 0.6 });
+    E.put('espre_b', 18, 10, 1, 2, CHAIR, { nofg: 1 }); E.put('espre_b', 20, 10, 1, 2, CHAIR, { nofg: 1 });
+    E.floor('toalha_c', 21.04, 9.08, 0.92, 1.84); E.senta(21, 9, 1, 2); E.prop('bola', 17.4, 12.05, 0.48);
+    // quiosque com banquetas
+    E.put('quiosque', 3, 12, 4, 2, COUNTER); E.fill(3, 13, 4, 1, CHAIR);
+    E.put('isopor', 7, 12); E.put('placa_mad', 8, 14);
+    // fogueira com troncos em volta (quem senta olha para o fogo)
+    E.put('fogueira', 25, 13, 1, 1, TABLE, { nofg: 1 }); E.glow(25.5, 13.3, 2.6, 'fogo');
+    E.put('tronco', 25, 12, 1, 1, CHAIR, { nofg: 1 }); E.put('tronco', 25, 14, 1, 1, CHAIR, { nofg: 1 });
+    E.put('tronco_v', 24, 13, 1, 1, CHAIR, { nofg: 1 }); E.put('tronco_v', 26, 13, 1, 1, CHAIR, { nofg: 1 });
+    // calçadão: bancos, postes e a cerca viva no fim
+    E.put('wbench_F', 4, 17, 2, 1, SOFA); E.put('wbench_F', 24, 17, 2, 1, SOFA);
+    E.put('post', 8, 17); E.put('post', 22, 17); E.glow(8.5, 15.9, 1.6); E.glow(22.5, 15.9, 1.6);
+    E.put('palm_vaso', 1, 17); E.put('palm_vaso', 28, 17);
+    for (let x = 0; x < 30; x += 2) E.prop('cerca_viva', x + 1, 20.02, 2.05);
+  },
+  restaurante(m) {
+    const E = editor(m); m.cena.comida = 1;
+    E.chao('parquet', 1, 9, 32, 14); E.chao('xadrez', 11, 1, 13, 7); E.floor('azulejo', 25, 1, 8, 7, {});
+    // mesas com toalha: xadrez nas de quatro, branca com vela nas de dois
+    [1, 9, 17, 25].forEach((x0) => E.put('mesa_q', x0 + 2, 12, 2, 2, TABLE, { nofg: 1, dy: 0.02 }));
+    [1, 7, 12, 17, 22].forEach((x0) => E.put('mesa_r', x0 + 2, 17, 1, 1, TABLE, { nofg: 1 }));
+    E.put('bar_balcao', 13, 4, 8, 1, COUNTER, { nofg: 1 });
+    [[4, 12], [12, 12], [20, 12], [28, 12], [4, 17.4], [10, 17.4], [15, 17.4], [20, 17.4], [25, 17.4]].forEach(([x, y]) => E.glow(x, y, 2.2));
+    // reservado: adega e carrinho de bebidas
+    E.put('adega', 9, 1); E.put('barcart', 1, 7);
+    // bar: café, geladeira, adega, garrafas iluminadas e lousa do cardápio
+    E.put('balc_cafe', 12, 1, 2); E.put('fridge', 15, 1); E.put('adega', 23, 1); E.put('prat_lanche', 21, 1, 2);
+    E.wall('garrafas', 18, 0, { x: 18.5 }); E.wall('lousa', 13, 0, { x: 13.5 }); E.wall('neon', 16, 0);
+    E.prop('caixa', 19.9, 4.12, 0.55); E.prop('mug', 14.6, 4.1, 0.2); E.prop('mug', 17.2, 4.1, 0.2);
+    // cozinha
+    E.put('fridge', 25, 1); E.put('fogao', 26, 1); E.put('fogao', 27, 1); E.put('balc_pia', 29, 1, 2); E.put('balc_micro', 31, 1, 2);
+    E.put('prat_lanche', 25, 7, 2); E.put('trash_F', 32, 7); E.wall('lousa', 25, 8, { x: 25.6 });
+    // piano com banqueta e a jukebox (dá para pôr música)
+    E.put('piano', 28, 18, 2, 1, COUNTER); E.fill(28, 19, 1, 1, CHAIR); E.put('juke', 31, 18);
+    // entrada
+    E.put('podium', 14, 21); E.put('coat_F', 19, 21); E.put('umb', 20, 21);
+  },
+  lanhouse(m) {
+    const E = editor(m), c = m.cena; c.gamer = 1; c.semNatal = 1;
+    E.chao('carpete', 1, 1, 15, 8, { cor: '#252c4a' }); E.chao('carpete', 17, 1, 14, 8, { cor: '#3a2136' }); E.chao('carpete', 1, 10, 30, 9, { cor: '#24263a' });
+    // PCs gamer: um a cada dois lugares, com cadeira gamer na frente (dá para jogar sentado)
+    [[2, 2], [2, 6], [18, 2], [18, 6]].forEach(([x0, y]) => {
+      for (let i = 0; i < 10; i += 2) { E.put('pcg_F', x0 + i, y, 1, 1, DESK, { x: x0 + i + 0.5 }); c.skip.add((x0 + i + 1) + ',' + y); m.g[y + 1][x0 + i + 1] = FLOOR; }
+    });
+    E.wall('neon_gg', 3, 0, { x: 3.5 }); E.wall('poster_a', 8, 0); E.wall('neon_ctrl', 13, 0);
+    E.wall('neon_ctrl', 19, 0); E.wall('poster_b', 24, 0); E.wall('neon_gg', 28, 0, { x: 28.5 });
+    E.glow(3.5, 1.2, 2.4, '#ff3fb0'); E.glow(13.5, 1.2, 2.2, '#7dff8a'); E.glow(19.5, 1.2, 2.2, '#7dff8a'); E.glow(28.5, 1.2, 2.4, '#ff3fb0');
+    E.wall('neon_game', 15, 9, { x: 16, w: 1.8 }); E.glow(16, 10.4, 2.8, '#2ee6ff'); E.wall('poster_a', 11, 9); E.wall('poster_b', 20, 9);
+    // fliperama: quatro máquinas, sinuca e pebolim
+    E.put('arcade', 11, 12); E.put('arcade', 13, 12); E.put('arcade', 18, 12); E.put('arcade', 20, 12);
+    E.put('pool', 14, 15, 3, 2); E.put('foos', 19, 15, 2); E.put('puff', 11, 15, 1, 1, PUFF, { dy: 0.14, nofg: 1 });
+    // videogame no sofá
+    E.put('console', 26, 12, 2); E.put('speaker', 24, 12); E.put('speaker', 29, 12); E.put('egg', 30, 16); E.glow(27, 12.6, 2.4, '#8fb8ff');
+    // balcão de lanches
+    E.put('frigobar', 1, 12); E.put('vend_F', 6, 12); E.put('prat_lanche', 7, 12, 2, 1, CABINET, { x: 7.9 });
+  }
+};
+// na tela de escolher o mapa, as miniaturas são refeitas com a arte quando ela termina de carregar
+ready.then(() => {
+  try {
+    document.querySelectorAll('#offices button[data-id]').forEach((b) => {
+      const m = S.MAPS.find((q) => q.id === b.dataset.id), old = b.querySelector('canvas'); if (!m || !old || !S.renderMap) return;
+      const th = S.renderMap(m, 8); if (!th) return; th.className = old.className; th.style.cssText = old.style.cssText; old.replaceWith(th); m.thumb = th;
+    });
+  } catch (e) {}
+});
+
+S.MAPS.forEach((m) => { try { arrumaPlantas(m); } catch (e) {} try { if (m.id === 'sede') sede(m); else if (NOVOS[m.id]) NOVOS[m.id](m); else { editor(m); if (NATAL) natalAuto(m); } } catch (e) { console.warn('cenario', m.id, e); editor(m); } desks(m); faces(m); });
 
 /* ---------- para onde vira quem senta ---------- */
 function seat(m, x, y, t) {
@@ -186,7 +358,7 @@ function seat(m, x, y, t) {
 function chairKey(m, x, y) {
   const at = (a, b) => (m.g[b] || [])[a], near = (t) => at(x, y - 1) === t || at(x, y + 1) === t || at(x - 1, y) === t || at(x + 1, y) === t, d = seat(m, x, y, CHAIR);
   if (near(COUNTER)) return 'bstool';
-  if (near(DESK)) return 'ochair_' + LET[d];
+  if (near(DESK)) return (m.cena && m.cena.gamer ? 'gch_' : 'ochair_') + LET[d];
   if (near(TABLE)) return 'dchair_' + LET[d];
   return d === 'up' ? 'audB' : 'dchair_F';
 }
@@ -210,10 +382,10 @@ function scene(m) {
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([i, j]) => { if (rg(a + i, b + j) && !rs.has(key(a + i, b + j))) { rs.add(key(a + i, b + j)); st.push([a + i, b + j]); } });
     }
     const w = x1 - x0 + 1, h = y1 - y0 + 1;
-    floor.push(w === 1 || h === 1 ? { k: 'runner', x: x0, y: y0, w, h, rot: w === 1 } : { k: NATAL ? pick(['xr_red', 'xr_green', 'xr_plaid'], x0, y0) : h <= 4 ? pick(['rteal', 'rcoral'], x0, y0) : 'rteal', x: x0, y: y0, w, h, nine: 1 });
+    floor.push(w === 1 || h === 1 ? { k: 'runner', x: x0, y: y0, w, h, rot: w === 1 } : { k: NATAL && !c.semNatal ? pick(['xr_red', 'xr_green', 'xr_plaid'], x0, y0) : h <= 4 ? pick(['rteal', 'rcoral'], x0, y0) : 'rteal', x: x0, y: y0, w, h, nine: 1 });
   }
   c.floor.forEach((f) => floor.push(f));
-  if (NATAL) floor.forEach((f) => { f.k = { rteal: 'xr_green', rcoral: 'xr_red', runner: 'xr_runner' }[f.k] || f.k; });
+  if (NATAL && !c.semNatal) floor.forEach((f) => { f.k = { rteal: 'xr_green', rcoral: 'xr_red', runner: 'xr_runner' }[f.k] || f.k; });
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
     const t = g[y][x]; if (!free(x, y)) continue;
     const run = () => { let n = 1; while (at(x + n, y) === t && free(x + n, y)) n++; for (let i = 0; i < n; i++) seen.add(key(x + i, y)); return n; };
@@ -264,7 +436,7 @@ function scene(m) {
       } else {
         tables.push({ x, y, w, h });
         const top = y + 0.04 + h - 0.5, big = (k) => (AT[k] ? AT[k][2] / D * 1.5 : null);   // frente do tampo; enfeites da mesa 50% maiores para dar para ver
-        if (w >= 3) for (let i = 0; i < w; i += 2) add(pick(NATAL ? ['dtree', 'cookies', 'panettone', 'choc', 'globe', 'candle', 'sgift', 'ghouse', 'turkey', 'toast', 'bowl', 'card', 'plush', 'gman', 'laptop'] : ['laptop', 'papers', 'mug', 'books', 'succ', 'penc', 'laptop'], x + i, y), x + i + 0.5 + (hash(x + i, y + 3) % 5 - 2) * 0.06, y, { b: top - (h > 1 ? 0.1 + (hash(x + i, y + 9) % 3) * 0.3 : 0.06), prop: 1 });
+        if (w >= 3) for (let i = 0; i < w; i += 2) add(pick(c.comida ? ['pizza', 'cake', 'fruit', 'mug', 'pizza', 'cake'] : NATAL ? ['dtree', 'cookies', 'panettone', 'choc', 'globe', 'candle', 'sgift', 'ghouse', 'turkey', 'toast', 'bowl', 'card', 'plush', 'gman', 'laptop'] : ['laptop', 'papers', 'mug', 'books', 'succ', 'penc', 'laptop'], x + i, y), x + i + 0.5 + (hash(x + i, y + 3) % 5 - 2) * 0.06, y, { b: top - (h > 1 ? 0.1 + (hash(x + i, y + 9) % 3) * 0.3 : 0.06), prop: 1 });
         else add(pick(NATAL ? ['dtree', 'cookies', 'panettone', 'candle', 'globe'] : ['succ', 'mug', 'books', 'cake', 'fruit'], x, y), x + w / 2, y, { b: top - 0.08, prop: 1 });
         if (w >= 5 && h > 1) add('phone', x + w / 2, y, { b: top - 0.45, prop: 1 });
         objs.forEach((o) => { if (o.prop && o.y === y && o.x > x && o.x < x + w && o.w == null) o.w = big(o.k); });
@@ -392,7 +564,7 @@ function natalParedes(c, sc, m) {
 let baseCache = null;
 function compose(m, P, isWall, A) {
   const sc = scene(m);
-  if (!baseCache || baseCache.id !== m.id) baseCache = { id: m.id, cv: window.SALINHA_ARTE.render(sc.strip, 16, isWall) };
+  if (!baseCache || baseCache.id !== m.id) { baseCache = { id: m.id, cv: window.SALINHA_ARTE.render(sc.strip, 16, isWall) }; if (m.cena.chao) pintaChao(baseCache.cv, m); }
   const base = baseCache.cv, a = A || { x: 0, y: 0, w: m.w, h: m.h }, k = base.width / m.w;
   const bg = mk(a.w * P, a.h * P), fg = mk(a.w * P, a.h * P), c = bg.getContext('2d'), f = fg.getContext('2d');
   c.imageSmoothingEnabled = false; c.drawImage(base, a.x * k, a.y * k, a.w * k, a.h * k, 0, 0, bg.width, bg.height);
@@ -404,13 +576,13 @@ function compose(m, P, isWall, A) {
     let w = o.w || r[2] / D, h = w * r[3] / r[2]; if (h > teto) { w *= teto / h; h = teto; }
     c.drawImage(img, r[0], r[1], r[2], r[3], o.x - w / 2, o.y + (teto < 0.9 ? 0.67 : 0.52) - h / 2, w, h);
   });
-  sc.xt = []; if (NATAL) natalParedes(c, sc, m);
+  sc.xt = []; if (NATAL && !m.cena.fora && !m.cena.semNatal) natalParedes(c, sc, m);
   sc.tables.forEach((t) => table(c, t));
   const longe = A ? (l, t, w, h) => l + w < a.x - 0.5 || l > a.x + a.w + 0.5 || t + h < a.y - 0.5 || t > a.y + a.h + 0.5 : () => false;
   sc.objs.forEach((o) => {
     const q = rect(o); if (!q) return;
     if (longe(q.l, q.t, q.w, q.h)) { if (o.xmas) sc.xt.push({ b: (TW[o.k] || []).map(([u, v, k]) => [q.l + u * q.w, q.t + v * q.h, k]), cut: o.y + 1 - (o.fh || 1), r: Math.max(0.035, q.w * 0.026) }); return; }
-    if (!o.prop) { const ry = Math.max(0.08, Math.min(0.3, q.w * 0.1)); c.fillStyle = 'rgba(22,32,48,.2)'; c.beginPath(); c.ellipse(o.x, q.t + q.h - ry * 0.45, q.w * 0.48, ry, 0, 0, 7); c.fill(); }   // sombra de contato: móvel grande (sinuca, totó) não parece flutuar
+    if (!o.prop) { const k = o.sombra || 1, ry = Math.max(0.08, Math.min(0.3, q.w * 0.1 * k)); c.fillStyle = 'rgba(22,32,48,.2)'; c.beginPath(); c.ellipse(o.x, q.t + q.h - ry * 0.45, q.w * 0.48 * k, ry, 0, 0, 7); c.fill(); }   // sombra de contato: móvel grande (sinuca, totó) não parece flutuar
     c.drawImage(img, q.r[0], q.r[1], q.r[2], q.r[3], q.l, q.t, q.w, q.h);
     const cut = o.y + 1 - (o.fh || 1);
     if (o.fgLow) { const k = o.fgLow; f.drawImage(img, q.r[0], q.r[1] + q.r[3] * (1 - k), q.r[2], q.r[3] * k, q.l, q.t + q.h * (1 - k), q.w, q.h * k); }
@@ -587,6 +759,7 @@ function animate(c, m, t, x0, y0, x1, y1, people) {
     const s = m.cena.snow;
     if (s && s.x < x1 + 1 && s.x + s.w > x0 - 1 && s.y < y1 + 2 && s.y + s.h > y0 - 3) { c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 46; i++) { const u = (i * 0.6180339) % 1, v = ((t / (5200 + (i % 7) * 500)) + i * 0.137) % 1, sz = 0.045 + (i % 3) * 0.015; c.fillRect(s.x + u * s.w + Math.sin(t / 900 + i) * 0.15, s.y - 1.6 + v * (s.h + 1.6), sz, sz); } }
   }
+  if (m.cena.mar) try { mexeMar(c, m, t, x0, y0, x1, y1); } catch (e) {}
   const at = (x, y) => (m.g[y] || [])[x];
   for (let ty = Math.max(0, y0); ty < Math.min(m.h, y1); ty++) for (let tx = Math.max(0, x0); tx < Math.min(m.w, x1); tx++) {
     if (at(tx, ty) !== WINDOW) continue; const b = at(tx, ty + 1); if (b === WALL || (b >= WINDOW && b <= PICTURE)) continue;
@@ -594,8 +767,9 @@ function animate(c, m, t, x0, y0, x1, y1, people) {
   }
   m.cena.glow.forEach(([x, y, r], i) => {
     if (x < x0 - 2 || x > x1 + 2 || y < y0 - 2 || y > y1 + 2) return;
-    const a = 0.2 + 0.05 * Math.sin(t / 520 + i * 1.7), gr = c.createRadialGradient(x, y, 0, x, y, r);
-    gr.addColorStop(0, 'rgba(255,224,150,' + a.toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,224,150,0)');
+    const cor = m.cena.glow[i][3], rgb = cor === 'fogo' ? '255,150,60' : cor ? [1, 3, 5].map((k) => parseInt(cor.slice(k, k + 2), 16)).join(',') : '255,224,150';
+    const a = (cor === 'fogo' ? 0.3 + 0.08 * Math.sin(t / 130 + i) + 0.05 * Math.sin(t / 47) : cor ? 0.16 + 0.04 * Math.sin(t / 700 + i * 1.7) : 0.2 + 0.05 * Math.sin(t / 520 + i * 1.7)), gr = c.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(' + rgb + ',' + a.toFixed(3) + ')'); gr.addColorStop(1, 'rgba(' + rgb + ',0)');
     c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
   });
 }

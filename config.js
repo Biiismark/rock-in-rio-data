@@ -88,11 +88,11 @@ window.SALINHA_CONFIG = {
       b.zone("Bar", 11, 1, 13, 7);
       b.fill(13, 4, 8, 1, T.COUNTER); [14, 16, 18, 20].forEach(function (x) { b.set(x, 5, T.CHAIR); });
       b.room("Cozinha", 24, 0, 10, 9, [[28, 8]], "cinza"); b.fill(27, 4, 4, 1, T.TABLE);
-      // salão: quatro mesas para quatro e três mesinhas para dois
+      // salão: quatro mesas para quatro (uma cadeira de cada lado) e cinco mesinhas para dois
       var n = 1;
       [1, 9, 17, 25].forEach(function (x0) {
         b.zone("Mesa " + n++, x0, 10, 6, 5);
-        b.fill(x0 + 2, 11, 2, 2, T.TABLE); [x0 + 2, x0 + 3].forEach(function (x) { b.set(x, 10, T.CHAIR); b.set(x, 13, T.CHAIR); });
+        b.set(x0 + 3, 12, T.TABLE); [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(function (d) { b.set(x0 + 3 + d[0], 12 + d[1], T.CHAIR); });
       });
       [1, 7, 12, 17, 22].forEach(function (x0) {
         b.zone("Mesa " + n++, x0, 16, 5, 4);

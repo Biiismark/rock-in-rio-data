@@ -297,26 +297,27 @@ const NOVOS = {
     for (let x = 0; x < 30; x += 2) E.prop('cerca_viva', x + 1, 20.02, 2.05);
   },
   restaurante(m) {
-    const E = editor(m); m.cena.comida = 1;
+    const E = editor(m), c = m.cena; c.comida = 1;
     E.chao('parquet', 1, 9, 32, 14); E.chao('xadrez', 11, 1, 13, 7); E.floor('azulejo', 25, 1, 8, 7, {});
-    // mesas com toalha: xadrez nas de quatro, branca com vela nas de dois
-    [1, 9, 17, 25].forEach((x0) => E.put('mesa_q', x0 + 2, 12, 2, 2, TABLE, { nofg: 1, dy: 0.02 }));
-    [1, 7, 12, 17, 22].forEach((x0) => E.put('mesa_r', x0 + 2, 17, 1, 1, TABLE, { nofg: 1 }));
-    E.put('bar_balcao', 13, 4, 8, 1, COUNTER, { nofg: 1 });
-    [[4, 12], [12, 12], [20, 12], [28, 12], [4, 17.4], [10, 17.4], [15, 17.4], [20, 17.4], [25, 17.4]].forEach(([x, y]) => E.glow(x, y, 2.2));
-    // reservado: adega e carrinho de bebidas
-    E.put('adega', 9, 1); E.put('barcart', 1, 7);
-    // bar: café, geladeira, adega, garrafas iluminadas e lousa do cardápio
-    E.put('balc_cafe', 12, 1, 2); E.put('fridge', 15, 1); E.put('adega', 23, 1); E.put('prat_lanche', 21, 1, 2);
+    // mesas para quatro (toalha xadrez) e para dois (toalha branca com vela): as cadeiras já vêm no desenho
+    [1, 9, 17, 25].forEach((x0) => { E.put('mesa4set', x0 + 3, 12, 1, 1, TABLE, { nofg: 1, dy: -1.2 }); E.senta(x0 + 3, 11, 1, 1); E.senta(x0 + 3, 13, 1, 1); E.senta(x0 + 2, 12, 1, 1); E.senta(x0 + 4, 12, 1, 1); });
+    [1, 7, 12, 17, 22].forEach((x0) => { E.put('mesa2set', x0 + 2, 17, 1, 1, TABLE, { nofg: 1, dy: -0.22 }); E.senta(x0 + 1, 17, 1, 1); E.senta(x0 + 3, 17, 1, 1); });
+    [[4.5, 12.4], [12.5, 12.4], [20.5, 12.4], [28.5, 12.4], [3.5, 17.3], [9.5, 17.3], [14.5, 17.3], [19.5, 17.3], [24.5, 17.3]].forEach(([x, y]) => E.glow(x, y, 2.2));
+    // reservado: adega e carrinho de sobremesas
+    E.put('adega', 9, 1); E.put('carrinho', 1, 7);
+    // bar: balcão comprido (com copos e caixa), café, geladeira, adega, garrafas iluminadas e lousa do cardápio
+    E.put('bar_balcao', 13, 4, 8, 1, COUNTER);
+    E.put('balc_cafe', 12, 1, 2); E.put('geladeira_r', 15, 1); E.put('adega', 23, 1); E.put('prat_lanche', 21, 1, 2);
     E.wall('garrafas', 18, 0, { x: 18.5 }); E.wall('lousa', 13, 0, { x: 13.5 }); E.wall('neon', 16, 0);
-    E.prop('caixa', 19.9, 4.12, 0.55); E.prop('mug', 14.6, 4.1, 0.2); E.prop('mug', 17.2, 4.1, 0.2);
     // cozinha
-    E.put('fridge', 25, 1); E.put('fogao', 26, 1); E.put('fogao', 27, 1); E.put('balc_pia', 29, 1, 2); E.put('balc_micro', 31, 1, 2);
+    E.put('geladeira_r', 25, 1); E.put('fogao', 26, 1, 2); E.put('balc_pia', 29, 1, 2); E.put('balc_micro', 31, 1, 2);
     E.put('prat_lanche', 25, 7, 2); E.put('trash_F', 32, 7); E.wall('lousa', 25, 8, { x: 25.6 });
-    // piano com banqueta e a jukebox (dá para pôr música)
-    E.put('piano', 28, 18, 2, 1, COUNTER); E.fill(28, 19, 1, 1, CHAIR); E.put('juke', 31, 18);
+    // piano (o banquinho já vem no desenho) e a jukebox (dá para pôr música)
+    E.put('piano', 28, 19, 1, 2, COUNTER, { x: 28.5 }); E.senta(28, 19, 1, 1); E.bloq(29, 18, 1, 2); E.put('juke', 31, 18);
     // entrada
-    E.put('podium', 14, 21); E.put('coat_F', 19, 21); E.put('umb', 20, 21);
+    E.put('recep_r', 14, 21); E.put('coat_r', 19, 21); E.put('umb', 20, 21);
+    // vasos de planta do restaurante no lugar das plantas comuns
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.g[y][x] === PLANT && !c.skip.has(x + ',' + y)) E.put('vaso_r', x, y, 1, 1, PLANT);
   },
   lanhouse(m) {
     const E = editor(m), c = m.cena; c.gamer = 1; c.semNatal = 1;
@@ -360,9 +361,9 @@ function seat(m, x, y, t) {
 }
 function chairKey(m, x, y) {
   const at = (a, b) => (m.g[b] || [])[a], near = (t) => at(x, y - 1) === t || at(x, y + 1) === t || at(x - 1, y) === t || at(x + 1, y) === t, d = seat(m, x, y, CHAIR);
-  if (near(COUNTER)) return 'bstool';
+  if (near(COUNTER)) return m.cena && m.cena.comida ? 'rstool' : 'bstool';
   if (near(DESK)) return (m.cena && m.cena.gamer ? 'gch_' : 'ochair_') + LET[d];
-  if (near(TABLE)) return 'dchair_' + LET[d];
+  if (near(TABLE)) return m.cena && m.cena.comida && (d === 'down' || d === 'up') ? 'rchair_' + LET[d] : 'dchair_' + LET[d];
   return d === 'up' ? 'audB' : 'dchair_F';
 }
 

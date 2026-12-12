@@ -236,23 +236,53 @@ function pintaChao(cv, m) {
   }
   c.putImageData(im, 0, 0);
 }
-// o mar mexe: brilhos que piscam e a espuma que vai e vem na beira
+// o mar mexe: a própria textura da água desliza em duas camadas (os reflexos ondulam), a espuma vai e vem
+// na areia, brilhos piscam e o barquinho e as boias balançam
 function mexeMar(c, m, t, x0, y0, x1, y1) {
-  const r = m.cena.mar, yb = r.y + r.h;
-  for (let ty = Math.max(r.y, y0); ty < Math.min(yb, y1 + 1); ty++) for (let tx = Math.max(r.x, x0); tx < Math.min(r.x + r.w, x1 + 1); tx++) {
-    const s = hs(tx, ty, 11), k = Math.floor(t / 650 + (s % 97) / 97 * 5);
-    if ((k + s) % 5 !== 0) continue;
-    c.fillStyle = 'rgba(255,255,255,.8)'; c.fillRect(tx + (s % 10) / 16, ty + ((s >> 5) % 12) / 16, 3 / 16, 1 / 16);
-    if ((s >> 9) % 2) c.fillRect(tx + (s % 10 + 4) / 16, ty + ((s >> 5) % 12 + 2) / 16, 2 / 16, 1 / 16);
+  const r = m.cena.mar, R = AT && AT[r.tx || 'tx_mar'];
+  if (R && img) {
+    const s = R[2] / D, fim = r.y + r.h + 0.1;
+    // a câmera mostra um pouco além da borda de cima (e de baixo): ali continua o mar (e a areia), em vez de faixa preta
+    const fora = (k, ya, yb) => { const Q = AT[k]; if (!Q || yb < y0 - 1 || ya > y1 + 1) return; const q = Q[2] / D; c.save(); c.beginPath(); c.rect(x0 - 1, ya, x1 - x0 + 3, yb - ya); c.clip(); for (let y = ya - (((ya % q) + q) % q); y < yb; y += q) for (let x = Math.floor((x0 - 1) / q) * q; x < x1 + 1; x += q) c.drawImage(img, Q[0], Q[1], Q[2], Q[3], x, y, q + 0.02, q + 0.02); c.restore(); };
+    fora(r.tx || 'tx_mar', r.y - 4, r.y); if (r.baixo) fora(r.baixo, m.h, m.h + 4);
+    const camada = (dx, dy, alfa) => {
+      // faixas com transparência caindo perto da beira, para não aparecer emenda com a espuma parada
+      [[r.y - 4, fim - 0.8, 1], [fim - 0.8, fim - 0.35, 0.55], [fim - 0.35, fim, 0.25]].forEach(([ya, yb, f]) => {
+        if (yb < y0 - 1 || ya > y1 + 1) return;
+        c.save(); c.beginPath(); c.rect(Math.max(r.x, x0 - 1), ya, Math.min(r.w, x1 - x0 + 3), yb - ya); c.clip(); c.globalAlpha = alfa * f;
+        const ox = ((dx % s) + s) % s - s, oy = ((dy % s) + s) % s - s;
+        for (let y = r.y + oy; y < yb; y += s) { if (y + s < ya) continue; for (let x = r.x + ox; x < r.x + r.w; x += s) { if (x + s < x0 - 1 || x > x1 + 1) continue; c.drawImage(img, R[0], R[1], R[2], R[3], x, y, s + 0.02, s + 0.02); } }
+        c.restore();
+      });
+    };
+    camada(t * 0.00011, t * 0.00004, 0.55);
+    camada(-t * 0.00007, t * 0.00009 + 1.7, 0.3);
   }
-  if (r.semEspuma || yb < y0 - 1 || yb > y1 + 2) return;
-  for (let tx = Math.max(r.x, x0 - 1); tx < Math.min(r.x + r.w, x1 + 2); tx++) {
-    for (let k = 0; k < 4; k++) {
-      const x = tx + k / 4, sobe = Math.sin(t / 1400 + x * 0.55), y = yb - 0.08 + 0.16 * sobe;
-      c.fillStyle = 'rgba(255,255,255,' + (0.5 + 0.25 * sobe).toFixed(2) + ')'; c.fillRect(x, y, 0.26, 0.09);
-      c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(x, y + 0.12, 0.26, 0.05);
+  for (let ty = Math.max(r.y, y0); ty < Math.min(r.y + r.h, y1 + 1); ty++) for (let tx = Math.max(r.x, x0); tx < Math.min(r.x + r.w, x1 + 1); tx++) {
+    const sd = hs(tx, ty, 11), k = Math.floor(t / 700 + (sd % 97) / 97 * 5);
+    if ((k + sd) % 7 !== 0) continue;
+    const a = 0.5 + 0.4 * Math.sin((t / 700 + (sd % 97) / 97 * 5) % 1 * Math.PI);
+    c.fillStyle = 'rgba(255,255,255,' + a.toFixed(2) + ')'; const px = tx + (sd % 10) / 16, py = ty + ((sd >> 5) % 12) / 16;
+    c.fillRect(px, py, 3 / 16, 1 / 32); c.fillRect(px + 1 / 16, py - 1 / 32, 1 / 16, 3 / 32);
+  }
+  // espuma que sobe na areia e volta (onda lenta + ondinha curta)
+  const yb = r.praia || (r.y + r.h + 2), sobe = Math.sin(t / 2600);
+  if (yb > y0 - 2 && yb < y1 + 2) {
+    for (const [dy, al, gr] of [[0, 0.5, 0.11], [0.16, 0.22, 0.06]]) {
+      c.beginPath(); const xa = Math.max(r.x, x0 - 1), xb = Math.min(r.x + r.w, x1 + 2);
+      for (let x = xa; x <= xb; x += 0.25) c.lineTo(x, yb + dy + 0.22 * sobe + 0.06 * Math.sin(x * 1.7 + t / 900) + 0.03 * Math.sin(x * 4.1 - t / 600));
+      for (let x = xb; x >= xa; x -= 0.25) c.lineTo(x, yb + dy + gr + 0.22 * sobe + 0.06 * Math.sin(x * 1.7 + t / 900) + 0.03 * Math.sin(x * 4.1 - t / 600));
+      c.closePath(); c.fillStyle = 'rgba(255,255,255,' + (al * (0.75 + 0.25 * sobe)).toFixed(2) + ')'; c.fill();
     }
   }
+  // o que boia
+  (r.boia || []).forEach((o, i) => {
+    const q = rect(o); if (!q || q.l > x1 + 1 || q.l + q.w < x0 - 1) return;
+    const bob = 0.05 * Math.sin(t / 900 + i * 1.9), ang = 0.035 * Math.sin(t / 1300 + i);
+    c.save(); c.translate(o.x, q.t + q.h); c.rotate(ang); c.translate(0, bob);
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(0, -0.04, q.w * 0.55, 0.07, 0, 0, 7); c.fill();
+    c.drawImage(img, q.r[0], q.r[1], q.r[2], q.r[3], -q.w / 2, -q.h, q.w, q.h); c.restore();
+  });
 }
 
 /* ---------- mapas novos ---------- */
@@ -262,10 +292,9 @@ const NOVOS = {
     // chão: areia, mar, a beira (espuma + areia molhada) por cima da emenda e o calçadão de tábuas
     E.chao('tx', 0, 0, 30, 20, { tx: 'tx_areia' }); E.chao('tx', 0, 0, 30, 5, { tx: 'tx_mar' }); E.chao('tx', 0, 3.75, 30, 4, { tx: 'tx_beira', linha: 1 });
     E.chao('tx', 0, 16, 30, 4, { tx: 'tx_deck' });
-    c.mar = { x: 0, y: 0, w: 30, h: 4, semEspuma: 1 }; E.bloq(1, 1, 28, 5);
+    c.mar = { x: 0, y: 0, w: 30, h: 4, praia: 6.05, tx: 'tx_mar', baixo: 'tx_areia', boia: [{ k: 'barco', x: 20.5, b: 3.4, w: 1.3 }, { k: 'boia', x: 8.5, b: 2.7, w: 0.5 }, { k: 'boia', x: 25.5, b: 1.9, w: 0.45 }] }; E.bloq(1, 1, 28, 5);
     // no mar: pedras nas pontas, um barquinho e boias
     E.prop('pedra_c', 1.5, 5.9, 1.9); E.prop('pedra_a', 0.7, 4.9, 1.0); E.prop('pedra_c', 28.5, 5.85, 1.8); E.prop('pedra_a', 29.3, 4.7, 0.9);
-    E.prop('barco', 20.5, 3.4, 1.3); E.prop('boia', 8.5, 2.7, 0.5); E.prop('boia', 25.5, 1.9, 0.45);
     // laterais: pedras e mato (são parede, ninguém passa)
     [[0, 7, 'pedra_a', 0.9], [29, 8, 'pedra_a', 0.8], [0, 12, 'bush', 1.1], [29, 13, 'bush', 1.1], [0, 15, 'pedra_a', 0.8], [29, 15, 'pedra_a', 1.0]].forEach(([x, y, k, w]) => E.prop(k, x + 0.5, y + 1, w));
     E.put('pedra_a', 1, 6); E.put('pedra_c', 27, 6, 2);
@@ -335,7 +364,8 @@ const NOVOS = {
     E.put('pool', 14, 15, 3, 2); E.put('foos', 19, 15, 2); E.put('pufe_lan', 11, 15, 1, 1, PUFF, { nofg: 1 });
     // videogame no sofá
     E.put('console', 26, 12, 2); E.put('speaker_lan', 24, 12); E.put('speaker_lan', 29, 12);
-    E.put('sofa_lan', 25, 15, 4, 1, SOFA, { nofg: 1, w: 3.3 }); c.vira = { '25,15': 'up', '26,15': 'up', '27,15': 'up', '28,15': 'up' };
+    // sofá de costas: o encosto cobre quem senta, virado para a TV
+    E.put('sofa_lan', 25, 15, 4, 1, SOFA, { w: 3.1, dy: -0.42, fgLow: 0.6 }); c.vira = { '25,15': 'up', '26,15': 'up', '27,15': 'up', '28,15': 'up' };
     E.put('pufe_lan', 24, 15, 1, 1, PUFF, { nofg: 1 }); E.put('pufe_lan', 29, 15, 1, 1, PUFF, { nofg: 1 }); E.put('egg', 30, 16); E.glow(27, 12.6, 2.4, '#8fb8ff');
     // balcão de lanches
     E.put('frigobar', 1, 12); E.put('vend_F', 6, 12); E.put('lanches_lan', 7, 12, 2, 1, CABINET, { x: 7.9 }); E.put('balcao_lan', 2, 13, 3, 1, COUNTER);

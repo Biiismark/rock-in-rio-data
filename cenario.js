@@ -156,7 +156,7 @@ function faces(m) {
   c.face = {};
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
     if (g[y][x] !== SOFA || c.face[x + ',' + y]) continue;
-    if (c.skip.has(x + ',' + y)) { c.face[x + ',' + y] = 'down'; continue; }
+    if (c.skip.has(x + ',' + y)) { c.face[x + ',' + y] = (c.vira && c.vira[x + ',' + y]) || 'down'; continue; }
     let n = 1; while (at(x + n, y) === SOFA && !c.skip.has((x + n) + ',' + y)) n++;
     let dn = 0, up = 0, lf = 0, rt = 0;
     for (let i = 0; i < n; i++) { if (soft(x + i, y + 1)) dn++; if (soft(x + i, y - 1)) up++; }
@@ -298,7 +298,7 @@ const NOVOS = {
   },
   restaurante(m) {
     const E = editor(m), c = m.cena; c.comida = 1;
-    E.chao('parquet', 1, 9, 32, 14); E.chao('xadrez', 11, 1, 13, 7); E.floor('azulejo', 25, 1, 8, 7, {});
+    E.chao('tx', 1, 9, 32, 14, { tx: 'tx_tacos' }); E.chao('tx', 16, 23, 2, 1, { tx: 'tx_tacos' }); E.chao('tx', 11, 1, 13, 8, { tx: 'tx_xadrez' }); E.chao('tx', 10, 4, 1, 1, { tx: 'tx_xadrez' }); E.chao('tx', 25, 1, 8, 7, { tx: 'tx_azulejo' }); E.chao('tx', 28, 8, 1, 1, { tx: 'tx_azulejo' });
     // mesas para quatro (toalha xadrez) e para dois (toalha branca com vela): as cadeiras já vêm no desenho
     [1, 9, 17, 25].forEach((x0) => { E.put('mesa4set', x0 + 3, 12, 1, 1, TABLE, { nofg: 1, dy: -1.2 }); E.senta(x0 + 3, 11, 1, 1); E.senta(x0 + 3, 13, 1, 1); E.senta(x0 + 2, 12, 1, 1); E.senta(x0 + 4, 12, 1, 1); });
     [1, 7, 12, 17, 22].forEach((x0) => { E.put('mesa2set', x0 + 2, 17, 1, 1, TABLE, { nofg: 1, dy: -0.22 }); E.senta(x0 + 1, 17, 1, 1); E.senta(x0 + 3, 17, 1, 1); });
@@ -321,22 +321,24 @@ const NOVOS = {
   },
   lanhouse(m) {
     const E = editor(m), c = m.cena; c.gamer = 1; c.semNatal = 1;
-    E.chao('carpete', 1, 1, 15, 8, { cor: '#252c4a' }); E.chao('carpete', 17, 1, 14, 8, { cor: '#3a2136' }); E.chao('carpete', 1, 10, 30, 9, { cor: '#24263a' });
+    E.chao('tx', 1, 1, 15, 8, { tx: 'tx_carpete' }); E.chao('tx', 17, 1, 14, 8, { tx: 'tx_carpete' }); E.chao('tx', 1, 10, 30, 9, { tx: 'tx_carpete' }); [[7, 9], [8, 9], [23, 9], [24, 9], [15, 19], [16, 19]].forEach(([x, y]) => E.chao('tx', x, y, 1, 1, { tx: 'tx_carpete' }));
     // PCs gamer: um a cada dois lugares, com cadeira gamer na frente (dá para jogar sentado)
     [[2, 2], [2, 6], [18, 2], [18, 6]].forEach(([x0, y]) => {
       for (let i = 0; i < 10; i += 2) { E.put('pcg_F', x0 + i, y, 1, 1, DESK, { x: x0 + i + 0.5 }); c.skip.add((x0 + i + 1) + ',' + y); m.g[y + 1][x0 + i + 1] = FLOOR; }
     });
-    E.wall('neon_gg', 3, 0, { x: 3.5 }); E.wall('poster_a', 8, 0); E.wall('neon_ctrl', 13, 0);
-    E.wall('neon_ctrl', 19, 0); E.wall('poster_b', 24, 0); E.wall('neon_gg', 28, 0, { x: 28.5 });
+    E.wall('neon_raio', 3, 0, { x: 3.5 }); E.wall('poster_a', 8, 0); E.wall('neon_ctrl', 13, 0);
+    E.wall('neon_ctrl', 19, 0); E.wall('poster_b', 24, 0); E.wall('neon_raio', 28, 0, { x: 28.5 });
     E.glow(3.5, 1.2, 2.4, '#ff3fb0'); E.glow(13.5, 1.2, 2.2, '#7dff8a'); E.glow(19.5, 1.2, 2.2, '#7dff8a'); E.glow(28.5, 1.2, 2.4, '#ff3fb0');
     E.wall('neon_game', 15, 9, { x: 16, w: 1.8 }); E.glow(16, 10.4, 2.8, '#2ee6ff'); E.wall('poster_a', 11, 9); E.wall('poster_b', 20, 9);
     // fliperama: quatro máquinas, sinuca e pebolim
     E.put('arcade', 11, 12); E.put('arcade', 13, 12); E.put('arcade', 18, 12); E.put('arcade', 20, 12);
-    E.put('pool', 14, 15, 3, 2); E.put('foos', 19, 15, 2); E.put('puff', 11, 15, 1, 1, PUFF, { dy: 0.14, nofg: 1 });
+    E.put('pool', 14, 15, 3, 2); E.put('foos', 19, 15, 2); E.put('pufe_lan', 11, 15, 1, 1, PUFF, { nofg: 1 });
     // videogame no sofá
-    E.put('console', 26, 12, 2); E.put('speaker', 24, 12); E.put('speaker', 29, 12); E.put('egg', 30, 16); E.glow(27, 12.6, 2.4, '#8fb8ff');
+    E.put('console', 26, 12, 2); E.put('speaker_lan', 24, 12); E.put('speaker_lan', 29, 12);
+    E.put('sofa_lan', 25, 15, 4, 1, SOFA, { nofg: 1, w: 3.3 }); c.vira = { '25,15': 'up', '26,15': 'up', '27,15': 'up', '28,15': 'up' };
+    E.put('pufe_lan', 24, 15, 1, 1, PUFF, { nofg: 1 }); E.put('pufe_lan', 29, 15, 1, 1, PUFF, { nofg: 1 }); E.put('egg', 30, 16); E.glow(27, 12.6, 2.4, '#8fb8ff');
     // balcão de lanches
-    E.put('frigobar', 1, 12); E.put('vend_F', 6, 12); E.put('prat_lanche', 7, 12, 2, 1, CABINET, { x: 7.9 });
+    E.put('frigobar', 1, 12); E.put('vend_F', 6, 12); E.put('lanches_lan', 7, 12, 2, 1, CABINET, { x: 7.9 }); E.put('balcao_lan', 2, 13, 3, 1, COUNTER);
   }
 };
 // na tela de escolher o mapa, as miniaturas são refeitas com a arte quando ela termina de carregar
@@ -576,6 +578,11 @@ function texChao(c, m, a) {
       if (y + hs < a.y - 1 || y > a.y + a.h + 1) continue;
       for (let x = r.x; x < r.x + r.w - 1e-6; x += s) { if (x + s < a.x - 1 || x > a.x + a.w + 1) continue; c.drawImage(img, R[0], R[1], R[2], R[3], x, y, s + so, hs + so); }
       if (r.linha) break;
+    }
+    // dentro de casa: sombrinha embaixo das paredes (a textura cobre a que vinha no desenho de base)
+    if (!m.cena.fora) for (let y = Math.ceil(r.y); y < r.y + r.h; y++) for (let x = Math.floor(r.x); x < r.x + r.w; x++) {
+      const v = (m.g[y - 1] || [])[x]; if (!(v === WALL || (v >= WINDOW && v <= PICTURE))) continue;
+      const gr = c.createLinearGradient(0, y, 0, y + 0.4); gr.addColorStop(0, 'rgba(20,14,24,.32)'); gr.addColorStop(1, 'rgba(20,14,24,0)'); c.fillStyle = gr; c.fillRect(x, y, 1, 0.4);
     }
     c.restore();
   }

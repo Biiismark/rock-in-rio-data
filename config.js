@@ -114,7 +114,7 @@ window.SALINHA_CONFIG = {
       b.room("Time Vermelho", 16, 0, 16, 10, [[23, 9], [24, 9]], "rosa"); b.desks(18, 2, 10); b.desks(18, 6, 10);
       b.set(1, 8, T.PLANT); b.set(30, 8, T.PLANT); b.set(14, 8, T.COOLER); b.set(17, 8, T.COOLER);
       b.zone("Fliperama", 10, 11, 12, 7);
-      b.zone("Videogame", 23, 11, 8, 7); b.fill(24, 13, 6, 2, T.RUG); b.fill(25, 15, 4, 1, T.SOFA); b.set(24, 15, T.PUFF); b.set(29, 15, T.PUFF);
+      b.zone("Videogame", 23, 11, 8, 7); b.fill(25, 15, 4, 1, T.SOFA); b.set(24, 15, T.PUFF); b.set(29, 15, T.PUFF);
       b.zone("Balcão", 1, 11, 8, 7); b.fill(2, 13, 3, 1, T.COUNTER);
       [[3, 16], [6, 16]].forEach(function (p) { b.set(p[0], p[1], T.TABLE); b.set(p[0] - 1, p[1], T.CHAIR); b.set(p[0] + 1, p[1], T.CHAIR); });
       [[1, 18], [30, 18], [9, 18], [22, 18]].forEach(function (p) { b.set(p[0], p[1], T.PLANT); });

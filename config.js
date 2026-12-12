@@ -66,8 +66,8 @@ window.SALINHA_CONFIG = {
       b.spawn(53, 7); // todo mundo chega pela recepção (a porta dela dá para o pátio)
     }
   }, {
-    id: "praia", name: "Praia", desc: "Reservada (até 5 pessoas): mar, píer, guarda-sóis, quiosques, vôlei, fogueira e rede",
-    w: 66, h: 44, max: 5,
+    id: "praia", name: "Praia", desc: "Até 20 pessoas: mar, píer, guarda-sóis, quiosques, vôlei, fogueira e rede",
+    w: 66, h: 44, max: 20,
     theme: { floorA: "#ecd29b", floorB: "#e6ca90", zoneA: "#ecd29b", zoneB: "#e6ca90", wallTop: "#2f8fc9", wallFace: "#5cc3e0", rug: "#e5484d", sofa: "#4c8dff", chair: "#e9e4d6" },
     build: function (b) {
       // o mar, o píer, as pedras, os coqueiros e os quiosques são desenhados pelo cenário (cenario.js); aqui ficam só as conversas

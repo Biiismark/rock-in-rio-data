@@ -240,7 +240,13 @@ header.noite{position:relative}
 /* entrada dos blocos ao rolar a página (só com movimento permitido) */
 .anima .rev{opacity:0;translate:0 20px;transition:opacity .5s ease,translate .5s ease,transform .12s,box-shadow .12s}
 .anima .rev.vis{opacity:1;translate:0 0}
-.plano .para{margin-top:6px;min-height:3.1em}
+.plano .para{margin-top:6px;min-height:4.8em}
+/* listas do Time e do Supremo começam do tamanho da do Essencial; "Ver tudo" abre as três juntas */
+.plano ul.corta{overflow:hidden;transition:max-height .4s ease}
+.plano ul.corta.fechada{-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+.vermais{align-self:flex-start;background:none;border:0;padding:0;margin:-14px 0 24px;font:inherit;font-weight:900;font-size:16px;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.vermais:hover{opacity:.8}
+.vermais.vazio{visibility:hidden}
 .plano .valor{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:46px;line-height:1;margin-top:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .plano .valor small{display:block;font-family:Nunito,sans-serif;font-weight:700;font-size:16px;letter-spacing:0;margin-top:6px}
 .plano .obs{font-size:15px;opacity:.75;margin-top:6px;min-height:1.6em}
@@ -281,6 +287,7 @@ header.noite{position:relative}
   .passos,.dupla,.precos,.destaque{grid-template-columns:minmax(0,1fr)}
   .destaque{padding:24px 20px;gap:26px}.telinha .conteudo{height:180px}.destaque.ata{grid-template-columns:minmax(0,1fr)}.destaque.ata .atinha{order:2}
   .precos{gap:34px;max-width:440px}
+  .plano .para{min-height:0}.vermais.vazio{display:none}
   .calcada{height:108px;margin-top:6px}.passa{width:48px;height:62px;background-size:1584px 62px}.passa.volta{bottom:24px}
   .chega{width:48px;height:62px;background-size:1584px 62px;left:calc(var(--porta) - 24px)}
   .trio{grid-template-columns:minmax(0,1fr);gap:28px}
@@ -700,6 +707,7 @@ html.modo-app #filme{display:none!important}
           <li>Personagens básicos, montados peça por peça</li>
           <li>Senha na porta</li>
         </ul>
+        <button type="button" class="vermais vazio" tabindex="-1" aria-hidden="true">Ver tudo o que vem no plano</button>
         <a class="bt brilho" data-plano="essencial" href="/conta?criar=1">Começar 7 dias grátis</a>
       </div>
       <div class="plano cheio">
@@ -708,7 +716,7 @@ html.modo-app #filme{display:none!important}
         <p class="para">O prédio completo, com tudo o que o time usa no dia a dia.</p>
         <p class="valor">R$ <span data-mes="97,90" data-ano="77,90">97,90</span> <small>por mês</small></p>
         <p class="obs" data-mes="" data-ano="R$ 934,80 cobrados uma vez por ano"></p>
-        <ul>
+        <ul class="corta fechada">
           <li>Até 3 prédios</li>
           <li>Até 20 pessoas ao mesmo tempo em cada um</li>
           <li>Voz, câmera e chat</li>
@@ -723,6 +731,7 @@ html.modo-app #filme{display:none!important}
           <li>Música no lounge, escolhida pelo time</li>
           <li>Senha na porta</li>
         </ul>
+        <button type="button" class="vermais" aria-expanded="false">Ver tudo o que vem no plano</button>
         <a class="bt brilho" data-plano="time" href="/conta?criar=1">Começar 7 dias grátis</a>
       </div>
       <div class="plano ouro">
@@ -730,7 +739,7 @@ html.modo-app #filme{display:none!important}
         <p class="para">Para a empresa que quer um prédio com a própria cara e a operação inteira na mão.</p>
         <p class="valor">R$ <span data-mes="197,90" data-ano="157,90">197,90</span> <small>por mês</small></p>
         <p class="obs" data-mes="" data-ano="R$ 1.894,80 cobrados uma vez por ano"></p>
-        <ul>
+        <ul class="corta fechada">
           <li>Prédios ilimitados</li>
           <li>Até 50 pessoas ao mesmo tempo em cada um</li>
           <li>Tudo do plano Time, com tela, cargos e status</li>
@@ -743,6 +752,7 @@ html.modo-app #filme{display:none!important}
           <li>Atendimento prioritário</li>
           <li>Novidades antes de todo mundo</li>
         </ul>
+        <button type="button" class="vermais" aria-expanded="false">Ver tudo o que vem no plano</button>
         <a class="bt brilho" data-plano="supremo" href="/conta?criar=1">Começar 7 dias grátis</a>
       </div>
     </div>
@@ -1056,6 +1066,23 @@ html.modo-app #filme{display:none!important}
   window.addEventListener('appinstalled', function () { bts.forEach(function (b) { b.hidden = true; }); });
   bts.forEach(function (b) { b.onclick = function () { if (pedido) { pedido.prompt(); pedido = null; b.hidden = true; } }; });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
+})();
+</script>
+<script>
+(function () {
+  var precos = document.querySelector('.precos'); if (!precos) return;
+  var base = precos.querySelector('.plano ul:not(.corta)'), cortes = [].slice.call(precos.querySelectorAll('ul.corta')), bts = [].slice.call(precos.querySelectorAll('.vermais:not(.vazio)')), aberto = false;
+  function ajusta() {
+    var h = base.offsetHeight;
+    cortes.forEach(function (u) { u.style.maxHeight = (aberto ? u.scrollHeight : h) + 'px'; u.classList.toggle('fechada', !aberto); });
+  }
+  bts.forEach(function (b) {
+    b.addEventListener('click', function () {
+      aberto = !aberto; ajusta();
+      bts.forEach(function (x) { x.textContent = aberto ? 'Ver menos' : 'Ver tudo o que vem no plano'; x.setAttribute('aria-expanded', aberto ? 'true' : 'false'); });
+    });
+  });
+  ajusta(); addEventListener('resize', ajusta); addEventListener('load', ajusta); if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajusta);
 })();
 </script>
 </body>

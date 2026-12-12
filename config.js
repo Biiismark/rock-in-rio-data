@@ -66,16 +66,20 @@ window.SALINHA_CONFIG = {
       b.spawn(53, 7); // todo mundo chega pela recepção (a porta dela dá para o pátio)
     }
   }, {
-    id: "praia", name: "Praia", desc: "Pequena e reservada (até 5 pessoas): guarda-sóis, quiosque, fogueira e rede",
-    w: 30, h: 20, max: 5,
+    id: "praia", name: "Praia", desc: "Reservada (até 5 pessoas): mar, píer, guarda-sóis, quiosques, vôlei, fogueira e rede",
+    w: 66, h: 44, max: 5,
     theme: { floorA: "#ecd29b", floorB: "#e6ca90", zoneA: "#ecd29b", zoneB: "#e6ca90", wallTop: "#2f8fc9", wallFace: "#5cc3e0", rug: "#e5484d", sofa: "#4c8dff", chair: "#e9e4d6" },
     build: function (b) {
-      // o mar, as pedras, os coqueiros e o quiosque são desenhados pelo cenário (cenario.js); aqui ficam só as conversas
-      b.zone("Quiosque", 2, 10, 7, 6);
-      b.zone("Guarda-sol azul", 10, 7, 6, 6);
-      b.zone("Guarda-sol vermelho", 17, 7, 6, 6);
-      b.zone("Fogueira", 23, 11, 6, 5);
-      b.spawn(15, 17);
+      // o mar, o píer, as pedras, os coqueiros e os quiosques são desenhados pelo cenário (cenario.js); aqui ficam só as conversas
+      b.zone("Píer", 31, 2, 3, 8);
+      b.zone("Quiosque", 3, 16, 9, 7);
+      b.zone("Guarda-sol azul", 15, 13, 7, 6);
+      b.zone("Guarda-sol vermelho", 24, 13, 7, 6);
+      b.zone("Vôlei", 36, 19, 12, 9);
+      b.zone("Fogueira", 52, 23, 6, 6);
+      b.zone("Bar de coco", 45, 30, 10, 7);
+      b.zone("Rede", 11, 30, 8, 5);
+      b.spawn(33, 41);
     }
   }, {
     id: "restaurante", name: "Restaurante", desc: "Mesas com conversa própria, bar, reservado para jantar de negócios e cozinha",

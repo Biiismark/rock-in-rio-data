@@ -249,7 +249,7 @@ function mexeMar(c, m, t, x0, y0, x1, y1) {
       // faixas com transparência caindo perto da beira, para não aparecer emenda com a espuma parada
       [[r.y - 4, fim - 0.8, 1], [fim - 0.8, fim - 0.35, 0.55], [fim - 0.35, fim, 0.25]].forEach(([ya, yb, f]) => {
         if (yb < y0 - 1 || ya > y1 + 1) return;
-        c.save(); c.beginPath(); c.rect(Math.max(r.x, x0 - 1), ya, Math.min(r.w, x1 - x0 + 3), yb - ya); c.clip(); c.globalAlpha = alfa * f;
+        c.save(); c.beginPath(); c.rect(Math.max(r.x, x0 - 1), ya, Math.min(r.w, x1 - x0 + 3), yb - ya); if (r.furo) { const [fx, fy0, fw, fh0] = r.furo, fy = Math.max(fy0, ya), fb = Math.min(fy0 + fh0, yb); if (fb > fy) { c.moveTo(fx, fy); c.lineTo(fx, fb); c.lineTo(fx + fw, fb); c.lineTo(fx + fw, fy); c.closePath(); } } c.clip('evenodd'); c.globalAlpha = alfa * f;
         const ox = ((dx % s) + s) % s - s, oy = ((dy % s) + s) % s - s;
         for (let y = r.y + oy; y < yb; y += s) { if (y + s < ya) continue; for (let x = r.x + ox; x < r.x + r.w; x += s) { if (x + s < x0 - 1 || x > x1 + 1) continue; c.drawImage(img, R[0], R[1], R[2], R[3], x, y, s + 0.02, s + 0.02); } }
         c.restore();
@@ -261,6 +261,7 @@ function mexeMar(c, m, t, x0, y0, x1, y1) {
   for (let ty = Math.max(r.y, y0); ty < Math.min(r.y + r.h, y1 + 1); ty++) for (let tx = Math.max(r.x, x0); tx < Math.min(r.x + r.w, x1 + 1); tx++) {
     const sd = hs(tx, ty, 11), k = Math.floor(t / 700 + (sd % 97) / 97 * 5);
     if ((k + sd) % 7 !== 0) continue;
+    if (r.furo && tx >= r.furo[0] - 0.5 && tx < r.furo[0] + r.furo[2] && ty >= r.furo[1] - 0.5) continue;
     const a = 0.5 + 0.4 * Math.sin((t / 700 + (sd % 97) / 97 * 5) % 1 * Math.PI);
     c.fillStyle = 'rgba(255,255,255,' + a.toFixed(2) + ')'; const px = tx + (sd % 10) / 16, py = ty + ((sd >> 5) % 12) / 16;
     c.fillRect(px, py, 3 / 16, 1 / 32); c.fillRect(px + 1 / 16, py - 1 / 32, 1 / 16, 3 / 32);
@@ -272,7 +273,8 @@ function mexeMar(c, m, t, x0, y0, x1, y1) {
       c.beginPath(); const xa = Math.max(r.x, x0 - 1), xb = Math.min(r.x + r.w, x1 + 2);
       for (let x = xa; x <= xb; x += 0.25) c.lineTo(x, yb + dy + 0.22 * sobe + 0.06 * Math.sin(x * 1.7 + t / 900) + 0.03 * Math.sin(x * 4.1 - t / 600));
       for (let x = xb; x >= xa; x -= 0.25) c.lineTo(x, yb + dy + gr + 0.22 * sobe + 0.06 * Math.sin(x * 1.7 + t / 900) + 0.03 * Math.sin(x * 4.1 - t / 600));
-      c.closePath(); c.fillStyle = 'rgba(255,255,255,' + (al * (0.75 + 0.25 * sobe)).toFixed(2) + ')'; c.fill();
+      c.closePath(); c.save(); if (r.furo) { c.beginPath(); c.rect(xa - 1, yb - 1, xb - xa + 2, 2); c.rect(r.furo[0] + r.furo[2], yb - 1, -r.furo[2], 2); c.clip('evenodd'); c.beginPath(); for (let x = xa; x <= xb; x += 0.25) c.lineTo(x, yb + dy + 0.22 * sobe + 0.06 * Math.sin(x * 1.7 + t / 900) + 0.03 * Math.sin(x * 4.1 - t / 600)); for (let x = xb; x >= xa; x -= 0.25) c.lineTo(x, yb + dy + gr + 0.22 * sobe + 0.06 * Math.sin(x * 1.7 + t / 900) + 0.03 * Math.sin(x * 4.1 - t / 600)); c.closePath(); }
+      c.fillStyle = 'rgba(255,255,255,' + (al * (0.75 + 0.25 * sobe)).toFixed(2) + ')'; c.fill(); c.restore();
     }
   }
   // o que boia
@@ -289,41 +291,61 @@ function mexeMar(c, m, t, x0, y0, x1, y1) {
 const NOVOS = {
   praia(m) {
     const E = editor(m), c = m.cena; c.fora = 1;
-    // chão: areia, mar, a beira (espuma + areia molhada) por cima da emenda e o calçadão de tábuas
-    E.chao('tx', 0, 0, 30, 20, { tx: 'tx_areia' }); E.chao('tx', 0, 0, 30, 5, { tx: 'tx_mar' }); E.chao('tx', 0, 3.75, 30, 4, { tx: 'tx_beira', linha: 1 });
-    E.chao('tx', 0, 16, 30, 4, { tx: 'tx_deck' });
-    c.mar = { x: 0, y: 0, w: 30, h: 4, praia: 6.05, tx: 'tx_mar', baixo: 'tx_areia', boia: [{ k: 'barco', x: 20.5, b: 3.4, w: 1.3 }, { k: 'boia', x: 8.5, b: 2.7, w: 0.5 }, { k: 'boia', x: 25.5, b: 1.9, w: 0.45 }] }; E.bloq(1, 1, 28, 5);
-    // no mar: pedras nas pontas, um barquinho e boias
-    E.prop('pedra_c', 1.5, 5.9, 1.9); E.prop('pedra_a', 0.7, 4.9, 1.0); E.prop('pedra_c', 28.5, 5.85, 1.8); E.prop('pedra_a', 29.3, 4.7, 0.9);
-    // laterais: pedras e mato (são parede, ninguém passa)
-    [[0, 7, 'pedra_a', 0.9], [29, 8, 'pedra_a', 0.8], [0, 12, 'bush', 1.1], [29, 13, 'bush', 1.1], [0, 15, 'pedra_a', 0.8], [29, 15, 'pedra_a', 1.0]].forEach(([x, y, k, w]) => E.prop(k, x + 0.5, y + 1, w));
-    E.put('pedra_a', 1, 6); E.put('pedra_c', 27, 6, 2);
-    // coqueiros, a rede entre dois deles e as pranchas
-    const cq = { sombra: 0.4 }; E.put('coqueiro', 1, 10, 1, 1, CABINET, cq); E.put('coqueiro2', 28, 10, 1, 1, CABINET, Object.assign({ x: 28.3 }, cq)); E.put('coqueiro2', 9, 15, 1, 1, CABINET, cq); E.put('coqueiro', 13, 15, 1, 1, CABINET, cq); E.put('coqueiro', 21, 15, 1, 1, CABINET, cq);
-    E.put('rede', 10, 15, 3, 1, CHAIR, { nofg: 1 });
-    E.put('prancha_a', 8, 8); E.put('prancha_b', 9, 8, 1, 1, CABINET, { x: 9.3 });
-    E.put('castelo', 16, 7);
-    // guarda-sol azul: duas espreguiçadeiras, toalha e isopor
+    // chão: areia, mar (10 linhas), a beira (espuma + areia molhada) e o calçadão de tábuas embaixo
+    E.chao('tx', 0, 0, 66, 44, { tx: 'tx_areia' }); E.chao('tx', 0, 0, 66, 10, { tx: 'tx_mar' }); E.chao('tx', 0, 8.75, 66, 4, { tx: 'tx_beira', linha: 1 });
+    E.chao('tx', 0, 39, 66, 5, { tx: 'tx_deck' });
+    E.bloq(1, 1, 64, 10);
+    // píer de madeira entrando no mar (dá para andar até a ponta)
+    E.chao('tx', 31, 2, 3, 9.6, { tx: 'tx_deck', s: 3 });
+    for (let y = 2; y <= 10; y++) for (let x = 31; x <= 33; x++) { m.g[y][x] = FLOOR; c.skip.delete(x + ',' + y); }
+    E.put('wbench_F', 31, 2, 2, 1, SOFA, { x: 32.5 }); E.put('post', 31, 6, 1, 1, CABINET, { x: 31.2 }); E.put('post', 33, 6, 1, 1, CABINET, { x: 33.8 }); E.glow(31.2, 5, 1.4); E.glow(33.8, 5, 1.4);
+    c.mar = { x: 0, y: 0, w: 66, h: 9, praia: 11.05, tx: 'tx_mar', baixo: 'tx_areia', furo: [30.9, 1.9, 3.2, 9.3],
+      boia: [{ k: 'barco', x: 24.5, b: 6.6, w: 1.3 }, { k: 'barco', x: 46.5, b: 4.6, w: 1.3 }, { k: 'boia', x: 14.5, b: 5.2, w: 0.5 }, { k: 'boia', x: 53.5, b: 3.2, w: 0.45 }, { k: 'boia', x: 39.5, b: 7.8, w: 0.45 }] };
+    // pedras no mar e nas pontas da praia
+    E.prop('pedra_c', 1.6, 10.9, 1.9); E.prop('pedra_a', 0.8, 9.8, 1.0); E.prop('pedra_c', 64.4, 10.85, 1.8); E.prop('pedra_a', 65.2, 9.6, 0.9);
+    E.prop('pedra_c', 9.5, 4.2, 1.6); E.prop('pedra_a', 10.6, 4.6, 0.8); E.prop('pedra_c', 58.5, 6.6, 1.5);
+    for (let y = 12; y < 39; y += 3) { const k = (y / 3) % 2 ? 'pedra_a' : 'bush'; E.prop(k, 0.5, y + 1, k === 'bush' ? 1.1 : 0.85); E.prop((y / 3) % 2 ? 'bush' : 'pedra_a', 65.5, y + 2, (y / 3) % 2 ? 1.1 : 0.85); }
+    E.put('pedra_a', 1, 11); E.put('pedra_c', 63, 11, 2);
+    // coqueiros espalhados
+    const cq = { sombra: 0.4 };
+    [[2, 15, 'coqueiro'], [2, 27, 'coqueiro2'], [63, 15, 'coqueiro2'], [63, 23, 'coqueiro'], [9, 27, 'coqueiro'], [30, 31, 'coqueiro2'], [42, 34, 'coqueiro'], [59, 34, 'coqueiro2'],
+     [22, 36, 'coqueiro'], [36, 36, 'coqueiro2'], [50, 15, 'coqueiro'], [57, 19, 'coqueiro2'], [25, 25, 'coqueiro'], [6, 35, 'coqueiro2'], [62, 30, 'coqueiro']].forEach(([x, y, k]) => E.put(k, x, y, 1, 1, CABINET, cq));
+    // rede entre dois coqueiros
+    E.put('coqueiro2', 12, 33, 1, 1, CABINET, cq); E.put('coqueiro', 16, 33, 1, 1, CABINET, cq); E.put('rede', 13, 33, 3, 1, CHAIR, { nofg: 1 });
+    // pranchas, castelos e bolas
+    E.put('prancha_a', 11, 12); E.put('prancha_b', 12, 12, 1, 1, CABINET, { x: 12.3 }); E.put('prancha_a', 13, 12, 1, 1, CABINET, { x: 13.4 });
+    E.put('castelo', 22, 12); E.put('castelo', 44, 13); E.prop('bola', 33.4, 26.1, 0.5); E.prop('bola', 41.5, 22.0, 0.5);
     const toalha = (k, x, y) => { const w = 0.92, h = 1.17; E.floor(k, x + 0.04, y + 1 - h / 2, w, h); E.senta(x, y, 1, 2); };
-    E.put('gsol_b', 12, 9, 1, 1, FLOOR, { dy: 0.02, w: 2.5, sombra: 0.6 });
-    E.put('espre_a', 11, 10, 1, 2, CHAIR, { nofg: 1 }); E.put('espre_a', 13, 10, 1, 2, CHAIR, { nofg: 1 });
-    toalha('toalha_a', 14, 9); E.put('isopor', 15, 11);
+    // guarda-sol azul
+    E.put('gsol_b', 18, 15, 1, 1, FLOOR, { dy: 0.02, w: 2.5, sombra: 0.6 });
+    E.put('espre_a', 17, 16, 1, 2, CHAIR, { nofg: 1 }); E.put('espre_a', 19, 16, 1, 2, CHAIR, { nofg: 1 }); toalha('toalha_a', 20, 15); E.put('isopor', 21, 17);
     // guarda-sol vermelho
-    E.put('gsol_r', 19, 9, 1, 1, FLOOR, { dy: 0.02, w: 2.5, sombra: 0.6 });
-    E.put('espre_b', 18, 10, 1, 2, CHAIR, { nofg: 1 }); E.put('espre_b', 20, 10, 1, 2, CHAIR, { nofg: 1 });
-    toalha('toalha_c', 21, 9); E.prop('bola', 17.4, 12.05, 0.5);
-    // quiosque: as quatro banquetas já vêm no desenho; a fileira da frente é onde se senta
-    E.put('quiosque', 3, 13, 4, 3, COUNTER); E.senta(3, 13, 4, 1);
-    E.put('isopor', 2, 14, 1, 1, CABINET, { x: 2.2 }); E.put('placa_mad', 8, 14);
+    E.put('gsol_r', 27, 15, 1, 1, FLOOR, { dy: 0.02, w: 2.5, sombra: 0.6 });
+    E.put('espre_b', 26, 16, 1, 2, CHAIR, { nofg: 1 }); E.put('espre_b', 28, 16, 1, 2, CHAIR, { nofg: 1 }); toalha('toalha_c', 29, 15); E.prop('bola', 25.4, 18.05, 0.5);
+    // mais um guarda-sol solto, com toalhas
+    E.put('gsol_b', 39, 15, 1, 1, FLOOR, { dy: 0.02, w: 2.5, sombra: 0.6 }); toalha('toalha_c', 38, 15); toalha('toalha_a', 40, 15);
+    // quiosque (as banquetas já vêm no desenho)
+    E.put('quiosque', 5, 20, 4, 3, COUNTER); E.senta(5, 20, 4, 1); E.put('isopor', 4, 21, 1, 1, CABINET, { x: 3.9 }); E.put('placa_mad', 10, 21);
+    // vôlei: quadra riscada na areia e a rede no meio
+    c.linhas = [[37, 20, 10, 7], [37, 23.5, 10, 0]];
+    E.put('rede_volei', 37, 23, 10, 1, FLOOR, { dy: -0.4 });
     // fogueira com troncos em volta (quem senta olha para o fogo)
-    E.put('fogueira', 25, 13, 1, 1, TABLE, { nofg: 1 }); E.glow(25.5, 13.3, 2.6, 'fogo');
-    E.put('tronco', 25, 12, 1, 1, CHAIR, { nofg: 1 }); E.put('tronco', 25, 14, 1, 1, CHAIR, { nofg: 1 });
-    E.put('tronco_v', 24, 13, 1, 1, CHAIR, { nofg: 1 }); E.put('tronco_v', 26, 13, 1, 1, CHAIR, { nofg: 1 });
-    // calçadão: bancos, postes e a cerca viva no fim
-    E.put('wbench_F', 4, 17, 2, 1, SOFA); E.put('wbench_F', 24, 17, 2, 1, SOFA);
-    E.put('post', 8, 17); E.put('post', 22, 17); E.glow(8.5, 15.9, 1.6); E.glow(22.5, 15.9, 1.6);
-    E.put('palm_vaso', 1, 17); E.put('palm_vaso', 28, 17);
-    for (let x = 0; x < 30; x += 2) E.prop('cerca_viva', x + 1, 20.02, 2.05);
+    E.put('fogueira', 54, 26, 1, 1, TABLE, { nofg: 1 }); E.glow(54.5, 26.3, 2.6, 'fogo');
+    E.put('tronco', 54, 25, 1, 1, CHAIR, { nofg: 1 }); E.put('tronco', 54, 27, 1, 1, CHAIR, { nofg: 1 });
+    E.put('tronco_v', 53, 26, 1, 1, CHAIR, { nofg: 1 }); E.put('tronco_v', 55, 26, 1, 1, CHAIR, { nofg: 1 });
+    // bar de coco: o segundo quiosque, com guarda-sol do lado
+    E.put('quiosque', 48, 34, 4, 3, COUNTER); E.senta(48, 34, 4, 1); E.put('isopor', 46, 35);
+    E.put('gsol_r', 53, 33, 1, 1, FLOOR, { dy: 0.02, w: 2.5, sombra: 0.6 }); toalha('toalha_a', 52, 33); toalha('toalha_c', 54, 33);
+    // mais gente pode se espalhar: guarda-sóis soltos, pranchas e castelos pelo meio da areia
+    E.put('gsol_r', 18, 25, 1, 1, FLOOR, { dy: 0.02, w: 2.5, sombra: 0.6 }); toalha('toalha_a', 17, 25); toalha('toalha_c', 19, 25);
+    E.put('gsol_b', 35, 31, 1, 1, FLOOR, { dy: 0.02, w: 2.5, sombra: 0.6 }); E.put('espre_a', 34, 32, 1, 2, CHAIR, { nofg: 1 }); E.put('espre_b', 36, 32, 1, 2, CHAIR, { nofg: 1 });
+    E.put('gsol_b', 58, 26, 1, 1, FLOOR, { dy: 0.02, w: 2.5, sombra: 0.6 }); toalha('toalha_c', 59, 26);
+    E.put('prancha_b', 55, 12); E.put('prancha_a', 56, 12, 1, 1, CABINET, { x: 56.3 }); E.put('castelo', 12, 25); E.put('castelo', 47, 27); E.put('isopor', 20, 27); E.prop('bola', 29.5, 35.1, 0.5);
+    // calçadão: bancos, postes, vasos e a cerca viva no fim
+    [8, 20, 44, 56].forEach((x) => E.put('wbench_F', x, 40, 2, 1, SOFA));
+    [14, 26, 38, 50].forEach((x) => { E.put('post', x, 40); E.glow(x + 0.5, 38.9, 1.6); });
+    [2, 31, 35, 63].forEach((x) => E.put('palm_vaso', x, 40)); E.put('placa_mad', 33, 38);
+    for (let x = 0; x < 66; x += 2) E.prop('cerca_viva', x + 1, 44.02, 2.05);
   },
   restaurante(m) {
     const E = editor(m), c = m.cena; c.comida = 1;
@@ -616,6 +638,8 @@ function texChao(c, m, a) {
     }
     c.restore();
   }
+  // linhas riscadas no chão (quadra de vôlei)
+  if (m.cena.linhas) { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 0.08; m.cena.linhas.forEach(([x, y, w, h]) => { if (h) c.strokeRect(x, y, w, h); else { c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, y); c.stroke(); } }); }
 }
 function compose(m, P, isWall, A) {
   const sc = scene(m);

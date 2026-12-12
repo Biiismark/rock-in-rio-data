@@ -5,7 +5,7 @@ const S = window.SALINHA, J = window.SALINHA_JOGOS, CFG = window.SALINHA_CONFIG 
 const { $, el } = S, { TIPOS, bt } = J;
 const online = !!(CFG.supabaseUrl && CFG.supabaseKey), pid = () => new URLSearchParams(location.search).get('p') || '';
 const NOMES = { shopify: 'Shopify', stripe: 'Stripe', hotmart: 'Hotmart', kiwify: 'Kiwify', eduzz: 'Eduzz', utmify: 'UTMify', teste: 'Teste', outro: 'Checkout' };
-let dados = null, visto = 0, primeira = true, quando = 0, buscando = false, painel = null, flash = 0, flashTxt = '', chave = '', somCtx = null;
+let periodo = 'mes', ultSync = 0, dados = null, visto = 0, primeira = true, quando = 0, buscando = false, painel = null, flash = 0, flashTxt = '', chave = '', somCtx = null;
 
 const css = el('style');
 css.textContent = `
@@ -40,11 +40,47 @@ css.textContent = `
 #vendaNova i{font-style:normal;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#5fd39c;font-size:21px;animation:tlMoeda .7s ease-in-out 5}
 #vendaNova b{color:#7dffc0;font:900 19px "Bricolage Grotesque",Nunito,system-ui,sans-serif}#vendaNova span{overflow:hidden;text-overflow:ellipsis;color:#cfd3e4}
 @keyframes tlCai{from{opacity:0;transform:translate(-50%,-60px) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}@keyframes tlMoeda{50%{transform:translateY(-6px) rotate(14deg)}}
-@media (prefers-reduced-motion:reduce){#vendaNova,#vendaNova i,.tl-led.nova b{animation:none}}
+.tl-roi{display:flex;flex-direction:column;gap:10px}.tl-roi:empty{display:none}
+.tl-per{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);align-self:center}
+.tl-per button{border:0;border-radius:999px;padding:6px 14px;background:none;color:#9aa0b8;font:900 13px Nunito,system-ui,sans-serif;cursor:pointer}.tl-per button.on{background:#ffd066;color:#1a1300}
+.tl-conta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tl-conta div{border-radius:16px;padding:11px 12px;background:rgba(255,255,255,.05);min-width:0}
+.tl-conta small{display:block;color:#9aa0b8;font-weight:800;font-size:12px}.tl-conta b{display:block;font:900 18px "Bricolage Grotesque",Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-conta .gasto b{color:#ff9f8f}.tl-conta .lucro b{color:#7dffc0}.tl-conta .lucro.neg b{color:#ff8a7a}
+.tl-roi-big{position:relative;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;padding:16px 18px;border-radius:20px;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,rgba(95,211,156,.28),rgba(7,9,15,.95) 60%);border:2px solid rgba(95,211,156,.55);box-shadow:0 0 34px rgba(95,211,156,.22)}
+.tl-roi-big.neg{background:radial-gradient(120% 140% at 0% 0%,rgba(255,110,90,.26),rgba(7,9,15,.95) 60%);border-color:rgba(255,120,100,.55);box-shadow:0 0 34px rgba(255,110,90,.18)}
+.tl-roi-big.fogo{border-color:#ffd066;box-shadow:0 0 0 4px rgba(255,208,102,.14),0 0 46px rgba(255,208,102,.35)}
+.tl-roi-big svg{grid-row:1/3;width:86px;height:86px}.tl-roi-big small{color:#ffd066;font:900 12.5px Nunito,system-ui,sans-serif;letter-spacing:.12em}
+.tl-roi-big b{font:900 clamp(30px,8vw,46px)/1 "Bricolage Grotesque",Nunito,system-ui,sans-serif;color:#7dffc0;text-shadow:0 0 18px rgba(95,211,156,.6);font-variant-numeric:tabular-nums}.tl-roi-big.neg b{color:#ff8a7a;text-shadow:0 0 18px rgba(255,110,90,.5)}
+.tl-roi-big p{grid-column:2;margin:0;color:#cfd3e4;font-weight:800;font-size:13.5px}
+.tl-roi-big.fogo b{animation:tlFogo 1.6s ease-in-out infinite}@keyframes tlFogo{50%{color:#fff3c4;text-shadow:0 0 26px #ffd066}}
+.tl-dica{color:#9aa0b8;font-weight:700;font-size:12.5px;text-align:center}
+.tl-traf{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;background:rgba(95,140,255,.08);border:1px solid rgba(110,150,255,.3)}
+.tl-traf h4{margin:0;font:900 16px "Bricolage Grotesque",Nunito,system-ui,sans-serif}.tl-traf p{margin:0;color:#cfd3e4;font-size:13.5px;font-weight:700;line-height:1.45}
+.tl-traf label{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14px;cursor:pointer}.tl-traf label input{width:18px;height:18px;accent-color:#5fd39c}
+.tl-traf .linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tl-traf .linha input{flex:1;min-width:110px;border-radius:11px;padding:9px 11px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);color:#eef0f8;font:700 14px Nunito,system-ui,sans-serif}
+.tl-traf ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;max-height:150px;overflow-y:auto}.tl-traf li{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.05);font-weight:800;font-size:13.5px}
+.tl-traf li button{border:0;background:none;color:#ff8a7a;font-weight:900;cursor:pointer}
+@media (max-width:520px){.tl-conta{grid-template-columns:1fr 1fr}.tl-conta div:last-child{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){#vendaNova,#vendaNova i,.tl-led.nova b,.tl-roi-big.fogo b{animation:none}}
 `;
 document.head.append(css);
 
 const dinheiro = (c, moeda) => { try { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: moeda || 'BRL' }).format((c || 0) / 100); } catch (e) { return 'R$ ' + ((c || 0) / 100).toFixed(2).replace('.', ','); } };
+const tokDono = () => { try { return (S.store.get('donos', {}) || {})[pid()] || ''; } catch (e) { return ''; } };
+const supremo = () => { const PL = window.SALINHA_PLANO; return !PL || PL.tem('supremo'); };
+// faturamento, tráfego, lucro real e ROI de um período (hoje, mes ou tudo)
+function contas(d, per) {
+  const t = d && d.trafego; if (!t || !t.tem) return null;
+  const fat = (d[per] && d[per].c) || 0, gasto = t[per] || 0, lucro = fat - gasto;
+  return { fat, gasto, lucro, roi: gasto > 0 ? lucro / gasto : null, roas: gasto > 0 ? fat / gasto : null };
+}
+const pct = (r) => r == null ? '—' : (r >= 0 ? '+' : '') + Math.round(r * 100).toLocaleString('pt-BR') + '%';
+const NOME_PER = { hoje: 'de hoje', mes: 'do mês', tudo: 'total' };
+async function sincroniza() {
+  if (!dados || !dados.trafego || !dados.trafego.facebook || Date.now() - ultSync < 10 * 60e3) return; ultSync = Date.now();
+  try { const r = await fetch(CFG.supabaseUrl + '/functions/v1/salinha-meta/sincronizar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ p: pid() }) }); const j = await r.json(); if (j && j.linhas) { quando = 0; busca(); } } catch (e) {}
+}
 const faz = (ts) => { const s = Math.max(0, (Date.now() - new Date(ts).getTime()) / 1000); return s < 60 ? 'agora' : s < 3600 ? 'há ' + Math.floor(s / 60) + ' min' : s < 86400 ? 'há ' + Math.floor(s / 3600) + ' h' : 'há ' + Math.floor(s / 86400) + ' d'; };
 async function rpc(fn, args) {
   const r = await fetch(CFG.supabaseUrl + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: CFG.supabaseKey, authorization: 'Bearer ' + CFG.supabaseKey, 'content-type': 'application/json' }, body: JSON.stringify(args) });
@@ -77,10 +113,10 @@ function festeja(novas) {
 async function busca() {
   if (buscando || !online || !pid()) return; buscando = true; quando = Date.now();
   try {
-    const d = await rpc('salinha_vendas', { p_id: pid() }); if (!d || !Array.isArray(d.ultimas)) throw new Error('formato');
+    const d = await rpc('salinha_vendas', { p_id: pid(), p_token: tokDono() || null }); if (!d || !Array.isArray(d.ultimas)) throw new Error('formato');
     const topo = d.ultimas.reduce((m, v) => Math.max(m, v.id), 0);
     if (!primeira && topo > visto) festeja(d.ultimas.filter((v) => v.id > visto));
-    visto = Math.max(visto, topo); primeira = false; dados = d; if (painel) painel();
+    visto = Math.max(visto, topo); primeira = false; dados = d; if (painel) painel(); sincroniza();
   } catch (e) {} finally { buscando = false; }
 }
 S.on('enter', () => { dados = null; visto = 0; primeira = true; quando = 0; chave = ''; });
@@ -96,7 +132,19 @@ function led(c, m, ox, oy, s) {
   const cabe = (txt, tam, peso) => { let f = tam; c.font = peso + ' ' + f + 'px Nunito, system-ui, sans-serif'; const lw = c.measureText(txt).width; if (lw > w * 0.92) { f = f * w * 0.92 / lw; c.font = peso + ' ' + f + 'px Nunito, system-ui, sans-serif'; } };
   const novo = flash && t - flash < 7000;
   if (dados && dados.ligado) {
-    const pisca = novo && Math.floor((t - flash) / 350) % 2 === 0;
+    const pisca = novo && Math.floor((t - flash) / 350) % 2 === 0, cs = !novo && supremo() ? contas(dados, 'mes') : null, pag = cs ? Math.floor(t / 4500) % 5 : 0;
+    if (cs && pag > 0) {
+      const tit = ['', 'FATURAMENTO DO MÊS', 'TRÁFEGO DO MÊS', 'LUCRO REAL DO MÊS', 'ROI DO MÊS'][pag];
+      const val = pag === 1 ? dinheiro(cs.fat, dados.moeda) : pag === 2 ? dinheiro(cs.gasto, dados.moeda) : pag === 3 ? dinheiro(cs.lucro, dados.moeda) : pct(cs.roi);
+      const ruim = (pag === 3 && cs.lucro < 0) || (pag === 4 && cs.roi != null && cs.roi < 0), cor = pag === 2 ? '#ff9f8f' : ruim ? '#ff8a7a' : pag === 4 ? '#ffd066' : '#7dffc0';
+      c.fillStyle = '#ffd066'; cabe(tit, h * 0.15, '900'); c.fillText(tit, x + w / 2, y + h * 0.2);
+      c.shadowColor = cor; c.shadowBlur = h * 0.22; c.fillStyle = cor; cabe(val, h * 0.36, '900'); c.fillText(val, x + w / 2, y + h * 0.53);
+      const sub = pag === 4 ? (cs.roas != null ? 'cada R$ 1 virou ' + dinheiro(Math.round(cs.roas * 100), dados.moeda) : 'sem gasto com tráfego') : pag === 3 ? 'faturamento menos tráfego' : pag === 2 ? 'gasto com anúncios' : dados.mes.n + (dados.mes.n === 1 ? ' venda' : ' vendas');
+      c.shadowBlur = 0; c.fillStyle = '#9aa0b8'; cabe(sub, h * 0.14, '800'); c.fillText(sub, x + w / 2, y + h * 0.84);
+      for (let i = 0; i < 5; i++) { c.fillStyle = i === pag ? '#ffd066' : 'rgba(255,255,255,.22)'; c.fillRect(x + w / 2 + (i - 2) * w * 0.05 - w * 0.012, y + h * 0.94, w * 0.024, h * 0.025); }
+      if (s >= 48) { c.fillStyle = 'rgba(0,0,0,.28)'; const p = Math.max(3, Math.round(s / 20)); for (let yy = y; yy < y + h; yy += p) c.fillRect(x, yy, w, 1); }
+      c.restore(); return;
+    }
     c.fillStyle = '#ffd066'; cabe(novo ? 'NOVA VENDA!' : 'VENDAS HOJE', h * 0.17, '900'); c.fillText(novo ? 'NOVA VENDA!' : 'VENDAS HOJE', x + w / 2, y + h * 0.2);
     const val = novo ? flashTxt : dinheiro(dados.hoje.c, dados.moeda); c.shadowColor = pisca ? '#ffd066' : '#5fd39c'; c.shadowBlur = h * 0.22; c.fillStyle = pisca ? '#ffffff' : '#7dffc0'; cabe(val, h * 0.36, '900'); c.fillText(val, x + w / 2, y + h * 0.53);
     c.shadowBlur = 0; c.fillStyle = '#9aa0b8'; const PL = window.SALINHA_PLANO, meta = (!PL || PL.tem('supremo')) && dados.metas && dados.metas.dia ? dados.metas.dia : 0, sub = dados.hoje.n + (dados.hoje.n === 1 ? ' venda' : ' vendas') + (meta ? ' · ' + Math.round(Math.min(9.99, dados.hoje.c / meta) * 100) + '% da meta' : ''); cabe(sub, h * 0.15, '800'); c.fillText(sub, x + w / 2, y + h * (meta ? 0.8 : 0.84));
@@ -125,8 +173,9 @@ TIPOS.screen = {
     if (Date.now() - quando > (aqui ? 10000 : dados && dados.ligado ? 15000 : 120000)) busca();
   },
   monta(corpo) {
-    const quadro = el('div', 'tl-led'), duo = el('div', 'tl-duo'), extra = el('div', 'tl-extra'), lista = el('div', 'tl-lista'), liga = el('div');
-    corpo.append(quadro, duo, extra, lista, liga);
+    const quadro = el('div', 'tl-led'), duo = el('div', 'tl-duo'), roi = el('div', 'tl-roi'), extra = el('div', 'tl-extra'), lista = el('div', 'tl-lista'), traf = el('div'), liga = el('div');
+    corpo.append(quadro, duo, roi, extra, lista, traf, liga);
+    let cfg = null, cfgBusca = 0;
     let ultimoTopo = -1, vivoUI = true, ligando = false;
     const campo = (rotulo, url, ajuda) => {
       const w = el('div'), l = el('div', 'tl-url'), i = el('input'), b = bt('Copiar', '', () => { i.select(); const ok = () => { b.textContent = 'Copiado!'; setTimeout(() => { b.textContent = 'Copiar'; }, 1600); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, () => { try { document.execCommand('copy'); ok(); } catch (e) {} }); else { try { document.execCommand('copy'); ok(); } catch (e) {} } });
@@ -171,13 +220,78 @@ TIPOS.screen = {
       extra.textContent = ''; const PL = window.SALINHA_PLANO, sup = !PL || PL.tem('supremo'), mt = sup && d.metas ? d.metas : null;
       if (mt) [['Meta do dia', mt.dia, d.hoje.c], ['Meta do mês', mt.mes, d.mes.c]].forEach(([rot, meta, feito]) => { if (!meta) return; const p = Math.min(1, feito / meta), l = el('div', 'tl-meta'), barra = el('s'); barra.style.width = (p * 100).toFixed(1) + '%'; if (p >= 1) l.classList.add('bateu'); const tr = el('div'); tr.append(barra); l.append(el('small', null, rot + ' · ' + dinheiro(feito, d.moeda) + ' de ' + dinheiro(meta, d.moeda)), el('b', null, Math.round(p * 100) + '%'), tr); extra.append(l); });
       if (sup && d.ranking && d.ranking.length) { const r = el('div', 'tl-rank'); r.append(el('small', null, 'Ranking de vendedores do mês')); d.ranking.forEach((v, i) => { const l = el('div'); l.append(el('i', null, ['🥇', '🥈', '🥉'][i] || String(i + 1) + 'º'), el('p', null, v.nome), el('span', null, v.n + (v.n === 1 ? ' venda' : ' vendas')), el('b', null, dinheiro(v.c, d.moeda))); r.append(l); }); extra.append(r); }
+      pintaRoi(d); pintaTrafego();
       lista.textContent = '';
       if (!d.ultimas.length) lista.append(el('div', 'tl-vazio', d.ligado ? 'Nenhuma venda ainda. Assim que a primeira cair, ela aparece aqui e no telão.' : 'Quando as vendas forem conectadas, cada uma aparece aqui na hora.'));
       d.ultimas.forEach((v) => { const r = el('div'), p = el('p'); p.append(v.produto || 'Venda', el('span', null, faz(v.em) + (v.vendedor ? ' · ' + v.vendedor : ''))); r.append(el('i', v.origem, NOMES[v.origem] || 'Checkout'), p, el('b', null, dinheiro(v.c, v.moeda))); lista.append(r); });
       conexao();
     }
+    function anel(r) {   // anel do ROI: enche conforme o retorno (100% de lucro = meia volta, 200% ou mais = volta inteira)
+      const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), cor = r == null ? '#5b6280' : r < 0 ? '#ff8a7a' : r >= 2 ? '#ffd066' : '#7dffc0';
+      svg.setAttribute('viewBox', '0 0 100 100'); const f = Math.max(0, Math.min(1, r == null ? 0 : r < 0 ? Math.min(1, -r) : r / 2)), C = 2 * Math.PI * 40;
+      svg.innerHTML = '<circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="11"/><circle cx="50" cy="50" r="40" fill="none" stroke="' + cor + '" stroke-width="11" stroke-linecap="round" stroke-dasharray="' + (C * f).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 50 50)' + (r != null && r < 0 ? ' scale(1,-1) translate(0,-100)' : '') + '" style="filter:drop-shadow(0 0 6px ' + cor + ');transition:stroke-dasharray .8s ease"/><text x="50" y="58" text-anchor="middle" font-size="24" font-weight="900" fill="' + cor + '" font-family="Nunito,system-ui,sans-serif">' + (r == null ? '—' : r >= 2 ? '🔥' : r >= 0 ? '▲' : '▼') + '</text>';
+      return svg;
+    }
+    function pintaRoi(d) {
+      roi.textContent = ''; const t = d.trafego;
+      if (!supremo()) { if (S.dono && S.dono()) roi.append(el('div', 'tl-dica', 'Lucro real e ROI (faturamento menos tráfego) ficam no plano Supremo.')); return; }
+      if (!t) return;
+      if (!t.tem) { if (S.dono && S.dono()) roi.append(el('div', 'tl-dica', 'Conecte o Facebook ou lance o gasto com tráfego (logo abaixo) para ver o lucro real e o ROI.')); return; }
+      const per = el('div', 'tl-per'); [['hoje', 'Hoje'], ['mes', 'Mês'], ['tudo', 'Total']].forEach(([k, n]) => { const b = el('button', k === periodo ? 'on' : null, n); b.type = 'button'; b.onclick = () => { periodo = k; pinta(); }; per.append(b); });
+      const c = contas(d, periodo), g = el('div', 'tl-conta'), f1 = el('div'), f2 = el('div', 'gasto'), f3 = el('div', 'lucro' + (c.lucro < 0 ? ' neg' : ''));
+      f1.append(el('small', null, 'Faturamento'), el('b', null, dinheiro(c.fat, d.moeda))); f2.append(el('small', null, 'Tráfego'), el('b', null, '− ' + dinheiro(c.gasto, d.moeda))); f3.append(el('small', null, 'Lucro real'), el('b', null, dinheiro(c.lucro, d.moeda))); g.append(f1, f2, f3);
+      const big = el('div', 'tl-roi-big' + (c.roi != null && c.roi < 0 ? ' neg' : '') + (c.roi != null && c.roi >= 2 ? ' fogo' : ''));
+      big.append(anel(c.roi), el('small', null, 'ROI ' + NOME_PER[periodo].toUpperCase()), el('b', null, pct(c.roi)),
+        el('p', null, c.roas == null ? 'Sem gasto com tráfego nesse período.' : c.roi < 0 ? 'Cada R$ 1 em anúncio voltou ' + dinheiro(Math.round(c.roas * 100), d.moeda) + '. Ainda no vermelho.' : 'Cada R$ 1 em anúncio voltou ' + dinheiro(Math.round(c.roas * 100), d.moeda) + ' (' + c.roas.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + 'x).'));
+      roi.append(per, g, big);
+      const nota = t.facebook ? (t.atualizado ? 'Gasto do Facebook atualizado ' + faz(t.atualizado) + '.' : 'Puxando o gasto do Facebook…') : 'Gasto com tráfego lançado à mão pelo dono.';
+      roi.append(el('div', 'tl-dica', nota + (periodo === 'tudo' && d.tudo && d.tudo.desde ? ' Total desde a primeira venda no telão.' : '')));
+    }
+    async function carregaCfg(forca) {
+      if (!(S.dono && S.dono()) || !online || !pid()) return; if (!forca && Date.now() - cfgBusca < 30000) return; cfgBusca = Date.now();
+      try { const r = await rpc('salinha_trafego_config', { p_id: pid(), p_token: tokDono() }); if (r && r.ok) { cfg = r; if (vivoUI) pintaTrafego(); } } catch (e) {}
+    }
+    function pintaTrafego() {
+      traf.textContent = ''; traf.className = '';
+      if (!(S.dono && S.dono()) || !online || !pid() || !supremo()) return;
+      if (!cfg) { carregaCfg(); return; } carregaCfg();
+      traf.className = 'tl-traf'; traf.append(el('h4', null, 'Gasto com tráfego'));
+      const fb = cfg.facebook;
+      if (!fb) {
+        traf.append(el('p', null, 'Conecte o Facebook e o gasto das suas contas de anúncio entra sozinho, todo dia. Só lemos quanto foi gasto: nada nos anúncios é alterado.'));
+        const ac = el('div', 'jg-acoes'); ac.append(bt('Conectar Facebook', 'ouro', async () => {
+          const jan = window.open('about:blank', 'salinhaMeta', 'width=600,height=720');
+          try { const r = await rpc('salinha_meta_comecar', { p_id: pid(), p_token: tokDono() }); if (!r || !r.ok) throw 0; const url = CFG.supabaseUrl + '/functions/v1/salinha-meta/entrar?s=' + r.estado; if (jan) jan.location.href = url; else location.href = url; }
+          catch (e) { if (jan) jan.close(); S.toast('Só o dono do prédio pode conectar (neste aparelho).'); }
+        })); traf.append(ac);
+      } else {
+        traf.append(el('p', null, 'Facebook conectado' + (fb.nome ? ' (' + fb.nome + ')' : '') + (fb.sincronizado ? '. Atualizado ' + faz(fb.sincronizado) + '.' : '.') + (fb.erro ? ' Último aviso do Facebook: ' + fb.erro : '')));
+        if (fb.expira && new Date(fb.expira).getTime() - Date.now() < 7 * 864e5) traf.append(el('p', null, 'O acesso ao Facebook vence em breve. Clique em Reconectar para continuar puxando os gastos.'));
+        if (cfg.contas.length) { traf.append(el('p', null, 'Contas que entram no cálculo:')); cfg.contas.forEach((k) => { const l = el('label'), i = el('input'); i.type = 'checkbox'; i.checked = k.ativa; i.onchange = async () => { await rpc('salinha_trafego_ajustar', { p_id: pid(), p_token: tokDono(), p_conta: k.conta, p_ativa: i.checked }).catch(() => {}); k.ativa = i.checked; quando = 0; busca(); }; l.append(i, (k.nome || k.conta) + (k.moeda && k.moeda !== 'BRL' ? ' (' + k.moeda + ')' : '')); traf.append(l); }); }
+        else traf.append(el('p', null, 'Nenhuma conta de anúncio encontrada nesse perfil.'));
+        const ac = el('div', 'jg-acoes');
+        ac.append(bt('Atualizar agora', '', () => { ultSync = 0; sincroniza(); S.toast('Puxando o gasto do Facebook…'); setTimeout(() => carregaCfg(true), 6000); }),
+          bt('Reconectar', '', async () => { const jan = window.open('about:blank', 'salinhaMeta', 'width=600,height=720'); try { const r = await rpc('salinha_meta_comecar', { p_id: pid(), p_token: tokDono() }); if (!r || !r.ok) throw 0; jan.location.href = CFG.supabaseUrl + '/functions/v1/salinha-meta/entrar?s=' + r.estado; } catch (e) { if (jan) jan.close(); } }),
+          bt('Desconectar', '', async () => { if (!confirm('Desconectar o Facebook? O gasto puxado de lá sai do telão (o lançado à mão fica).')) return; await rpc('salinha_trafego_ajustar', { p_id: pid(), p_token: tokDono(), p_desligar: true }).catch(() => {}); cfg = null; quando = 0; busca(); carregaCfg(true); }));
+        traf.append(ac);
+      }
+      // à mão: Google, TikTok ou qualquer outro
+      traf.append(el('p', null, 'Anuncia em outro lugar (Google, TikTok)? Lance o gasto do dia aqui. Ele soma com o do Facebook.'));
+      const linha = el('div', 'linha'), dia = el('input'), val = el('input'); dia.type = 'date'; dia.value = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); val.inputMode = 'decimal'; val.placeholder = 'Valor (ex.: 150,00)';
+      const salva = bt('Salvar', 'ouro', async () => {
+        const n = parseFloat(String(val.value).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); if (!dia.value || !Number.isFinite(n) || n < 0) { S.toast('Coloque o dia e o valor gasto.'); return; }
+        const r = await rpc('salinha_trafego_lancar', { p_id: pid(), p_token: tokDono(), p_dia: dia.value, p_centavos: Math.round(n * 100) }).catch(() => null);
+        if (r && r.ok) { val.value = ''; S.toast('Gasto salvo.'); quando = 0; busca(); carregaCfg(true); } else S.toast('Não consegui salvar agora.');
+      });
+      linha.append(dia, val, salva); traf.append(linha);
+      if (cfg.manuais.length) { const ul = el('ul'); cfg.manuais.forEach((m) => { const li = el('li'), x = el('button', null, 'Apagar'); x.type = 'button'; x.onclick = async () => { await rpc('salinha_trafego_lancar', { p_id: pid(), p_token: tokDono(), p_dia: m.dia, p_centavos: 0 }).catch(() => {}); quando = 0; busca(); carregaCfg(true); }; li.append(el('span', null, new Date(m.dia + 'T12:00:00').toLocaleDateString('pt-BR')), el('span', null, dinheiro(m.c, (dados && dados.moeda) || 'BRL')), x); ul.append(li); }); traf.append(ul); }
+      const vis = el('label'), cb = el('input'); cb.type = 'checkbox'; cb.checked = cfg.aberto !== false; cb.onchange = async () => { await rpc('salinha_trafego_ajustar', { p_id: pid(), p_token: tokDono(), p_aberto: cb.checked }).catch(() => {}); cfg.aberto = cb.checked; };
+      vis.append(cb, 'Mostrar lucro e ROI para todo o time (desligado, só você vê)'); traf.append(vis);
+    }
+    const ouveMeta = (e) => { if ((e.origin === location.origin || /^https:\/\/(www\.)?usesalinha\.com$/.test(e.origin)) && e.data && e.data.salinhaMeta) { cfg = null; quando = 0; ultSync = Date.now(); busca(); carregaCfg(true); S.toast('Facebook conectado! O gasto já entra no telão.'); } };
+    window.addEventListener('message', ouveMeta);
     painel = pinta; busca();
-    return { pinta, fecha() { vivoUI = false; painel = null; } };
+    return { pinta, fecha() { vivoUI = false; painel = null; window.removeEventListener('message', ouveMeta); } };
   }
 };
 })();

@@ -97,10 +97,11 @@ function portaria(predio) {
   fundo.append(box); document.body.append(fundo); criar.focus();
 }
 
-function pausa() {
+function pausa(negado) {
   if (document.querySelector('#portaria')) return; const fundo = el('div'), box = el('div'), a1 = el('a', 'Ativar um plano'), a2 = el('a', 'Abrir meu painel');
   fundo.id = 'portaria'; fundo.setAttribute('role', 'dialog'); fundo.setAttribute('aria-modal', 'true'); a1.href = '/painel#planos'; a2.href = '/painel';
-  if (document.documentElement.classList.contains('modo-app')) box.append(el('h2', 'Seu teste grátis terminou'), el('p', 'Enviamos para o seu e-mail como continuar. O que você já montou continua guardado.'), a2);
+  if (negado) box.append(el('h2', 'Teste grátis já usado'), el('p', 'O teste de 7 dias vale uma vez por pessoa, e este aparelho ou e-mail já usou o seu. Para criar ou abrir prédios, ative um plano. Quem foi convidado para um prédio continua entrando normalmente.'), a1, a2);
+  else if (document.documentElement.classList.contains('modo-app')) box.append(el('h2', 'Seu teste grátis terminou'), el('p', 'Enviamos para o seu e-mail como continuar. O que você já montou continua guardado.'), a2);
   else box.append(el('h2', 'Seu teste grátis terminou'), el('p', 'Para criar ou abrir prédios, ative um plano na sua conta. O que você já montou continua guardado.'), a1, a2);
   fundo.append(box); document.body.append(fundo); a1.focus();
 }
@@ -121,7 +122,12 @@ sb.auth.getSession().then(({ data }) => {
   // o prédio fica ligado à conta de quem criou: assim ele aparece no painel e o dono entra por qualquer aparelho
   if (S && S.on && S.store) S.on('enter', () => setTimeout(() => { try { const id = new URLSearchParams(location.search).get('p'), tok = (S.store.get('donos', {}) || {})[id]; if (id && tok) Promise.resolve(sb.rpc('salinha_predio_vincular', { p_id: id, p_token: tok })).catch(() => {}); } catch (e) {} }, 1500));
   // teste vencido e sem plano: não dá para criar prédio novo
-  if (!convite) Promise.resolve(sb.rpc('salinha_painel')).then((r) => { if (r && r.data && r.data.bloqueada && !noJogo()) pausa(); }).catch(() => {});
+  // e confere se este aparelho já teve teste antes (uma vez por pessoa)
+  const aparelho = () => new Promise((ok) => { if (window.salinhaAparelho) return ok(window.salinhaAparelho(sb)); const s = document.createElement('script'); s.src = '/aparelho.js'; s.onload = () => ok(window.salinhaAparelho ? window.salinhaAparelho(sb) : null); s.onerror = () => ok(null); document.head.append(s); });
+  aparelho().then((ap) => {
+    if (ap && ap.teste_fim && !convite) { const d = Math.ceil((new Date(ap.teste_fim).getTime() - Date.now()) / 864e5); txt.textContent = nome + (d > 0 ? ' (teste grátis: ' + d + (d === 1 ? ' dia)' : ' dias)') : ''); }
+    if (!convite) Promise.resolve(sb.rpc('salinha_painel')).then((r) => { if (r && r.data && r.data.bloqueada && !noJogo()) pausa(r.data.teste_negado); }).catch(() => {});
+  });
   // o nome da conta já vem preenchido
   const preenche = () => { const campo = document.querySelector('#name'); if (campo && !campo.value && inteiro && !noJogo()) { campo.value = inteiro.split(' ')[0].slice(0, 18); campo.dispatchEvent(new Event('input', { bubbles: true })); } };
   preenche(); setTimeout(preenche, 400); setTimeout(preenche, 1500); if (S && S.on) S.on('lobby', () => setTimeout(preenche, 60));

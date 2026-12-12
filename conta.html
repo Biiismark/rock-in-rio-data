@@ -149,6 +149,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
 <div class="calcada" id="calcada" aria-hidden="true"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/config.js"></script>
+<script src="/aparelho.js"></script>
 <script>
 // cenário da página: janelas piscando, gente passando e os efeitos dos botões
 (function () {
@@ -270,6 +271,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
     var meta = user.user_metadata || {}, nome = meta.nome || meta.full_name || meta.name || '';
     var fim = new Date(new Date(user.created_at).getTime() + 7 * 864e5), dias = Math.ceil((fim - Date.now()) / 864e5);
     $('#ola').textContent = nome ? 'Olá, ' + nome.split(' ')[0] : 'Olá';
+    if (window.salinhaAparelho) window.salinhaAparelho(sb);
     $('#quem').textContent = 'Você entrou como ' + user.email + '.';
     $('#teste').textContent = dias > 0 ? 'Seu teste grátis vai até ' + fim.toLocaleDateString('pt-BR') + ' (' + dias + (dias === 1 ? ' dia).' : ' dias).') : 'Seu teste grátis terminou em ' + fim.toLocaleDateString('pt-BR') + '.';
     ver('vDentro');

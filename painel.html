@@ -341,6 +341,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/config.js"></script>
+<script src="/aparelho.js"></script>
 <script>
 // Painel da conta: prédios, assinatura e dados de quem entrou.
 (function () {
@@ -495,7 +496,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
       };
     });
   }
-  function teste() { var fim = new Date(new Date(user.created_at).getTime() + 7 * 864e5), dias = Math.ceil((fim - Date.now()) / 864e5); return { fim: fim.toLocaleDateString('pt-BR'), dias: dias }; }
+  function teste() { var fim = dados && dados.teste_fim ? new Date(dados.teste_fim) : new Date(new Date(user.created_at).getTime() + 7 * 864e5), dias = Math.ceil((fim - Date.now()) / 864e5); return { fim: fim.toLocaleDateString('pt-BR'), dias: dias }; }
   function pintaEstado() {
     var a = dados.assinatura, e = $('#estado'), f = $('#faixa'), t = teste(), ver = el('button', 'lnk venda', 'Ver planos'), frase = el('span'); ver.type = 'button'; ver.onclick = function () { mostra('planos'); };
     e.className = 'estado'; e.textContent = ''; f.className = 'faixa'; f.textContent = ''; f.hidden = false; f.append(frase, ver);
@@ -510,6 +511,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
       e.append(el('strong', null, 'Teste grátis'), el('p', null, 'Vai até ' + t.fim + ' (' + t.dias + (t.dias === 1 ? ' dia' : ' dias') + '). Durante o teste os seus prédios ficam com tudo do plano Time, inclusive para quem você convidar.'));
       frase.append('Teste grátis até ', el('b', null, t.fim), ' (' + t.dias + (t.dias === 1 ? ' dia' : ' dias') + ').');
     } else {
+      if (dados && dados.teste_negado) { e.classList.add('ruim'); f.classList.add('ruim'); e.append(el('strong', null, 'Teste grátis já usado'), el('p', null, 'O teste de 7 dias vale uma vez por pessoa, e este aparelho ou e-mail já usou o seu. Escolha um plano para criar e abrir prédios.')); frase.append('O teste grátis já foi usado neste aparelho.'); ver.textContent = 'Escolher um plano'; return; }
       e.classList.add('ruim'); f.classList.add('ruim'); e.append(el('strong', null, 'Teste grátis encerrado'), el('p', null, 'Terminou em ' + t.fim + (document.documentElement.classList.contains('modo-app') ? '. Enviamos para o seu e-mail como continuar.' : '. Escolha um plano para a conta.')));
       frase.append('Seu teste grátis terminou em ', el('b', null, t.fim), '.'); ver.textContent = 'Escolher um plano';
     }
@@ -584,6 +586,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
     // prédios criados neste aparelho antes da conta: ficam ligados a ela
     var d = donos(), ids = Object.keys(d).slice(0, 30);
     return Promise.all(ids.map(function (id) { return Promise.resolve(sb.rpc('salinha_predio_vincular', { p_id: id, p_token: d[id] })).catch(function () {}); }))
+      .then(function () { return window.salinhaAparelho ? window.salinhaAparelho(sb) : null; })
       .then(function () { return sb.rpc('salinha_painel'); })
       .then(function (r) {
         if (!r.data || !r.data.ok) { $('#rua').textContent = ''; $('#rua').append(el('p', 'aguarde', 'Não consegui carregar os seus prédios agora. Recarregue a página.')); $('#estado').textContent = ''; return; }

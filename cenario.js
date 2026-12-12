@@ -321,7 +321,7 @@ const NOVOS = {
   },
   lanhouse(m) {
     const E = editor(m), c = m.cena; c.gamer = 1; c.semNatal = 1;
-    E.chao('tx', 1, 1, 15, 8, { tx: 'tx_carpete' }); E.chao('tx', 17, 1, 14, 8, { tx: 'tx_carpete' }); E.chao('tx', 1, 10, 30, 9, { tx: 'tx_carpete' }); [[7, 9], [8, 9], [23, 9], [24, 9], [15, 19], [16, 19]].forEach(([x, y]) => E.chao('tx', x, y, 1, 1, { tx: 'tx_carpete' }));
+    E.chao('tx', 1, 1, 15, 8, { tx: 'tx_lan3' }); E.chao('tx', 17, 1, 14, 8, { tx: 'tx_lan3' }); E.chao('tx', 1, 10, 30, 9, { tx: 'tx_lan3' }); [[7, 9], [8, 9], [23, 9], [24, 9], [15, 19], [16, 19]].forEach(([x, y]) => E.chao('tx', x, y, 1, 1, { tx: 'tx_lan3' }));
     // PCs gamer: um a cada dois lugares, com cadeira gamer na frente (dá para jogar sentado)
     [[2, 2], [2, 6], [18, 2], [18, 6]].forEach(([x0, y]) => {
       for (let i = 0; i < 10; i += 2) { E.put('pcg_F', x0 + i, y, 1, 1, DESK, { x: x0 + i + 0.5 }); c.skip.add((x0 + i + 1) + ',' + y); m.g[y + 1][x0 + i + 1] = FLOOR; }

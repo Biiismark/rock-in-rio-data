@@ -20,11 +20,15 @@ const ESTILOS = [['cor', 'Cor do time'], ['escuro', 'Escuro'], ['papel', 'Papel'
 let lista = [], carregado = false;
 const daSala = (sala) => lista.find((o) => o.sala === sala);
 const meus = () => { const c = minhaConta(); return c ? lista.filter((o) => (o.membros || []).some((q) => q.conta === c)) : []; };
-const nomeTime = (o) => o.nome || (o.ceo ? 'Escritório do CEO' : o.sala);
+// Nome que aparece para as pessoas (placa, mapa, avisos). O nome interno da sala não muda, para não quebrar
+// times, agenda e sprints já criados: na sede a sala da diretoria era "Escritório 3" e a contagem pulava de 2 para 4.
+const ROTULOS = { sede: { 'Escritório 3': 'Diretoria', 'Escritório 4': 'Escritório 3' } };
+const rotulo = (sala) => { const m = S.map && S.map(); return (m && ROTULOS[m.id] && ROTULOS[m.id][sala]) || sala; };
+const nomeTime = (o) => o.nome || (o.ceo ? 'Escritório do CEO' : rotulo(o.sala));
 const zona = (sala) => { const m = S.map(); return m && (m.zones || []).find((z) => z.name === sala); };
 
 // a placa da porta mostra o nome do time (o nome original da sala continua valendo por dentro)
-window.SALINHA_NOME_SALA = (sala) => { const o = daSala(sala); if (!o || (!o.nome && !o.ceo)) return sala; return (o.ceo ? '👑 ' : '') + nomeTime(o); };
+window.SALINHA_NOME_SALA = (sala) => { const o = daSala(sala); if (!o || (!o.nome && !o.ceo)) return rotulo(sala); return (o.ceo ? '👑 ' : '') + nomeTime(o); };
 
 function aplica() {
   const m = S.map(); if (m) { delete m._placas; delete m._cartazes; }
@@ -124,7 +128,7 @@ function bemVindo(novo) {
   const ms = meus(); if (!ms.length || dono()) return;
   const o = ms[0], chave = 'salinha.escAviso:' + pid() + ':' + o.sala;
   if (!novo && sessionStorage.getItem(chave)) return; sessionStorage.setItem(chave, '1');
-  chip((novo ? '🎉 Você entrou no ' : '🏢 Você é do ') + nomeTime(o) + '. O escritório do time é a sala ' + o.sala + '.', [['Ir pra lá', () => irPara(o.sala), 'ok']]);
+  chip((novo ? '🎉 Você entrou no ' : '🏢 Você é do ') + nomeTime(o) + '. O escritório do time é a sala ' + rotulo(o.sala) + '.', [['Ir pra lá', () => irPara(o.sala), 'ok']]);
 }
 function convite() {
   if (!dono() || lista.length || store.get('escConvite', 0)) return; if (document.querySelector('#ttCaixa,#ttMenu')) { setTimeout(convite, 20000); return; } store.set('escConvite', 1);
@@ -218,10 +222,10 @@ function tela(pag) {
   }
   function editor(o) {
     const ed = el('div', 'es-ed'); area.append(ed);
-    ed.append(el('p', null, (o.novo ? 'Separando a sala ' : 'Arrumando a sala ') + o.sala + '. A placa da porta e o cartaz mudam assim que você salvar.'));
+    ed.append(el('p', null, (o.novo ? 'Separando a sala ' : 'Arrumando a sala ') + rotulo(o.sala) + '. A placa da porta e o cartaz mudam assim que você salvar.'));
     // nome
     const lNome = el('label', 'campo'), iNome = el('input'); iNome.type = 'text'; iNome.maxLength = 28; iNome.placeholder = 'Ex.: Time de Vendas'; iNome.value = o.nome || '';
-    lNome.append('Nome do time', el('small', null, 'Aparece na placa da porta no lugar de "' + o.sala + '".'), iNome); ed.append(lNome);
+    lNome.append('Nome do time', el('small', null, 'Aparece na placa da porta no lugar de "' + rotulo(o.sala) + '".'), iNome); ed.append(lNome);
     // cor
     const fCor = el('div', 'es-fila'); CORES.forEach((cor) => { const b = el('button', 'es-cor' + (o.cor === cor ? ' on' : '')); b.type = 'button'; b.style.background = cor; b.setAttribute('aria-label', 'Cor ' + cor); b.onclick = () => { o.cor = cor; [...fCor.children].forEach((x) => x.classList.toggle('on', x === b)); prev(); }; fCor.append(b); });
     const lCor = el('label', 'campo'); lCor.append('Cor do time', fCor); ed.append(lCor);
@@ -259,12 +263,12 @@ function tela(pag) {
         if (!r || !r.ok) { S.toast(r && r.erro === 'dono' ? 'Só o dono do prédio, neste aparelho, pode mudar os escritórios.' : 'Não consegui salvar agora.'); salvar.disabled = false; return; }
         const novos = o.membros.filter((q) => !antes.some((x) => x.conta === q.conta)).length;
         edit = null; tiraAviso(); await busca(); S.send({ k: 'esc' });
-        S.toast('Pronto: a sala ' + o.sala + ' agora é ' + (a.ceo && !a.nome ? 'o escritório do CEO' : 'do ' + (a.nome || 'CEO')) + '.' + (a.cartaz ? ' O cartaz já está na parede.' : '') + (novos ? ' Avisei ' + novos + (novos > 1 ? ' pessoas' : ' pessoa') + ' do time.' : ''), 6500);
+        S.toast('Pronto: a sala ' + rotulo(o.sala) + ' agora é ' + (a.ceo && !a.nome ? 'o escritório do CEO' : 'do ' + (a.nome || 'CEO')) + '.' + (a.cartaz ? ' O cartaz já está na parede.' : '') + (novos ? ' Avisei ' + novos + (novos > 1 ? ' pessoas' : ' pessoa') + ' do time.' : ''), 6500);
       } catch (e) { S.toast('Não consegui salvar agora.'); salvar.disabled = false; }
     });
     ac.append(salvar, bt('Cancelar', '', () => { edit = null; ui.pinta(); }));
     if (!o.novo) ac.append(bt('Liberar a sala', 'verm', async () => {
-      if (!confirm('Tirar o time da sala ' + o.sala + '? O nome da porta volta ao original e o cartaz sai da parede.')) return;
+      if (!confirm('Tirar o time da sala ' + rotulo(o.sala) + '? O nome da porta volta ao original e o cartaz sai da parede.')) return;
       try { const r = await rpc('salinha_escritorio_salvar', { p_id: pid(), p_token: token(), p_sala: o.sala, p_dados: null }); if (!r || !r.ok) { S.toast('Não consegui agora.'); return; } edit = null; await busca(); S.send({ k: 'esc' }); S.toast('A sala ' + o.sala + ' ficou livre.'); } catch (e) { S.toast('Não consegui agora.'); }
     }));
     area.append(ac); setTimeout(() => iNome.focus({ preventScroll: true }), 50);

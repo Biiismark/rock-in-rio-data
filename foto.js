@@ -125,8 +125,10 @@ S.antesBoneco = (c, p, fx, fy, now, sit) => {
   c.beginPath(); c.ellipse(fx, fy + 0.01, 0.56, 0.22, 0, 0, 7); c.stroke(); c.setLineDash([]);
   c.restore();
 };
-S.depoisBoneco = (c, p, fx, fy, now) => {
-  try { const C = window.SALINHA_CENA; if (C && C.censura) C.censura(c, p, fx, fy); } catch (e) {}
+// quem senta de costas para a tela fica atrás do encosto: o corpo é escondido antes de o boneco ser desenhado
+{ const antesAdm = S.antesBoneco; S.antesBoneco = (c, p, fx, fy, now, sit) => { try { antesAdm(c, p, fx, fy, now, sit); } catch (e) {} try { const C = window.SALINHA_CENA; if (C && sit && C.encostoAntes) C.encostoAntes(c, p, fx, fy); } catch (e) {} }; }
+S.depoisBoneco = (c, p, fx, fy, now, sit) => {
+  try { const C = window.SALINHA_CENA; if (C && sit && C.encosto) C.encosto(c, p, fx, fy); if (C && C.censura) C.censura(c, p, fx, fy); } catch (e) {}
   proximo = null; if (!ehAdm(p)) return;
   const t = now / 1000; c.save();
   for (let i = 0; i < 4; i++) {

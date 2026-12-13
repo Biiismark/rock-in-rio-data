@@ -263,7 +263,7 @@ function placaSprint() {
   if (!chipSp || !chipSp.isConnected) { chipSp = el('div'); chipSp.id = 'sprintChip'; chipSp.append(el('i', null, '🍅'), el('b'), el('span')); g.append(chipSp); }
   const resta = sp.fim - agora(), tx = chipSp.children[2];
   chipSp.children[1].textContent = Math.floor(resta / 60000) + ':' + String(Math.floor(resta / 1000) % 60).padStart(2, '0');
-  tx.textContent = ''; tx.append(document.createTextNode('Sprint de foco'), el('small', null, z.name + (sp.sil ? ' · voz da sala desligada' : '')));
+  tx.textContent = ''; tx.append(document.createTextNode('Sprint de foco'), el('small', null, (window.SALINHA_NOME_SALA ? window.SALINHA_NOME_SALA(z.name) : z.name) + (sp.sil ? ' · voz da sala desligada' : '')));
   chipSp.style.top = (innerWidth < 720 ? Math.round((window.SALINHA_TOPO || 0) + 10) : 14) + 'px';
 }
 setInterval(placaSprint, 500);
@@ -302,7 +302,7 @@ TIPOS.relogio = {
       corpo.textContent = ''; const sp = sprints.get(sala);
       if (sp && sp.fim > agora()) {
         const resta = sp.fim - agora(), c = el('div', 'ob-card');
-        c.append(el('b', null, '🍅 Sprint em andamento · ' + sala), el('div', 'ob-grande', Math.floor(resta / 60000) + ':' + String(Math.floor(resta / 1000) % 60).padStart(2, '0')), el('p', 'ob-nota', 'Começado por ' + sp.quem + '. Termina às ' + O.hora(sp.fim) + (sp.sil ? '. Voz da sala desligada até o fim.' : '.')));
+        c.append(el('b', null, '🍅 Sprint em andamento · ' + (window.SALINHA_NOME_SALA ? window.SALINHA_NOME_SALA(sala) : sala)), el('div', 'ob-grande', Math.floor(resta / 60000) + ':' + String(Math.floor(resta / 1000) % 60).padStart(2, '0')), el('p', 'ob-nota', 'Começado por ' + sp.quem + '. Termina às ' + O.hora(sp.fim) + (sp.sil ? '. Voz da sala desligada até o fim.' : '.')));
         const ac = el('div', 'jg-acoes'); ac.append(bt('Encerrar o sprint', '', () => { sprints.delete(sala); S.send({ k: 'sprint', t: 'fim', sala }); S.toast('Sprint encerrado.'); J.fechar(); })); c.append(ac); corpo.append(c); return;
       }
       let min = 25, sil = true;
@@ -310,7 +310,7 @@ TIPOS.relogio = {
       const lb = el('label', 'ob-linha'), ck = el('input'); ck.type = 'checkbox'; ck.checked = true; ck.style.cssText = 'width:18px;height:18px;accent-color:#f2b84b'; ck.onchange = () => { sil = ck.checked; };
       lb.append(ck, el('span', null, 'Silêncio na sala (a voz entre quem está aqui dentro só volta no fim)')); lb.style.cssText = 'font-weight:800;font-size:13.5px;cursor:pointer;flex-wrap:nowrap';
       const ac = el('div', 'jg-acoes'); ac.append(bt('🍅 Começar sprint', 'ouro', () => { iniciaSprint(sala, min, sil); J.fechar(); }));
-      corpo.append(el('p', 'ob-nota', 'Sala: ' + (sala || '—') + '. Todo mundo que está aqui vê o cronômetro no relógio da parede e ouve o sino no final.'), ops, lb, ac);
+      corpo.append(el('p', 'ob-nota', 'Sala: ' + (sala ? (window.SALINHA_NOME_SALA ? window.SALINHA_NOME_SALA(sala) : sala) : '—') + '. Todo mundo que está aqui vê o cronômetro no relógio da parede e ouve o sino no final.'), ops, lb, ac);
     };
     pinta(); const tm = setInterval(() => { if (!document.body.contains(corpo)) { clearInterval(tm); return; } const sp = sprints.get(sala); if (sp && sp.fim > agora() - 1500) pinta(); }, 1000);
     return { pinta, fecha: () => clearInterval(tm) };

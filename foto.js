@@ -126,6 +126,7 @@ S.antesBoneco = (c, p, fx, fy, now, sit) => {
   c.restore();
 };
 S.depoisBoneco = (c, p, fx, fy, now) => {
+  try { const C = window.SALINHA_CENA; if (C && C.censura) C.censura(c, p, fx, fy); } catch (e) {}
   proximo = null; if (!ehAdm(p)) return;
   const t = now / 1000; c.save();
   for (let i = 0; i < 4; i++) {

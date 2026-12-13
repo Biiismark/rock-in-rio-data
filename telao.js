@@ -107,7 +107,7 @@ function festeja(novas) {
   const b = el('div'), t = el('span'); b.id = 'vendaNova';
   t.textContent = novas.length > 1 ? novas.length + ' vendas novas' : 'Nova venda' + (v0.vendedor ? ' de ' + v0.vendedor : '') + ' · ' + (NOMES[v0.origem] || 'Checkout') + (v0.produto ? ' · ' + v0.produto : '');
   b.append(el('i', null, '💰'), el('b', null, dinheiro(total, v0.moeda)), t); game.append(b); setTimeout(() => b.remove(), 6500);
-  flash = performance.now(); flashTxt = dinheiro(total, v0.moeda); sino(); setTimeout(caixa, 900);
+  flash = performance.now(); flashTxt = dinheiro(total, v0.moeda); sino(); setTimeout(caixa, 900); setTimeout(() => buscaDias(true), 1200);
   const E = window.SALINHA_EQUIPE; if (E && E.venda) try { E.venda(novas.map((v) => ({ vendedor: v.vendedor, txt: dinheiro(v.c, v.moeda) }))); } catch (e) {}
 }
 async function busca() {
@@ -116,10 +116,15 @@ async function busca() {
     const d = await rpc('salinha_vendas', { p_id: pid(), p_token: tokDono() || null }); if (!d || !Array.isArray(d.ultimas)) throw new Error('formato');
     const topo = d.ultimas.reduce((m, v) => Math.max(m, v.id), 0);
     if (!primeira && topo > visto) festeja(d.ultimas.filter((v) => v.id > visto));
-    visto = Math.max(visto, topo); primeira = false; dados = d; if (painel) painel(); sincroniza();
+    visto = Math.max(visto, topo); primeira = false; dados = d; if (painel) painel(); sincroniza(); buscaDias();
   } catch (e) {} finally { buscando = false; }
 }
-S.on('enter', () => { dados = null; visto = 0; primeira = true; quando = 0; chave = ''; });
+let dias = null, quandoDias = 0;
+async function buscaDias(ja) {
+  if (!ja && Date.now() - quandoDias < 60000) return; quandoDias = Date.now();
+  try { const d = await rpc('salinha_vendas_dias', { p_id: pid() }); if (Array.isArray(d)) dias = d; } catch (e) {}
+}
+S.on('enter', () => { dados = null; dias = null; quandoDias = 0; visto = 0; primeira = true; quando = 0; chave = ''; });
 
 // ---------- o telão dentro do mapa: painel de LED por cima da tela do auditório ----------
 function led(c, m, ox, oy, s) {
@@ -156,9 +161,61 @@ function led(c, m, ox, oy, s) {
   if (s >= 48) { c.fillStyle = 'rgba(0,0,0,.28)'; const p = Math.max(3, Math.round(s / 20)); for (let yy = y; yy < y + h; yy += p) c.fillRect(x, yy, w, 1); }
   c.restore();
 }
+// ---------- os gráficos do palco: vendas dos últimos 7 dias e quem mais vendeu no mês ----------
+const CORES = ['#4f8cff', '#2ec4b6', '#5fd39c', '#ffb04a', '#ff6b8a'];
+function curto(c, moeda) { const v = c / 100; return (moeda === 'BRL' || !moeda ? 'R$ ' : '') + (v >= 1e6 ? (v / 1e6).toFixed(1).replace('.', ',') + ' mi' : v >= 1e4 ? Math.round(v / 1e3) + ' mil' : v >= 1e3 ? (v / 1e3).toFixed(1).replace('.', ',') + ' mil' : Math.round(v)); }
+function graficos(c, m, ox, oy, s) {
+  if (!dados || !dados.ligado) return;                                  // sem telão ligado, o painel fica como decoração
+  const C = window.SALINHA_CENA, ed = C && C.edicao, AT = ed && ed.AT && ed.AT(), r = AT && AT.tela_grafico2; if (!r) return;
+  const telas = ((m && m.cena && m.cena.extra) || []).filter((q) => q.k === 'tela_grafico2').sort((a, b) => a.x - b.x); if (!telas.length) return;
+  const t = performance.now(), D = (ed.D && ed.D()) || 64;
+  telas.forEach((o, i) => {
+    const wt = o.w || r[2] / D, ht = wt * r[3] / r[2], b = o.b != null ? o.b : o.y + 1 - (o.dy == null ? 0.07 : o.dy);
+    const x = ox + (o.x - wt / 2 + wt * 8 / 166) * s, y = oy + (b - ht + ht * 8 / 130) * s, w = wt * 150 / 166 * s, h = ht * 89 / 130 * s;
+    if (x > c.canvas.width || y > c.canvas.height || x + w < 0 || y + h < 0) return;
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.beginPath(); c.rect(x, y, w, h); c.clip();
+    const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#0d1220'); g.addColorStop(1, '#070a12'); c.fillStyle = g; c.fillRect(x, y, w, h);
+    c.textBaseline = 'middle'; const fonte = (tam, peso) => { c.font = (peso || '900') + ' ' + Math.max(5, tam) + 'px Nunito, system-ui, sans-serif'; };
+    const cabe = (txt, larg) => { let n = String(txt); while (n.length > 2 && c.measureText(n).width > larg) n = n.slice(0, -2) + '…'; return n; };
+    if (i % 2 === 0) {
+      // barras: um dia por barra, hoje aceso
+      const L = dias && dias.length ? dias : null, soma = L ? L.reduce((a, d) => a + (+d.c || 0), 0) : dados.hoje.c, topo = L ? Math.max(1, ...L.map((d) => +d.c || 0)) : 1;
+      fonte(h * 0.15); c.textAlign = 'left'; c.fillStyle = '#ffd066'; c.fillText('7 DIAS', x + w * 0.05, y + h * 0.13);
+      c.textAlign = 'right'; c.fillStyle = '#7dffc0'; c.fillText(cabe(curto(soma, dados.moeda), w * 0.56), x + w * 0.95, y + h * 0.13);
+      const n = L ? L.length : 7, bx = x + w * 0.06, bw = w * 0.88 / n, base = y + h * (s >= 44 ? 0.83 : 0.93), alt = base - (y + h * 0.27);
+      c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(x + w * 0.05, base, w * 0.9, Math.max(1, h * 0.012));
+      for (let k = 0; k < n; k++) {
+        const v = L ? (+L[k].c || 0) : 0, hoje = k === n - 1, a = Math.max(v ? 0.06 : 0.02, v / topo) * alt;
+        c.fillStyle = CORES[k % CORES.length]; c.globalAlpha = hoje ? 0.82 + 0.18 * Math.sin(t / 380) : 0.78; c.fillRect(bx + bw * k + bw * 0.14, base - a, bw * 0.72, a); c.globalAlpha = 1;
+        if (s >= 44 && L) { fonte(h * 0.1, '800'); c.textAlign = 'center'; c.fillStyle = hoje ? '#ffffff' : '#8f96ad'; c.fillText(hoje ? 'hoje' : String(L[k].d).slice(0, 2), bx + bw * (k + 0.5), y + h * 0.915); }
+      }
+    } else {
+      const R = (dados.ranking || []).slice(0, 3);
+      if (R.length) {
+        fonte(h * 0.15); c.textAlign = 'left'; c.fillStyle = '#ffd066'; c.fillText('TOP DO MÊS', x + w * 0.05, y + h * 0.13);
+        const topo = Math.max(1, ...R.map((q) => +q.c || 0)), lh = h * 0.25;
+        R.forEach((q, k) => {
+          const yy = y + h * 0.27 + lh * k, f = Math.max(0.04, (+q.c || 0) / topo);
+          c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(x + w * 0.05, yy + lh * 0.52, w * 0.9, lh * 0.3);
+          c.fillStyle = CORES[(k * 2 + 2) % CORES.length]; c.fillRect(x + w * 0.05, yy + lh * 0.52, w * 0.9 * f, lh * 0.3);
+          fonte(h * 0.115, '800'); c.textAlign = 'left'; c.fillStyle = '#e8ebf5'; c.fillText(cabe((k + 1) + '. ' + String(q.nome || '').split(' ')[0], w * 0.5), x + w * 0.05, yy + lh * 0.24);
+          c.textAlign = 'right'; c.fillStyle = '#7dffc0'; c.fillText(curto(+q.c || 0, dados.moeda), x + w * 0.95, yy + lh * 0.24);
+        });
+      } else {
+        const PL = window.SALINHA_PLANO, meta = (!PL || PL.tem('supremo')) && dados.metas && dados.metas.mes ? +dados.metas.mes : 0;
+        fonte(h * 0.15); c.textAlign = 'left'; c.fillStyle = '#ffd066'; c.fillText('MÊS', x + w * 0.05, y + h * 0.13);
+        c.textAlign = 'right'; c.fillStyle = '#8f96ad'; fonte(h * 0.12, '800'); c.fillText(dados.mes.n + (dados.mes.n === 1 ? ' venda' : ' vendas'), x + w * 0.95, y + h * 0.13);
+        fonte(h * 0.3); c.textAlign = 'center'; c.fillStyle = '#7dffc0'; c.shadowColor = '#5fd39c'; c.shadowBlur = h * 0.16; c.fillText(cabe(curto(dados.mes.c, dados.moeda), w * 0.9), x + w / 2, y + h * 0.5); c.shadowBlur = 0;
+        if (meta) { const p = Math.min(1, dados.mes.c / meta); c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(x + w * 0.08, y + h * 0.78, w * 0.84, h * 0.07); c.fillStyle = p >= 1 ? '#ffd066' : '#7dffc0'; c.fillRect(x + w * 0.08, y + h * 0.78, w * 0.84 * p, h * 0.07); }
+        else { fonte(h * 0.115, '800'); c.fillStyle = '#8f96ad'; c.fillText('hoje ' + curto(dados.hoje.c, dados.moeda), x + w / 2, y + h * 0.82); }
+      }
+    }
+    c.restore();
+  });
+}
 function ganchoMapa() {
   const C = window.SALINHA_CENA; if (!C || !C.over || C._telao) return; C._telao = 1;
-  const antes = C.over; C.over = function (c, m, ox, oy, s, zone) { antes.apply(this, arguments); try { led(c, m, ox, oy, s); } catch (e) {} };
+  const antes = C.over; C.over = function (c, m, ox, oy, s, zone) { antes.apply(this, arguments); try { led(c, m, ox, oy, s); } catch (e) {} try { graficos(c, m, ox, oy, s); } catch (e) {} };
 }
 ganchoMapa(); setTimeout(ganchoMapa, 1500);
 

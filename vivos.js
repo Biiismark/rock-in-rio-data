@@ -227,7 +227,7 @@ O.defs.relogio = {
       c.strokeStyle = 'rgba(229,72,77,.25)'; c.lineWidth = 0.07; c.beginPath(); c.arc(cx, cy, 0.34, 0, 7); c.stroke();
       c.strokeStyle = '#ff5d62'; c.lineCap = 'round'; c.beginPath(); c.arc(cx, cy, 0.34, -1.5708, -1.5708 + f * 6.2832); c.stroke();
       const mm = Math.floor(resta / 60000), ss = Math.floor(resta / 1000) % 60;
-      O.texto(c, '🍅 ' + mm + ':' + String(ss).padStart(2, '0'), cx, o.y + 1.08, { tam: 0.22, fundo: 'rgba(160,30,36,.92)', cor: '#fff', peso: 900 });
+      O.texto(c, '🍅 ' + mm + ':' + String(ss).padStart(2, '0'), cx, o.y + 1.12, { tam: 0.3, fundo: 'rgba(160,30,36,.92)', cor: '#fff', peso: 900 });
     }
   }
 };
@@ -250,6 +250,24 @@ S.on('msg', (d, p) => {
   } else if (d.t === 'fim' && typeof d.sala === 'string') { if (sprints.has(d.sala)) { sprints.delete(d.sala); const z = O.minhaZona(); if (z && z.name === d.sala) S.toast('🍅 ' + ((p && p.name) || 'Alguém') + ' encerrou o sprint da sala.', 4000); } }
   else if (d.t === '?') sprints.forEach((sp, sala) => { if (sp.fim > agora()) S.send(Object.assign({ k: 'sprint', t: 'ini', sala }, sp)); });
 });
+// placa fixa na tela enquanto a sala em que estou está em sprint: o tempo que falta, sempre à vista
+// (o relógio da parede é pequeno e pode ficar atrás de um nome ou fora da tela)
+const cssSp = el('style');
+cssSp.textContent = '#sprintChip{position:absolute;left:14px;top:14px;z-index:6;display:flex;align-items:center;gap:9px;padding:8px 14px 8px 11px;border-radius:14px;background:rgba(160,30,36,.95);color:#fff;font:800 13px Nunito,system-ui,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.4);pointer-events:none;max-width:calc(100% - 28px)}' +
+  '#sprintChip i{font-style:normal;font-size:19px;line-height:1}#sprintChip b{font:900 19px Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums}#sprintChip span{display:flex;flex-direction:column;line-height:1.2;min-width:0}#sprintChip small{font-weight:700;font-size:11.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
+document.head.append(cssSp);
+let chipSp = null;
+function placaSprint() {
+  const g = document.getElementById('game'), z = g && !g.hidden ? O.minhaZona() : null, sp = z && sprints.get(z.name), on = sp && sp.fim > agora();
+  if (!on) { if (chipSp) { chipSp.remove(); chipSp = null; } return; }
+  if (!chipSp || !chipSp.isConnected) { chipSp = el('div'); chipSp.id = 'sprintChip'; chipSp.append(el('i', null, '🍅'), el('b'), el('span')); g.append(chipSp); }
+  const resta = sp.fim - agora(), tx = chipSp.children[2];
+  chipSp.children[1].textContent = Math.floor(resta / 60000) + ':' + String(Math.floor(resta / 1000) % 60).padStart(2, '0');
+  tx.textContent = ''; tx.append(document.createTextNode('Sprint de foco'), el('small', null, z.name + (sp.sil ? ' · voz da sala desligada' : '')));
+  chipSp.style.top = (innerWidth < 720 ? Math.round((window.SALINHA_TOPO || 0) + 10) : 14) + 'px';
+}
+setInterval(placaSprint, 500);
+
 // fim do sprint (sino para quem está na sala) e aviso para quem entra numa sala em sprint
 let zonaAntes = null;
 setInterval(() => {

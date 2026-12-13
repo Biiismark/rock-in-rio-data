@@ -164,7 +164,7 @@ function visiveis() {
 }
 function refazLobby() {
   const lob = $('#lobby'); if (!lob || !S.look) return;
-  if (S.look() && S.look().v !== 2 && S.look().pre == null) S.look(novo(S.look()));
+  try { if (S.look() && S.look().v !== 2 && S.look().pre == null) S.look(novo(S.look())); } catch (e) {}
   lob.querySelectorAll('.sw[data-k]').forEach((box) => {
     const pt = AVp().parts.find((p) => p.k === box.dataset.k);
     if (pt) { opcoes(box, pt); const lab = box.previousElementSibling; if (lab && lab.classList.contains('swl')) lab.textContent = pt.label; return; }
@@ -178,7 +178,8 @@ function refazLobby() {
   // abas que ficaram vazias somem
   const tabs = lob.querySelector('.tabs'), opts = lob.querySelector('.opts');
   if (tabs && opts) [...opts.children].forEach((g, i) => { if (tabs.children[i]) tabs.children[i].hidden = !g.querySelector('.sw') && !g.querySelector('.pb'); });
-  S.look(S.look()); visiveis();
+  try { S.look(S.look()); } catch (e) { setTimeout(refazLobby, 400); return; }   // o desenho do boneco do jogo ainda não estava pronto: tenta de novo logo depois
+  visiveis();
 }
 
 fetch('montavel.json').then((r) => r.json()).then((j) => {

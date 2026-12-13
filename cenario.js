@@ -1180,10 +1180,10 @@ function censura(c, p, fx, fy) {
   const m = S.map && S.map(); if (!m || !m.cena || !p || p.moving) return;
   const cn = m.cena; if (cn._vasosN !== cn.extra.length) { cn._vasosN = cn.extra.length; cn._vasos = new Set(cn.extra.filter((o) => o.k === 'toilet_F').map((o) => Math.floor(o.x) + ',' + o.y)); }
   if (!cn._vasos.has(p.x + ',' + p.y)) return;
-  const T = c.getTransform(), cv = c.canvas, dx = Math.round(T.a * (fx - 0.44) + T.e), dy = Math.round(T.d * (fy - 0.74) + T.f), dw = Math.round(T.a * 0.88), dh = Math.round(T.d * 0.76);
+  const T = c.getTransform(), cv = c.canvas, dx = Math.round(T.a * (fx - 0.44) + T.e), dy = Math.round(T.d * (fy - 0.5) + T.f), dw = Math.round(T.a * 0.88), dh = Math.round(T.d * 0.54);
   if (dw < 8 || dh < 8 || dx < 0 || dy < 0 || dx + dw > cv.width || dy + dh > cv.height) return;
-  const g = _mz.getContext('2d'); g.imageSmoothingEnabled = true; g.clearRect(0, 0, 7, 6); g.drawImage(cv, dx, dy, dw, dh, 0, 0, 7, 6);
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.imageSmoothingEnabled = false; c.drawImage(_mz, 0, 0, 7, 6, dx, dy, dw, dh); c.restore();
+  const g = _mz.getContext('2d'); g.imageSmoothingEnabled = true; g.clearRect(0, 0, 7, 6); g.drawImage(cv, dx, dy, dw, dh, 0, 0, 7, 4);
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.imageSmoothingEnabled = false; c.drawImage(_mz, 0, 0, 7, 4, dx, dy, dw, dh); c.restore();
 }
 window.SALINHA_CENA = { ready, render, px, over, animate, seat, portasDe, placas, censura, on: () => ok,
   edicao: { lista: (id) => ((ED[id] && ED[id].d) || []).slice(), versao: (id) => (ED[id] && ED[id].v) || 0, remonta: (m, lista) => remonta(m, lista), acha, guarda: (id, d, v) => { ED[id] = { d, v }; try { localStorage.setItem('salinha.mapaEd', JSON.stringify(ED)); } catch (e) {} },

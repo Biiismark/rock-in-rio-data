@@ -28,6 +28,8 @@ let meuAdm = false, meuVisual = null; const conferidos = new Map(); let conferin
 const visualDe = (p) => (!p || p.bot ? null : p === S.me() ? (meuAdm ? meuVisual || 'claro' : null) : conferidos.get(p.id + ':' + (p.meta && p.meta.adm)) || null);
 const ehAdm = (p) => !!visualDe(p);
 S.ehAdm = ehAdm;
+// conversa por proximidade: com um adm no meio, o alcance da voz fica 2,5 vezes maior (dos dois lados)
+S.raioExtra = (p) => (meuAdm || (p && ehAdm(p)) ? 2.5 : 1);
 async function confere() {
   if (conferindo || !S.peers || !CFG.supabaseUrl) return;
   const itens = []; for (const p of S.peers.values()) { const pr = p.meta && p.meta.adm; if (!p.bot && typeof pr === 'string' && /^[0-9a-f]{40,80}$/.test(pr) && !conferidos.has(p.id + ':' + pr)) itens.push({ pid: String(p.id).slice(0, 80), prova: pr }); }

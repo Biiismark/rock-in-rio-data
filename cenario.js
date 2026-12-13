@@ -74,7 +74,7 @@ function sede(m) {
   // Auditório: carpete azul-noite e poltronas vinho, como um teatro
   E.chao('madeira', 47, 17, 18, 12, { cor: '#9a6b47' }); E.estilo(47, 17, 18, 12, { audModelo: 'aud_B~vinho' });
   // Praça: um conjunto de sofás verde-musgo e outro creme (os tapetes seguem o da época)
-  E.estilo(16, 18, 6, 5, { tapete: 'creme', sofa: 'musgo' }); E.estilo(36, 18, 6, 5, { tapete: 'musgo', sofa: 'creme' }); E.estilo(25, 19, 8, 5, { tapete: 'vinho' });   // os tapetes primeiro (vale o primeiro que contém o ponto)
+  E.estilo(16, 18, 6, 5, { tapete: 'creme', sofa: 'musgo' }); E.estilo(36, 18, 6, 5, { tapete: 'musgo', sofa: 'creme' }); E.estilo(24, 19, 10, 5, { tapete: 'vinho', mesinha: 'mesa_xicaras' });   // os tapetes primeiro (vale o primeiro que contém o ponto)
   E.estilo(14, 16, 15, 13, { sofa: 'musgo', pufe: 'mostarda' }); E.estilo(29, 16, 16, 13, { sofa: 'creme', pufe: 'terracota' });
   // Café: ladrilho de barro com rejunte claro
   E.chao('madeira', 1, 34, 20, 9, { cor: '#a87650' }); E.estilo(1, 34, 20, 9, { banqueta: 'banq_F', mesinha: 'mesa_xicaras' });
@@ -128,7 +128,8 @@ function sede(m) {
   // no meio, alinhadas com o quiosque, e embaixo a árvore grande (fora do Natal, a fonte) entre vasos. Tudo espelhado no eixo x = 29.
   E.clear(16, 18, 7, 5); E.clear(36, 18, 7, 5); E.clear(25, 19, 9, 5); E.clear(19, 24, 1, 1); E.clear(39, 24, 1, 1); E.clear(17, 26, 3, 1); E.clear(39, 26, 3, 1);
   [[16, 'creme'], [36, 'musgo']].forEach(([x0]) => { E.floor('rteal', x0, 18, 6, 5, { nine: 1 }); E.fill(x0 + 1, 18, 4, 1, SOFA); E.fill(x0 + 1, 22, 4, 1, SOFA); E.put('mesa_centro', x0 + 2, 20, 2, 1, TABLE); });
-  E.floor('rcoral', 25.6, 20.1, 6.8, 2.6, { nine: 1 }); E.put('bistro2', 26, 21, 2, 1, TABLE); E.put('bistro2', 30, 21, 2, 1, TABLE);
+  E.floor('rcoral', 24.7, 20.1, 8.6, 2.6, { nine: 1 });   // duas mesinhas de café com cadeiras de verdade (dá para sentar), espelhadas no eixo x = 29
+  [26, 31].forEach((x) => { E.fill(x, 21, 1, 1, TABLE); E.fill(x - 1, 21, 1, 1, CHAIR); E.fill(x + 1, 21, 1, 1, CHAIR); });
   // embaixo, o jardim de neve (fora do Natal, grama com fonte), como era antes
   E.floor(NATAL ? 'snowtex' : 'grass', 20, 26, 19, 3, { tile: 1 });
   if (NATAL) E.put('xtree', 28, 28, 3, 2, CABINET, { xmas: 1, w: 2.9, dy: 0.04 }); else E.put('fountain', 28, 28, 3, 2);   // no Natal a árvore grande fica no lugar da fonte

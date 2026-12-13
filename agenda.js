@@ -21,7 +21,8 @@ O.defs.agenda = {
     (m.zones || []).filter((z) => /reuni/i.test(z.name)).forEach((z) => {
       const ds = P.filter((d) => d.sala === z.name); let pos = null;
       for (const d of ds) {
-        const cand = d.v ? [[d.x, d.y - 1], [d.x, d.y + d.n]] : [[d.x + d.n, d.y], [d.x - 1, d.y]];
+        // longe o bastante da placa com o nome da sala (que fica em cima da porta)
+        const cand = d.v ? [[d.x, d.y + d.n + 1], [d.x, d.y - 2], [d.x, d.y + d.n], [d.x, d.y - 1]] : [[d.x + d.n + 1, d.y], [d.x - 2, d.y], [d.x + d.n, d.y], [d.x - 1, d.y]];
         for (const [x, y] of cand) if (livre(x, y)) { pos = { x, y, v: d.v }; break; }
         if (pos) break;
       }

@@ -60,8 +60,9 @@ function sede(m) {
   // Escritório 2, criativo: madeira clara, notebooks em mesa de madeira, cadeiras mostarda, tapete listrado
   E.chao('madeira', 17, 1, 15, 10, { cor: '#dcc39b' }); E.estilo(17, 1, 15, 10, { cadeira: 'grafite', tapete: 'creme', mesa: ['mesaL', 'mesaL', 'desklap'] });
   // Sala de jogos: carpete escuro com pontinhos neon, cada mesa de jogo no seu tapete
-  E.chao('carpete', 33, 1, 16, 10, { cor: '#3d3360', neon: 1 });
-  E.estilo(35, 4, 5, 4, { tapete: 'musgo' }); E.estilo(41, 4, 4, 3, { tapete: 'vinho' }); E.estilo(33, 1, 16, 10, { pufe: ['mostarda', 'rosa'] });
+  E.chao('madeira', 33, 1, 16, 10, { cor: '#74503a' });
+  E.estilo(33, 2, 4, 3, { tapete: 'grafite', pufe: 'mostarda' }); E.estilo(36, 5, 5, 4, { tapete: 'vinho' }); E.estilo(43, 4, 4, 3, { tapete: 'navy' }); E.estilo(33, 1, 16, 10, { pufe: 'mostarda', sofa: 'terracota' });
+  E.glow(38.5, 6.2, 2.6, '#ffd27a'); E.glow(45, 4.8, 1.9, '#ffd27a'); E.glow(34.6, 2.2, 1.5, '#9ec5ff'); E.glow(45.5, 9.2, 1.7, '#ffc98a');
   // Recepção: granilite claro, sofás terracota e tapete creme
   E.chao('marmore', 50, 1, 7, 10, { cor: '#efe8db' }); E.estilo(50, 1, 7, 10, { sofa: 'terracota', tapete: 'creme' });
   // Escritório 3, diretoria: espinha de peixe escura, cadeiras vinho, tapete marinho
@@ -70,11 +71,12 @@ function sede(m) {
   E.chao('carpete', 1, 17, 11, 5, { cor: '#4c6656' }); E.estilo(1, 17, 11, 5, { tapete: 'creme' });
   E.chao('madeira', 1, 23, 11, 6, { cor: '#b98b5e' }); E.estilo(1, 23, 11, 6, { tapete: 'vinho' });
   // Auditório: carpete azul-noite e poltronas vinho, como um teatro
-  E.chao('carpete', 47, 17, 18, 12, { cor: '#2e3858' }); E.estilo(47, 17, 18, 12, { aud: 'vinho', cadeira: 'vinho' });
+  E.chao('carpete', 47, 17, 18, 12, { cor: '#3a3f52', grade: 1 }); E.estilo(47, 17, 18, 12, { audModelo: 'aud_B~vinho' });
   // Praça: um conjunto de sofás verde-musgo e outro creme (os tapetes seguem o da época)
+  E.estilo(16, 18, 6, 5, { tapete: 'creme', sofa: 'musgo' }); E.estilo(36, 18, 6, 5, { tapete: 'musgo', sofa: 'creme' }); E.estilo(25, 19, 8, 5, { tapete: 'vinho' });   // os tapetes primeiro (vale o primeiro que contém o ponto)
   E.estilo(14, 16, 15, 13, { sofa: 'musgo', pufe: 'mostarda' }); E.estilo(29, 16, 16, 13, { sofa: 'creme', pufe: 'terracota' });
   // Café: ladrilho de barro com rejunte claro
-  E.chao('ladrilho', 1, 34, 20, 9, { cor: '#cfa98d', q: 8, rejunte: '#efe5d7' }); E.estilo(1, 34, 20, 9, { banqueta: 'banq_F', mesinha: 'mesa_xicaras' });
+  E.chao('madeira', 1, 34, 20, 9, { cor: '#a87650' }); E.estilo(1, 34, 20, 9, { banqueta: 'banq_F', mesinha: 'mesa_xicaras' });
   // Lounge: espinha de peixe dourada, uma fileira de sofás mostarda e outra petróleo, tapete creme
   E.chao('madeira', 22, 34, 21, 9, { cor: '#c4935c' }); E.estilo(22, 34, 21, 9, { sofa: 'musgo', tapete: 'creme', pufe: 'mostarda' });
   // Escritório 4, operações: cimento queimado, cadeiras petróleo, tapete grafite
@@ -89,12 +91,18 @@ function sede(m) {
     E.floor(['rteal', 'rcoral'][i], x0 + 5, 5, 6, 2, { nine: 1 });
     E.wall(['relogio2', 'clock'][i], x0 + 1, 0); E.wall(['q_azul', 'moodboard'][i], x0 + 14, 0);
   });
-  // Sala de jogos: videogame, sinuca, pebolim, xadrez e fliperamas
-  E.put('tv_F', 33, 1, 2, 1, null, { x: 34.25 }); E.put('arcade', 45, 1); E.put('arcade', 47, 1);   // fliperamas maiores e separados, longe do canto
-  E.floor('rteal', 35, 4, 5, 4, { nine: 1 }); E.put('pool', 36, 6, 3, 2);
-  E.floor('rcoral', 41, 4, 4, 3, { nine: 1 }); E.put('foos', 42, 5, 2);
-  E.put('chess', 44, 9, 2);
-  E.wall('darts', 40, 0); E.wall('retrato', 41, 0, { x: 41.95 }); E.wall('neon', 43, 0, { x: 43.7 }); E.wall('clock', 34, 0); E.hang(37, 5); E.hang(43, 5);   // o retrato é uma surpresa: a foto do dono no "hall da fama" da sala de jogos
+  // Sala de jogos, em cantos: videogame (alto à esquerda), sinuca no centro, pebolim e fliperamas à direita,
+  // xadrez embaixo à esquerda, sofá de descanso embaixo à direita, bar encostado na parede da direita
+  E.clear(33, 1, 16, 10);
+  E.put('estante_jogos', 33, 1); E.put('tv_F', 34, 1, 2, 1, null, { x: 35.0 }); E.fill(36, 1, 1, 1, PLANT);
+  E.floor('rteal', 33, 2, 4, 3, { nine: 1 }); E.fill(34, 3, 2, 1, PUFF); E.put('poltrona_pend', 33, 4, 1, 1, CHAIR, { nofg: 1 });
+  E.wall('dardos2', 39, 0); E.wall('prat_trofeus', 41, 0, { x: 41.9 }); E.wall('retrato', 43, 0, { x: 43.5 }); E.wall('neon', 46, 0);   // o retrato é uma surpresa: a foto do dono no "hall da fama"
+  E.put('jukebox2', 42, 1); E.put('arcade', 45, 1); E.put('arcade', 47, 1);
+  E.floor('rcoral', 36, 5, 5, 4, { nine: 1 }); E.put('pool', 37, 7, 3, 2);
+  E.floor('rteal', 43, 4, 4, 3, { nine: 1 }); E.put('foos', 44, 5, 2);
+  E.put('carrinho_bar', 48, 4); E.fill(48, 6, 1, 1, VENDING); E.fill(48, 7, 1, 1, COOLER);
+  E.put('chess', 34, 9, 2, 1, null, { spr: 'xadrez2' }); E.fill(33, 10, 1, 1, PLANT); E.put('violao2', 36, 10);
+  E.put('sofaL', 44, 10, 3, 1, SOFA); E.put('mesa_centro', 45, 8); E.fill(48, 10, 1, 1, PLANT); E.fill(42, 10, 1, 1, PLANT); E.fill(37, 10, 1, 1, PLANT);
   // Recepção: elevador, balcão com atendente, sala de espera
   E.put('elev_F', 50, 1, 2); E.put('cabideiro', 55, 1); E.put('guarda_chuva', 54, 1);
   E.clear(51, 4, 5, 1); E.put('recep2', 52, 4, 3, 1, COUNTER, { w: 2.4 }); E.put('figueira', 51, 4); E.put('aquario2', 55, 4); E.put('mesa_flores', 56, 7);
@@ -112,21 +120,30 @@ function sede(m) {
   // Praça: recepção, jardim com fonte e bichos
   E.clear(27, 17, 5, 1); E.put('balcao_cafe2', 28, 17, 2, 1, COUNTER); E.put('estante_plantas', 27, 17); E.put('estante_plantas', 31, 17);
   E.put('figueira', 25, 17); E.put('figueira', 33, 17);
-  E.floor(NATAL ? 'snowtex' : 'grass', 20, 26, 19, 3, { tile: 1 });
-  if (NATAL) E.put('xtree', 28, 28, 3, 2, CABINET, { xmas: 1, w: 2.9, dy: 0.04 }); else E.put('fountain', 28, 28, 3, 2);   // no Natal a árvore grande fica no lugar da fonte
-  E.put('tree', 21, 28); E.put('tree', 37, 28); E.put('bush', 23, 28); E.put('bush', 35, 28); E.put('flowers', 25, 28, 2); E.put('flowers', 32, 28, 2);
-  E.put('wbench_F', 25, 26, 2, 1, SOFA); E.put('wbench_F', 32, 26, 2, 1, SOFA);
-  E.put('post', 23, 26); E.put('post', 35, 26); E.glow(23.5, 24.8, 1.6); E.glow(35.5, 24.8, 1.6);
-  E.put('cat', 23, 22, 1, 1, CABINET, { dy: 0.2 }); E.put('dog', 35, 22, 1, 1, CABINET, { dy: 0.2 });
-  E.hang(29, 21); E.hang(19, 20); E.hang(39, 20);
+  // praça interna (fica dentro do escritório, não é rua): duas salas de estar iguais nas laterais, mesinhas de café
+  // no meio, alinhadas com o quiosque, e embaixo a árvore grande (fora do Natal, a fonte) entre vasos. Tudo espelhado no eixo x = 29.
+  E.clear(16, 18, 7, 5); E.clear(36, 18, 7, 5); E.clear(25, 19, 9, 5); E.clear(19, 24, 1, 1); E.clear(39, 24, 1, 1); E.clear(17, 26, 3, 1); E.clear(39, 26, 3, 1);
+  [[16, 'creme'], [36, 'musgo']].forEach(([x0]) => { E.floor('rteal', x0, 18, 6, 5, { nine: 1 }); E.fill(x0 + 1, 18, 4, 1, SOFA); E.fill(x0 + 1, 22, 4, 1, SOFA); E.put('mesa_centro', x0 + 2, 20, 2, 1, TABLE); });
+  E.floor('rcoral', 25.6, 20.1, 6.8, 2.6, { nine: 1 }); E.put('bistro2', 26, 21, 2, 1, TABLE); E.put('bistro2', 30, 21, 2, 1, TABLE);
+  if (NATAL) E.put('xtree', 28, 28, 3, 2, CABINET, { xmas: 1, w: 2.9, dy: 0.04, x: 29 }); else E.put('fountain', 28, 28, 3, 2, null, { x: 29 });   // no Natal a árvore grande fica no lugar da fonte
+  E.put('figueira', 25, 28, 1, 1, CABINET, { x: 25 }); E.put('figueira', 33, 28, 1, 1, CABINET, { x: 33 });
+  E.put('estante_plantas', 21, 28, 1, 1, CABINET, { x: 21 }); E.put('estante_plantas', 37, 28, 1, 1, CABINET, { x: 37 });
   // Auditório refeito: palco em cima, plateia olhando para o palco
   E.clear(47, 17, 18, 12); E.fill(57, 16, 7, 1, WALL);
-  E.wall('chart', 55, 16, { x: 56, w: 1.3 }); E.wall('neon', 50, 16); E.wall('wmap', 61, 16); E.wall('lights', 53, 16, { w: 1.9 }); E.wall('lights', 58, 16, { x: 59, w: 1.9 });
+  // palco largo com telão e duas telas laterais; luz de parede ao longo do fundo
+  E.wall('lights', 53, 16, { w: 1.9 }); E.wall('lights', 58, 16, { x: 59, w: 1.9 });
+  [48, 50, 61, 63].forEach((x) => E.wall('luminaria_par', x, 16));
   E.floor('stage', 51, 17, 10, 2.0, { three: 1 });
-  E.put('screen', 55, 17, 2, 1, null, { w: 2.7 });   /* telão maior: o painel de LED das vendas é desenhado por cima (telao.js) */ E.put('podium', 53, 18); E.put('mic', 58, 18); E.put('speaker', 49, 17); E.put('speaker', 62, 17);
-  E.fill(47, 17, 1, 1, PLANT); E.fill(64, 17, 1, 1, PLANT); E.fill(47, 28, 1, 1, PLANT); E.fill(64, 28, 1, 1, PLANT);
+  E.put('screen', 55, 17, 2, 1, null, { w: 2.7 }); E.put('tela_grafico2', 52, 17); E.put('tela_grafico2', 59, 17); E.put('podium', 53, 18); E.put('mic', 58, 18);
+  E.put('caixa_som', 49, 17); E.put('caixa_som', 62, 17);
+  E.glow(53.5, 17.4, 1.8, '#fff1c4'); E.glow(58.5, 17.4, 1.8, '#fff1c4'); E.glow(55.9, 18.2, 2.4, '#fff1c4');
+  // plateia em dois blocos com corredor central e corredores laterais
   [20, 22, 24, 26].forEach((y) => { E.fill(49, y, 6, 1, CHAIR); E.fill(57, y, 6, 1, CHAIR); });
-  E.floor('runner', 55, 20, 2, 8, { rot: 1 });
+  E.floor('runner', 55, 20, 2, 7, { rot: 1 });
+  [20.5, 24.5].forEach((y) => { E.glow(47.6, y, 1.3, '#ffcf8a'); E.glow(64.4, y, 1.3, '#ffcf8a'); });
+  E.put('figueira', 64, 23); E.fill(47, 17, 1, 1, PLANT); E.fill(64, 17, 1, 1, PLANT); E.fill(47, 28, 1, 1, PLANT);
+  // fundo: mesa de som no meio e cafezinho no canto
+  E.put('mesaL_B', 55, 28, 2); E.put('balc_cafe3', 62, 28, 2); E.fill(64, 28, 1, 1, COOLER); E.put('bistro2', 50, 28);
   // Corredor de baixo
   E.put('mbench_F', 5, 30, 2, 1, SOFA); E.put('pl5', 8, 30); E.put('coat_F', 3, 30); E.put('ccart_F', 10, 30); E.put('mbench_F', 57, 30, 2, 1, SOFA); E.put('planter', 48, 30, 2);
   // Café
@@ -149,18 +166,16 @@ function sede(m) {
     E.put('trash_F', lixo, 42); E.put('pl3', x1, 37);
   });
   if (NATAL) {
-    // jardim: presentes na árvore grande, boneco de neve, rena com trenó e bengalas doces
-    [[28.25, 28.97, 'gifts', 1.0], [30.8, 28.98, 'gifts', 0.9], [29.55, 29.06, 'gift1', 0.5]].forEach(([x, b, k, w]) => E.prop(k, x, b, w));
-    E.put('snowman', 26, 27); E.put('npole', 24, 27); E.put('reindeer', 32, 27); E.put('sleigh', 33, 27, 2); E.put('cane', 20, 26); E.put('cane', 38, 26);
+    // presentes embaixo da árvore grande da praça
+    [[27.75, 28.97, 'gifts', 1.0], [30.3, 28.98, 'gifts', 0.9], [29.05, 29.06, 'gift1', 0.5]].forEach(([x, b, k, w]) => E.prop(k, x, b, w));
     // uma árvore pequena com presente em cada sala, brancas no palco e no lounge
     [[12, 1], [28, 1], [44, 1], [61, 1], [11, 21], [1, 26], [16, 34], [51, 34]].forEach(([x, y]) => { E.arvore(x, y); E.prop('gift1', x + 0.92, y + 0.97, 0.34); });
     [[50, 18], [61, 18], [35, 34]].forEach(([x, y]) => E.put('xtree_w', x, y, 1, 1, CABINET, { xmas: 1 }));
     [6, 9, 22, 25, 38, 41, 51, 54, 60, 63].forEach((x) => E.put('poinsettia', x, 10));
     // recepção com quebra-nozes e presépio; lareira com a poltrona do Papai Noel no lounge; chocolate quente no café
-    E.put('nutcracker', 26, 17); E.put('nutcracker', 32, 17); E.put('nativity', 15, 17, 2);
+    E.put('nutcracker', 26, 17); E.put('nutcracker', 32, 17);
     E.floor('xr_white', 24.08, 34.95, 1.66, 1.6, {}); E.put('fireplace', 24, 34, 2); E.put('santachair', 26, 34, 1, 1, SOFA); E.glow(25, 34.55, 1.5);
     E.put('choco', 15, 42); E.wall('advent', 13, 33);
-    m.cena.snow = { x: 20, y: 26, w: 19, h: 3 };
   }
 }
 // Nos outros mapas: uma árvore de Natal num canto livre, perto do meio
@@ -530,13 +545,18 @@ function scene(m) {
     else if (t === CHAIR) {
       let ck = chairKey(m, x, y); const e = estiloEm(c, x, y);
       if (e && e.modelo && /^ochair_/.test(ck) && AT[e.modelo + ck.slice(6)]) ck = e.modelo + ck.slice(6);                 // outro modelo de cadeira de trabalho (mesh, couro)
+      else if (e && e.audModelo && ck === 'audB' && AT[e.audModelo]) ck = e.audModelo;                                      // poltrona de auditório nova
       else if (e && e.banqueta && /^(bstool|rstool)$/.test(ck) && AT[e.banqueta]) ck = e.banqueta;                          // banqueta do balcão
       else ck = tinge(m, ck, x, y);
-      add(ck, x + 0.5, y, /(_B|^audB)$/.test(ck) ? { dy: 0.12, fgLow: ck === 'audB' ? 0.62 : 0.5 } : { dy: 0.12, nofg: 1 });
+      add(ck, x + 0.5, y, /(_B(~\w+)?|^audB)$/.test(ck) ? { dy: 0.12, fgLow: ck === 'audB' ? 0.62 : 0.5 } : { dy: 0.12, nofg: 1 });
     }
     else if (t === PLANT) add(pick(PLANTS, x, y), x + 0.5, y);
     else if (t === PUFF) add(tinge(m, 'puff', x, y), x + 0.5, y, { dy: 0.14, nofg: 1 });
-    else if (t === MAT && NATAL) { const n = run(); const r = AT.xmat, h = 0.8, w = r ? Math.min(n - 0.12, h * r[2] / r[3]) : n - 0.12; floor.push({ k: 'xmat', x: x + n / 2 - w / 2, y: y + 0.1, w, h }); }   // capacho na proporção do desenho, centrado na porta
+    else if (t === MAT) {   // capacho na porta: o de Natal só na entrada principal (porta do lugar onde se nasce); nas outras, capachos lisos de cores diferentes
+      const n = run(), sp = m.spawn || [], perto = sp.length && Math.abs(x + n / 2 - sp[0]) < 4 && Math.abs(y - sp[1]) < 8;
+      const k = NATAL && perto ? 'xmat' : pick(['capacho_a', 'capacho_b', 'capacho_c', 'capacho_d'], x, y), r = AT[k];
+      if (r) { const h = 0.8, w = Math.min(n - 0.12, h * r[2] / r[3]); floor.push({ k, x: x + n / 2 - w / 2, y: y + 0.1, w, h }); }
+    }   // capacho na proporção do desenho, centrado na porta
     else if (t === COOLER) add('cooler_F', x + 0.5, y);
     else if (t === PRINTER) add('copier_F', x + 0.5, y);
     else if (t === CABINET) add(pick(['file4', 'locker', 'file2', 'shelf_F'], x, y), x + 0.5, y);
@@ -897,17 +917,18 @@ function placas(m) {
 // Placas no padrão do site: na porta, etiqueta âmbar com degrau embaixo (como os botões da página); em área aberta,
 // etiqueta escura discreta. Nome do jeito que a sala foi chamada, sem caixa alta.
 function desenhaPlacas(c, m, x0, y0, x1, y1) {
-  const L = placas(m); if (!L.length) return; const T = c.getTransform(), s = T.a, dpr = window.devicePixelRatio || 1, f = Math.round(Math.max(11 * dpr, Math.min(16 * dpr, s * 0.3)));
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.font = '900 ' + f + 'px Nunito, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  // placa discreta: plaquinha escura, fina, com letra pequena (como as placas de porta de um escritório de verdade)
+  const L = placas(m); if (!L.length) return; const T = c.getTransform(), s = T.a, dpr = window.devicePixelRatio || 1, f = Math.round(Math.max(9 * dpr, Math.min(12 * dpr, s * 0.2)));
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.font = '800 ' + f + 'px Nunito, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
   const caixa = (x, y, w, h, r, cor) => { c.fillStyle = cor; c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); c.fill(); };
   for (const p of L) {
     if (p.x < x0 - 4 || p.x > x1 + 4 || p.y < y0 - 2 || p.y > y1 + 2) continue;
-    const txt = p.t, w = Math.round(c.measureText(txt).width + f * 1.4), h = Math.round(f * 1.7), px = Math.round(T.e + p.x * s - w / 2), py = Math.round(T.f + p.y * s - h / 2), r = Math.round(h * 0.36), d = Math.max(2, Math.round(f * 0.2));
+    const txt = p.t, w = Math.round(c.measureText(txt).width + f * 1.2), h = Math.round(f * 1.55), px = Math.round(T.e + p.x * s - w / 2), py = Math.round(T.f + p.y * s - h / 2), r = Math.max(2, Math.round(h * 0.22));
     if (p.porta) {
-      caixa(px, py + d, w, h, r, 'rgba(0,0,0,.25)'); caixa(px, py + d * 0.6, w, h, r, '#b97f1c'); caixa(px, py, w, h, r, '#f2b84b');
-      c.fillStyle = '#231a05';
-    } else { caixa(px, py, w, h, r, 'rgba(20,22,31,.72)'); c.fillStyle = '#f3f1ea'; }
-    c.fillText(txt, px + w / 2, py + h / 2 + f * 0.06);
+      caixa(px, py + Math.max(1, Math.round(dpr)), w, h, r, 'rgba(0,0,0,.28)'); caixa(px, py, w, h, r, 'rgba(255,255,255,.22)'); caixa(px + dpr, py + dpr, w - 2 * dpr, h - 2 * dpr, Math.max(1, r - 1), '#23262f');
+      c.fillStyle = '#ece7da';
+    } else { caixa(px, py, w, h, r, 'rgba(20,22,31,.5)'); c.fillStyle = 'rgba(243,241,234,.92)'; }
+    c.fillText(txt, px + w / 2, py + h / 2 + f * 0.05);
   }
   c.restore();
 }

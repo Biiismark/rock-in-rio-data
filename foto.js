@@ -49,7 +49,7 @@ async function carrega() {
     const me = S.me && S.me(); const r = await fetch(CFG.supabaseUrl + '/rest/v1/rpc/salinha_perfil_meu', { method: 'POST', headers: { apikey: CFG.supabaseKey, authorization: 'Bearer ' + jwt, 'content-type': 'application/json' }, body: JSON.stringify({ p_pid: me && me.id ? String(me.id).slice(0, 80) : null }) });
     const d = r.ok ? await r.json() : null; if (!d || !d.ok) return; meu = d;
     S.meta.foto = fotoOk(d.foto) ? d.foto : null; S.meta.capa = corOk(d.capa); S.meta.recado = txt(d.recado, 70) || null;
-    meuAdm = !!d.adm && typeof d.prova === 'string'; meuVisual = d.visual === 'escuro' ? 'escuro' : 'claro'; S.meta.adm = meuAdm ? d.prova : null; if (meuAdm) carregaAtlas();
+    meuAdm = !!d.adm && typeof d.prova === 'string'; meuVisual = d.visual === 'escuro' ? 'escuro' : 'claro'; S.meta.adm = meuAdm ? d.prova : null; if (meuAdm) carregaAtlas(); window.SALINHA_EU_ADM = !!d.adm; try { document.dispatchEvent(new Event('salinha-adm')); } catch (e) {}
     const pf = S.meta.perfil; if (pf) { if (d.cargo) pf.cargo = txt(d.cargo, 40); if (d.bio) pf.bio = txt(d.bio, 160); }
     S.retrack();
   } catch (e) {}

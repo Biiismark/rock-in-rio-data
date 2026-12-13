@@ -25,8 +25,8 @@ const ready = new Promise((res) => {
 });
 
 /* ---------- edição dos mapas (vale para todo mundo, porque muda onde dá para andar e sentar) ---------- */
-function editor(m) {
-  const g = m.g, c = m.cena = { extra: [], floor: [], wall: [], hang: [], glow: [], skip: new Set(), objs: null };
+function editor(m, c0) {
+  const g = m.g, c = c0 || (m.cena = { extra: [], floor: [], wall: [], hang: [], glow: [], skip: new Set(), objs: null });
   return {
     clear(x, y, w, h) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) g[j][i] = FLOOR; },
     fill(x, y, w, h, t) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) g[j][i] = t; },
@@ -34,7 +34,7 @@ function editor(m) {
     put(k, x, y, fw, fh, t, o) {
       fw = fw || 1; fh = fh || 1;
       for (let j = y - fh + 1; j <= y; j++) for (let i = x; i < x + fw; i++) { g[j][i] = t == null ? CABINET : t; c.skip.add(i + ',' + j); }
-      c.extra.push(Object.assign({ k, x: x + fw / 2, y, fh }, t === SOFA ? { nofg: 1 } : null, o));
+      c.extra.push(Object.assign({ k, x: x + fw / 2, y, fh, fw, tt: t == null ? CABINET : t }, t === SOFA ? { nofg: 1 } : null, o));
     },
     floor(k, x, y, w, h, o) { c.floor.push(Object.assign({ k, x, y, w, h }, o)); },
     wall(k, x, y, o) { c.wall.push(Object.assign({ k, x: x + 0.5, y }, o)); },
@@ -488,7 +488,105 @@ ready.then(() => {
   } catch (e) {}
 });
 
-S.MAPS.forEach((m) => { try { arrumaPlantas(m); } catch (e) {} try { if (m.id === 'sede') sede(m); else if (NOVOS[m.id]) NOVOS[m.id](m); else { editor(m); if (NATAL) natalAuto(m); } } catch (e) { console.warn('cenario', m.id, e); editor(m); } desks(m); faces(m); });
+/* ---------- modo editor: o que os adm mudam no mapa fica guardado no servidor e vale para todos os prédios ---------- */
+// A edição é uma lista de passos (apagar, colocar, piso, cores, marca...) refeita por cima do mapa original sempre que o mapa é montado.
+const G0 = new Map(); S.MAPS.forEach((m) => G0.set(m.id, m.g.map((r) => r.slice())));
+let ED = {}; try { ED = JSON.parse(localStorage.getItem('salinha.mapaEd') || '{}') || {}; } catch (e) { ED = {}; }
+const TIPO = { bloqueia: CABINET, senta: CHAIR, mesa: TABLE, sofa: SOFA, livre: FLOOR, balcao: COUNTER, planta: PLANT };
+const paredeT = (v) => v === WALL || (v >= WINDOW && v <= PICTURE);
+const num = (v, a, b, d) => { v = Number(v); return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d; };
+const corOk = (v) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : null);
+const nomeOk = (v) => (typeof v === 'string' && /^[a-z0-9_~-]{1,40}$/i.test(v) ? v : null);
+function opcoesOk(o) {   // só o que é seguro passar adiante para o desenho
+  const r = {}; if (!o || typeof o !== 'object') return r;
+  ['x', 'w', 'dy', 'sombra'].forEach((k) => { if (o[k] != null && Number.isFinite(Number(o[k]))) r[k] = num(o[k], -200, 400, 0); });
+  ['nofg', 'nine', 'rot', 'grade', 'neon', 'tile'].forEach((k) => { if (o[k]) r[k] = 1; });
+  if (nomeOk(o.spr)) r.spr = o.spr; if (corOk(o.cor)) r.cor = o.cor; if (corOk(o.rejunte)) r.rejunte = o.rejunte; if (o.q != null) r.q = num(o.q, 2, 24, 8);
+  ['sofa', 'cadeira', 'pufe', 'tapete', 'aud'].forEach((k) => { if (nomeOk(o[k])) r[k] = o[k]; });
+  ['modelo', 'audModelo', 'banqueta', 'mesinha'].forEach((k) => { if (nomeOk(o[k])) r[k] = o[k]; });
+  return r;
+}
+// o que está em cima de um quadradinho (de cima para baixo): enfeite da marca, móvel, luz, item de parede, tapete, piso
+function acha(m, x, y) {
+  const c = m.cena, g = m.g, v = (g[y] || [])[x];
+  const mc = (c.marca || []).slice().reverse().find((q) => x >= q.x && x < q.x + (q.w || 1) && y >= q.y && y < q.y + (q.h || 1)); if (mc) return { tipo: 'marca', o: mc };
+  const ex = c.extra.slice().reverse().find((o) => {
+    if (o.prop) return Math.floor(o.x) === x && o.y === y;
+    const fw = o.fw || 1, fh = o.fh || 1, x0 = Math.round(o.x - fw / 2); return x >= x0 && x < x0 + fw && y <= o.y && y > o.y - fh;
+  });
+  if (ex) return { tipo: 'extra', o: ex };
+  if (v != null && v !== FLOOR && v !== WALL && v !== RUG && v !== MAT && v !== WINDOW) return { tipo: 'tile', t: v };
+  const gl = c.glow.find((q) => Math.floor(q[0]) === x && Math.floor(q[1]) === y); if (gl) return { tipo: 'luz', o: gl };
+  const wl = c.wall.slice().reverse().find((o) => Math.round(o.y) === y && Math.abs(o.x - (x + 0.5)) < 0.75); if (wl) return { tipo: 'parede', o: wl };
+  if (v === RUG) return { tipo: 'tapeteG' };
+  const fl = c.floor.slice().reverse().find((f) => x >= f.x && x < f.x + f.w && y >= f.y && y < f.y + f.h); if (fl) return { tipo: 'tapete', o: fl };
+  return null;
+}
+function apaga(m, x, y) {
+  const c = m.cena, g = m.g, a = acha(m, x, y); if (!a) return null;
+  const tira = (arr, o) => { const i = arr.indexOf(o); if (i >= 0) arr.splice(i, 1); };
+  if (a.tipo === 'marca') { tira(c.marca, a.o); if (a.o.bloq) for (let j = a.o.y; j < a.o.y + (a.o.h || 1); j++) for (let i = a.o.x; i < a.o.x + (a.o.w || 1); i++) if (g[j]) g[j][i] = FLOOR; }
+  else if (a.tipo === 'extra') {
+    tira(c.extra, a.o);
+    if (!a.o.prop) { const fw = a.o.fw || 1, fh = a.o.fh || 1, x0 = Math.round(a.o.x - fw / 2); for (let j = a.o.y - fh + 1; j <= a.o.y; j++) for (let i = x0; i < x0 + fw; i++) if (g[j] && c.skip.has(i + ',' + j)) { c.skip.delete(i + ',' + j); if (!paredeT(g[j][i])) g[j][i] = FLOOR; } }
+  }
+  else if (a.tipo === 'tile') g[y][x] = paredeT(a.t) ? WALL : FLOOR;
+  else if (a.tipo === 'luz') tira(c.glow, a.o);
+  else if (a.tipo === 'parede') tira(c.wall, a.o);
+  else if (a.tipo === 'tapeteG') { const st = [[x, y]]; while (st.length) { const [i, j] = st.pop(); if ((g[j] || [])[i] !== RUG) continue; g[j][i] = FLOOR; st.push([i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]); } }
+  else if (a.tipo === 'tapete') tira(c.floor, a.o);
+  return a.tipo;
+}
+function aplicaPasso(m, E, p) {
+  if (!p || typeof p !== 'object') return;
+  const c = m.cena, g = m.g, x = Math.floor(num(p.x, 0, m.w - 1, 0)), y = Math.floor(num(p.y, 0, m.h - 1, 0));
+  const dentro = (fw, fh) => { for (let j = y - fh + 1; j <= y; j++) for (let i = x; i < x + fw; i++) { const v = (g[j] || [])[i]; if (v == null || paredeT(v)) return false; } return true; };
+  const area = () => ({ w: Math.max(1, Math.min(m.w - x, Math.floor(num(p.w, 1, m.w, 1)))), h: Math.max(1, Math.min(m.h - y, Math.floor(num(p.h, 1, m.h, 1)))) });
+  if (p.op === 'del') apaga(m, x, y);
+  else if (p.op === 'put' && nomeOk(p.k)) { const fw = Math.floor(num(p.fw, 1, 8, 1)), fh = Math.floor(num(p.fh, 1, 4, 1)); if (dentro(fw, fh)) E.put(p.k, x, y, fw, fh, TIPO[p.t] != null ? TIPO[p.t] : CABINET, opcoesOk(p.o)); }
+  else if (p.op === 'tile' && Number.isInteger(p.t) && p.t > 0 && p.t <= 20 && !paredeT(p.t) && g[y] && !paredeT(g[y][x])) g[y][x] = p.t;
+  else if (p.op === 'wall' && nomeOk(p.k)) { if (g[y] && paredeT(g[y][x])) E.wall(p.k, x, y, opcoesOk(p.o)); }
+  else if (p.op === 'rug' && nomeOk(p.k)) { const a = area(); E.floor(p.k, x, y, a.w, a.h, Object.assign({ nine: 1 }, opcoesOk(p.o))); }
+  else if (p.op === 'chao' && /^(madeira|carpete|cimento|marmore|ladrilho|parquet|xadrez|deck|areia)$/.test(p.k)) { const a = area(); E.chao(p.k, x, y, a.w, a.h, opcoesOk(p.o)); }
+  else if (p.op === 'estilo') { const a = area(); (c.estilos || (c.estilos = [])).unshift(Object.assign({ x, y, w: a.w, h: a.h }, opcoesOk(p.o))); }
+  else if (p.op === 'luz') E.glow(num(p.x, 0, m.w, x), num(p.y, 0, m.h, y), num(p.r, 0.5, 6, 1.6), corOk(p.cor) || undefined);
+  else if (p.op === 'marca' && /^(quadro|letreiro|tapete|totem|adesivo)$/.test(p.tipo)) {
+    const a = area(), parede = p.tipo === 'quadro' || p.tipo === 'letreiro';
+    if (parede ? !(g[y] && paredeT(g[y][x])) : !dentro(1, 1)) return;
+    const o = { tipo: p.tipo, x, y, w: parede ? Math.min(a.w, 6) : a.w, h: parede ? 1 : a.h }; if (p.tipo === 'totem') { o.w = 1; o.h = 1; o.bloq = 1; g[y][x] = CABINET; }
+    (c.marca || (c.marca = [])).push(o);
+  }
+}
+function aplicaEd(m, lista) {
+  const L = lista || (ED[m.id] && ED[m.id].d) || []; if (!L.length) return;
+  const E = editor(m, m.cena); m.cena.marca = m.cena.marca || [];
+  L.forEach((p) => { try { aplicaPasso(m, E, p); } catch (e) {} });
+}
+function monta(m, lista) {
+  try { arrumaPlantas(m); } catch (e) {}
+  try { if (m.id === 'sede') sede(m); else if (NOVOS[m.id]) NOVOS[m.id](m); else { editor(m); if (NATAL) natalAuto(m); } } catch (e) { console.warn('cenario', m.id, e); editor(m); }
+  try { aplicaEd(m, lista); } catch (e) { console.warn('edicao', m.id, e); }
+  desks(m); faces(m);
+}
+// monta o mapa de novo do zero (depois de uma edição): volta a grade original, refaz tudo e joga fora o que estava guardado
+function remonta(m, lista) {
+  const g0 = G0.get(m.id); if (!g0) return; g0.forEach((r, j) => { for (let i = 0; i < r.length; i++) m.g[j][i] = r[i]; });
+  monta(m, lista);
+  ['_portas', '_placas', '_jg', '_jgN', '_objs', '_objsK', '_cartazes'].forEach((k) => { delete m[k]; });
+  try { refaz(m); } catch (e) { baseCache = null; cur = null; }
+}
+S.MAPS.forEach((m) => monta(m));
+// busca a versão mais nova das edições (a guardada neste aparelho já entrou acima, sem esperar a rede)
+(function buscaEd() {
+  const CFG = window.SALINHA_CONFIG || {}; if (!CFG.supabaseUrl || !CFG.supabaseKey) return;
+  fetch(CFG.supabaseUrl + '/rest/v1/rpc/salinha_mapa_edicoes', { method: 'POST', headers: { apikey: CFG.supabaseKey, authorization: 'Bearer ' + CFG.supabaseKey, 'content-type': 'application/json' }, body: '{}' })
+    .then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (!d || typeof d !== 'object') return;
+      const mudou = S.MAPS.filter((m) => JSON.stringify((d[m.id] || {}).d || []) !== JSON.stringify((ED[m.id] || {}).d || []));
+      ED = d; try { localStorage.setItem('salinha.mapaEd', JSON.stringify(d)); } catch (e) {}
+      mudou.forEach((m) => { if (!(window.SALINHA_EDITOR && window.SALINHA_EDITOR.aberto && window.SALINHA_EDITOR.aberto(m.id))) remonta(m); });
+    }).catch(() => {});
+})();
 
 /* ---------- para onde vira quem senta ---------- */
 function seat(m, x, y, t) {
@@ -509,13 +607,14 @@ function chairKey(m, x, y) {
 /* ---------- cor de cada móvel conforme a paleta do cômodo (variações "<sprite>~<cor>" no atlas) ---------- */
 function tinge(m, k, x, y) {
   const es = m.cena && m.cena.estilos; if (!es || !AT) return k;
-  const e = es.find((q) => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h); if (!e) return k;
   const b = k.split('~')[0], campo = /^(sofa_|armch_)/.test(b) ? 'sofa' : /^(ochair_|gch_)/.test(b) ? 'cadeira' : b === 'audB' ? 'aud' : b === 'puff' ? 'pufe' : (b === 'rteal' || b === 'rcoral') ? 'tapete' : null;
-  let cor = campo && e[campo]; if (!cor) return k; if (Array.isArray(cor)) cor = pick(cor, Math.floor(x), Math.floor(y));
+  if (!campo) return k;
+  const e = es.find((q) => q[campo] && x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h); if (!e) return k;      // vale a primeira área que define essa cor
+  let cor = e[campo]; if (!cor) return k; if (Array.isArray(cor)) cor = pick(cor, Math.floor(x), Math.floor(y));
   if (cor === 'base') return b;
   return AT[b + '~' + cor] ? b + '~' + cor : k;
 }
-const estiloEm = (c, x, y) => (c.estilos || []).find((q) => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h);
+const estiloEm = (c, x, y) => { const L = (c.estilos || []).filter((q) => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h); return L.length ? Object.assign({}, ...L.slice().reverse()) : undefined; };
 /* ---------- lista do que desenhar em cada mapa ---------- */
 function scene(m) {
   const c = m.cena; if (c.objs) return c;
@@ -760,6 +859,7 @@ function compose(m, P, isWall, A) {
   [c, f].forEach((q) => { q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.setTransform(P, 0, 0, P, -a.x * P, -a.y * P); });
   if (m.cena.chao) texChao(c, m, a);
   sc.floors.forEach((p) => floorPiece(c, p));
+  try { desenhaMarca(c, m, a.x - 1, a.y - 1, a.x + a.w + 1, a.y + a.h + 1, ['tapete', 'adesivo']); } catch (e) {}
   sc.walls.forEach((o) => {
     const r = AT[NATAL && o.k === 'clock' ? 'xclock' : o.k]; if (!r) return;
     const teto = NATAL && o.k === 'retrato' ? 0.62 : 0.9;      // no Natal a guirlanda cobre o alto da parede: o retrato desce e encolhe para aparecer inteiro
@@ -767,6 +867,7 @@ function compose(m, P, isWall, A) {
     c.drawImage(img, r[0], r[1], r[2], r[3], o.x - w / 2, o.y + (teto < 0.9 ? 0.67 : 0.52) - h / 2, w, h);
   });
   sc.xt = []; if (NATAL && !m.cena.fora && !m.cena.semNatal) natalParedes(c, sc, m);
+  try { desenhaMarca(c, m, a.x - 1, a.y - 1, a.x + a.w + 1, a.y + a.h + 1, ['quadro', 'letreiro']); } catch (e) {}   // depois da guirlanda, para ela não cobrir
   sc.tables.forEach((t) => table(c, t));
   const longe = A ? (l, t, w, h) => l + w < a.x - 0.5 || l > a.x + a.w + 0.5 || t + h < a.y - 0.5 || t > a.y + a.h + 0.5 : () => false;
   sc.objs.forEach((o) => {
@@ -779,6 +880,7 @@ function compose(m, P, isWall, A) {
     else if (!o.nofg && !o.prop && q.t < cut - 0.02) { const k = Math.min(1, (cut - q.t) / q.h); f.drawImage(img, q.r[0], q.r[1], q.r[2], q.r[3] * k, q.l, q.t, q.w, q.h * k); }
     if (o.xmas) sc.xt.push({ b: (TW[o.k] || []).map(([u, v, k]) => [q.l + u * q.w, q.t + v * q.h, k]), cut, r: Math.max(0.035, q.w * 0.026) });
   });
+  try { desenhaMarca(c, m, a.x - 1, a.y - 1, a.x + a.w + 1, a.y + a.h + 1, ['totem']); } catch (e) {}
   sc.hang.forEach((o) => { const r = AT.pendant; if (r) { const w = 0.65, h = w * r[3] / r[2]; f.drawImage(img, r[0], r[1], r[2], r[3], o.x - w / 2, o.y - 1.3, w, h); } });
   return { bg, fg };
 }
@@ -819,7 +921,18 @@ function adianta(L) {
 // a tela do jogo desenha o mapa com drawImage(mapa, x, y, largura, altura): quando o "mapa" é o de pedaços, desenha os pedaços
 const DI = CanvasRenderingContext2D.prototype.drawImage;
 CanvasRenderingContext2D.prototype.drawImage = function (im) { const L = im && im.__pecas; if (L) { desenhaPecas(this, L, arguments[1] || 0, arguments[2] || 0, 'bg'); return; } return DI.apply(this, arguments); };
-function render(m, px, isWall) {
+let ultimo = null;                                        // o último desenho entregue ao jogo (para refazer no lugar depois de uma edição)
+function render(m, px, isWall) { const r = render0(m, px, isWall); if (r) ultimo = { m, px, isWall, out: r }; return r; }
+// depois de uma edição: o jogo guarda o desenho do mapa e só pede outro ao mudar o zoom, então o novo é pintado por cima do antigo
+function refaz(m) {
+  baseCache = null;
+  if (cur && cur.id === m.id && cur.pecas) { cur.pecas.clear(); return; }
+  if (!ultimo || ultimo.m !== m) { cur = null; return; }
+  const out = ultimo.out; cur = null; const novo = render0(m, ultimo.px, ultimo.isWall);
+  if (novo && out && novo !== out && novo.width === out.width && novo.height === out.height) { const g = out.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, out.width, out.height); DI.call(g, novo, 0, 0); g.restore(); if (cur && cur.bg === novo) cur.bg = out; }
+  ultimo.out = out;
+}
+function render0(m, px, isWall) {
   if (!ok || !window.SALINHA_ARTE || !m.cena) return null;
   try {
     if (px >= 32 && m.w * m.h * px * px > LIMITE) {
@@ -940,8 +1053,57 @@ function desenhaPlacas(c, m, x0, y0, x1, y1) {
   }
   c.restore();
 }
+/* ---------- enfeites com a marca da empresa (logo e cor; sem marca cadastrada, a da Salinha) ---------- */
+const logos = new Map();
+function marcaAtual() {
+  const M = window.SALINHA_MARCA || {}, cor = corOk(M.cor) || '#f2b84b', nome = String(M.nome || (window.SALINHA_MARCA ? '' : 'Salinha')).slice(0, 40), url = M.logo || (window.SALINHA_MARCA ? '' : 'icone-192.png');
+  let im = null; if (url) { im = logos.get(url); if (!im) { im = new Image(); im.crossOrigin = 'anonymous'; im.src = url; logos.set(url, im); } if (!im.complete || !im.naturalWidth) im = null; }
+  return { cor, nome, im };
+}
+function logoEm(c, mc, cx, cy, tam) {
+  if (mc.im) { const r = Math.min(tam / mc.im.naturalWidth, tam / mc.im.naturalHeight); const w = mc.im.naturalWidth * r, h = mc.im.naturalHeight * r; c.drawImage(mc.im, cx - w / 2, cy - h / 2, w, h); return; }
+  const ini = (mc.nome || 'S').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || 'S';
+  c.fillStyle = '#fff'; c.font = '900 ' + (tam * 0.55) + 'px Nunito, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ini, cx, cy + tam * 0.03);
+}
+const escuro = (h, f) => { const [r, g, b] = hexRgb(h).map((v) => Math.round(v * f)); return 'rgb(' + r + ',' + g + ',' + b + ')'; };
+function caixaR(c, x, y, w, h, r, cor) { c.fillStyle = cor; c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); c.fill(); }
+function desenhaMarca(c, m, x0, y0, x1, y1, tipos) {
+  const L = m.cena.marca; if (!L || !L.length) return; const mc = marcaAtual();
+  L.forEach((o) => {
+    if (tipos && !tipos.includes(o.tipo)) return;
+    if (o.x > x1 + 1 || o.x + o.w < x0 - 1 || o.y > y1 + 1 || o.y + o.h < y0 - 2) return;
+    c.save();
+    if (o.tipo === 'tapete') {
+      caixaR(c, o.x + 0.08, o.y + 0.1, o.w - 0.16, o.h - 0.16, 0.25, escuro(mc.cor, 0.62)); caixaR(c, o.x + 0.14, o.y + 0.14, o.w - 0.28, o.h - 0.28, 0.2, mc.cor);
+      c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 0.05; c.setLineDash([0.12, 0.1]); c.strokeRect(o.x + 0.3, o.y + 0.3, o.w - 0.6, o.h - 0.6); c.setLineDash([]);
+      logoEm(c, mc, o.x + o.w / 2, o.y + o.h / 2, Math.min(o.w, o.h) * 0.62);
+    } else if (o.tipo === 'adesivo') {
+      c.globalAlpha = 0.55; c.fillStyle = mc.cor; c.beginPath(); c.arc(o.x + o.w / 2, o.y + o.h / 2, Math.min(o.w, o.h) * 0.46, 0, 7); c.fill(); c.globalAlpha = 0.9; logoEm(c, mc, o.x + o.w / 2, o.y + o.h / 2, Math.min(o.w, o.h) * 0.55);
+    } else if (o.tipo === 'totem') {
+      const cx = o.x + 0.5; c.fillStyle = 'rgba(22,32,48,.22)'; c.beginPath(); c.ellipse(cx, o.y + 0.9, 0.38, 0.1, 0, 0, 7); c.fill();
+      caixaR(c, cx - 0.33, o.y - 0.95, 0.66, 1.85, 0.08, escuro(mc.cor, 0.55)); caixaR(c, cx - 0.28, o.y - 0.9, 0.56, 1.7, 0.06, mc.cor);
+      caixaR(c, cx - 0.24, o.y - 0.84, 0.48, 0.5, 0.05, '#ffffff'); logoEm(c, Object.assign({}, mc, mc.im ? {} : { nome: mc.nome }), cx, o.y - 0.59, 0.4);
+      if (!mc.im) { c.fillStyle = mc.cor; c.beginPath(); c.arc(cx, o.y - 0.59, 0.19, 0, 7); c.fill(); logoEm(c, mc, cx, o.y - 0.59, 0.32); }
+      c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '900 0.13px Nunito, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      const nm = (mc.nome || '').toUpperCase().slice(0, 14); if (nm) c.fillText(nm, cx, o.y - 0.1, 0.5);
+      c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(cx - 0.18, o.y + 0.15, 0.36, 0.04); c.fillRect(cx - 0.18, o.y + 0.27, 0.26, 0.04);
+    } else if (o.tipo === 'quadro') {
+      const w = Math.max(0.8, Math.min(o.w, 3) - 0.2), h = 0.5, cx = o.x + o.w / 2, cy = o.y + 0.64;
+      c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(cx - w / 2 + 0.03, cy - h / 2 + 0.04, w, h);
+      caixaR(c, cx - w / 2, cy - h / 2, w, h, 0.04, '#2b2f3a'); caixaR(c, cx - w / 2 + 0.05, cy - h / 2 + 0.05, w - 0.1, h - 0.1, 0.03, mc.cor);
+      logoEm(c, mc, cx, cy, h * 0.66);
+    } else if (o.tipo === 'letreiro') {
+      const nm = mc.nome || 'Salinha', cx = o.x + o.w / 2, cy = o.y + 0.64, w = o.w - 0.15, h = 0.44;
+      caixaR(c, cx - w / 2, cy - h / 2, w, h, 0.1, 'rgba(20,22,31,.9)');
+      let tx = cx; if (mc.im) { logoEm(c, mc, cx - w / 2 + 0.3, cy, 0.36); tx = cx + 0.15; }
+      c.shadowColor = mc.cor; c.shadowBlur = 8; c.fillStyle = mc.cor; c.font = '900 0.25px Nunito, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(nm, tx, cy + 0.01, w - (mc.im ? 0.7 : 0.25));
+    }
+    c.restore();
+  });
+}
 function animate(c, m, t, x0, y0, x1, y1, people) {
   if (!ok || !m.cena) return window.SALINHA_ARTE.animate(c, m, t, x0, y0, x1, y1, people);
+  try { if (m.cena.marca && m.cena.marca.length) { const mc = marcaAtual(), ch = mc.cor + '|' + mc.nome + '|' + (mc.im ? mc.im.src : ''); if (m._marcaK !== ch) { const pri = m._marcaK == null; m._marcaK = ch; if (!pri || mc.im || !(window.SALINHA_MARCA && window.SALINHA_MARCA.logo)) refaz(m); } } } catch (e) {}
   try { portas(c, m, t, x0, y0, x1, y1, people || []); } catch (e) {}
   try { desenhaPlacas(c, m, x0, y0, x1, y1); } catch (e) {}
   if (NATAL && m.cena.bulbs) {
@@ -964,5 +1126,7 @@ function animate(c, m, t, x0, y0, x1, y1, people) {
     c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
   });
 }
-window.SALINHA_CENA = { ready, render, px, over, animate, seat, portasDe, placas, on: () => ok };
+window.SALINHA_CENA = { ready, render, px, over, animate, seat, portasDe, placas, on: () => ok,
+  edicao: { lista: (id) => ((ED[id] && ED[id].d) || []).slice(), versao: (id) => (ED[id] && ED[id].v) || 0, remonta: (m, lista) => remonta(m, lista), acha, guarda: (id, d, v) => { ED[id] = { d, v }; try { localStorage.setItem('salinha.mapaEd', JSON.stringify(ED)); } catch (e) {} },
+    AT: () => AT, img: () => img, D: () => D, TIPO: Object.keys(TIPO), T: { FLOOR, WALL, CHAIR, TABLE, SOFA, RUG, PLANT, CABINET } } };
 })();

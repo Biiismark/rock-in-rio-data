@@ -42,6 +42,8 @@ function editor(m) {
     glow(x, y, r, cor) { c.glow.push(cor ? [x, y, r, cor] : [x, y, r]); },
     // chão desenhado aqui mesmo, em pixel art (areia, mar, deck, tacos, xadrez, carpete)
     chao(k, x, y, w, h, o) { (c.chao || (c.chao = [])).push(Object.assign({ k, x, y, w, h }, o)); },
+    // paleta do cômodo: cor dos sofás, cadeiras de escritório, pufes, poltronas do auditório e tapetes (lista = mistura)
+    estilo(x, y, w, h, o) { (c.estilos || (c.estilos = [])).push(Object.assign({ x, y, w, h }, o)); },
     bloq(x, y, w, h) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) { g[j][i] = CABINET; c.skip.add(i + ',' + j); } },
     senta(x, y, w, h) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) { g[j][i] = CHAIR; c.skip.add(i + ',' + j); } },
     prop(k, x, b, w) { c.extra.push({ k, x, y: Math.floor(b), b, prop: 1, w }); },
@@ -50,6 +52,35 @@ function editor(m) {
 }
 function sede(m) {
   const E = editor(m);
+  // ---- identidade de cada cômodo (ver a skill de design das salas): chão, paleta e tipo de mesa ----
+  E.chao('cimento', 0, 0, 66, 44, { cor: '#d3cabb' });                        // circulação neutra (cimento claro), para os cômodos se destacarem
+  E.chao('marmore', 14, 16, 31, 13, { cor: '#ece4d4' });                      // praça central: granilite claro
+  // Escritório 1, produto/tecnologia: carpete azul-ardósia em placas, mesas brancas com computador, cadeiras grafite
+  E.chao('carpete', 1, 1, 15, 10, { cor: '#62708f', grade: 1 }); E.estilo(1, 1, 15, 10, { cadeira: 'grafite', tapete: 'navy', mesa: ['deskpc'] });
+  // Escritório 2, criativo: madeira clara, notebooks em mesa de madeira, cadeiras mostarda, tapete listrado
+  E.chao('madeira', 17, 1, 15, 10, { cor: '#dcc39b' }); E.estilo(17, 1, 15, 10, { cadeira: 'mostarda', tapete: 'base', mesa: ['desklap', 'desklap', 'deskpc'] });
+  // Sala de jogos: carpete escuro com pontinhos neon, cada mesa de jogo no seu tapete
+  E.chao('carpete', 33, 1, 16, 10, { cor: '#3d3360', neon: 1 });
+  E.estilo(35, 4, 5, 4, { tapete: 'musgo' }); E.estilo(41, 4, 4, 3, { tapete: 'vinho' }); E.estilo(33, 1, 16, 10, { pufe: ['mostarda', 'rosa'] });
+  // Recepção: granilite claro, sofás terracota e tapete creme
+  E.chao('marmore', 50, 1, 7, 10, { cor: '#efe8db' }); E.estilo(50, 1, 7, 10, { sofa: 'terracota', tapete: 'creme' });
+  // Escritório 3, diretoria: espinha de peixe escura, cadeiras vinho, tapete marinho
+  E.chao('madeira', 58, 1, 7, 10, { cor: '#8f5f3e' }); E.estilo(58, 1, 7, 10, { cadeira: 'vinho', tapete: 'navy', mesa: ['deskpc', 'desklap'] });
+  // Reuniões: A em carpete verde-escuro com tapete creme; B em madeira média com tapete vinho
+  E.chao('carpete', 1, 17, 11, 5, { cor: '#4c6656' }); E.estilo(1, 17, 11, 5, { tapete: 'creme' });
+  E.chao('madeira', 1, 23, 11, 6, { cor: '#b98b5e' }); E.estilo(1, 23, 11, 6, { tapete: 'vinho' });
+  // Auditório: carpete azul-noite e poltronas vinho, como um teatro
+  E.chao('carpete', 47, 17, 18, 12, { cor: '#2e3858' }); E.estilo(47, 17, 18, 12, { aud: 'vinho', cadeira: 'vinho' });
+  // Praça: um conjunto de sofás verde-musgo e outro creme (os tapetes seguem o da época)
+  E.estilo(14, 16, 15, 13, { sofa: 'musgo', pufe: 'mostarda' }); E.estilo(29, 16, 16, 13, { sofa: 'creme', pufe: 'terracota' });
+  // Café: ladrilho de barro com rejunte claro
+  E.chao('ladrilho', 1, 34, 20, 9, { cor: '#c9805a', q: 8, rejunte: '#e6d6c0' });
+  // Lounge: espinha de peixe dourada, uma fileira de sofás mostarda e outra petróleo, tapete creme
+  E.chao('madeira', 22, 34, 21, 9, { cor: '#c4935c' }); E.estilo(22, 34, 21, 4, { sofa: 'mostarda', tapete: 'creme', pufe: 'terracota' }); E.estilo(22, 38, 21, 5, { sofa: 'petroleo', tapete: 'creme', pufe: 'terracota' });
+  // Escritório 4, operações: cimento queimado, cadeiras petróleo, tapete grafite
+  E.chao('cimento', 44, 34, 11, 9, { cor: '#bcc0c6' }); E.estilo(44, 34, 11, 9, { cadeira: 'petroleo', tapete: 'mostarda', mesa: ['deskpc', 'deskpc', 'desklap'] });
+  // Banheiros: ladrilho miúdo, um azul-claro e outro verde-água
+  E.chao('ladrilho', 56, 34, 4, 9, { cor: '#d5e6ee', q: 5, rejunte: '#b4c8d2' }); E.chao('ladrilho', 61, 34, 4, 9, { cor: '#d3ebe0', q: 5, rejunte: '#aecbbd' });
   // Escritórios de cima (os dois grandes)
   [0, 16].forEach((x0, i) => {
     E.put(['server', 'locker'][i], x0 + 2, 1);
@@ -109,7 +140,6 @@ function sede(m) {
   E.floor('rcoral', 47, 38, 4, 2, { nine: 1 }); E.wall('clock', 52, 33); E.wall('trophy', 54, 33);
   // Banheiros: pia com espelho, lixeira e duas cabines com vaso (dá para sentar)
   [[56, 59, 56], [61, 64, 61]].forEach(([x0, x1, lixo]) => {
-    E.floor('azulejo', x0, 34, 4, 9, {});
     E.put('sinkc_F', x0 + 2, 34, 2); E.wall('mirror', x0 + 2, 33, { x: x0 + 3 });
     E.put('toilet_F', x0 + 1, 42, 1, 1, CHAIR, { nofg: 1, dy: 0.1 }); E.put('toilet_F', x1, 42, 1, 1, CHAIR, { nofg: 1, dy: 0.1 });
     E.put('trash_F', lixo, 42); E.put('pl3', x1, 37);
@@ -228,8 +258,34 @@ function pintaChao(cv, m) {
       } else if (r.k === 'carpete') {
         col = base || [38, 40, 58];
         if (n < 12) col = luz(col, 0.9); else if (n < 16) col = luz(col, 1.08);
-        else if (n === 99) { const q = hs(px, py, 8) % 12; if (q === 0) col = [255, 92, 186]; else if (q === 1) col = [70, 220, 255]; else if (q === 2) col = [255, 214, 90]; }
+        else if (n === 99 && r.neon) { const q = hs(px, py, 8) % 12; if (q === 0) col = [255, 92, 186]; else if (q === 1) col = [70, 220, 255]; else if (q === 2) col = [255, 214, 90]; }
         if ((lx === 0 || ly === 0) && r.grade) col = luz(col, 0.9);
+      } else if (r.k === 'madeira') {                       // tábuas compridas, na cor pedida (carvalho claro por padrão)
+        const b0 = base || [214, 178, 128], tab = Math.floor(py / 4), off = hs(tab, 3, 6) % 48, jun = (px + off) % 48;
+        col = luz(b0, [1, 0.95, 1.04, 0.98][hs(Math.floor((px + off) / 48), tab, 2) % 4]);
+        if (py % 4 === 3) col = luz(b0, 0.78); else if (jun === 0) col = luz(b0, 0.82); else if (py % 4 === 0) col = luz(col, 1.04);
+        if (n < 5 && py % 4 !== 3) col = luz(col, 0.96); else if (n === 98) col = luz(col, 0.88);
+      } else if (r.k === 'espinha') {                       // espinha de peixe: tacos em diagonal alternada
+        const b0 = base || [176, 122, 76], u = px + py, v = px - py, bloco = Math.floor(px / 4) + Math.floor(py / 4), lado = bloco % 2 === 0;
+        const k1 = lado ? Math.floor(u / 3) : Math.floor((v + 4096) / 3), lim = lado ? u % 3 === 0 : (v + 4096) % 3 === 0;
+        col = luz(b0, [1, 0.94, 1.05][hs(k1, bloco >> 1, 4) % 3]);
+        if (lim) col = luz(b0, 0.8); else if (n < 4) col = luz(col, 0.95);
+      } else if (r.k === 'cimento') {                       // cimento queimado: manchas suaves e juntas largas
+        const b0 = base || [190, 192, 196], mancha = ((hs(px >> 3, py >> 3, 12) % 9) - 4) * 0.012 + ((hs(px >> 1, py >> 1, 13) % 5) - 2) * 0.006;
+        col = luz(b0, 1 + mancha);
+        if ((px % 64 === 0) || (py % 64 === 0)) col = luz(b0, 0.86);
+        if (n === 97) col = luz(col, 1.06);
+      } else if (r.k === 'marmore') {                       // granilite/mármore claro com pedrinhas coloridas
+        const b0 = base || [234, 228, 216];
+        col = luz(b0, 1 + ((hs(px >> 2, py >> 2, 14) % 5) - 2) * 0.008);
+        const q = hs(px, py, 15) % 100;
+        if (q < 3) col = [184, 168, 150]; else if (q === 3) col = [150, 160, 170]; else if (q === 4) col = [205, 160, 140];
+        if ((px % 48 === 0) || (py % 48 === 0)) col = luz(b0, 0.93);
+      } else if (r.k === 'ladrilho') {                      // ladrilho quadrado com rejunte (tamanho em pontos: r.q)
+        const b0 = base || [214, 120, 84], Q = r.q || 8, cel = hs(Math.floor(px / Q), Math.floor(py / Q), 16) % 3;
+        col = luz(b0, [1, 0.96, 1.04][cel]);
+        if (px % Q === 0 || py % Q === 0) col = r.rejunte ? hexRgb(r.rejunte) : luz(b0, 0.8);
+        else if (n < 5) col = luz(col, 0.97);
       } else continue;
       put(px, py, col);
     }
@@ -372,14 +428,16 @@ const NOVOS = {
   },
   lanhouse(m) {
     const E = editor(m), c = m.cena; c.gamer = 1; c.semNatal = 1;
-    E.chao('tx', 1, 1, 15, 8, { tx: 'tx_lan3' }); E.chao('tx', 17, 1, 14, 8, { tx: 'tx_lan3' }); E.chao('tx', 1, 10, 30, 9, { tx: 'tx_lan3' }); [[7, 9], [8, 9], [23, 9], [24, 9], [15, 19], [16, 19]].forEach(([x, y]) => E.chao('tx', x, y, 1, 1, { tx: 'tx_lan3' }));
+    // cada time com a sua cor: Azul (carpete azul-noite, luz ciano, cadeiras azuis) e Vermelho (carpete vinho, luz rosa, cadeiras vermelhas)
+    E.chao('carpete', 1, 1, 15, 8, { cor: '#17213d', neon: 1, grade: 1 }); E.chao('carpete', 17, 1, 14, 8, { cor: '#2c1522', neon: 1, grade: 1 }); E.chao('tx', 1, 10, 30, 9, { tx: 'tx_lan3' });
+    E.estilo(1, 1, 15, 9, { cadeira: 'azul' }); [[7, 9], [8, 9], [23, 9], [24, 9], [15, 19], [16, 19]].forEach(([x, y]) => E.chao('tx', x, y, 1, 1, { tx: 'tx_lan3' }));
     // PCs gamer: um a cada dois lugares, com cadeira gamer na frente (dá para jogar sentado)
     [[2, 2], [2, 6], [18, 2], [18, 6]].forEach(([x0, y]) => {
-      for (let i = 0; i < 10; i += 2) { E.put('pcg_F', x0 + i, y, 1, 1, DESK, { x: x0 + i + 0.5 }); c.skip.add((x0 + i + 1) + ',' + y); m.g[y + 1][x0 + i + 1] = FLOOR; }
+      for (let i = 0; i < 10; i += 2) { E.put('pcg_F', x0 + i, y, 1, 1, DESK, x0 < 16 ? { x: x0 + i + 0.5, spr: 'pcg_F~ciano' } : { x: x0 + i + 0.5 }); c.skip.add((x0 + i + 1) + ',' + y); m.g[y + 1][x0 + i + 1] = FLOOR; }
     });
     E.wall('neon_raio', 3, 0, { x: 3.5 }); E.wall('poster_a', 8, 0); E.wall('neon_ctrl', 13, 0);
     E.wall('neon_ctrl', 19, 0); E.wall('poster_b', 24, 0); E.wall('neon_raio', 28, 0, { x: 28.5 });
-    E.glow(3.5, 1.2, 2.4, '#ff3fb0'); E.glow(13.5, 1.2, 2.2, '#7dff8a'); E.glow(19.5, 1.2, 2.2, '#7dff8a'); E.glow(28.5, 1.2, 2.4, '#ff3fb0');
+    E.glow(3.5, 1.2, 2.4, '#2ee6ff'); E.glow(13.5, 1.2, 2.2, '#4f8cff'); E.glow(19.5, 1.2, 2.2, '#ff4f7a'); E.glow(28.5, 1.2, 2.4, '#ff3fb0');
     E.wall('neon_game', 15, 9, { x: 16, w: 1.8 }); E.glow(16, 10.4, 2.8, '#2ee6ff'); E.wall('poster_a', 11, 9); E.wall('poster_b', 20, 9);
     // fliperama: quatro máquinas, sinuca e pebolim
     E.put('arcade', 11, 12); E.put('arcade', 13, 12); E.put('arcade', 18, 12); E.put('arcade', 20, 12);
@@ -421,6 +479,15 @@ function chairKey(m, x, y) {
   return d === 'up' ? 'audB' : 'dchair_F';
 }
 
+/* ---------- cor de cada móvel conforme a paleta do cômodo (variações "<sprite>~<cor>" no atlas) ---------- */
+function tinge(m, k, x, y) {
+  const es = m.cena && m.cena.estilos; if (!es || !AT) return k;
+  const e = es.find((q) => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h); if (!e) return k;
+  const b = k.split('~')[0], campo = /^(sofa_|armch_)/.test(b) ? 'sofa' : /^(ochair_|gch_)/.test(b) ? 'cadeira' : b === 'audB' ? 'aud' : b === 'puff' ? 'pufe' : (b === 'rteal' || b === 'rcoral') ? 'tapete' : null;
+  let cor = campo && e[campo]; if (!cor) return k; if (Array.isArray(cor)) cor = pick(cor, Math.floor(x), Math.floor(y));
+  if (cor === 'base') return b;
+  return AT[b + '~' + cor] ? b + '~' + cor : k;
+}
 /* ---------- lista do que desenhar em cada mapa ---------- */
 function scene(m) {
   const c = m.cena; if (c.objs) return c;
@@ -440,20 +507,24 @@ function scene(m) {
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([i, j]) => { if (rg(a + i, b + j) && !rs.has(key(a + i, b + j))) { rs.add(key(a + i, b + j)); st.push([a + i, b + j]); } });
     }
     const w = x1 - x0 + 1, h = y1 - y0 + 1;
-    floor.push(w === 1 || h === 1 ? { k: 'runner', x: x0, y: y0, w, h, rot: w === 1 } : { k: NATAL && !c.semNatal ? pick(['xr_red', 'xr_green', 'xr_plaid'], x0, y0) : h <= 4 ? pick(['rteal', 'rcoral'], x0, y0) : 'rteal', x: x0, y: y0, w, h, nine: 1 });
+    floor.push(w === 1 || h === 1 ? { k: 'runner', x: x0, y: y0, w, h, rot: w === 1 } : { k: h <= 4 ? pick(['rteal', 'rcoral'], x0, y0) : 'rteal', natalK: pick(['xr_red', 'xr_green', 'xr_plaid'], x0, y0), x: x0, y: y0, w, h, nine: 1 });
   }
   c.floor.forEach((f) => floor.push(f));
-  if (NATAL && !c.semNatal) floor.forEach((f) => { f.k = { rteal: 'xr_green', rcoral: 'xr_red', runner: 'xr_runner' }[f.k] || f.k; });
+  const temTapete = (f) => (c.estilos || []).some((q) => q.tapete && f.x >= q.x && f.x < q.x + q.w && f.y >= q.y && f.y < q.y + q.h);
+  if (NATAL && !c.semNatal) floor.forEach((f) => { if ((f.k === 'rteal' || f.k === 'rcoral') && temTapete(f)) { f.k = tinge(m, f.k, f.x, f.y); return; } f.k = f.natalK || { rteal: 'xr_green', rcoral: 'xr_red', runner: 'xr_runner' }[f.k] || f.k; });
+  else floor.forEach((f) => { f.k = tinge(m, f.k, f.x, f.y); });
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
     const t = g[y][x]; if (!free(x, y)) continue;
     const run = () => { let n = 1; while (at(x + n, y) === t && free(x + n, y)) n++; for (let i = 0; i < n; i++) seen.add(key(x + i, y)); return n; };
     if (t === DESK) {
-      if (!c.off.has(key(x, y))) add(pick(['deskpc', 'deskpc', 'desklap'], x, y) + (at(x, y - 1) === CHAIR && at(x, y + 1) !== CHAIR ? '_B' : '_F'), x + 0.5, y);
+      if (!c.off.has(key(x, y))) { const e = (c.estilos || []).find((q) => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h && q.mesa); const dk = pick((e && e.mesa) || ['deskpc', 'deskpc', 'desklap'], x, y) + (at(x, y - 1) === CHAIR && at(x, y + 1) !== CHAIR ? '_B' : '_F'); add(dk, x + 0.5, y);
+        const hv = hash(x * 7 + 3, y * 13 + 5) % 10;
+        if (hv < 6 && /_F$/.test(dk)) { const pr = ['succ', 'mug', 'books', 'papers', 'succ', 'penc'][hash(x + 11, y + 2) % 6]; add(pr, x + (hv % 2 ? 0.2 : 0.8), y, { b: y + 0.42, prop: 1, w: pr === 'books' || pr === 'papers' ? 0.3 : 0.22 }); } }
       else if (c.fillr.has(key(x, y))) add(pick(['file2', 'pl3', 'file4'], x, y), x + 0.62, y);
     }
-    else if (t === CHAIR) { const ck = chairKey(m, x, y); add(ck, x + 0.5, y, /(_B|^audB)$/.test(ck) ? { dy: 0.12, fgLow: ck === 'audB' ? 0.62 : 0.5 } : { dy: 0.12, nofg: 1 }); }
+    else if (t === CHAIR) { const ck = chairKey(m, x, y); add(tinge(m, ck, x, y), x + 0.5, y, /(_B|^audB)$/.test(ck) ? { dy: 0.12, fgLow: ck === 'audB' ? 0.62 : 0.5 } : { dy: 0.12, nofg: 1 }); }
     else if (t === PLANT) add(pick(PLANTS, x, y), x + 0.5, y);
-    else if (t === PUFF) add('puff', x + 0.5, y, { dy: 0.14, nofg: 1 });
+    else if (t === PUFF) add(tinge(m, 'puff', x, y), x + 0.5, y, { dy: 0.14, nofg: 1 });
     else if (t === MAT && NATAL) { const n = run(); const r = AT.xmat, h = 0.8, w = r ? Math.min(n - 0.12, h * r[2] / r[3]) : n - 0.12; floor.push({ k: 'xmat', x: x + n / 2 - w / 2, y: y + 0.1, w, h }); }   // capacho na proporção do desenho, centrado na porta
     else if (t === COOLER) add('cooler_F', x + 0.5, y);
     else if (t === PRINTER) add('copier_F', x + 0.5, y);
@@ -462,8 +533,8 @@ function scene(m) {
     else if (t === LAMP) { add('lamp_F', x + 0.5, y); c.glow.push([x + 0.5, y - 0.1, 1.4]); }
     else if (t === SOFA) {
       const d = c.face[key(x, y)] || 'down', n = run(), o = d === 'up' ? { fgLow: 0.55 } : { nofg: 1 }; let i = 0;
-      if (n > 1) while (n - i >= 2) { add('sofa_' + (d === 'up' ? 'B' : 'F'), x + i + 1, y, o); i += 2; }
-      if (i < n) add('armch_' + LET[d], x + i + 0.5, y, o);
+      if (n > 1) while (n - i >= 2) { add(tinge(m, 'sofa_' + (d === 'up' ? 'B' : 'F'), x + i, y), x + i + 1, y, o); i += 2; }
+      if (i < n) add(tinge(m, 'armch_' + LET[d], x + i, y), x + i + 0.5, y, o);
     } else if (t === COUNTER) {
       const n = run(), z = zone(x, y);
       if (cafe || n >= 6 || (z && /Caf/.test(z.name))) {
@@ -512,7 +583,7 @@ function scene(m) {
 
 /* ---------- desenho ---------- */
 function rect(o) {
-  const r = AT[o.k]; if (!r) return null;
+  const r = AT[o.spr || o.k] || AT[o.k]; if (!r) return null;   // o.spr: outra cor do mesmo objeto (o tipo, para jogar, continua o.k)
   const w = o.w || r[2] / D, h = w * r[3] / r[2], b = o.b != null ? o.b : o.y + 1 - (o.dy == null ? 0.07 : o.dy);
   return { r, l: o.x - w / 2, t: b - h, w, h };
 }

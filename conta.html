@@ -113,13 +113,13 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
       <h1 id="titulo">Entrar</h1>
       <p class="sub" id="subt">Entre para abrir os seus prédios.</p>
       <div id="blocoGoogle" hidden>
-        <!-- os logos só aparecem com os arquivos oficiais de cada marca (marca-google.svg e marca-apple.svg) -->
+        <!-- ícones oficiais, servidos pelo próprio Google (os mesmos do login oficial do Firebase) -->
         <button class="bt branco" id="btGoogle" type="button" hidden>
-          <img class="marca" src="/marca-google.svg" alt="" hidden onload="this.hidden=false">
+          <img class="marca" src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" hidden onload="this.hidden=false">
           <span id="txtGoogle">Entrar com o Google</span>
         </button>
         <button class="bt preto" id="btApple" type="button" hidden>
-          <img class="marca" src="/marca-apple.svg" alt="" hidden onload="this.hidden=false">
+          <img class="marca" src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/apple.png" alt="" hidden onload="this.hidden=false">
           <span id="txtApple">Entrar com a Apple</span>
         </button>
         <div class="ou">ou com e-mail</div>

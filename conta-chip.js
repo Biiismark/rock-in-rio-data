@@ -152,9 +152,32 @@ sb.auth.getSession().then(({ data }) => {
     st.textContent = '#novaVersao{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:10px;padding:9px 10px 9px 16px;border-radius:999px;background:rgba(20,22,31,.96);border:1.5px solid #f2b84b;box-shadow:0 0 0 5px rgba(242,184,75,.14),0 16px 36px rgba(0,0,0,.5);color:#f3f1ea;font:800 14px Nunito,system-ui,sans-serif;white-space:nowrap;animation:nvCai .5s cubic-bezier(.2,1.4,.4,1) both}#novaVersao button{border-radius:999px;padding:8px 14px;background:linear-gradient(160deg,#ffd066,#f2a23c);color:#231a05;font:900 13.5px Nunito,system-ui,sans-serif}#novaVersao button.x{background:none;color:#9aa0b8;padding:6px 8px}@keyframes nvCai{from{opacity:0;transform:translate(-50%,-40px)}to{opacity:1;transform:translate(-50%,0)}}';
     const b = document.createElement('div'), t = document.createElement('span'), ok = document.createElement('button'), x = document.createElement('button');
     b.id = 'novaVersao'; t.textContent = 'Tem novidade na Salinha'; ok.type = x.type = 'button'; ok.textContent = 'Atualizar agora'; x.textContent = '✕'; x.className = 'x'; x.title = 'Depois';
-    ok.onclick = () => location.reload(); x.onclick = () => b.remove(); b.append(t, ok, x); document.head.append(st); document.body.append(b);
+    ok.onclick = () => { if (window.SALINHA_VOLTAR) window.SALINHA_VOLTAR(); location.reload(); }; x.onclick = () => b.remove(); b.append(t, ok, x); document.head.append(st); document.body.append(b);
   }
   const confere = () => { if (avisou || document.hidden) return; marca().then((m) => { if (m == null) return; if (base == null) base = m; else if (m !== base) mostra(); }); };
   setTimeout(confere, 5000); setInterval(confere, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(confere, 800); });
   window.SALINHA_VERSAO = { confere, mostra };
+})();
+
+// Depois de "Atualizar agora" (ou quando o dono atualiza o prédio), a página volta direto para dentro do prédio,
+// sem mostrar a tela de montar o boneco no meio do caminho: uma tela de "atualizando" cobre tudo até entrar.
+(() => {
+  const K = 'salinha.voltar', dentro = () => { const g = document.getElementById('game'); return !!(g && !g.hidden); };
+  const marca = () => { if (!dentro()) return; try { sessionStorage.setItem(K, JSON.stringify({ u: location.href, t: Date.now() })); } catch (e) {} };
+  window.SALINHA_VOLTAR = marca;
+  try { new MutationObserver(() => { const t = document.getElementById('toast'); if (t && /Recarregando/.test(t.textContent || '')) marca(); }).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (e) {}
+  let v = null; try { v = JSON.parse(sessionStorage.getItem(K) || 'null'); sessionStorage.removeItem(K); } catch (e) {}
+  if (!v || Date.now() - v.t > 90000 || v.u !== location.href) return;
+  const st = document.createElement('style');
+  st.textContent = '#voltando{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#14161f;color:#f3f1ea;font:800 17px Nunito,system-ui,sans-serif;transition:opacity .25s}#voltando div{display:flex;flex-direction:column;align-items:center;gap:14px}#voltando i{width:34px;height:34px;border-radius:50%;border:4px solid rgba(242,184,75,.25);border-top-color:#f2b84b;animation:voltaGira .8s linear infinite}@keyframes voltaGira{to{transform:rotate(360deg)}}';
+  const ov = document.createElement('div'), box = document.createElement('div'), ic = document.createElement('i'), tx = document.createElement('span');
+  ov.id = 'voltando'; tx.textContent = 'Atualizando a Salinha…'; box.append(ic, tx); ov.append(box); document.head.append(st); document.body.append(ov);
+  const tira = () => { ov.style.opacity = '0'; setTimeout(() => ov.remove(), 260); clearInterval(iv); };
+  let clicou = 0; const t0 = Date.now();
+  const iv = setInterval(() => {
+    if (dentro()) return tira();
+    const b = document.getElementById('enter');
+    if (!clicou && b && !b.disabled && document.getElementById('name') && document.getElementById('name').value.trim()) { clicou = Date.now(); b.click(); }
+    if ((clicou && Date.now() - clicou > 9000) || Date.now() - t0 > 20000) tira();   // não deu para entrar sozinho (senha, portaria): mostra a tela normal
+  }, 150);
 })();

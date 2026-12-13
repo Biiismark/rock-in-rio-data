@@ -38,6 +38,8 @@ function install() {
     }
     else c.drawImage(fonte, sx, sy, M.cw, M.ch, x - w / 2, y - h + 0.03, w, h);
   };
+  // a prévia da tela de entrada pode ter sido desenhada com o boneco antigo antes de tudo carregar: desenha de novo
+  try { if (S.look && S.look()) S.look(S.look()); } catch (e) {}
 }
 const ready = fetch('bonecos.json').then((r) => r.json()).then((j) => new Promise((res) => {
   const i = new Image();

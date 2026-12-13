@@ -197,6 +197,40 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
 @media (prefers-reduced-motion:reduce){.ckIcone{animation-duration:3s}}
 
 /* celular: marca no topo e o menu vira barra embaixo */
+/* perfil: cartão como as pessoas te veem + edição */
+.perfil{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:22px;align-items:start}
+.pfCard{position:relative;border-radius:20px;overflow:hidden;background:#1b1f2e;border:1px solid var(--linha);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.pfCapa{height:104px;background:linear-gradient(160deg,#3b4366,#2a3047)}
+.pfFotoBox{position:absolute;left:18px;top:52px;width:104px;height:104px;border-radius:50%;border:6px solid #1b1f2e;background:#2a3047;display:grid;place-items:center;overflow:visible}
+.pfFotoBox img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.pfFotoBox span{font:900 40px Nunito,system-ui,sans-serif;color:var(--fraco)}
+.pfPonto{position:absolute;right:-2px;bottom:4px;width:24px;height:24px;border-radius:50%;background:var(--bom);border:5px solid #1b1f2e}
+.pfRecado{position:absolute;left:132px;top:112px;right:12px;max-width:max-content;padding:8px 13px;border-radius:16px;background:#2a3047;font-weight:800;font-size:13.5px;color:#e8eaf4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.pfRecado::before{content:"";position:absolute;left:-6px;bottom:10px;width:12px;height:12px;border-radius:50%;background:#2a3047}
+.pfCorpo{padding:64px 20px 20px}
+.pfCorpo strong{display:block;font:900 24px Nunito,system-ui,sans-serif}
+.pfCorpo span{display:block;color:var(--fraco);font-weight:800;font-size:15px}
+.pfCorpo p{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);font-size:15px;line-height:1.45;color:#dfe2ee}
+.pfCorpo p:empty{display:none}
+.pfEdita{display:flex;flex-direction:column;gap:16px;border-radius:18px;padding:20px;background:var(--painel);border:1px solid var(--linha)}
+.pfEdita textarea{display:block;width:100%;margin-top:6px;padding:12px 13px;border-radius:12px;border:2px solid var(--linha);background:var(--noite);color:var(--creme);font:700 16px Nunito,system-ui,sans-serif;resize:vertical}
+.pfFotoAcoes{display:flex;gap:10px;flex-wrap:wrap}
+.rot{display:block;font-weight:900;font-size:15px;margin-bottom:8px}
+.pfCores{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pfCores button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.pfCores button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.pfCores label{position:relative;width:34px;height:34px;border-radius:50%;background:conic-gradient(#ef5b5b,#f2b84b,#5fd39c,#4ea3ff,#b06bff,#ef5b5b);cursor:pointer}
+.pfCores label input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0;padding:0;border:0}
+.pfConta{color:var(--fraco);font-size:14px;margin:-6px 0 0}
+#dFoto{border-top-color:#5fd39c}
+#dFoto h2{margin:0 0 4px;font:900 22px Nunito,system-ui,sans-serif}#dFoto p{margin:0 0 14px;color:var(--fraco);font-size:14.5px}
+.corte{position:relative;width:min(300px,calc(100vw - 80px));aspect-ratio:1;margin:0 auto;border-radius:18px;overflow:hidden;background:#0c0e15;touch-action:none;cursor:grab}
+.corte canvas{display:block;width:100%;height:100%}
+.corte::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at center,transparent 49.5%,rgba(8,9,14,.62) 50%)}
+.zoom{display:flex;align-items:center;gap:10px;margin:14px 4px 4px;font-weight:900;color:var(--fraco)}
+.zoom input{margin:0;padding:0;border:0;background:none;accent-color:#5fd39c}
+.dAcoes{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+@media (max-width:760px){.perfil{grid-template-columns:1fr}}
 @media (max-width:860px){
   .app{display:block}
   .lado{position:static;height:auto;flex-direction:row;align-items:center;padding:12px 16px;border-right:0;border-bottom:1px solid var(--linha)}
@@ -230,6 +264,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
     <p class="ola" id="ola">Seu painel</p>
     <nav class="nav" aria-label="Seções do painel">
       <button type="button" data-tela="predios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 10h4a1 1 0 0 1 1 1v10M2 21h20M8 8h3M8 12h3M8 16h3"/></svg>Prédios</button>
+      <button type="button" data-tela="perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="10.5" r="3"/><path d="M7 17.5a5.5 5.5 0 0 1 10 0"/></svg>Perfil</button>
       <button type="button" data-tela="planos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Assinatura</button>
       <button type="button" data-tela="conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Conta</button>
     </nav>
@@ -244,6 +279,31 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
       </div>
       <div class="faixa" id="faixa" hidden></div>
       <div id="rua"><p class="aguarde">Buscando os seus prédios…</p></div>
+    </section>
+
+    <section class="tela" id="tPerfil" aria-labelledby="hPerfil" hidden>
+      <div class="topoTela"><div><h1 id="hPerfil">Seu perfil</h1><p>É assim que as pessoas te veem quando clicam em você dentro dos prédios. Dá para mudar quando quiser.</p></div></div>
+      <div class="perfil">
+        <div class="pfCard" aria-label="Prévia do seu perfil">
+          <div class="pfCapa" id="pfCapa"></div>
+          <div class="pfFotoBox"><img id="pfFoto" alt="Sua foto de perfil" hidden><span id="pfInicial" aria-hidden="true"></span><i class="pfPonto"></i></div>
+          <div class="pfRecado" id="pfRecadoVer" hidden></div>
+          <div class="pfCorpo"><strong id="pfNome">Você</strong><span id="pfCargoVer"></span><p id="pfBioVer"></p></div>
+        </div>
+        <form class="pfEdita" id="fPerfil" novalidate>
+          <div>
+            <b class="rot">Foto de perfil</b>
+            <div class="pfFotoAcoes"><button class="bt" type="button" id="btFoto">Escolher foto</button><button class="bt calmo" type="button" id="btTiraFoto" hidden>Remover foto</button></div>
+            <input type="file" id="arqFoto" accept="image/png,image/jpeg,image/webp,image/gif,image/heic,image/heif" hidden>
+          </div>
+          <div><b class="rot">Cor da capa</b><div class="pfCores" id="pfCores" role="group" aria-label="Cor da capa"></div></div>
+          <label>Recado<input id="pfRecado" maxlength="70" placeholder="Hoje eu aprendi…" autocomplete="off"></label>
+          <label>Cargo ou função<input id="pfCargo" maxlength="40" placeholder="Ex.: Designer, Vendas, CEO" autocomplete="off"></label>
+          <label>Sobre você<textarea id="pfBio" maxlength="160" rows="3" placeholder="Uma frase sobre você"></textarea></label>
+          <p class="pfConta">O nome que aparece é o da sua conta (troque em Conta).</p>
+          <button class="bt" type="submit" id="btPerfil">Salvar perfil</button>
+        </form>
+      </div>
     </section>
 
     <section class="tela" id="tPlanos" aria-labelledby="hPlanos" hidden>
@@ -282,6 +342,13 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
     </section>
   </main>
 </div>
+<dialog id="dFoto" aria-labelledby="dFotoTit">
+  <h2 id="dFotoTit">Ajustar a foto</h2>
+  <p>Arraste para posicionar e use o controle para aproximar.</p>
+  <div class="corte" id="corte"><canvas id="cvCorte" width="600" height="600"></canvas></div>
+  <label class="zoom">−<input type="range" id="zFoto" min="1" max="4" step="0.01" value="1" aria-label="Aproximar">+</label>
+  <div class="dAcoes"><button class="bt calmo" type="button" id="btCorteNao">Cancelar</button><button class="bt" type="button" id="btCorteSim">Usar esta foto</button></div>
+</dialog>
 <dialog id="dPagar" aria-labelledby="dTitulo">
   <h2 id="dTitulo">Confirme a assinatura</h2>
   <div class="resumoPlano"><strong id="dPlano"></strong><span id="dPreco"></span></div>
@@ -569,7 +636,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
     }).catch(function () { ir.textContent = 'Não consegui preparar o pagamento'; nota.textContent = 'Feche e tente de novo em instantes.'; });
   }
   $('#dFechar').onclick = function () { var d = $('#dPagar'); if (d.close) d.close(); else d.removeAttribute('open'); };
-  var TELAS = { predios: 'tPredios', planos: 'tPlanos', conta: 'tConta' };
+  var TELAS = { predios: 'tPredios', perfil: 'tPerfil', planos: 'tPlanos', conta: 'tConta' };
   function mostra(qual, semHash) {
     if (qual === 'planos' && document.documentElement.classList.contains('modo-app')) qual = 'predios';
     if (!TELAS[qual]) qual = 'predios';
@@ -596,10 +663,90 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
         if (GW) gateway('sincronizar', { forcar: !!pg || /[?&]pago=1/.test(location.search) }).then(function (x) { if (x && x.achou) recarrega(); }).catch(function () {});
       });
   }
+  // ---------- perfil: foto, capa, recado ----------
+  var PREF_FOTO = CFG.supabaseUrl + '/storage/v1/object/public/salinha-fotos/', CORES = ['#5865f2', '#3b82f6', '#06b6d4', '#10b981', '#84cc16', '#f2b84b', '#f97316', '#ef4444', '#ec4899', '#a855f7', '#475569'];
+  var perfil = { foto: null, capa: null, recado: '', cargo: '', bio: '' }, salvandoPerfil = false;
+  function nomeConta() { var m = (user && user.user_metadata) || {}; return m.nome || m.full_name || m.name || (user && user.email ? user.email.split('@')[0] : 'Você'); }
+  function pintaPerfil() {
+    var capa = perfil.capa || '#3b4366';
+    $('#pfCapa').style.background = 'linear-gradient(160deg,' + capa + ',' + capa + 'bb)';
+    var f = $('#pfFoto'); if (perfil.foto) { f.src = perfil.foto; f.hidden = false; $('#pfInicial').textContent = ''; } else { f.hidden = true; f.removeAttribute('src'); $('#pfInicial').textContent = (nomeConta()[0] || '?').toUpperCase(); }
+    $('#btTiraFoto').hidden = !perfil.foto; $('#btFoto').textContent = perfil.foto ? 'Trocar foto' : 'Escolher foto';
+    $('#pfNome').textContent = nomeConta();
+    var rv = $('#pfRecado').value.trim(); $('#pfRecadoVer').textContent = rv; $('#pfRecadoVer').hidden = !rv;
+    $('#pfCargoVer').textContent = $('#pfCargo').value.trim(); $('#pfBioVer').textContent = $('#pfBio').value.trim();
+    document.querySelectorAll('#pfCores button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-cor') === perfil.capa)); });
+  }
+  CORES.forEach(function (c) { var b = el('button'); b.type = 'button'; b.style.background = c; b.setAttribute('data-cor', c); b.setAttribute('aria-label', 'Capa ' + c); b.onclick = function () { perfil.capa = c; pintaPerfil(); }; $('#pfCores').append(b); });
+  (function () { var l = el('label'), i = el('input'); i.type = 'color'; i.value = '#5865f2'; i.setAttribute('aria-label', 'Outra cor'); i.oninput = function () { perfil.capa = i.value.toLowerCase(); pintaPerfil(); }; l.title = 'Outra cor'; l.append(i); $('#pfCores').append(l); })();
+  ['#pfRecado', '#pfCargo', '#pfBio'].forEach(function (q) { $(q).addEventListener('input', pintaPerfil); });
+  function carregaPerfil() {
+    return sb.rpc('salinha_perfil_meu').then(function (r) {
+      var d = r && r.data; if (!d || !d.ok) return;
+      perfil.foto = d.foto && d.foto.indexOf(PREF_FOTO) === 0 ? d.foto : null; perfil.capa = /^#[0-9a-f]{6}$/i.test(d.capa || '') ? d.capa.toLowerCase() : null;
+      $('#pfRecado').value = d.recado || ''; $('#pfCargo').value = d.cargo || ''; $('#pfBio').value = d.bio || ''; pintaPerfil();
+    }).catch(function () {});
+  }
+  function salvaPerfil(msg) {
+    if (salvandoPerfil) return Promise.resolve(false); salvandoPerfil = true;
+    return sb.rpc('salinha_perfil_salvar', { p_foto: perfil.foto, p_capa: perfil.capa, p_recado: $('#pfRecado').value.trim().slice(0, 70), p_cargo: $('#pfCargo').value.trim().slice(0, 40), p_bio: $('#pfBio').value.trim().slice(0, 160) })
+      .then(function (r) { salvandoPerfil = false; if (r.error || !r.data || !r.data.ok) { aviso('Não consegui salvar o perfil agora.', true); return false; } if (msg) aviso(msg); return true; })
+      .catch(function () { salvandoPerfil = false; aviso('Não consegui salvar o perfil agora.', true); return false; });
+  }
+  $('#fPerfil').onsubmit = function (e) { e.preventDefault(); salvaPerfil('Perfil salvo. Quem estiver no prédio vê a mudança na hora em que você voltar para ele.'); };
+  $('#btTiraFoto').onclick = function () {
+    if (!window.confirm('Remover a sua foto de perfil?')) return;
+    var antes = perfil.foto; perfil.foto = null; pintaPerfil();
+    salvaPerfil('Foto removida.').then(function (ok) { if (!ok) { perfil.foto = antes; pintaPerfil(); return; } sb.storage.from('salinha-fotos').remove([user.id + '/foto']).catch(function () {}); });
+  };
+  // corte da foto: arrastar e aproximar, sai quadrada (512 x 512) e leve
+  var img = null, zoom = 1, px = 0, py = 0, cv = $('#cvCorte'), cx = cv.getContext('2d');
+  function desenhaCorte() {
+    if (!img) return; var W = cv.width, base = Math.max(W / img.width, W / img.height), k = base * zoom, w = img.width * k, h = img.height * k;
+    px = Math.min(0, Math.max(W - w, px)); py = Math.min(0, Math.max(W - h, py));
+    cx.fillStyle = '#0c0e15'; cx.fillRect(0, 0, W, W); cx.drawImage(img, px, py, w, h);
+  }
+  function centraliza() { var W = cv.width, base = Math.max(W / img.width, W / img.height), k = base * zoom; px = (W - img.width * k) / 2; py = (W - img.height * k) / 2; }
+  $('#btFoto').onclick = function () { $('#arqFoto').value = ''; $('#arqFoto').click(); };
+  $('#arqFoto').onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    if (f.size > 15 * 1024 * 1024) { aviso('Essa imagem é grande demais. Escolha uma com menos de 15 MB.', true); return; }
+    var url = URL.createObjectURL(f), i = new Image();
+    i.onload = function () { img = i; zoom = 1; $('#zFoto').value = '1'; centraliza(); desenhaCorte(); $('#dFoto').showModal(); };
+    i.onerror = function () { URL.revokeObjectURL(url); aviso('Não consegui abrir essa imagem. Tente uma foto em JPG ou PNG.', true); };
+    i.src = url;
+  };
+  $('#zFoto').oninput = function () { var W = cv.width, velho = zoom; zoom = parseFloat(this.value) || 1; var c = W / 2; px = c - (c - px) * zoom / velho; py = c - (c - py) * zoom / velho; desenhaCorte(); };
+  (function () {
+    var arr = null, box = $('#corte');
+    box.addEventListener('pointerdown', function (e) { arr = { x: e.clientX, y: e.clientY, px: px, py: py }; box.setPointerCapture(e.pointerId); box.style.cursor = 'grabbing'; });
+    box.addEventListener('pointermove', function (e) { if (!arr) return; var k = cv.width / box.clientWidth; px = arr.px + (e.clientX - arr.x) * k; py = arr.py + (e.clientY - arr.y) * k; desenhaCorte(); });
+    var solta = function () { arr = null; box.style.cursor = ''; }; box.addEventListener('pointerup', solta); box.addEventListener('pointercancel', solta);
+    box.addEventListener('wheel', function (e) { e.preventDefault(); var z = Math.min(4, Math.max(1, zoom * (e.deltaY < 0 ? 1.08 : 0.93))); $('#zFoto').value = String(z); $('#zFoto').oninput.call($('#zFoto')); }, { passive: false });
+  })();
+  $('#btCorteNao').onclick = function () { $('#dFoto').close(); };
+  $('#btCorteSim').onclick = function () {
+    var bt = this, out = document.createElement('canvas'); out.width = out.height = 512; var o = out.getContext('2d');
+    o.imageSmoothingQuality = 'high'; o.drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, 512, 512);
+    bt.disabled = true; bt.textContent = 'Enviando…';
+    var fim = function () { bt.disabled = false; bt.textContent = 'Usar esta foto'; };
+    out.toBlob(function (b) {
+      var tipo = b && b.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+      var envia = function (blob) {
+        sb.storage.from('salinha-fotos').upload(user.id + '/foto', blob, { upsert: true, contentType: tipo, cacheControl: '3600' }).then(function (r) {
+          if (r.error) { fim(); aviso('Não consegui enviar a foto agora. Tente de novo.', true); return; }
+          perfil.foto = PREF_FOTO + user.id + '/foto?v=' + Date.now(); pintaPerfil();
+          salvaPerfil('Foto de perfil atualizada!').then(function () { fim(); $('#dFoto').close(); });
+        }).catch(function () { fim(); aviso('Não consegui enviar a foto agora. Tente de novo.', true); });
+      };
+      if (b && b.type === 'image/webp') envia(b); else out.toBlob(function (j) { envia(j); }, 'image/jpeg', 0.88);
+    }, 'image/webp', 0.86);
+  };
+
   function entra(u) {
     user = u; var m = u.user_metadata || {}, nome = m.nome || m.full_name || m.name || '';
     $('#ola').textContent = nome ? 'Olá, ' + nome.split(' ')[0] : 'Seu painel'; $('#quem').textContent = u.email || ''; $('#mail').textContent = u.email || ''; $('#iNome').value = nome;
-    dados = { predios: [], assinatura: null }; pintaPlanos(); carrega().catch(function () { $('#rua').textContent = ''; $('#rua').append(el('p', 'aguarde', 'Não consegui carregar a sua conta agora. Recarregue a página.')); });
+    dados = { predios: [], assinatura: null }; pintaPlanos(); pintaPerfil(); carregaPerfil(); carrega().catch(function () { $('#rua').textContent = ''; $('#rua').append(el('p', 'aguarde', 'Não consegui carregar a sua conta agora. Recarregue a página.')); });
   }
   sb.auth.getSession().then(function (r) {
     var u = r.data && r.data.session && r.data.session.user;
@@ -609,7 +756,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
   $('#btSair').onclick = function () { sb.auth.signOut().then(function () { location.replace('/conta?entrar=1'); }); };
   $('#fNome').onsubmit = function (e) {
     e.preventDefault(); var n = $('#iNome').value.trim().slice(0, 40); if (n.length < 2) { aviso('Escreva o seu nome.', true); return; }
-    sb.auth.updateUser({ data: { nome: n } }).then(function (r) { if (r.error) { aviso('Não consegui salvar o nome.', true); return; } $('#ola').textContent = 'Olá, ' + n.split(' ')[0]; aviso('Nome salvo.'); });
+    sb.auth.updateUser({ data: { nome: n } }).then(function (r) { if (r.error) { aviso('Não consegui salvar o nome.', true); return; } if (r.data && r.data.user) { user = r.data.user; pintaPerfil(); } $('#ola').textContent = 'Olá, ' + n.split(' ')[0]; aviso('Nome salvo.'); });
   };
   $('#fSenha').onsubmit = function (e) {
     e.preventDefault(); var s = $('#iSenha').value; if (s.length < 6) { aviso('A senha precisa de pelo menos 6 caracteres.', true); return; }
@@ -622,6 +769,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
     if ($('#iApagar').value.trim().toUpperCase() !== 'APAGAR') { aviso('Digite APAGAR para confirmar.', true); $('#iApagar').focus(); return; }
     if (!window.confirm('Apagar a sua conta e todos os seus prédios para sempre?')) return;
     apagando = true; var bt = $('#fApagar .bt'); bt.textContent = 'Apagando…';
+    if (user) sb.storage.from('salinha-fotos').remove([user.id + '/foto']).catch(function () {});   // a foto de perfil vai junto
     sb.auth.getSession().then(function (r) {
       var tk = r && r.data && r.data.session && r.data.session.access_token; if (!tk) throw new Error('sessao');
       return fetch(CFG.supabaseUrl + '/functions/v1/salinha-apagar-conta', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tk, apikey: CFG.supabaseKey }, body: JSON.stringify({ confirmo: 'APAGAR' }) });

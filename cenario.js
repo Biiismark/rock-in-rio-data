@@ -720,9 +720,13 @@ function scene(m) {
 }
 
 /* ---------- desenho ---------- */
+// correção de tamanho de alguns desenhos, para ficarem na proporção certa entre si e com o boneco (corpo = 1,45 quadradinho)
+const ESCALA = { dchair_F: 1.22, dchair_B: 1.22, dchair_L: 1.22, dchair_R: 1.22, cabideiro: 1.4, purifier: 1.35, file4: 1.2, server: 1.45, mic: 1.35, lamp_F: 1.15,
+  foos: 0.78, prancha_a: 1.45, prancha_b: 1.45, banq_F: 1.25, banq_B: 1.25, bstool: 1.25, geladeira2: 1.1, geladeira_r: 1.1, vend_F: 1.08, locker: 1.15,
+  sofa_lan: 0.82, bistro2: 1.2, xadrez2: 1.18, mesa_xicaras: 1.3 };
 function rect(o) {
   const r = AT[o.spr || o.k] || AT[o.k]; if (!r) return null;   // o.spr: outra cor do mesmo objeto (o tipo, para jogar, continua o.k)
-  const w = o.w || r[2] / D, h = w * r[3] / r[2], b = o.b != null ? o.b : o.y + 1 - (o.dy == null ? 0.07 : o.dy);
+  const w = (o.w || r[2] / D) * (ESCALA[String(o.spr || o.k).split('~')[0]] || 1), h = w * r[3] / r[2], b = o.b != null ? o.b : o.y + 1 - (o.dy == null ? 0.07 : o.dy);
   return { r, l: o.x - w / 2, t: b - h, w, h };
 }
 function sprite(c, o) { const q = rect(o); if (q) c.drawImage(img, q.r[0], q.r[1], q.r[2], q.r[3], q.l, q.t, q.w, q.h); }
@@ -1128,5 +1132,5 @@ function animate(c, m, t, x0, y0, x1, y1, people) {
 }
 window.SALINHA_CENA = { ready, render, px, over, animate, seat, portasDe, placas, on: () => ok,
   edicao: { lista: (id) => ((ED[id] && ED[id].d) || []).slice(), versao: (id) => (ED[id] && ED[id].v) || 0, remonta: (m, lista) => remonta(m, lista), acha, guarda: (id, d, v) => { ED[id] = { d, v }; try { localStorage.setItem('salinha.mapaEd', JSON.stringify(ED)); } catch (e) {} },
-    AT: () => AT, img: () => img, D: () => D, TIPO: Object.keys(TIPO), T: { FLOOR, WALL, CHAIR, TABLE, SOFA, RUG, PLANT, CABINET } } };
+    AT: () => AT, img: () => img, D: () => D, medidas: (m) => { const sc = scene(m); return sc.objs.map((o) => { const q = rect(o); return q && { k: o.spr || o.k, x: o.x, y: o.y, w: +q.w.toFixed(2), h: +q.h.toFixed(2), prop: !!o.prop, fixo: o.w != null }; }).filter(Boolean).concat((sc.walls || []).map((o) => { const q = rect(o); return q && { k: o.k, x: o.x, y: o.y, w: +q.w.toFixed(2), h: +q.h.toFixed(2), parede: 1, fixo: o.w != null }; }).filter(Boolean)); }, TIPO: Object.keys(TIPO), T: { FLOOR, WALL, CHAIR, TABLE, SOFA, RUG, PLANT, CABINET } } };
 })();

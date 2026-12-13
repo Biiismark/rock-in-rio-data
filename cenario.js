@@ -66,7 +66,7 @@ function sede(m) {
   // Recepção: granilite claro, sofás terracota e tapete creme
   E.chao('marmore', 50, 1, 7, 10, { cor: '#efe8db' }); E.estilo(50, 1, 7, 10, { sofa: 'terracota', tapete: 'creme' });
   // Escritório 3, diretoria: espinha de peixe escura, cadeiras vinho, tapete marinho
-  E.chao('madeira', 58, 1, 7, 10, { cor: '#8f5f3e' }); E.estilo(58, 1, 7, 10, { modelo: 'couro', tapete: 'navy', mesa: ['classica', 'vidro'] });
+  E.chao('madeira', 58, 1, 7, 10, { cor: '#8f5f3e' });   // móveis da diretoria como eram antes (mesas, cadeiras e tapete originais)
   // Reuniões: A em carpete verde-escuro com tapete creme; B em madeira média com tapete vinho
   E.chao('carpete', 1, 17, 11, 5, { cor: '#4c6656' }); E.estilo(1, 17, 11, 5, { tapete: 'creme' });
   E.chao('madeira', 1, 23, 11, 6, { cor: '#b98b5e' }); E.estilo(1, 23, 11, 6, { tapete: 'vinho' });
@@ -112,7 +112,7 @@ function sede(m) {
   E.wall('wmap', 53, 0, { x: 53.5 }); E.wall('clock', 56, 0);
   E.floor('rcoral', 50, 7, 3, 3, { nine: 1 });
   // Escritório pequeno (4 lugares)
-  E.floor('rteal', 59, 5, 4, 2, { nine: 1 }); E.wall('q_montanha', 63, 0); E.put('purifier', 64, 5);
+  E.floor('rteal', 59, 5, 4, 2, { nine: 1 }); E.wall('cal', 63, 0); E.put('purifier', 64, 5);
   // Corredor de cima: bancos, plantas e utilidades encostados na parede
   [[2, 12], [27, 12], [34, 12], [58, 12]].forEach(([x, y]) => E.put('wbench_F', x, y, 2, 1, SOFA));
   E.put('umb', 5, 12); E.put('pl4', 12, 12); E.put('cooler_F', 19, 12); E.put('vend_F', 18, 12); E.put('coat_F', 37, 12); E.put('pl8', 44, 12); E.put('aqua', 54, 12, 2);

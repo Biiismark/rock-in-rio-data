@@ -56,16 +56,16 @@ function sede(m) {
   E.chao('cimento', 0, 0, 66, 44, { cor: '#d3cabb' });                        // circulação neutra (cimento claro), para os cômodos se destacarem
   E.chao('marmore', 14, 16, 31, 13, { cor: '#ece4d4' });                      // praça central: granilite claro
   // Escritório 1, produto/tecnologia: carpete azul-ardósia em placas, mesas brancas com computador, cadeiras grafite
-  E.chao('carpete', 1, 1, 15, 10, { cor: '#62708f', grade: 1 }); E.estilo(1, 1, 15, 10, { cadeira: 'grafite', tapete: 'navy', mesa: ['deskpc'] });
+  E.chao('carpete', 1, 1, 15, 10, { cor: '#7f889c', grade: 1 }); E.estilo(1, 1, 15, 10, { modelo: 'mesh', tapete: 'grafite', mesa: ['duplo'] });
   // Escritório 2, criativo: madeira clara, notebooks em mesa de madeira, cadeiras mostarda, tapete listrado
-  E.chao('madeira', 17, 1, 15, 10, { cor: '#dcc39b' }); E.estilo(17, 1, 15, 10, { cadeira: 'mostarda', tapete: 'base', mesa: ['desklap', 'desklap', 'deskpc'] });
+  E.chao('madeira', 17, 1, 15, 10, { cor: '#dcc39b' }); E.estilo(17, 1, 15, 10, { cadeira: 'grafite', tapete: 'creme', mesa: ['mesaL', 'mesaL', 'desklap'] });
   // Sala de jogos: carpete escuro com pontinhos neon, cada mesa de jogo no seu tapete
   E.chao('carpete', 33, 1, 16, 10, { cor: '#3d3360', neon: 1 });
   E.estilo(35, 4, 5, 4, { tapete: 'musgo' }); E.estilo(41, 4, 4, 3, { tapete: 'vinho' }); E.estilo(33, 1, 16, 10, { pufe: ['mostarda', 'rosa'] });
   // Recepção: granilite claro, sofás terracota e tapete creme
   E.chao('marmore', 50, 1, 7, 10, { cor: '#efe8db' }); E.estilo(50, 1, 7, 10, { sofa: 'terracota', tapete: 'creme' });
   // Escritório 3, diretoria: espinha de peixe escura, cadeiras vinho, tapete marinho
-  E.chao('madeira', 58, 1, 7, 10, { cor: '#8f5f3e' }); E.estilo(58, 1, 7, 10, { cadeira: 'vinho', tapete: 'navy', mesa: ['deskpc', 'desklap'] });
+  E.chao('madeira', 58, 1, 7, 10, { cor: '#8f5f3e' }); E.estilo(58, 1, 7, 10, { modelo: 'couro', tapete: 'navy', mesa: ['classica', 'vidro'] });
   // Reuniões: A em carpete verde-escuro com tapete creme; B em madeira média com tapete vinho
   E.chao('carpete', 1, 17, 11, 5, { cor: '#4c6656' }); E.estilo(1, 17, 11, 5, { tapete: 'creme' });
   E.chao('madeira', 1, 23, 11, 6, { cor: '#b98b5e' }); E.estilo(1, 23, 11, 6, { tapete: 'vinho' });
@@ -74,11 +74,11 @@ function sede(m) {
   // Praça: um conjunto de sofás verde-musgo e outro creme (os tapetes seguem o da época)
   E.estilo(14, 16, 15, 13, { sofa: 'musgo', pufe: 'mostarda' }); E.estilo(29, 16, 16, 13, { sofa: 'creme', pufe: 'terracota' });
   // Café: ladrilho de barro com rejunte claro
-  E.chao('ladrilho', 1, 34, 20, 9, { cor: '#c9805a', q: 8, rejunte: '#e6d6c0' });
+  E.chao('ladrilho', 1, 34, 20, 9, { cor: '#cfa98d', q: 8, rejunte: '#efe5d7' }); E.estilo(1, 34, 20, 9, { banqueta: 'banq_F', mesinha: 'mesa_xicaras' });
   // Lounge: espinha de peixe dourada, uma fileira de sofás mostarda e outra petróleo, tapete creme
-  E.chao('madeira', 22, 34, 21, 9, { cor: '#c4935c' }); E.estilo(22, 34, 21, 4, { sofa: 'mostarda', tapete: 'creme', pufe: 'terracota' }); E.estilo(22, 38, 21, 5, { sofa: 'petroleo', tapete: 'creme', pufe: 'terracota' });
+  E.chao('madeira', 22, 34, 21, 9, { cor: '#c4935c' }); E.estilo(22, 34, 21, 9, { sofa: 'musgo', tapete: 'creme', pufe: 'mostarda' });
   // Escritório 4, operações: cimento queimado, cadeiras petróleo, tapete grafite
-  E.chao('cimento', 44, 34, 11, 9, { cor: '#bcc0c6' }); E.estilo(44, 34, 11, 9, { cadeira: 'petroleo', tapete: 'mostarda', mesa: ['deskpc', 'deskpc', 'desklap'] });
+  E.chao('cimento', 44, 34, 11, 9, { cor: '#bcc0c6' }); E.estilo(44, 34, 11, 9, { cadeira: 'petroleo', tapete: 'grafite', mesa: ['deskpc', 'deskpc', 'desklap'] });
   // Banheiros: ladrilho miúdo, um azul-claro e outro verde-água
   E.chao('ladrilho', 56, 34, 4, 9, { cor: '#d5e6ee', q: 5, rejunte: '#b4c8d2' }); E.chao('ladrilho', 61, 34, 4, 9, { cor: '#d3ebe0', q: 5, rejunte: '#aecbbd' });
   // Escritórios de cima (os dois grandes)
@@ -87,7 +87,7 @@ function sede(m) {
     E.put('shelf_F', x0 + 14, 1);
     E.put('bins', x0 + 13, 10, 2); E.put(['shred', 'purifier'][i], x0 + 2, 10);
     E.floor(['rteal', 'rcoral'][i], x0 + 5, 5, 6, 2, { nine: 1 });
-    E.wall('clock', x0 + 1, 0); E.wall(['wshelf', 'trophy'][i], x0 + 14, 0);
+    E.wall(['relogio2', 'clock'][i], x0 + 1, 0); E.wall(['q_azul', 'moodboard'][i], x0 + 14, 0);
   });
   // Sala de jogos: videogame, sinuca, pebolim, xadrez e fliperamas
   E.put('tv_F', 33, 1, 2, 1, null, { x: 34.25 }); E.put('arcade', 45, 1); E.put('arcade', 47, 1);   // fliperamas maiores e separados, longe do canto
@@ -96,20 +96,22 @@ function sede(m) {
   E.put('chess', 44, 9, 2);
   E.wall('darts', 40, 0); E.wall('retrato', 41, 0, { x: 41.95 }); E.wall('neon', 43, 0, { x: 43.7 }); E.wall('clock', 34, 0); E.hang(37, 5); E.hang(43, 5);   // o retrato é uma surpresa: a foto do dono no "hall da fama" da sala de jogos
   // Recepção: elevador, balcão com atendente, sala de espera
-  E.put('elev_F', 50, 1, 2); E.put('coat_F', 55, 1); E.put('umb', 54, 1);
+  E.put('elev_F', 50, 1, 2); E.put('cabideiro', 55, 1); E.put('guarda_chuva', 54, 1);
+  E.clear(51, 4, 5, 1); E.put('recep2', 52, 4, 3, 1, COUNTER, { w: 2.4 }); E.put('figueira', 51, 4); E.put('aquario2', 55, 4); E.put('mesa_flores', 56, 7);
   E.wall('wmap', 53, 0, { x: 53.5 }); E.wall('clock', 56, 0);
   E.floor('rcoral', 50, 7, 3, 3, { nine: 1 });
   // Escritório pequeno (4 lugares)
-  E.floor('rteal', 59, 5, 4, 2, { nine: 1 }); E.wall('cal', 63, 0); E.put('purifier', 64, 5);
+  E.floor('rteal', 59, 5, 4, 2, { nine: 1 }); E.wall('q_montanha', 63, 0); E.put('purifier', 64, 5);
   // Corredor de cima: bancos, plantas e utilidades encostados na parede
   [[2, 12], [27, 12], [34, 12], [58, 12]].forEach(([x, y]) => E.put('wbench_F', x, y, 2, 1, SOFA));
   E.put('umb', 5, 12); E.put('pl4', 12, 12); E.put('cooler_F', 19, 12); E.put('vend_F', 18, 12); E.put('coat_F', 37, 12); E.put('pl8', 44, 12); E.put('aqua', 54, 12, 2);
   E.wall('exting_F', 10, 11); E.wall('exting_F', 42, 11);
   // Reuniões
-  E.floor('rteal', 2, 18, 9, 4, { nine: 1 }); E.put('pl2', 1, 17); E.put('cred', 10, 17, 2); E.put('flip', 1, 21); E.hang(6, 19);
-  E.floor('rcoral', 2, 24, 9, 4, { nine: 1 }); E.put('flip', 1, 23); E.put('cred', 5, 28, 2); E.put('pl6', 11, 28); E.hang(6, 25);
+  E.floor('rteal', 2, 18, 9, 4, { nine: 1 }); E.put('pl2', 1, 17); E.put('cred', 10, 17, 2); E.put('flip2', 1, 21); E.hang(6, 19);
+  E.floor('rcoral', 2, 24, 9, 4, { nine: 1 }); E.put('flip2', 1, 23); E.put('cred', 5, 28, 2); E.put('pl6', 11, 28); E.hang(6, 25);
   // Praça: recepção, jardim com fonte e bichos
-  E.put('coat_F', 25, 17); E.put('umb', 33, 17);
+  E.clear(27, 17, 5, 1); E.put('balcao_cafe2', 28, 17, 2, 1, COUNTER); E.put('estante_plantas', 27, 17); E.put('estante_plantas', 31, 17);
+  E.put('figueira', 25, 17); E.put('figueira', 33, 17);
   E.floor(NATAL ? 'snowtex' : 'grass', 20, 26, 19, 3, { tile: 1 });
   if (NATAL) E.put('xtree', 28, 28, 3, 2, CABINET, { xmas: 1, w: 2.9, dy: 0.04 }); else E.put('fountain', 28, 28, 3, 2);   // no Natal a árvore grande fica no lugar da fonte
   E.put('tree', 21, 28); E.put('tree', 37, 28); E.put('bush', 23, 28); E.put('bush', 35, 28); E.put('flowers', 25, 28, 2); E.put('flowers', 32, 28, 2);
@@ -128,12 +130,14 @@ function sede(m) {
   // Corredor de baixo
   E.put('mbench_F', 5, 30, 2, 1, SOFA); E.put('pl5', 8, 30); E.put('coat_F', 3, 30); E.put('ccart_F', 10, 30); E.put('mbench_F', 57, 30, 2, 1, SOFA); E.put('planter', 48, 30, 2);
   // Café
-  E.put('trash_F', 1, 34); E.put('fridge', 12, 34); E.put('rack_F', 13, 34, 2); E.put('barcart', 1, 42);
+  E.put('lixeira2', 1, 34); E.put('geladeira2', 12, 34); E.put('figueira', 13, 34); E.put('estante_plantas', 14, 34); E.put('barcart', 1, 42);
+  E.clear(2, 34, 8, 1); E.put('balc_cafe3', 2, 34, 2); E.put('balc_micro2', 4, 34, 2); E.put('balc_pia2', 6, 34, 2); E.put('prat_lanches2', 8, 34, 2);
+  E.put('bar_balcao', 2, 36, 8, 1, COUNTER, { w: 8 });
   [3, 5, 7].forEach((x) => E.fill(x, 37, 1, 1, CHAIR));
-  E.wall('cupboard', 3, 33, { x: 4, w: 1.5 }); E.wall('cupboard', 7, 33, { x: 8, w: 1.5 });
+  E.wall('armario_sup', 3, 33, { x: 4 }); E.wall('armario_sup', 7, 33, { x: 7.6 }); E.wall('q_cafe', 15, 33, { x: 15.5 });
   // Lounge: jogos e música
-  E.put('pl7', 28, 34); E.put('juke', 30, 34); E.put('guitar', 34, 34); E.put('tv_F', 37, 34, 2); E.put('vinyl', 40, 34);
-  E.fill(23, 42, 2, 1, SOFA); E.put('egg', 26, 42); E.put('shelf_F', 39, 42); E.put('shelf_F', 40, 42); E.put('pl9', 34, 42);
+  E.put('pl7', 28, 34); E.put('juke', 30, 34); E.put('guitar', 34, 34); E.put('tv_F', 37, 34, 2); E.put('vitrola', 40, 34);
+  E.put('sofaL', 23, 42, 3, 1, SOFA, { w: 2.4 }); E.put('egg', 26, 42); E.put('estante_plantas', 22, 42); E.put('shelf_F', 39, 42); E.put('shelf_F', 40, 42); E.put('pl9', 34, 42);
   E.wall('mount', 28, 33); E.wall('neon', 34, 33); E.hang(32, 38);
   // Escritório de baixo
   E.put('server', 53, 34); E.put('shelf_F', 54, 34); E.put('bins', 45, 42, 2); E.put('cart', 53, 42);
@@ -488,6 +492,7 @@ function tinge(m, k, x, y) {
   if (cor === 'base') return b;
   return AT[b + '~' + cor] ? b + '~' + cor : k;
 }
+const estiloEm = (c, x, y) => (c.estilos || []).find((q) => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h);
 /* ---------- lista do que desenhar em cada mapa ---------- */
 function scene(m) {
   const c = m.cena; if (c.objs) return c;
@@ -517,12 +522,18 @@ function scene(m) {
     const t = g[y][x]; if (!free(x, y)) continue;
     const run = () => { let n = 1; while (at(x + n, y) === t && free(x + n, y)) n++; for (let i = 0; i < n; i++) seen.add(key(x + i, y)); return n; };
     if (t === DESK) {
-      if (!c.off.has(key(x, y))) { const e = (c.estilos || []).find((q) => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h && q.mesa); const dk = pick((e && e.mesa) || ['deskpc', 'deskpc', 'desklap'], x, y) + (at(x, y - 1) === CHAIR && at(x, y + 1) !== CHAIR ? '_B' : '_F'); add(dk, x + 0.5, y);
+      if (!c.off.has(key(x, y))) { const e = (c.estilos || []).find((q) => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h && q.mesa); let dk = pick((e && e.mesa) || ['deskpc', 'deskpc', 'desklap'], x, y) + (at(x, y - 1) === CHAIR && at(x, y + 1) !== CHAIR ? '_B' : '_F'); if (!AT[dk]) dk = /_B$/.test(dk) ? 'deskpc_B' : 'deskpc_F'; add(dk, x + 0.5, y);
         const hv = hash(x * 7 + 3, y * 13 + 5) % 10;
-        if (hv < 6 && /_F$/.test(dk)) { const pr = ['succ', 'mug', 'books', 'papers', 'succ', 'penc'][hash(x + 11, y + 2) % 6]; add(pr, x + (hv % 2 ? 0.2 : 0.8), y, { b: y + 0.42, prop: 1, w: pr === 'books' || pr === 'papers' ? 0.3 : 0.22 }); } }
+        if (hv < 6 && /^desk(pc|lap)_F$/.test(dk)) { const pr = ['succ', 'mug', 'books', 'papers', 'succ', 'penc'][hash(x + 11, y + 2) % 6]; add(pr, x + (hv % 2 ? 0.2 : 0.8), y, { b: y + 0.42, prop: 1, w: pr === 'books' || pr === 'papers' ? 0.3 : 0.22 }); } }
       else if (c.fillr.has(key(x, y))) add(pick(['file2', 'pl3', 'file4'], x, y), x + 0.62, y);
     }
-    else if (t === CHAIR) { const ck = chairKey(m, x, y); add(tinge(m, ck, x, y), x + 0.5, y, /(_B|^audB)$/.test(ck) ? { dy: 0.12, fgLow: ck === 'audB' ? 0.62 : 0.5 } : { dy: 0.12, nofg: 1 }); }
+    else if (t === CHAIR) {
+      let ck = chairKey(m, x, y); const e = estiloEm(c, x, y);
+      if (e && e.modelo && /^ochair_/.test(ck) && AT[e.modelo + ck.slice(6)]) ck = e.modelo + ck.slice(6);                 // outro modelo de cadeira de trabalho (mesh, couro)
+      else if (e && e.banqueta && /^(bstool|rstool)$/.test(ck) && AT[e.banqueta]) ck = e.banqueta;                          // banqueta do balcão
+      else ck = tinge(m, ck, x, y);
+      add(ck, x + 0.5, y, /(_B|^audB)$/.test(ck) ? { dy: 0.12, fgLow: ck === 'audB' ? 0.62 : 0.5 } : { dy: 0.12, nofg: 1 });
+    }
     else if (t === PLANT) add(pick(PLANTS, x, y), x + 0.5, y);
     else if (t === PUFF) add(tinge(m, 'puff', x, y), x + 0.5, y, { dy: 0.14, nofg: 1 });
     else if (t === MAT && NATAL) { const n = run(); const r = AT.xmat, h = 0.8, w = r ? Math.min(n - 0.12, h * r[2] / r[3]) : n - 0.12; floor.push({ k: 'xmat', x: x + n / 2 - w / 2, y: y + 0.1, w, h }); }   // capacho na proporção do desenho, centrado na porta
@@ -559,7 +570,7 @@ function scene(m) {
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) seen.add(key(x + i, y + j));
       if (w === 1 && h === 1) {
         const ch = at(x - 1, y) === CHAIR || at(x + 1, y) === CHAIR || at(x, y - 1) === CHAIR || at(x, y + 1) === CHAIR;
-        add('rtable_F', x + 0.5, y, ch ? null : { w: 0.8 });
+        const e1 = estiloEm(c, x, y); add(e1 && e1.mesinha && AT[e1.mesinha] ? e1.mesinha : 'rtable_F', x + 0.5, y, ch ? null : { w: 0.8 });
       } else if (w === 2 && h === 2) {
         add('rtable_F', x + 1, y + 1, { w: 1.9, fh: 2 }); add(pick(NATAL ? ['dtree', 'panettone', 'ghouse', 'candle'] : ['succ', 'cake', 'fruit', 'mug'], x, y), x + 1, y, { b: y + 0.95, prop: 1 });
       } else {

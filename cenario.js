@@ -986,10 +986,14 @@ function over(c, m, ox, oy, s, zone) {
   if (NATAL && m.cena && m.cena.xt) { const t = performance.now(); c.setTransform(s, 0, 0, s, ox, oy); m.cena.xt.forEach((tr, n) => tr.b.forEach(([x, y, k], i) => { if (y < tr.cut) pisca(c, x, y, k, tr.r, t, i + n * 31); })); }
   c.restore();
 }
+const _sprCache = new Map();
+function _sprite(chave, desenha) { let cv = _sprCache.get(chave); if (cv) return cv; cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'); desenha(g, 64); if (_sprCache.size > 40) _sprCache.delete(_sprCache.keys().next().value); _sprCache.set(chave, cv); return cv; }
+// brilho de lâmpada e de luz: a figura é desenhada uma vez por cor e só reaproveitada (sem gradiente novo a cada quadro)
+function piscaSprite(k) { return _sprite('p' + k, (g, n) => { const gr = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); gr.addColorStop(0, 'rgba(255,255,255,0.85)'); gr.addColorStop(0.35, CORES[k]); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, n, n); }); }
+function glowSprite(rgb) { return _sprite('g' + rgb, (g, n) => { const gr = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); gr.addColorStop(0, 'rgba(' + rgb + ',1)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)'); g.fillStyle = gr; g.fillRect(0, 0, n, n); }); }
 function pisca(c, x, y, k, r, t, i) {
-  const a = Math.sin(t / 260 + i * 2.3); if (a < 0.15) return;
-  const gr = c.createRadialGradient(x, y, 0, x, y, r * 3.2); gr.addColorStop(0, 'rgba(255,255,255,' + (0.85 * a).toFixed(2) + ')'); gr.addColorStop(0.35, CORES[k]); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  c.globalAlpha = 0.55 + 0.45 * a; c.fillStyle = gr; c.beginPath(); c.arc(x, y, r * 3.2, 0, 7); c.fill(); c.globalAlpha = 1;
+  const a = Math.sin(t / 260 + i * 2.3); if (a < 0.15) return; const R = r * 3.2;
+  c.globalAlpha = (0.55 + 0.45 * a) * a; c.drawImage(piscaSprite(k), x - R, y - R, R * 2, R * 2); c.globalAlpha = 1;
 }
 // --- Portas: toda entrada de sala ganha uma porta de correr que abre quando alguém chega perto e fecha depois ---
 // As entradas são achadas no próprio mapa: buracos de até 3 quadradinhos nas paredes que cercam cada sala.
@@ -1151,9 +1155,8 @@ function animate(c, m, t, x0, y0, x1, y1, people) {
   m.cena.glow.forEach(([x, y, r], i) => {
     if (x < x0 - 2 || x > x1 + 2 || y < y0 - 2 || y > y1 + 2) return;
     const cor = m.cena.glow[i][3], rgb = cor === 'fogo' ? '255,150,60' : cor ? [1, 3, 5].map((k) => parseInt(cor.slice(k, k + 2), 16)).join(',') : '255,224,150';
-    const a = (cor === 'fogo' ? 0.3 + 0.08 * Math.sin(t / 130 + i) + 0.05 * Math.sin(t / 47) : cor ? 0.16 + 0.04 * Math.sin(t / 700 + i * 1.7) : 0.2 + 0.05 * Math.sin(t / 520 + i * 1.7)), gr = c.createRadialGradient(x, y, 0, x, y, r);
-    gr.addColorStop(0, 'rgba(' + rgb + ',' + a.toFixed(3) + ')'); gr.addColorStop(1, 'rgba(' + rgb + ',0)');
-    c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+    const a = (cor === 'fogo' ? 0.3 + 0.08 * Math.sin(t / 130 + i) + 0.05 * Math.sin(t / 47) : cor ? 0.16 + 0.04 * Math.sin(t / 700 + i * 1.7) : 0.2 + 0.05 * Math.sin(t / 520 + i * 1.7));
+    c.globalAlpha = a; c.drawImage(glowSprite(rgb), x - r, y - r, r * 2, r * 2); c.globalAlpha = 1;
   });
 }
 window.SALINHA_CENA = { ready, render, px, over, animate, seat, portasDe, placas, on: () => ok,

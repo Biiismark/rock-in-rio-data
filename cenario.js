@@ -102,7 +102,7 @@ function sede(m) {
   // fileira de fliperamas lado a lado, com a jukebox na ponta
   E.put('jukebox2', 43, 1); [44, 45, 46, 47].forEach((x) => E.put('arcade', x, 1));
   E.floor('rcoral', 36, 5, 5, 4, { nine: 1 }); E.put('pool', 37, 7, 3, 2);
-  E.floor('rteal', 43, 4, 4, 3, { nine: 1 }); E.put('foos', 44, 5, 2);
+  E.floor('rteal', 43.2, 4.2, 3.6, 2.6, { nine: 1 }); E.put('foos', 44, 5, 2);
   E.put('carrinho_bar', 48, 4); E.fill(48, 6, 1, 1, VENDING); E.fill(48, 7, 1, 1, COOLER);
   E.put('chess', 34, 9, 2, 1, null, { spr: 'xadrez2' }); E.fill(33, 10, 1, 1, PLANT); E.put('violao2', 36, 10);
   E.put('sofaL', 44, 10, 3, 1, SOFA); E.put('mesa_centro', 45, 8); E.fill(48, 10, 1, 1, PLANT); E.fill(42, 10, 1, 1, PLANT); E.fill(37, 10, 1, 1, PLANT);
@@ -697,7 +697,7 @@ function scene(m) {
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) seen.add(key(x + i, y + j));
       if (w === 1 && h === 1) {
         const ch = at(x - 1, y) === CHAIR || at(x + 1, y) === CHAIR || at(x, y - 1) === CHAIR || at(x, y + 1) === CHAIR;
-        const e1 = estiloEm(c, x, y); add(e1 && e1.mesinha && AT[e1.mesinha] ? e1.mesinha : 'rtable_F', x + 0.5, y, ch ? null : { w: 0.8 });
+        const e1 = estiloEm(c, x, y); add(e1 && e1.mesinha && AT[e1.mesinha] ? e1.mesinha : 'rtable_F', x + 0.5, y, e1 && e1.mesinha && AT[e1.mesinha] ? null : { w: ch ? 1.15 : 1.1 });   // mesinha redonda na proporção das cadeiras e dos sofás
       } else if (w === 2 && h === 2) {
         add('rtable_F', x + 1, y + 1, { w: 1.9, fh: 2 }); add(pick(NATAL ? ['dtree', 'panettone', 'ghouse', 'candle'] : ['succ', 'cake', 'fruit', 'mug'], x, y), x + 1, y, { b: y + 0.95, prop: 1 });
       } else {
@@ -706,10 +706,12 @@ function scene(m) {
         if (w >= 3) for (let i = 0; i < w; i += 2) add(pick(c.comida ? ['pizza', 'cake', 'fruit', 'mug', 'pizza', 'cake'] : NATAL ? ['dtree', 'cookies', 'panettone', 'choc', 'globe', 'candle', 'sgift', 'ghouse', 'turkey', 'toast', 'bowl', 'card', 'plush', 'gman', 'laptop'] : ['laptop', 'papers', 'mug', 'books', 'succ', 'penc', 'laptop'], x + i, y), x + i + 0.5 + (hash(x + i, y + 3) % 5 - 2) * 0.06, y, { b: top - (h > 1 ? 0.1 + (hash(x + i, y + 9) % 3) * 0.3 : 0.06), prop: 1 });
         else add(pick(NATAL ? ['dtree', 'cookies', 'panettone', 'candle', 'globe'] : ['succ', 'mug', 'books', 'cake', 'fruit'], x, y), x + w / 2, y, { b: top - 0.08, prop: 1 });
         if (w >= 5 && h > 1) add('phone', x + w / 2, y, { b: top - 0.45, prop: 1 });
-        objs.forEach((o) => { if (o.prop && o.y === y && o.x > x && o.x < x + w && o.w == null) o.w = big(o.k); });
+        objs.forEach((o) => { if (o.prop && o.y === y && o.x > x && o.x < x + w && o.w == null) { o.w = big(o.k); o.grande = 1; } });
       }
     }
   }
+  // itens em cima das mesas: um tamanho só para cada coisa, na proporção da mesa e um do outro (nas mesas de reunião, um pouco maiores para dar para ver)
+  objs.forEach((o) => { if (o.prop && TAM_MESA[o.k]) o.w = TAM_MESA[o.k] * (o.grande ? 1.2 : 1); });
   objs.forEach((o) => { o.bot = o.b != null ? o.b + 0.6 : o.y + 1; });
   objs.sort((a, b) => a.bot - b.bot || a.x - b.x);
   // mapa "limpo" para o desenho de base: só piso, paredes, janelas e capachos
@@ -720,10 +722,12 @@ function scene(m) {
 }
 
 /* ---------- desenho ---------- */
+const TAM_MESA = { mug: 0.22, penc: 0.2, succ: 0.24, papers: 0.32, books: 0.32, phone: 0.45, card: 0.26, plush: 0.32, globe: 0.28, gman: 0.24, candle: 0.26, dtree: 0.34,
+  ghouse: 0.42, panettone: 0.36, cookies: 0.42, cake: 0.45, fruit: 0.42, pizza: 0.5, turkey: 0.6, toast: 0.42, choc: 0.24, sgift: 0.28, bowl: 0.38, gift1: 0.32 };
 // correção de tamanho de alguns desenhos, para ficarem na proporção certa entre si e com o boneco (corpo = 1,45 quadradinho)
 const ESCALA = { dchair_F: 1.22, dchair_B: 1.22, dchair_L: 1.22, dchair_R: 1.22, cabideiro: 1.4, purifier: 1.35, file4: 1.2, server: 1.45, mic: 1.35, lamp_F: 1.15,
   foos: 0.78, prancha_a: 1.45, prancha_b: 1.45, banq_F: 1.25, banq_B: 1.25, bstool: 1.25, geladeira2: 1.1, geladeira_r: 1.1, vend_F: 1.08, locker: 1.15,
-  sofa_lan: 0.82, bistro2: 1.2, xadrez2: 1.18, mesa_xicaras: 1.3 };
+  sofa_lan: 0.82, bistro2: 1.2, xadrez2: 1.18, mesa_xicaras: 1.3, aud_B: 1.15, coqueiro: 1.25, coqueiro2: 1.25 };
 function rect(o) {
   const r = AT[o.spr || o.k] || AT[o.k]; if (!r) return null;   // o.spr: outra cor do mesmo objeto (o tipo, para jogar, continua o.k)
   const w = (o.w || r[2] / D) * (ESCALA[String(o.spr || o.k).split('~')[0]] || 1), h = w * r[3] / r[2], b = o.b != null ? o.b : o.y + 1 - (o.dy == null ? 0.07 : o.dy);

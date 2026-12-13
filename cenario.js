@@ -35,6 +35,7 @@ function editor(m, c0) {
       fw = fw || 1; fh = fh || 1;
       for (let j = y - fh + 1; j <= y; j++) for (let i = x; i < x + fw; i++) { g[j][i] = t == null ? CABINET : t; c.skip.add(i + ',' + j); }
       c.extra.push(Object.assign({ k, x: x + fw / 2, y, fh, fw, tt: t == null ? CABINET : t }, t === SOFA ? { nofg: 1 } : null, o));
+      if (t === CHAIR) { const d = dirDoDesenho((o && o.spr) || k); if (d) { c.dirs = c.dirs || {}; for (let j = y - fh + 1; j <= y; j++) for (let i = x; i < x + fw; i++) c.dirs[i + ',' + j] = d; } }   // quem senta olha para onde a cadeira aponta
     },
     floor(k, x, y, w, h, o) { c.floor.push(Object.assign({ k, x, y, w, h }, o)); },
     wall(k, x, y, o) { c.wall.push(Object.assign({ k, x: x + 0.5, y }, o)); },
@@ -398,13 +399,14 @@ const NOVOS = {
     // pranchas, castelos e bolas
     E.put('prancha_a', 11, 12); E.put('prancha_b', 12, 12, 1, 1, CABINET, { x: 12.3 }); E.put('prancha_a', 13, 12, 1, 1, CABINET, { x: 13.4 });
     E.put('castelo', 22, 12); E.put('castelo', 44, 13); E.prop('bola', 33.4, 26.1, 0.5); E.prop('bola', 41.5, 22.0, 0.5);
-    const toalha = (k, x, y) => { const w = 0.92, h = 1.17; E.floor(k, x + 0.04, y + 1 - h / 2, w, h); E.senta(x, y, 1, 2); };
+    const toalha = (k, x, y) => { const w = 0.92, h = 1.17; E.floor(k, x + 0.04, y + 1 - h / 2, w, h); E.senta(x, y, 1, 2); c.dirs = c.dirs || {}; c.dirs[x + ',' + y] = c.dirs[x + ',' + (y + 1)] = 'down'; };
+    const espre = (k, x, y) => { E.put(k, x, y, 1, 2, CHAIR, { nofg: 1 }); m.g[y - 1][x] = FLOOR; };
     // guarda-sol azul
     E.put('gsol_b', 18, 15, 1, 1, FLOOR, { dy: 0.02, w: 2.5, sombra: 0.6 });
-    E.put('espre_a', 17, 16, 1, 2, CHAIR, { nofg: 1 }); E.put('espre_a', 19, 16, 1, 2, CHAIR, { nofg: 1 }); toalha('toalha_a', 20, 15); E.put('isopor', 21, 17);
+    espre('espre_a', 17, 16); espre('espre_a', 19, 16); toalha('toalha_a', 20, 15); E.put('isopor', 21, 17);
     // guarda-sol vermelho
     E.put('gsol_r', 27, 15, 1, 1, FLOOR, { dy: 0.02, w: 2.5, sombra: 0.6 });
-    E.put('espre_b', 26, 16, 1, 2, CHAIR, { nofg: 1 }); E.put('espre_b', 28, 16, 1, 2, CHAIR, { nofg: 1 }); toalha('toalha_c', 29, 15); E.prop('bola', 25.4, 18.05, 0.5);
+    espre('espre_b', 26, 16); espre('espre_b', 28, 16); toalha('toalha_c', 29, 15); E.prop('bola', 25.4, 18.05, 0.5);
     // mais um guarda-sol solto, com toalhas
     E.put('gsol_b', 39, 15, 1, 1, FLOOR, { dy: 0.02, w: 2.5, sombra: 0.6 }); toalha('toalha_c', 38, 15); toalha('toalha_a', 40, 15);
     // quiosque (as banquetas já vêm no desenho)
@@ -421,7 +423,7 @@ const NOVOS = {
     E.put('gsol_r', 53, 33, 1, 1, FLOOR, { dy: 0.02, w: 2.5, sombra: 0.6 }); toalha('toalha_a', 52, 33); toalha('toalha_c', 54, 33);
     // mais gente pode se espalhar: guarda-sóis soltos, pranchas e castelos pelo meio da areia
     E.put('gsol_r', 18, 25, 1, 1, FLOOR, { dy: 0.02, w: 2.5, sombra: 0.6 }); toalha('toalha_a', 17, 25); toalha('toalha_c', 19, 25);
-    E.put('gsol_b', 35, 31, 1, 1, FLOOR, { dy: 0.02, w: 2.5, sombra: 0.6 }); E.put('espre_a', 34, 32, 1, 2, CHAIR, { nofg: 1 }); E.put('espre_b', 36, 32, 1, 2, CHAIR, { nofg: 1 });
+    E.put('gsol_b', 35, 31, 1, 1, FLOOR, { dy: 0.02, w: 2.5, sombra: 0.6 }); espre('espre_a', 34, 32); espre('espre_b', 36, 32);
     E.put('gsol_b', 58, 26, 1, 1, FLOOR, { dy: 0.02, w: 2.5, sombra: 0.6 }); toalha('toalha_c', 59, 26);
     E.put('prancha_b', 55, 12); E.put('prancha_a', 56, 12, 1, 1, CABINET, { x: 56.3 }); E.put('castelo', 12, 25); E.put('castelo', 47, 27); E.put('isopor', 20, 27); E.prop('bola', 29.5, 35.1, 0.5);
     // calçadão: bancos, postes, vasos e a cerca viva no fim
@@ -472,7 +474,7 @@ const NOVOS = {
     // videogame no sofá
     E.put('console', 26, 12, 2); E.put('speaker_lan', 24, 12); E.put('speaker_lan', 29, 12);
     // sofá de costas: o encosto cobre quem senta, virado para a TV
-    E.put('sofa_lan', 25, 15, 4, 1, SOFA, { w: 3.1, dy: -0.42, fgLow: 0.6 }); c.vira = { '25,15': 'up', '26,15': 'up', '27,15': 'up', '28,15': 'up' };
+    E.put('sofa_B~vinho', 25, 15, 2, 1, SOFA); E.put('sofa_B~vinho', 27, 15, 2, 1, SOFA); c.vira = { '25,15': 'up', '26,15': 'up', '27,15': 'up', '28,15': 'up' };   // de costas, de frente para o videogame
     E.put('pufe_lan', 24, 15, 1, 1, PUFF, { nofg: 1 }); E.put('pufe_lan', 29, 15, 1, 1, PUFF, { nofg: 1 }); E.put('egg', 30, 16); E.glow(27, 12.6, 2.4, '#8fb8ff');
     // balcão de lanches
     E.put('frigobar', 1, 12); E.put('vend_F', 6, 12); E.put('lanches_lan', 7, 12, 2, 1, CABINET, { x: 7.9 }); E.put('balcao_lan', 2, 13, 3, 1, COUNTER);
@@ -589,8 +591,11 @@ S.MAPS.forEach((m) => monta(m));
 })();
 
 /* ---------- para onde vira quem senta ---------- */
+// para onde aponta uma cadeira pelo nome do desenho (_F de frente, _B de costas, _L/_R de lado)
+function dirDoDesenho(k) { const b = String(k || '').split('~')[0]; return /_F$/.test(b) ? 'down' : /_B$/.test(b) ? 'up' : /_L$/.test(b) ? 'left' : /_R$/.test(b) ? 'right' : null; }
 function seat(m, x, y, t) {
   if (t === SOFA) return (m.cena && m.cena.face[x + ',' + y]) || 'down';
+  const dd = m.cena && m.cena.dirs && m.cena.dirs[x + ',' + y]; if (dd) return dd;
   const at = (a, b) => (m.g[b] || [])[a], f = (a, b) => { const v = at(a, b); return v === DESK || v === TABLE || v === COUNTER; };
   if (f(x, y - 1)) return 'up'; if (f(x, y + 1)) return 'down'; if (f(x - 1, y)) return 'left'; if (f(x + 1, y)) return 'right';
   const z = m.zones.find((q) => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h);
@@ -703,15 +708,31 @@ function scene(m) {
       } else {
         tables.push({ x, y, w, h });
         const top = y + 0.04 + h - 0.5, big = (k) => (AT[k] ? AT[k][2] / D * 1.5 : null);   // frente do tampo; enfeites da mesa 50% maiores para dar para ver
-        if (w >= 3) for (let i = 0; i < w; i += 2) add(pick(c.comida ? ['pizza', 'cake', 'fruit', 'mug', 'pizza', 'cake'] : NATAL ? ['dtree', 'cookies', 'panettone', 'choc', 'globe', 'candle', 'sgift', 'ghouse', 'turkey', 'toast', 'bowl', 'card', 'plush', 'gman', 'laptop'] : ['laptop', 'papers', 'mug', 'books', 'succ', 'penc', 'laptop'], x + i, y), x + i + 0.5 + (hash(x + i, y + 3) % 5 - 2) * 0.06, y, { b: top - (h > 1 ? 0.1 + (hash(x + i, y + 9) % 3) * 0.3 : 0.06), prop: 1 });
+        if (w >= 3) {
+          // mesa grande: um "lugar" arrumado na frente de cada cadeira (perto da borda de quem senta) e um centro de mesa no meio
+          const lugarN = [['laptop'], ['papers', 'penc'], ['tablet', 'copo_viagem'], ['papers', 'mug'], ['laptop', 'mug'], ['books'], ['tablet'], ['papers', 'copo_viagem']];
+          const lugarX = NATAL ? [['choc'], ['card'], ['cookies'], ['choc', 'gman'], ['laptop'], ['papers', 'choc'], ['globe'], ['plush']] : lugarN;
+          const lugarC = [['pizza'], ['cake', 'mug'], ['fruit'], ['pizza', 'mug'], ['cake']];
+          const lugares = c.comida ? lugarC : lugarX;
+          const poe = (lista, cx, b, s) => lista.forEach((k, n) => add(k, cx + (lista.length > 1 ? (n ? 0.2 : -0.12) * s : 0), y, { b: b + (n ? 0.05 : 0), prop: 1 }));
+          for (let i = 0; i < w; i++) {
+            const cx = x + i + 0.5;
+            if (at(x + i, y - 1) === CHAIR) poe(pick(lugares, x + i, y), cx, y + 0.42, 1);
+            if (h > 1 && at(x + i, y + h) === CHAIR) poe(pick(lugares, x + i + 7, y + 3), cx, top - 0.04, -1);
+          }
+          if (h > 1) {   // centro de mesa: no meio, e nas mesas compridas mais dois nas pontas
+            const meio = top - (h - 1) * 0.5 - 0.22, cent = c.comida ? ['fruteira', 'chaleira'] : NATAL ? ['ghouse', 'dtree', 'panettone', 'turkey'] : ['succ', 'fruteira', 'phone'];
+            if (w >= 5) { add(c.comida ? 'fruteira' : NATAL ? 'ghouse' : 'phone', x + w / 2, y, { b: meio, prop: 1 }); add(cent[1], x + w * 0.22, y, { b: meio, prop: 1 }); add(cent[NATAL ? 3 : 0], x + w * 0.78, y, { b: meio, prop: 1 }); }
+            else add(cent[0], x + w / 2, y, { b: meio, prop: 1 });
+          }
+        }
         else add(pick(NATAL ? ['dtree', 'cookies', 'panettone', 'candle', 'globe'] : ['succ', 'mug', 'books', 'cake', 'fruit'], x, y), x + w / 2, y, { b: top - 0.08, prop: 1 });
-        if (w >= 5 && h > 1) add('phone', x + w / 2, y, { b: top - 0.45, prop: 1 });
         objs.forEach((o) => { if (o.prop && o.y === y && o.x > x && o.x < x + w && o.w == null) { o.w = big(o.k); o.grande = 1; } });
       }
     }
   }
   // itens em cima das mesas: um tamanho só para cada coisa, na proporção da mesa e um do outro (nas mesas de reunião, um pouco maiores para dar para ver)
-  objs.forEach((o) => { if (o.prop && TAM_MESA[o.k]) o.w = TAM_MESA[o.k] * (o.grande ? 1.2 : 1); });
+  objs.forEach((o) => { if (o.prop && TAM_MESA[o.k]) o.w = TAM_MESA[o.k] * 1.35 * (o.grande ? 1.15 : 1); });   // todos 35% maiores, mantendo a proporção entre eles
   objs.forEach((o) => { o.bot = o.b != null ? o.b + 0.6 : o.y + 1; });
   objs.sort((a, b) => a.bot - b.bot || a.x - b.x);
   // mapa "limpo" para o desenho de base: só piso, paredes, janelas e capachos
@@ -723,7 +744,7 @@ function scene(m) {
 
 /* ---------- desenho ---------- */
 const TAM_MESA = { mug: 0.22, penc: 0.2, succ: 0.24, papers: 0.32, books: 0.32, phone: 0.45, card: 0.26, plush: 0.32, globe: 0.28, gman: 0.24, candle: 0.26, dtree: 0.34,
-  ghouse: 0.42, panettone: 0.36, cookies: 0.42, cake: 0.45, fruit: 0.42, pizza: 0.5, turkey: 0.6, toast: 0.42, choc: 0.24, sgift: 0.28, bowl: 0.38, gift1: 0.32 };
+  ghouse: 0.42, panettone: 0.36, cookies: 0.42, cake: 0.45, fruit: 0.42, pizza: 0.5, turkey: 0.6, toast: 0.42, choc: 0.24, sgift: 0.28, bowl: 0.38, gift1: 0.32, laptop: 0.42, tablet: 0.28, copo_viagem: 0.17, fruteira: 0.42, chaleira: 0.3, fone: 0.3 };
 // correção de tamanho de alguns desenhos, para ficarem na proporção certa entre si e com o boneco (corpo = 1,45 quadradinho)
 const ESCALA = { dchair_F: 1.22, dchair_B: 1.22, dchair_L: 1.22, dchair_R: 1.22, cabideiro: 1.4, purifier: 1.35, file4: 1.2, server: 1.45, mic: 1.35, lamp_F: 1.15,
   foos: 0.78, prancha_a: 1.45, prancha_b: 1.45, banq_F: 1.25, banq_B: 1.25, bstool: 1.25, geladeira2: 1.1, geladeira_r: 1.1, vend_F: 1.08, locker: 1.15,
@@ -1136,5 +1157,5 @@ function animate(c, m, t, x0, y0, x1, y1, people) {
 }
 window.SALINHA_CENA = { ready, render, px, over, animate, seat, portasDe, placas, on: () => ok,
   edicao: { lista: (id) => ((ED[id] && ED[id].d) || []).slice(), versao: (id) => (ED[id] && ED[id].v) || 0, remonta: (m, lista) => remonta(m, lista), acha, guarda: (id, d, v) => { ED[id] = { d, v }; try { localStorage.setItem('salinha.mapaEd', JSON.stringify(ED)); } catch (e) {} },
-    AT: () => AT, img: () => img, D: () => D, medidas: (m) => { const sc = scene(m); return sc.objs.map((o) => { const q = rect(o); return q && { k: o.spr || o.k, x: o.x, y: o.y, w: +q.w.toFixed(2), h: +q.h.toFixed(2), prop: !!o.prop, fixo: o.w != null }; }).filter(Boolean).concat((sc.walls || []).map((o) => { const q = rect(o); return q && { k: o.k, x: o.x, y: o.y, w: +q.w.toFixed(2), h: +q.h.toFixed(2), parede: 1, fixo: o.w != null }; }).filter(Boolean)); }, TIPO: Object.keys(TIPO), T: { FLOOR, WALL, CHAIR, TABLE, SOFA, RUG, PLANT, CABINET } } };
+    AT: () => AT, img: () => img, D: () => D, objs: (m) => scene(m).objs, seatDe: (m, x, y, t) => seat(m, x, y, t), medidas: (m) => { const sc = scene(m); return sc.objs.map((o) => { const q = rect(o); return q && { k: o.spr || o.k, x: o.x, y: o.y, w: +q.w.toFixed(2), h: +q.h.toFixed(2), prop: !!o.prop, fixo: o.w != null }; }).filter(Boolean).concat((sc.walls || []).map((o) => { const q = rect(o); return q && { k: o.k, x: o.x, y: o.y, w: +q.w.toFixed(2), h: +q.h.toFixed(2), parede: 1, fixo: o.w != null }; }).filter(Boolean)); }, TIPO: Object.keys(TIPO), T: { FLOOR, WALL, CHAIR, TABLE, SOFA, RUG, PLANT, CABINET } } };
 })();

@@ -42,8 +42,11 @@ setInterval(() => {
 S.on('enter', () => setTimeout(async () => {
   try { if (!navigator.permissions || !navigator.permissions.query) return; const st = await navigator.permissions.query({ name: 'microphone' }); if (st.state === 'denied') cartao('mic', 'O microfone está bloqueado para a Salinha', 'Você entrou no mudo porque o ' + nav + ' não tem permissão de microfone neste site.', PASSOS_MIC()); } catch (e) {}
 }, 3500));
-// 3) botão "Ouvir": silencia a voz de todo mundo para você, sem tirar ninguém da conversa (o microfone segue separado)
-let surdo = false;
+// 3) botão "Ouvir": silencia a voz de todo mundo para você e desliga o seu microfone junto (como no Discord).
+//    Ao voltar a ouvir, o microfone volta como estava; ligar o microfone enquanto não ouve também faz voltar a ouvir.
+let surdo = false, micEstava = false, mexendo = false;
+const micLigado = () => { const m = $('#bMic'); return !!m && !m.classList.contains('off'); };
+const clicaMic = () => { const m = $('#bMic'); if (!m) return; mexendo = true; m.click(); setTimeout(() => { mexendo = false; }, 400); };
 const aplicaSom = () => { document.querySelectorAll('#tiles audio').forEach((a) => { if (a.muted !== surdo) a.muted = surdo; }); };
 function botaoOuvir() {
   if ($('#bOuv') || !$('#bMic')) return;
@@ -53,8 +56,12 @@ function botaoOuvir() {
   const pinta = () => { b.classList.toggle('off', surdo); b.title = surdo ? 'Voltar a ouvir as pessoas' : 'Parar de ouvir as pessoas'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', surdo ? 'true' : 'false'); };
   b.onclick = () => {
     surdo = !surdo; aplicaSom(); pinta();
-    S.toast(surdo ? 'Você não está ouvindo ninguém. Os outros continuam ouvindo você se o microfone estiver ligado.' : 'Você voltou a ouvir as pessoas.', surdo ? 5500 : 2500);
+    if (surdo) { micEstava = micLigado(); if (micEstava) clicaMic(); }
+    else { if (micEstava && !micLigado()) clicaMic(); micEstava = false; }
+    S.toast(surdo ? 'Você não está ouvindo ninguém e o seu microfone foi desligado.' : 'Você voltou a ouvir as pessoas' + (micLigado() || mexendo ? ' e o microfone voltou.' : '.'), surdo ? 4500 : 2500);
   };
+  // ligou o microfone enquanto não ouvia: volta a ouvir também
+  $('#bMic').addEventListener('click', () => { if (mexendo || !surdo) return; setTimeout(() => { if (surdo && micLigado()) { surdo = false; micEstava = false; aplicaSom(); pinta(); S.toast('Você voltou a ouvir as pessoas.', 2500); } }, 300); });
   pinta(); $('#bMic').after(b);
 }
 const cssOuv = el('style'); cssOuv.textContent = '#bar #bOuv:not(.off){background:#2f8f68;color:#fff}'; document.head.append(cssOuv);

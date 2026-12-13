@@ -113,7 +113,7 @@ ouvintes.push(botaoSoco);
 // lotação: cada plano recebe um número de pessoas ao mesmo tempo no prédio (o dono sempre entra)
 const LOTACAO = { essencial: 5, time: 20, supremo: 50 };
 function confereLotacao() {
-  if (!online() || teste || (S.dono && S.dono()) || !S.peers || window.SALINHA_EU_ADM) return;   // o dono e os adm da Salinha sempre entram
+  if (!online() || teste || (S.dono && S.dono()) || !S.peers || (window.SALINHA_EU_ADM && (!window.SALINHA_ADM_PODER || window.SALINHA_ADM_PODER.get('lotacao')))) return;   // o dono e os adm da Salinha sempre entram
   // mapas pequenos (a Praia) têm lotação própria, menor que a do plano
   const mp = S.map && S.map(), doMapa = (mp && mp.max) || 0, lim = Math.min(LOTACAO[real] || Infinity, doMapa || Infinity); if (!isFinite(lim)) return;
   let n = 1; for (const q of S.peers.values()) if (q && !q.bot && !(S.ehAdm && S.ehAdm(q))) n++;   // adm não conta na lotação

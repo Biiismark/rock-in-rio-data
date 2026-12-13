@@ -577,6 +577,12 @@ function aplicaPasso(m, E, p) {
   else if (p.op === 'rug' && nomeOk(p.k)) { const a = area(); E.floor(p.k, x, y, a.w, a.h, Object.assign({ nine: 1 }, opcoesOk(p.o))); }
   else if (p.op === 'chao' && /^(madeira|carpete|cimento|marmore|ladrilho|parquet|xadrez|deck|areia)$/.test(p.k)) { const a = area(); E.chao(p.k, x, y, a.w, a.h, opcoesOk(p.o)); }
   else if (p.op === 'estilo') { const a = area(); (c.estilos || (c.estilos = [])).unshift(Object.assign({ x, y, w: a.w, h: a.h }, opcoesOk(p.o))); }
+  else if (p.op === 'vira' && /^(down|up|left|right)$/.test(p.d)) {
+    const ex = c.extra.slice().reverse().find((o) => { if (o.prop) return false; const fw = o.fw || 1, fh = o.fh || 1, x0 = Math.round(o.x - fw / 2); return x >= x0 && x < x0 + fw && y <= o.y && y > o.y - fh; });
+    if (ex) { const v = ladosDe(ex.spr || ex.k), n = v && v.r[p.d]; if (n) { ex.k = n.split('~')[0]; if (n.includes('~')) ex.spr = n; else delete ex.spr; c.vira = c.vira || {}; const fw = ex.fw || 1, x0 = Math.round(ex.x - fw / 2); for (let i = 0; i < fw; i++) { c.vira[(x0 + i) + ',' + ex.y] = p.d; if (c.dirs) delete c.dirs[(x0 + i) + ',' + ex.y]; } } }
+    else if (g[y] && (g[y][x] === SOFA || g[y][x] === CHAIR)) { c.vira = c.vira || {}; let a = x, b = x; if (g[y][x] === SOFA) { while (g[y][a - 1] === SOFA) a--; while (g[y][b + 1] === SOFA) b++; } for (let i = a; i <= b; i++) c.vira[i + ',' + y] = p.d; }
+  }
+  else if (p.op === 'tam') { const f = num(p.f, 0.4, 2.5, 1); c.tamT = c.tamT || {}; if (Math.abs(f - 1) < 0.01) delete c.tamT[x + ',' + y]; else c.tamT[x + ',' + y] = f; }
   else if (p.op === 'luz') E.glow(num(p.x, 0, m.w, x), num(p.y, 0, m.h, y), num(p.r, 0.5, 6, 1.6), corOk(p.cor) || undefined);
   else if (p.op === 'marca' && /^(quadro|letreiro|tapete|totem|adesivo)$/.test(p.tipo)) {
     const a = area(), parede = p.tipo === 'quadro' || p.tipo === 'letreiro';
@@ -584,6 +590,30 @@ function aplicaPasso(m, E, p) {
     const o = { tipo: p.tipo, x, y, w: parede ? Math.min(a.w, 6) : a.w, h: parede ? 1 : a.h }; if (p.tipo === 'totem') { o.w = 1; o.h = 1; o.bloq = 1; g[y][x] = CABINET; }
     (c.marca || (c.marca = [])).push(o);
   }
+}
+// virar um móvel: os desenhos têm lados (_F frente, _B costas, _L e _R de lado); aqui, quais lados existem para um desenho
+const SUF_DIR = { down: 'F', up: 'B', left: 'L', right: 'R' }, DIR_SUF = { F: 'down', B: 'up', L: 'left', R: 'right' };
+function ladosDe(k) {
+  const pp = String(k).split('~'), mm = /^(.*)_([FBLR])$/.exec(pp[0]); if (!mm) return null; const r = {};
+  ['down', 'left', 'up', 'right'].forEach((d) => { const n = mm[1] + '_' + SUF_DIR[d]; if (pp[1] && AT[n + '~' + pp[1]]) r[d] = n + '~' + pp[1]; else if (AT[n]) r[d] = n; });
+  return { atual: DIR_SUF[mm[2]], r };
+}
+// o que dá para virar neste quadradinho: o lado de agora e os lados possíveis
+function alvoVira(m, x, y) {
+  const c = m.cena, g = m.g; if (!c) return null;
+  const ex = c.extra.slice().reverse().find((o) => { if (o.prop) return false; const fw = o.fw || 1, fh = o.fh || 1, x0 = Math.round(o.x - fw / 2); return x >= x0 && x < x0 + fw && y <= o.y && y > o.y - fh; });
+  if (ex) { const v = ladosDe(ex.spr || ex.k), pode = v ? Object.keys(v.r) : []; return pode.length > 1 ? { x, y, k: ex.k, atual: v.atual, pode } : null; }
+  const t = (g[y] || [])[x]; if (t !== SOFA && t !== CHAIR) return null;
+  const larg = t === SOFA && (g[y][x - 1] === SOFA || g[y][x + 1] === SOFA);
+  return { x, y, k: t === SOFA ? 'sofa' : 'cadeira', atual: seat(m, x, y, t) || 'down', pode: larg ? ['down', 'up'] : ['down', 'left', 'up', 'right'] };
+}
+// o que dá para aumentar ou diminuir neste quadradinho: o objeto (móvel ou item de parede) e o fator de agora
+function alvoTam(m, x, y) {
+  const c = m.cena; if (!c) return null; const sc = scene(m);
+  const cobre = (o) => { if (o.prop) return false; const fw = o.fw || 1, fh = o.fh || 1, x0 = Math.floor(o.x - fw / 2 + 0.499); return x >= x0 && x < x0 + fw && y <= o.y && y > o.y - fh; };
+  const o = sc.objs.slice().reverse().find(cobre) || (sc.wall || []).slice().reverse().find((q) => Math.round(q.y) === y && Math.abs(q.x - (x + 0.5)) < 0.75);
+  if (!o) return null; const ch = chaveTam(o).split(',');
+  return { x: +ch[0], y: +ch[1], k: String(o.spr || o.k), f: (c.tamT && c.tamT[ch.join(',')]) || 1 };
 }
 function aplicaEd(m, lista) {
   const L = lista || (ED[m.id] && ED[m.id].d) || []; if (!L.length) return;
@@ -621,6 +651,7 @@ S.MAPS.forEach((m) => monta(m));
 function dirDoDesenho(k) { const b = String(k || '').split('~')[0]; return /_F$/.test(b) ? 'down' : /_B$/.test(b) ? 'up' : /_L$/.test(b) ? 'left' : /_R$/.test(b) ? 'right' : null; }
 function seat(m, x, y, t) {
   if (t === SOFA) return (m.cena && m.cena.face[x + ',' + y]) || 'down';
+  const vv = m.cena && m.cena.vira && m.cena.vira[x + ',' + y]; if (vv) return vv;                     // virado à mão (editor de mapa)
   const dd = m.cena && m.cena.dirs && m.cena.dirs[x + ',' + y]; if (dd) return dd;
   const at = (a, b) => (m.g[b] || [])[a], f = (a, b) => { const v = at(a, b); return v === DESK || v === TABLE || v === COUNTER; };
   if (f(x, y - 1)) return 'up'; if (f(x, y + 1)) return 'down'; if (f(x - 1, y)) return 'left'; if (f(x + 1, y)) return 'right';
@@ -776,10 +807,13 @@ const ESCALA = { dchair_F: 1.22, dchair_B: 1.22, dchair_L: 1.22, dchair_R: 1.22,
   foos: 0.78, prancha_a: 1.45, prancha_b: 1.45, banq_F: 1.25, banq_B: 1.25, bstool: 1.25, geladeira2: 1.1, geladeira_r: 1.1, vend_F: 1.08, locker: 1.15,
   sofa_lan: 0.82, bistro2: 1.2, xadrez2: 1.18, mesa_xicaras: 1.3, aud_B: 1.15, coqueiro: 1.25, coqueiro2: 1.25 };
 let LIM_W = 0;
+// tamanho mudado pelo editor de mapa: fator por quadradinho de origem do objeto (m.cena.tamT), aplicado na hora de desenhar
+let TAM_T = null;
+const chaveTam = (o) => Math.floor(o.x - (o.fw || 1) / 2 + 0.499) + ',' + Math.round(o.y);
 const RECUO = { dchair_R: -0.2, dchair_L: 0.2, rchair_R: -0.2, rchair_L: 0.2 };
 function rect(o) {
   const r = AT[o.spr || o.k] || AT[o.k]; if (!r) return null;   // o.spr: outra cor do mesmo objeto (o tipo, para jogar, continua o.k)
-  const base = String(o.spr || o.k).split('~')[0], w = (o.w || r[2] / D) * (ESCALA[base] || 1), h = w * r[3] / r[2], b = o.b != null ? o.b : o.y + 1 - (o.dy == null ? 0.07 : o.dy);
+  const base = String(o.spr || o.k).split('~')[0], w = (o.w || r[2] / D) * (ESCALA[base] || 1) * ((TAM_T && !o.prop && TAM_T[chaveTam(o)]) || 1), h = w * r[3] / r[2], b = o.b != null ? o.b : o.y + 1 - (o.dy == null ? 0.07 : o.dy);
   let l = o.x - w / 2 + (RECUO[base] || 0), t = b - h;                                   // nada cortado pela beirada do mapa: o que passa um pouco volta para dentro
   if (t < 0 && t > -0.5) t = 0; if (l < 0 && l > -0.5) l = 0; else if (LIM_W && l + w > LIM_W && l + w < LIM_W + 0.5) l = LIM_W - w;
   return { r, l, t, w, h };
@@ -910,7 +944,7 @@ function texChao(c, m, a) {
   if (m.cena.linhas) { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 0.08; m.cena.linhas.forEach(([x, y, w, h]) => { if (h) c.strokeRect(x, y, w, h); else { c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, y); c.stroke(); } }); }
 }
 function compose(m, P, isWall, A) {
-  LIM_W = m.w;
+  LIM_W = m.w; TAM_T = (m.cena && m.cena.tamT) || null;
   const sc = scene(m);
   if (!baseCache || baseCache.id !== m.id) { baseCache = { id: m.id, cv: window.SALINHA_ARTE.render(sc.strip, 16, isWall) }; if (m.cena.chao) pintaChao(baseCache.cv, m); }
   const base = baseCache.cv, a = A || { x: 0, y: 0, w: m.w, h: m.h }, k = base.width / m.w;
@@ -1298,6 +1332,6 @@ function encosto(c, p, fx, fy) {
   c.save(); c.beginPath(); if (o.so) c.rect(o.so[0], e.corte, o.so[1] - o.so[0], q.t + q.h - e.corte + 0.02); else c.rect(q.l - 0.02, e.corte, q.w + 0.04, q.t + q.h - e.corte + 0.02); c.clip(); c.imageSmoothingEnabled = false; sprite(c, o); c.restore();
 }
 window.SALINHA_CENA = { ready, render, px, over, animate, seat, portasDe, placas, censura, encosto, encostoAntes, on: () => ok,
-  edicao: { lista: (id) => ((ED[id] && ED[id].d) || []).slice(), versao: (id) => (ED[id] && ED[id].v) || 0, remonta: (m, lista) => remonta(m, lista), acha, guarda: (id, d, v) => { ED[id] = { d, v }; try { localStorage.setItem('salinha.mapaEd', JSON.stringify(ED)); } catch (e) {} },
+  edicao: { alvoTam, alvoVira, lista: (id) => ((ED[id] && ED[id].d) || []).slice(), versao: (id) => (ED[id] && ED[id].v) || 0, remonta: (m, lista) => remonta(m, lista), acha, guarda: (id, d, v) => { ED[id] = { d, v }; try { localStorage.setItem('salinha.mapaEd', JSON.stringify(ED)); } catch (e) {} },
     AT: () => AT, img: () => img, D: () => D, objs: (m) => scene(m).objs, seatDe: (m, x, y, t) => seat(m, x, y, t), medidas: (m) => { const sc = scene(m); return sc.objs.map((o) => { const q = rect(o); return q && { k: o.spr || o.k, x: o.x, y: o.y, w: +q.w.toFixed(2), h: +q.h.toFixed(2), prop: !!o.prop, fixo: o.w != null }; }).filter(Boolean).concat((sc.walls || []).map((o) => { const q = rect(o); return q && { k: o.k, x: o.x, y: o.y, w: +q.w.toFixed(2), h: +q.h.toFixed(2), parede: 1, fixo: o.w != null }; }).filter(Boolean)); }, TIPO: Object.keys(TIPO), T: { FLOOR, WALL, CHAIR, TABLE, SOFA, RUG, PLANT, CABINET } } };
 })();

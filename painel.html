@@ -296,7 +296,10 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
             <div class="pfFotoAcoes"><button class="bt" type="button" id="btFoto">Escolher foto</button><button class="bt calmo" type="button" id="btTiraFoto" hidden>Remover foto</button></div>
             <input type="file" id="arqFoto" accept="image/png,image/jpeg,image/webp,image/gif,image/heic,image/heif" hidden>
           </div>
-          <div><b class="rot">Cor da capa</b><div class="pfCores" id="pfCores" role="group" aria-label="Cor da capa"></div></div>
+          <div><b class="rot">Capa</b><div class="pfCores" id="pfCores" role="group" aria-label="Cor da capa"></div>
+            <div class="pfFotoAcoes" style="margin-top:8px"><button class="bt calmo" type="button" id="btCapaImg">Usar uma imagem</button><button class="bt calmo" type="button" id="btTiraCapa" hidden>Tirar a imagem</button></div>
+            <input type="file" id="arqCapa" accept="image/png,image/jpeg,image/webp" hidden>
+          </div>
           <label>Recado<input id="pfRecado" maxlength="70" placeholder="Hoje eu aprendi…" autocomplete="off"></label>
           <label>Cargo ou função<input id="pfCargo" maxlength="40" placeholder="Ex.: Designer, Vendas, CEO" autocomplete="off"></label>
           <label>Sobre você<textarea id="pfBio" maxlength="160" rows="3" placeholder="Uma frase sobre você"></textarea></label>
@@ -667,9 +670,12 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
   var PREF_FOTO = CFG.supabaseUrl + '/storage/v1/object/public/salinha-fotos/', CORES = ['#5865f2', '#3b82f6', '#06b6d4', '#10b981', '#84cc16', '#f2b84b', '#f97316', '#ef4444', '#ec4899', '#a855f7', '#475569'];
   var perfil = { foto: null, capa: null, recado: '', cargo: '', bio: '' }, salvandoPerfil = false;
   function nomeConta() { var m = (user && user.user_metadata) || {}; return m.nome || m.full_name || m.name || (user && user.email ? user.email.split('@')[0] : 'Você'); }
+  // a capa pode ser uma cor (#rrggbb) ou uma imagem enviada pela própria conta
+  function capaImg(c) { return typeof c === 'string' && !!user && c.indexOf(PREF_FOTO + user.id + '/capa') === 0 && c.length < 320 && !/["'<>\s\\]/.test(c); }
   function pintaPerfil() {
-    var capa = perfil.capa || '#3b4366';
-    $('#pfCapa').style.background = 'linear-gradient(160deg,' + capa + ',' + capa + 'bb)';
+    var capa = perfil.capa || '#3b4366', temImg = capaImg(perfil.capa);
+    $('#pfCapa').style.background = temImg ? '#23263a url("' + perfil.capa + '") center / cover no-repeat' : 'linear-gradient(160deg,' + capa + ',' + capa + 'bb)';
+    $('#btTiraCapa').hidden = !temImg; $('#btCapaImg').textContent = temImg ? 'Trocar a imagem' : 'Usar uma imagem';
     var f = $('#pfFoto'); if (perfil.foto) { f.src = perfil.foto; f.hidden = false; $('#pfInicial').textContent = ''; } else { f.hidden = true; f.removeAttribute('src'); $('#pfInicial').textContent = (nomeConta()[0] || '?').toUpperCase(); }
     $('#btTiraFoto').hidden = !perfil.foto; $('#btFoto').textContent = perfil.foto ? 'Trocar foto' : 'Escolher foto';
     $('#pfNome').textContent = nomeConta();
@@ -683,7 +689,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
   function carregaPerfil() {
     return sb.rpc('salinha_perfil_meu').then(function (r) {
       var d = r && r.data; if (!d || !d.ok) return;
-      perfil.foto = d.foto && d.foto.indexOf(PREF_FOTO) === 0 ? d.foto : null; perfil.capa = /^#[0-9a-f]{6}$/i.test(d.capa || '') ? d.capa.toLowerCase() : null;
+      perfil.foto = d.foto && d.foto.indexOf(PREF_FOTO) === 0 ? d.foto : null; perfil.capa = /^#[0-9a-f]{6}$/i.test(d.capa || '') ? d.capa.toLowerCase() : capaImg(d.capa) ? d.capa : null;
       $('#pfRecado').value = d.recado || ''; $('#pfCargo').value = d.cargo || ''; $('#pfBio').value = d.bio || ''; pintaPerfil();
     }).catch(function () {});
   }
@@ -694,6 +700,32 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
       .catch(function () { salvandoPerfil = false; aviso('Não consegui salvar o perfil agora.', true); return false; });
   }
   $('#fPerfil').onsubmit = function (e) { e.preventDefault(); salvaPerfil('Perfil salvo. Quem estiver no prédio vê a mudança na hora em que você voltar para ele.'); };
+  // imagem de capa: corta no formato da capa (3 por 1), reduz para 960 x 320 e envia
+  $('#btCapaImg').onclick = function () { $('#arqCapa').value = ''; $('#arqCapa').click(); };
+  $('#arqCapa').onchange = function () {
+    var f = this.files && this.files[0]; if (!f || !user) return;
+    if (f.size > 15 * 1024 * 1024) { aviso('Essa imagem é grande demais. Escolha uma com menos de 15 MB.', true); return; }
+    var url = URL.createObjectURL(f), i = new Image(), bt = $('#btCapaImg'), fim = function () { bt.disabled = false; pintaPerfil(); };
+    i.onerror = function () { URL.revokeObjectURL(url); aviso('Não consegui abrir essa imagem. Tente uma em JPG ou PNG.', true); };
+    i.onload = function () {
+      var W = 960, H = 320, out = document.createElement('canvas'), o = out.getContext('2d'), k = Math.max(W / i.width, H / i.height), w = i.width * k, h = i.height * k;
+      out.width = W; out.height = H; o.imageSmoothingQuality = 'high'; o.drawImage(i, (W - w) / 2, (H - h) * 0.4, w, h); URL.revokeObjectURL(url);
+      bt.disabled = true; bt.textContent = 'Enviando…';
+      out.toBlob(function (b) {
+        if (!b) { fim(); aviso('Não consegui preparar essa imagem.', true); return; }
+        sb.storage.from('salinha-fotos').upload(user.id + '/capa', b, { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' }).then(function (r) {
+          if (r.error) { fim(); aviso('Não consegui enviar a imagem agora. Tente de novo.', true); return; }
+          var antes = perfil.capa; perfil.capa = PREF_FOTO + user.id + '/capa?v=' + Date.now(); pintaPerfil();
+          salvaPerfil('Capa atualizada!').then(function (ok) { if (!ok) perfil.capa = antes; fim(); });
+        }).catch(function () { fim(); aviso('Não consegui enviar a imagem agora. Tente de novo.', true); });
+      }, 'image/jpeg', 0.86);
+    };
+    i.src = url;
+  };
+  $('#btTiraCapa').onclick = function () {
+    var antes = perfil.capa; perfil.capa = null; pintaPerfil();
+    salvaPerfil('Imagem da capa removida.').then(function (ok) { if (!ok) { perfil.capa = antes; pintaPerfil(); return; } sb.storage.from('salinha-fotos').remove([user.id + '/capa']).catch(function () {}); });
+  };
   $('#btTiraFoto').onclick = function () {
     if (!window.confirm('Remover a sua foto de perfil?')) return;
     var antes = perfil.foto; perfil.foto = null; pintaPerfil();
@@ -769,7 +801,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
     if ($('#iApagar').value.trim().toUpperCase() !== 'APAGAR') { aviso('Digite APAGAR para confirmar.', true); $('#iApagar').focus(); return; }
     if (!window.confirm('Apagar a sua conta e todos os seus prédios para sempre?')) return;
     apagando = true; var bt = $('#fApagar .bt'); bt.textContent = 'Apagando…';
-    if (user) sb.storage.from('salinha-fotos').remove([user.id + '/foto']).catch(function () {});   // a foto de perfil vai junto
+    if (user) sb.storage.from('salinha-fotos').remove([user.id + '/foto', user.id + '/capa']).catch(function () {});   // a foto de perfil vai junto
     sb.auth.getSession().then(function (r) {
       var tk = r && r.data && r.data.session && r.data.session.access_token; if (!tk) throw new Error('sessao');
       return fetch(CFG.supabaseUrl + '/functions/v1/salinha-apagar-conta', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tk, apikey: CFG.supabaseKey }, body: JSON.stringify({ confirmo: 'APAGAR' }) });

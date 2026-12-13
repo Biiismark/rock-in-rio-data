@@ -21,7 +21,7 @@ function install() {
     c.imageSmoothingEnabled = false; c.drawImage(tela, x - lado / 2 / s, y - lado * 0.82 / s, lado / s, lado / s);
   };
   AV.draw = (c, x, y, L, dir, t, moving, sit) => {
-    let i = img && L && L.pre != null ? idx[L.pre] : undefined, fonte = img;
+    let i = img && L && L.pre != null ? idx[RESERVADO[L.pre] || L.pre] : undefined, fonte = img;
     // sem boneco pronto: o montável em pixel art (montavel.js), se já carregou
     if (i === undefined && L && window.SALINHA_MONTAVEL) { const tr = window.SALINHA_MONTAVEL.tira(L); if (tr) { fonte = tr; i = 0; } }
     if (i === undefined) return base(c, x, y, L, dir, t, moving, sit);
@@ -47,9 +47,12 @@ const ready = fetch('bonecos.json').then((r) => r.json()).then((j) => new Promis
   i.onerror = () => res(false); i.src = 'bonecos.webp';
 })).catch(() => false);
 
+// Personagens reservados: têm o mesmo rosto dos bonecos de adm, então saíram da escolha de todo mundo.
+// Quem já usava um deles aparece (e fica) com o substituto.
+const RESERVADO = { b0: 'b10', c1: 'c5' };
 function ordem() {
   const d = new Date(), natal = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
-  return M.ids.map((id, n) => [id, n]).sort((a, b) => natal ? (b[0][0] === 'n') - (a[0][0] === 'n') : (a[0][0] === 'n') - (b[0][0] === 'n'));
+  return M.ids.map((id, n) => [id, n]).filter((q) => !RESERVADO[q[0]]).sort((a, b) => natal ? (b[0][0] === 'n') - (a[0][0] === 'n') : (a[0][0] === 'n') - (b[0][0] === 'n'));
 }
 const css = el('style');
 css.textContent = '.prontos{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}.prontos[hidden]{display:none}.prontos p{grid-column:1/-1;margin:0 0 2px;color:var(--mute);font-size:13px}'
@@ -137,7 +140,12 @@ function sino() {
     });
   } catch (e) {}
 }
-S.on('enter', () => {
+// quem tinha um personagem reservado guardado passa para o substituto (uma vez, e fica salvo)
+function trocaReservado() {
+  try { const me = S.me && S.me(), L = (me && me.look) || (S.look && S.look()); if (!L || !RESERVADO[L.pre]) return;
+    const N = Object.assign({}, L, { pre: RESERVADO[L.pre] }); if (me) me.look = N; if (S.look) S.look(N); if (S.store) S.store.set('look', N); if (S.retrack) S.retrack(); } catch (e) {}
+}
+S.on('enter', () => { setTimeout(trocaReservado, 300);
   const game = $('#game');
   new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
     if (n.id !== 'aviso') return;

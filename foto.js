@@ -7,6 +7,8 @@ const PREF = (CFG.supabaseUrl || '') + '/storage/v1/object/public/salinha-fotos/
 // só aceita foto guardada no nosso armazenamento (o que cada um manda pela rede não é confiável)
 const fotoOk = (u) => typeof u === 'string' && !!CFG.supabaseUrl && u.indexOf(PREF) === 0 && u.length < 320 && !/["'<>\s\\]/.test(u);
 const corOk = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : null);
+// a capa pode ser uma cor ou uma imagem que a própria pessoa enviou para a conta dela (mesmo lugar da foto)
+const capaOk = (c) => corOk(c) || (fotoOk(c) && /\/capa(\?v=\d+)?$/.test(c) ? c : null);
 const txt = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
 const STATUS = ['#5fd39c', '#f2b84b', '#ef5b5b', '#9aa0b8'];
 
@@ -25,11 +27,23 @@ document.head.append(css);
 
 // adm (dono da Salinha): o servidor entrega uma prova presa a este boneco; cada aparelho confere a prova dos outros
 let meuAdm = false, meuVisual = null; const conferidos = new Map(); let conferindo = false;
-const visualDe = (p) => (!p || p.bot ? null : p === S.me() ? (meuAdm ? meuVisual || 'claro' : null) : conferidos.get(p.id + ':' + (p.meta && p.meta.adm)) || null);
+// poderes de adm que dá para ligar e desligar no painel de adm (a escolha fica guardada neste aparelho)
+let provaAdm = null;
+const PODER = (() => {
+  let v = {}; try { v = JSON.parse(localStorage.getItem('salinha.adm.poderes') || '{}') || {}; } catch (e) {}
+  return { get: (k) => v[k] !== false, set: (k, on) => { v[k] = !!on; try { localStorage.setItem('salinha.adm.poderes', JSON.stringify(v)); } catch (e) {} aplicaPoderes(); try { document.dispatchEvent(new Event('salinha-adm-poder')); } catch (e) {} } };
+})();
+window.SALINHA_ADM_PODER = PODER;
+// a coroa é a prova que os outros aparelhos conferem; sem ela ninguém sabe que é adm, então o alcance maior também não vale
+function aplicaPoderes() {
+  S.meta.adm = meuAdm && PODER.get('coroa') ? provaAdm : null; S.meta.admCurto = meuAdm && !PODER.get('alcance') ? 1 : null;
+  try { S.retrack(); } catch (e) {}
+}
+const visualDe = (p) => (!p || p.bot ? null : p === S.me() ? (meuAdm && PODER.get('coroa') ? meuVisual || 'claro' : null) : conferidos.get(p.id + ':' + (p.meta && p.meta.adm)) || null);
 const ehAdm = (p) => !!visualDe(p);
 S.ehAdm = ehAdm;
 // conversa por proximidade: com um adm no meio, o alcance da voz fica 2,5 vezes maior (dos dois lados)
-S.raioExtra = (p) => (meuAdm || (p && ehAdm(p)) ? 2.5 : 1);
+S.raioExtra = (p) => ((meuAdm && PODER.get('coroa') && PODER.get('alcance')) || (p && ehAdm(p) && !(p.meta && p.meta.admCurto)) ? 2.5 : 1);
 async function confere() {
   if (conferindo || !S.peers || !CFG.supabaseUrl) return;
   const itens = []; for (const p of S.peers.values()) { const pr = p.meta && p.meta.adm; if (!p.bot && typeof pr === 'string' && /^[0-9a-f]{40,80}$/.test(pr) && !conferidos.has(p.id + ':' + pr)) itens.push({ pid: String(p.id).slice(0, 80), prova: pr }); }
@@ -50,8 +64,8 @@ async function carrega() {
     const jwt = await C.token(); if (!jwt) return;
     const me = S.me && S.me(); const r = await fetch(CFG.supabaseUrl + '/rest/v1/rpc/salinha_perfil_meu', { method: 'POST', headers: { apikey: CFG.supabaseKey, authorization: 'Bearer ' + jwt, 'content-type': 'application/json' }, body: JSON.stringify({ p_pid: me && me.id ? String(me.id).slice(0, 80) : null }) });
     const d = r.ok ? await r.json() : null; if (!d || !d.ok) return; meu = d;
-    S.meta.foto = fotoOk(d.foto) ? d.foto : null; S.meta.capa = corOk(d.capa); S.meta.recado = txt(d.recado, 70) || null;
-    meuAdm = !!d.adm && typeof d.prova === 'string'; meuVisual = d.visual === 'escuro' ? 'escuro' : 'claro'; S.meta.adm = meuAdm ? d.prova : null; if (meuAdm) carregaAtlas(); window.SALINHA_EU_ADM = !!d.adm; try { document.dispatchEvent(new Event('salinha-adm')); } catch (e) {}
+    S.meta.foto = fotoOk(d.foto) ? d.foto : null; S.meta.capa = capaOk(d.capa); S.meta.recado = txt(d.recado, 70) || null;
+    meuAdm = !!d.adm && typeof d.prova === 'string'; meuVisual = d.visual === 'escuro' ? 'escuro' : 'claro'; provaAdm = meuAdm ? d.prova : null; S.meta.adm = meuAdm && PODER.get('coroa') ? provaAdm : null; S.meta.admCurto = meuAdm && !PODER.get('alcance') ? 1 : null; if (meuAdm) carregaAtlas(); window.SALINHA_EU_ADM = !!d.adm; try { document.dispatchEvent(new Event('salinha-adm')); } catch (e) {}
     const pf = S.meta.perfil; if (pf) { if (d.cargo) pf.cargo = txt(d.cargo, 40); if (d.bio) pf.bio = txt(d.bio, 160); }
     S.retrack();
   } catch (e) {}
@@ -64,12 +78,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && S.
 S.on('person', (p) => {
   const pop = document.getElementById('pcard'); if (!pop || pop.querySelector('.fp-capa') || p.bot) return false;
   const eu = p === S.me(), m = eu ? S.meta : (p.meta || {});
-  const foto = fotoOk(m.foto) ? m.foto : null, capa = corOk(m.capa), recado = txt(m.recado, 70);
+  const foto = fotoOk(m.foto) ? m.foto : null, capa = capaOk(m.capa), recado = txt(m.recado, 70);
   const pf = eu ? S.meta.perfil : (m.perfil || {}), st = STATUS[Math.min(3, Math.max(0, (pf && pf.st) | 0))];
   const cs = getComputedStyle(pop), pt = parseFloat(cs.paddingTop) || 0, pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
   const banda = el('div', 'fp-capa');
   banda.style.margin = (-pt) + 'px ' + (-pr) + 'px 46px ' + (-pl) + 'px';
-  banda.style.background = capa ? 'linear-gradient(160deg,' + capa + ',' + capa + 'cc)' : 'linear-gradient(160deg,#3b4366,#2a3047)';
+  banda.style.background = capa && capa[0] !== '#' ? '#2a3047 url("' + capa + '") center / cover no-repeat' : capa ? 'linear-gradient(160deg,' + capa + ',' + capa + 'cc)' : 'linear-gradient(160deg,#3b4366,#2a3047)';
   if (foto) {
     const img = el('img', 'fp-foto'); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.decoding = 'async'; img.src = foto;
     img.onerror = () => { img.remove(); pop.classList.remove('fp-com-foto'); };

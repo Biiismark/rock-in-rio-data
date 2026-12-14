@@ -5,6 +5,8 @@
 const S = window.SALINHA; if (!S || window.SALINHA_EDITOR) return;
 const { $, el } = S;
 const C = () => window.SALINHA_CENA, ED = () => C() && C().edicao;
+// imagem onde está o desenho da peça: o atlas de sempre ou uma página do kit 2 (que pode ainda não ter chegado)
+const imDe = (r) => (r && ED().imDe ? ED().imDe(r) : ED().img());
 let A = null, T = null, hover = null, cvEl = null;                // A = edição aberta; T = transformação do mundo no último quadro
 const CORES = ['base', 'mostarda', 'terracota', 'musgo', 'grafite', 'vinho', 'rosa', 'creme', 'petroleo', 'navy', 'lilas', 'azul', 'ciano'];
 const NOME_COR = { base: 'Original', mostarda: 'Mostarda', terracota: 'Terracota', musgo: 'Musgo', grafite: 'Grafite', vinho: 'Vinho', rosa: 'Rosa', creme: 'Creme', petroleo: 'Petróleo', navy: 'Marinho', lilas: 'Lilás', azul: 'Azul', ciano: 'Ciano' };
@@ -39,7 +41,10 @@ const REGRAS = [
   ['armarios', /^(wshelf|coat_|trash|exting|biombo|vidro_F|umb$|guarda_chuva|elev_|shelf|estante|file|locker|cabinet|armario|rack|prat|cabide|cred|aquario|aqua|lixeira|bin)/],
   ['decor', /^(geo|wmap|trophy|pendant|post$|capacho|placa_|cat$|dog$|gato|q_|quadro|cork|lousa|clock|relogio|neon|mount|chart|map|poster|espelho|mirror|luminaria|lamp|rug|rteal|rcoral|runner|tapR|lareira|fireplace|flip|moodboard|retrato|globe|books|papers|penc|card|plush|trofeu)/]
 ];
-const categoria = (k) => { const b = k.split('~')[0]; for (const [id, re] of REGRAS) if (re.test(b)) return id; return 'outros'; };
+const TAP2 = { tap_geo: 'Geométrico cinza e amarelo', tap_listra: 'Listrado azul com franja', tap_classico: 'Listras coral e azul', tap_creme: 'Felpudo creme', tap_grafite: 'Felpudo grafite', tap_juta: 'Redondo de juta', tap_azul: 'Redondo azul', tap_passadeira: 'Passadeira vermelha', tap_cinza: 'Passadeira cinza', tap_fibra: 'Capacho de fibra', tap_borracha: 'Capacho de borracha', tap_pele: 'Pele branca', tap_natal: 'Redondo de Natal', tap_boasfestas: 'Capacho de Natal' };
+const EM_MESA = /^(pc_|plantinha_|natal_(mini_arvore|vela|globo|biscoito|casinha|panetone|prato_biscoitos|caneca|presente_peq|pinhas)|luz_(abajur|articulada)|som_(fones|mic_podcast|radio|mixer))/;
+const KIT2 = [['natal', /^natal_/], ['lazer', /^jogo_/], ['tec', /^(painel_|tv_|telao_|totem_|pc_|som_)/], ['cozinha', /^coz_/], ['plantas', /^(arvore_|planta_|plantinha_)/], ['assentos', /^(cad_|banqueta_|sofa_|banco_)/], ['mesas', /^mesa_/], ['armarios', /^arm_/], ['decor', /^(tap_|luz_)/]];
+const categoria = (k) => { const b = k.split('~')[0], r = ((ED() && ED().AT()) || {})[b]; for (const [id, re] of (r && r[4] != null ? KIT2 : REGRAS)) if (re.test(b)) return id; return 'outros'; };
 const DICA = {
   andar: 'Clique no mapa para andar, como sempre. Use para chegar perto do que vai editar.',
   mover: 'Clique no móvel que quer mudar de lugar e depois no lugar novo. Esc cancela.',
@@ -183,7 +188,8 @@ function clique(t) {
     if (novo.op === 'wall' && !parede(pv(t.x, t.y))) { status('Item de parede só vai na parede.'); return; }
     faz([{ op: 'del', x: de.x, y: de.y }, novo], 'Mudou de lugar.'); if (A.voltaSel) { A.voltaSel = false; A.ferr = 'sel'; A.sel = pega(t.x, t.y); painel(); } return;
   }
-  if (f === 'movel') { if (!o.k) { status('Escolha um móvel na vitrine.'); return; } if (parede(pv(t.x, t.y))) { status('Clique no chão.'); return; } const op = o.w ? { w: o.w } : {}; faz([{ op: 'put', k: o.k, x: t.x, y: t.y, fw: o.fw, fh: 1, t: o.t, o: op }], 'Colocado.'); return; }
+  if (f === 'movel') { if (!o.k) { status('Escolha um móvel na vitrine.'); return; } if (parede(pv(t.x, t.y))) { status('Clique no chão.'); return; } const op = o.w ? { w: o.w } : {}; const tl = pv(t.x, t.y), emCima = EM_MESA.test(o.k) && (tl === 2 || tl === 4 || tl === 8); if (emCima) { op.dy = 0.72; op.sombra = 0.01; }   // computador, vasinho e enfeite pequeno clicados numa mesa ficam em cima dela
+    faz([{ op: 'put', k: o.k, x: t.x, y: t.y, fw: emCima ? 1 : o.fw, fh: 1, t: emCima ? 'mesmo' : o.t, o: op }], emCima ? 'Colocado em cima da mesa.' : 'Colocado.'); return; }
   if (f === 'parede') { if (!o.k) { status('Escolha um item na vitrine.'); return; } if (!parede(pv(t.x, t.y))) { status('Clique na parede (a faixa escura em cima do chão).'); return; } faz([{ op: 'wall', k: o.k, x: t.x, y: t.y, o: o.w ? { w: o.w } : {} }], 'Colocado na parede.'); return; }
   if (f === 'luz') { faz([{ op: 'luz', x: t.fx, y: t.fy, r: o.raio, cor: o.luz }], 'Luz colocada.'); return; }
   if (f === 'marca' && (o.marca === 'quadro' || o.marca === 'letreiro')) { if (!parede(pv(t.x, t.y))) { status('Clique na parede.'); return; } faz([{ op: 'marca', tipo: o.marca, x: t.x, y: t.y, w: o.marca === 'quadro' ? Math.min(o.larg, 3) : o.larg, h: 1 }], 'Enfeite da marca colocado.'); return; }
@@ -216,7 +222,7 @@ function desenha(cx) {
   cx.restore();
 }
 function fantasma(cx, k, xc, base, w0) {
-  const AT = ED().AT(), im = ED().img(), D = ED().D(), r = AT && AT[k]; if (!r || !im) return;
+  const AT = ED().AT(), D = ED().D(), r = AT && AT[k], im = r && imDe(r); if (!r || !im) return;
   const w = w0 || r[2] / D, h = w * r[3] / r[2]; cx.globalAlpha = 0.6; cx.drawImage(im, r[0], r[1], r[2], r[3], xc - w / 2, base - h, w, h); cx.globalAlpha = 1;
 }
 
@@ -249,19 +255,20 @@ function vitrine(box, parede) {
   let aba = A.opt.aba || 'todos';
   ABAS.forEach(([id, nome]) => { const b = el('button', id === aba ? 'on' : null, nome); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === aba ? 'true' : 'false'); b.onclick = () => { aba = A.opt.aba = id; [...abas.children].forEach((q) => { q.classList.toggle('on', q === b); q.setAttribute('aria-selected', q === b ? 'true' : 'false'); }); desenhaLista(); }; abas.append(b); });
   abas.setAttribute('role', 'tablist');
-  const todos = Object.keys(AT).filter((k) => (!/^(x|nat_|snow)/.test(k) || /^xtree/.test(k)) && !/^(tx_|checktex)/.test(k)).sort();
+  const todos = Object.keys(AT).filter((k) => (!/^(x|nat_|snow)/.test(k) || /^xtree/.test(k)) && !/^(tx_|checktex)/.test(k) && !(AT[k][4] != null && (/^tap_/.test(k) || (/_[BLR]$/.test(k) && AT[k.replace(/_[BLR]$/, '_F')])))).sort();
   const desenhaLista = () => {
     grade.textContent = ''; const q = busca.value.trim().toLowerCase();
     const L = todos.filter((k) => (q ? k.toLowerCase().includes(q) : !k.includes('~')) && (aba === 'todos' || categoria(k) === aba)).slice(0, 220); if (!L.length) grade.append(el('div', 'vazio', 'Nada nesta aba' + (q ? ' com esse nome.' : '.')));
     L.forEach((k) => {
       const b = el('button'), cv = el('canvas'), r = AT[k]; b.type = 'button'; b.title = k; cv.width = 64; cv.height = 64;
-      const g = cv.getContext('2d'), sc = Math.min(60 / r[2], 60 / r[3]); g.imageSmoothingQuality = 'high'; g.drawImage(im, r[0], r[1], r[2], r[3], 32 - r[2] * sc / 2, 32 - r[3] * sc / 2, r[2] * sc, r[3] * sc);
+      const g = cv.getContext('2d'), sc = Math.min(60 / r[2], 60 / r[3]); g.imageSmoothingQuality = 'high'; const ii = imDe(r); if (ii) g.drawImage(ii, r[0], r[1], r[2], r[3], 32 - r[2] * sc / 2, 32 - r[3] * sc / 2, r[2] * sc, r[3] * sc);
       if (A.opt.k === k) b.classList.add('on');
-      b.onclick = () => { A.opt.k = k; A.opt.w = 0; A.opt.fw = Math.max(1, Math.min(6, Math.round(r[2] / D))); [...grade.children].forEach((q2) => q2.classList.toggle('on', q2 === b)); medidas(); };
+      b.onclick = () => { A.opt.k = k; A.opt.w = 0; A.opt.fw = Math.max(1, Math.min(6, Math.round(r[2] / D))); if (r[4] != null && !parede) A.opt.t = /^(cad_|banqueta_)/.test(k) ? 'senta' : /^(sofa_|banco_)/.test(k) ? 'sofa' : /^mesa_/.test(k) ? 'mesa' : 'bloqueia'; [...grade.children].forEach((q2) => q2.classList.toggle('on', q2 === b)); medidas(); };
       b.append(cv); grade.append(b);
     });
   };
   busca.oninput = desenhaLista; box.append(abas, busca, grade); desenhaLista();
+  if (ED().pedeKit) ED().pedeKit(() => { if (grade.isConnected) desenhaLista(); });   // as páginas do kit 2 chegam e as miniaturas aparecem
   const md = el('div'); box.append(md);
   const medidas = () => {
     md.textContent = ''; if (!A.opt.k) return; const r = AT[A.opt.k];
@@ -282,7 +289,7 @@ function opcoes(op) {
     const s0 = A.sel && A.sel.pega ? A.sel : null; if (!s0) { op.append(el('div', 'vazio', 'Nenhum item escolhido. Clique num móvel no mapa.')); return; }
     const AT = ED().AT() || {}, im = ED().img(), k = (s0.tam && s0.tam.k) || (s0.a && s0.a.o && (s0.a.o.spr || s0.a.o.k)) || '', r = AT[k] || AT[String(k).split('~')[0]];
     const topo = el('div', 'tam item'), cv = el('canvas'), nm = el('div'); cv.width = 72; cv.height = 72;
-    if (r && im) { const g = cv.getContext('2d'), sc = Math.min(66 / r[2], 66 / r[3]); g.imageSmoothingQuality = 'high'; g.drawImage(im, r[0], r[1], r[2], r[3], 36 - r[2] * sc / 2, 36 - r[3] * sc / 2, r[2] * sc, r[3] * sc); }
+    if (r && imDe(r)) { const g = cv.getContext('2d'), sc = Math.min(66 / r[2], 66 / r[3]); g.imageSmoothingQuality = 'high'; g.drawImage(imDe(r), r[0], r[1], r[2], r[3], 36 - r[2] * sc / 2, 36 - r[3] * sc / 2, r[2] * sc, r[3] * sc); }
     nm.append(el('b', null, String(k).split('~')[0] || 'Item'), el('div', 'vazio', s0.tam ? 'Tamanho ' + Math.round(s0.tam.f * 100) + '% · camada ' + (s0.tam.z > 0 ? '+' : '') + s0.tam.z : '')); nm.querySelector('b').style.cssText = 'min-width:0;text-align:left;font-size:14px'; topo.append(cv, nm);
     const ac = el('div', 'acoes'), bt = (ic, cor, txt, dica, pode, fn) => { const b = el('button'), q = el('i'); b.type = 'button'; b.title = dica; b.disabled = !pode; b.style.setProperty('--c', cor); q.innerHTML = svg(ic, 17); b.append(q, el('span', null, txt)); b.onclick = fn; ac.append(b); return b; };
     const refaz = (passo, msg) => { faz([passo], msg); A.sel = pega(s0.x, s0.y); painel(); };
@@ -298,7 +305,7 @@ function opcoes(op) {
   if (f === 'tamanho') {
     const a = A.sel && A.sel.tam; if (!a) { op.append(el('div', 'vazio', 'Nenhum item escolhido. Clique num móvel no mapa.')); return; }
     const AT = ED().AT() || {}, im = ED().img(), r = AT[a.k] || AT[a.k.split('~')[0]], lin = el('div', 'tam'), cv = el('canvas'), menos = el('button', null, '−'), mais = el('button', null, '+'), pct = el('b', null, Math.round(a.f * 100) + '%'), orig = el('button', 'orig', 'Tamanho original');
-    cv.width = 72; cv.height = 72; if (r && im) { const g = cv.getContext('2d'), sc = Math.min(66 / r[2], 66 / r[3]); g.imageSmoothingQuality = 'high'; g.drawImage(im, r[0], r[1], r[2], r[3], 36 - r[2] * sc / 2, 36 - r[3] * sc / 2, r[2] * sc, r[3] * sc); }
+    cv.width = 72; cv.height = 72; if (r && imDe(r)) { const g = cv.getContext('2d'), sc = Math.min(66 / r[2], 66 / r[3]); g.imageSmoothingQuality = 'high'; g.drawImage(imDe(r), r[0], r[1], r[2], r[3], 36 - r[2] * sc / 2, 36 - r[3] * sc / 2, r[2] * sc, r[3] * sc); }
     const poe = (f) => { f = Math.max(0.4, Math.min(2.5, Math.round(f * 20) / 20)); if (Math.abs(f - a.f) < 0.001) return; a.f = f; faz([{ op: 'tam', x: a.x, y: a.y, f }], 'Tamanho: ' + Math.round(f * 100) + '%.'); painel(); };
     [menos, mais, orig].forEach((b) => { b.type = 'button'; }); menos.title = 'Diminuir 10%'; mais.title = 'Aumentar 10%'; menos.setAttribute('aria-label', 'Diminuir'); mais.setAttribute('aria-label', 'Aumentar');
     menos.onclick = () => poe(a.f - 0.1); mais.onclick = () => poe(a.f + 0.1); orig.onclick = () => poe(1); menos.disabled = a.f <= 0.4; mais.disabled = a.f >= 2.5; orig.disabled = Math.abs(a.f - 1) < 0.001;
@@ -308,8 +315,8 @@ function opcoes(op) {
   if (f === 'movel') vitrine(op, false);
   else if (f === 'parede') vitrine(op, true);
   else if (f === 'tapete') {
-    const AT = ED().AT() || {}; const ks = Object.keys(AT).filter((k) => /^(rteal|rcoral|runner|xr_|tapR|rug)/.test(k)).sort();
-    op.append(el('label', null, 'Tapete')); const sel = el('select'); ks.forEach((k) => sel.append(new Option(k.replace('rteal', 'Tapete grande').replace('rcoral', 'Tapete listrado').replace('runner', 'Passadeira').replace('~', ' · '), k))); sel.value = ks.includes(o.rug) ? o.rug : ks[0]; o.rug = sel.value; sel.onchange = () => { o.rug = sel.value; }; op.append(sel);
+    const AT = ED().AT() || {}; const ks = Object.keys(AT).filter((k) => /^(rteal|rcoral|runner|xr_|tapR|rug)/.test(k)).sort().concat(Object.keys(AT).filter((k) => /^tap_[a-z]+_1$/.test(k) && AT[k][4] != null).map((k) => k.slice(0, -2)).sort());
+    op.append(el('label', null, 'Tapete')); const sel = el('select'); ks.forEach((k) => sel.append(new Option(TAP2[k] || k.replace('rteal', 'Tapete grande').replace('rcoral', 'Tapete listrado').replace('runner', 'Passadeira').replace('~', ' · '), k))); sel.value = ks.includes(o.rug) ? o.rug : ks[0]; o.rug = sel.value; sel.onchange = () => { o.rug = sel.value; }; op.append(sel);
   } else if (f === 'piso') {
     const sel = el('select'); PISOS.forEach(([v, n]) => sel.append(new Option(n, v))); sel.value = o.piso; sel.onchange = () => { o.piso = sel.value; A.canto = null; painel(); };
     const cor = el('input'); cor.type = 'color'; cor.value = o.cor; cor.oninput = () => { o.cor = cor.value; };

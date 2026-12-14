@@ -10,6 +10,39 @@ const hash = (x, y) => (Math.imul(x + 11, 73856093) ^ Math.imul(y + 7, 19349663)
 const pick = (a, x, y) => a[hash(x, y) % a.length];
 const mk = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; };
 let img = null, AT = null, TW = {}, D = 64, ok = false;
+// Kit 2 (móveis novos): fica em páginas separadas (kit2-N.webp). O desenho de cada peça aponta a página no 5º número.
+// A página só é baixada quando alguma peça dela aparece num mapa (ou na vitrine do editor); ao chegar, a cena é refeita.
+const PG = [];
+const IM = (r) => (r[4] == null ? img : PG[r[4]] && PG[r[4]].img);
+function pedePg(i, fim) {
+  const p = PG[i]; if (!p) return; if (p.img) { if (fim) fim(); return; } if (fim) (p.fila || (p.fila = [])).push(fim); if (p.pedido) return; p.pedido = 1;
+  const im = new Image();
+  im.onload = () => {
+    p.img = im; _encChave = '';
+    try { S.MAPS.forEach((m) => { ['_objs', '_objsK'].forEach((k) => { delete m[k]; }); }); const m = S.map && S.map(); if (m) refaz(m); else { baseCache = null; cur = null; } } catch (e) { try { baseCache = null; cur = null; } catch (e2) {} }
+    (p.fila || []).forEach((f) => { try { f(); } catch (e) {} }); p.fila = null;
+  };
+  im.onerror = () => { p.pedido = 0; p.fila = null; };
+  im.src = p.src;
+}
+// tapetes do kit 2: cada estampa vem em alguns formatos (tap_geo_1, tap_geo_2...). Para a área marcada entra o formato mais parecido.
+const tapKit = (k) => /^tap_[a-z]+$/.test(String(k)) && AT && !!AT[k + '_1'];
+function tapete2(c, f) {
+  const alvo = f.w / f.h; let mel = null;
+  for (let i = 1; i < 9; i++) {
+    const r = AT[f.k + '_' + i]; if (!r) break;
+    [0, 1].forEach((gira) => {      // cada formato também pode entrar deitado; pesa a proporção e o quanto teria de ser ampliado
+      const nw = (gira ? r[3] : r[2]) / D, nh = (gira ? r[2] : r[3]) / D, ea = Math.abs(Math.log(nw / nh / alvo)), e = ea + 0.8 * Math.abs(Math.log(Math.sqrt(f.w * f.h / (nw * nh)))) + (gira ? 0.3 : 0);
+      if (!mel || e < mel.e) mel = { r, e, ea, gira, nw, nh };
+    });
+  }
+  if (!mel) return; const im = IM(mel.r); if (!im) { pedePg(mel.r[4]); return; }
+  let w = f.w - 0.12, h = f.h - 0.12; const a = mel.nw / mel.nh;
+  if (mel.ea > 0.22) { if (w / h > a) w = h * a; else h = w / a; }                 // formato bem diferente da área: entra inteiro, sem esticar
+  const amp = Math.max(w / mel.nw, h / mel.nh); if (amp > 1.75) { w *= 1.75 / amp; h *= 1.75 / amp; }   // não amplia demais: os pixels do tapete ficariam maiores que os do resto
+  const r = mel.r;
+  c.save(); c.translate(f.x + f.w / 2, f.y + f.h / 2); if (mel.gira) { c.rotate(Math.PI / 2); c.drawImage(im, r[0], r[1], r[2], r[3], -h / 2, -w / 2, h, w); } else c.drawImage(im, r[0], r[1], r[2], r[3], -w / 2, -h / 2, w, h); c.restore();
+}
 // Enfeites de Natal: ligados sozinhos de 1º de dezembro a 6 de janeiro (ou com ?natal=1 / ?natal=0 no endereço)
 const NATAL = (() => { const q = /[?&]natal=([01])/.exec(location.search); if (q) return q[1] === '1'; const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6); })();
 const CORES = ['#ff5a5a', '#ffd34d', '#5aa9ff', '#7dff8a', '#ff8ad1'];
@@ -17,9 +50,10 @@ const CORES = ['#ff5a5a', '#ffd34d', '#5aa9ff', '#7dff8a', '#ff8ad1'];
 /* ---------- carga do atlas ---------- */
 const ready = new Promise((res) => {
   const t = setTimeout(res, 6000), done = () => { clearTimeout(t); res(); };
-  fetch('atlas.json').then((r) => r.json()).then((j) => {
+  const kit = fetch('kit2.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  Promise.all([fetch('atlas.json').then((r) => r.json()), kit]).then(([j, k2]) => {
     const i = new Image();
-    i.onload = () => { AT = j.s; TW = j.tw || {}; NV = j.n || {}; D = j.d; img = i; ok = true; done(); try { const gm = document.querySelector('#game'); if (gm && !gm.hidden) window.dispatchEvent(new Event('resize')); } catch (e) {} };
+    i.onload = () => { AT = j.s; if (k2 && k2.s && k2.d === j.d) { (k2.pg || []).forEach((src) => PG.push({ src, img: null, pedido: 0 })); Object.keys(k2.s).forEach((k) => { if (!AT[k]) AT[k] = k2.s[k]; }); } TW = j.tw || {}; NV = j.n || {}; D = j.d; img = i; ok = true; done(); try { const gm = document.querySelector('#game'); if (gm && !gm.hidden) window.dispatchEvent(new Event('resize')); } catch (e) {} };
     i.onerror = done; i.src = 'atlas.webp';
   }).catch(done);
 });
@@ -35,7 +69,7 @@ function editor(m, c0) {
       fw = fw || 1; fh = fh || 1;
       for (let j = y - fh + 1; j <= y; j++) for (let i = x; i < x + fw; i++) { g[j][i] = t == null ? CABINET : t; c.skip.add(i + ',' + j); }
       c.extra.push(Object.assign({ k, x: x + fw / 2, y, fh, fw, tt: t == null ? CABINET : t }, t === SOFA ? { nofg: 1 } : null, o));
-      if (t === CHAIR) { const d = dirDoDesenho((o && o.spr) || k); if (d) { c.dirs = c.dirs || {}; for (let j = y - fh + 1; j <= y; j++) for (let i = x; i < x + fw; i++) c.dirs[i + ',' + j] = d; } }   // quem senta olha para onde a cadeira aponta
+      if (t === CHAIR || (t === SOFA && /^(sofa_|banco_mostarda|natal_banco)/.test(k))) { const d = dirDoDesenho((o && o.spr) || k); if (d) { c.dirs = c.dirs || {}; for (let j = y - fh + 1; j <= y; j++) for (let i = x; i < x + fw; i++) c.dirs[i + ',' + j] = d; } }   // quem senta olha para onde a cadeira aponta
     },
     floor(k, x, y, w, h, o) { c.floor.push(Object.assign({ k, x, y, w, h }, o)); },
     wall(k, x, y, o) { c.wall.push(Object.assign({ k, x: x + 0.5, y }, o)); },
@@ -239,7 +273,7 @@ function faces(m) {
   c.face = {};
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
     if (g[y][x] !== SOFA || c.face[x + ',' + y]) continue;
-    if (c.skip.has(x + ',' + y)) { c.face[x + ',' + y] = (c.vira && c.vira[x + ',' + y]) || 'down'; continue; }
+    if (c.skip.has(x + ',' + y)) { c.face[x + ',' + y] = (c.vira && c.vira[x + ',' + y]) || (c.dirs && c.dirs[x + ',' + y]) || 'down'; continue; }
     if (c.vira && c.vira[x + ',' + y]) { c.face[x + ',' + y] = c.vira[x + ',' + y]; continue; }   // direção escolhida à mão
     let n = 1; while (at(x + n, y) === SOFA && !c.skip.has((x + n) + ',' + y)) n++;
     let dn = 0, up = 0, lf = 0, rt = 0;
@@ -393,7 +427,7 @@ function mexeMar(c, m, t, x0, y0, x1, y1) {
     const bob = 0.05 * Math.sin(t / 900 + i * 1.9), ang = 0.035 * Math.sin(t / 1300 + i);
     c.save(); c.translate(o.x, q.t + q.h); c.rotate(ang); c.translate(0, bob);
     c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(0, -0.04, q.w * 0.55, 0.07, 0, 0, 7); c.fill();
-    c.drawImage(img, q.r[0], q.r[1], q.r[2], q.r[3], -q.w / 2, -q.h, q.w, q.h); c.restore();
+    c.drawImage(IM(q.r), q.r[0], q.r[1], q.r[2], q.r[3], -q.w / 2, -q.h, q.w, q.h); c.restore();
   });
 }
 
@@ -571,7 +605,7 @@ function aplicaPasso(m, E, p) {
   const dentro = (fw, fh) => { for (let j = y - fh + 1; j <= y; j++) for (let i = x; i < x + fw; i++) { const v = (g[j] || [])[i]; if (v == null || paredeT(v)) return false; } return true; };
   const area = () => ({ w: Math.max(1, Math.min(m.w - x, Math.floor(num(p.w, 1, m.w, 1)))), h: Math.max(1, Math.min(m.h - y, Math.floor(num(p.h, 1, m.h, 1)))) });
   if (p.op === 'del') apaga(m, x, y);
-  else if (p.op === 'put' && nomeOk(p.k)) { const fw = Math.floor(num(p.fw, 1, 8, 1)), fh = Math.floor(num(p.fh, 1, 4, 1)); if (dentro(fw, fh)) E.put(p.k, x, y, fw, fh, TIPO[p.t] != null ? TIPO[p.t] : CABINET, opcoesOk(p.o)); }
+  else if (p.op === 'put' && nomeOk(p.k)) { const fw = Math.floor(num(p.fw, 1, 8, 1)), fh = Math.floor(num(p.fh, 1, 4, 1)); if (dentro(fw, fh)) E.put(p.k, x, y, fw, fh, p.t === 'mesmo' ? g[y][x] : TIPO[p.t] != null ? TIPO[p.t] : CABINET, opcoesOk(p.o)); }   // 'mesmo': enfeite em cima de uma mesa, que continua sendo mesa
   else if (p.op === 'tile' && Number.isInteger(p.t) && p.t > 0 && p.t <= 20 && !paredeT(p.t) && g[y] && !paredeT(g[y][x])) g[y][x] = p.t;
   else if (p.op === 'wall' && nomeOk(p.k)) { if (g[y] && paredeT(g[y][x])) E.wall(p.k, x, y, opcoesOk(p.o)); }
   else if (p.op === 'rug' && nomeOk(p.k)) { const a = area(); E.floor(p.k, x, y, a.w, a.h, Object.assign({ nine: 1 }, opcoesOk(p.o))); }
@@ -792,7 +826,7 @@ function scene(m) {
   // itens em cima das mesas: um tamanho só para cada coisa, na proporção da mesa e um do outro (nas mesas de reunião, um pouco maiores para dar para ver)
   objs.forEach((o) => { if (o.prop && TAM_MESA[o.k]) o.w = TAM_MESA[o.k] * 1.35 * (o.grande ? 1.15 : 1); });   // todos 35% maiores, mantendo a proporção entre eles
   // ordem de desenho: de trás para a frente pela linha do chão; o editor pode empurrar um objeto para a frente ou para trás (c.zT)
-  objs.forEach((o) => { o.bot = (o.b != null ? o.b + 0.6 : o.y + 1) + (c.zT && !o.prop ? (c.zT[chaveTam(o)] || 0) * 0.3 : 0); });
+  objs.forEach((o) => { o.bot = (o.b != null ? o.b + 0.6 : o.y + 1) + (c.zT && !o.prop ? (c.zT[chaveTam(o)] || 0) * 0.3 : 0) + (!o.prop && o.dy > 0.5 ? 0.02 : 0); });   // o que foi posto em cima de uma mesa (dy alto) é desenhado depois dela
   objs.sort((a, b) => a.bot - b.bot || a.x - b.x);
   // mapa "limpo" para o desenho de base: só piso, paredes, janelas e capachos
   const g2 = g.map((r) => r.map((t) => t === WALL || t === WINDOW || t === MAT ? t : t === BOARD || t === TV || t === PICTURE ? WALL : FLOOR));
@@ -815,12 +849,13 @@ const chaveTam = (o) => Math.floor(o.x - (o.fw || 1) / 2 + 0.499) + ',' + Math.r
 const RECUO = { dchair_R: -0.2, dchair_L: 0.2, rchair_R: -0.2, rchair_L: 0.2 };
 function rect(o) {
   const r = AT[o.spr || o.k] || AT[o.k]; if (!r) return null;   // o.spr: outra cor do mesmo objeto (o tipo, para jogar, continua o.k)
+  if (r[4] != null && !IM(r)) { pedePg(r[4]); return null; }
   const base = String(o.spr || o.k).split('~')[0], w = (o.w || r[2] / D) * (ESCALA[base] || 1) * ((TAM_T && !o.prop && TAM_T[chaveTam(o)]) || 1), h = w * r[3] / r[2], b = o.b != null ? o.b : o.y + 1 - (o.dy == null ? 0.07 : o.dy);
   let l = o.x - w / 2 + (RECUO[base] || 0), t = b - h;                                   // nada cortado pela beirada do mapa: o que passa um pouco volta para dentro
   if (t < 0 && t > -0.5) t = 0; if (l < 0 && l > -0.5) l = 0; else if (LIM_W && l + w > LIM_W && l + w < LIM_W + 0.5) l = LIM_W - w;
   return { r, l, t, w, h };
 }
-function sprite(c, o) { const q = rect(o); if (q) c.drawImage(img, q.r[0], q.r[1], q.r[2], q.r[3], q.l, q.t, q.w, q.h); }
+function sprite(c, o) { const q = rect(o); if (q) c.drawImage(IM(q.r), q.r[0], q.r[1], q.r[2], q.r[3], q.l, q.t, q.w, q.h); }
 // Tapete de qualquer tamanho sem distorcer: cantos no tamanho original, bordas e miolo repetidos (não esticados)
 // e, no tapete de flocos, os flocos pequenos carimbados de novo com o mesmo espaçamento do desenho.
 let NV = {};
@@ -858,7 +893,9 @@ function floorPiece(c, f) {
     for (let j = 0; j < f.h * 2; j++) for (let i = 0; i < f.w * 2; i++) { c.fillStyle = (i + j) % 2 ? '#d9e2ea' : '#f2f6f9'; c.fillRect(f.x + i / 2, f.y + j / 2, 0.505, 0.505); }
     return;
   }
+  if (tapKit(f.k)) { tapete2(c, f); return; }
   const r = AT[f.k]; if (!r) return;
+  if (r[4] != null) { const im = IM(r); if (im) c.drawImage(im, r[0], r[1], r[2], r[3], f.x, f.y, f.w, f.h); else pedePg(r[4]); return; }
   if (f.tile) {
     c.save(); c.beginPath(); if (c.roundRect) c.roundRect(f.x, f.y, f.w, f.h, 0.35); else c.rect(f.x, f.y, f.w, f.h); c.clip();
     for (let j = 0; j < f.h; j += 2) for (let i = 0; i < f.w; i += 2) c.drawImage(img, r[0] + 1, r[1] + 1, r[2] - 2, r[3] - 2, f.x + i - 0.004, f.y + j - 0.004, 2.008, 2.008);
@@ -960,7 +997,8 @@ function compose(m, P, isWall, A) {
     const r = AT[NATAL && o.k === 'clock' ? 'xclock' : o.k]; if (!r) return;
     const teto = NATAL && o.k === 'retrato' ? 0.62 : 0.9;      // no Natal a guirlanda cobre o alto da parede: o retrato desce e encolhe para aparecer inteiro
     let w = o.w || r[2] / D, h = w * r[3] / r[2]; if (h > teto) { w *= teto / h; h = teto; }
-    c.drawImage(img, r[0], r[1], r[2], r[3], o.x - w / 2, o.y + (teto < 0.9 ? 0.67 : 0.52) - h / 2, w, h);
+    const im = IM(r); if (!im) { pedePg(r[4]); return; }
+    c.drawImage(im, r[0], r[1], r[2], r[3], o.x - w / 2, o.y + (teto < 0.9 ? 0.67 : 0.52) - h / 2, w, h);
   });
   sc.xt = []; if (NATAL && !m.cena.fora && !m.cena.semNatal) natalParedes(c, sc, m);
   try { desenhaMarca(c, m, a.x - 1, a.y - 1, a.x + a.w + 1, a.y + a.h + 1, ['quadro', 'letreiro']); } catch (e) {}   // depois da guirlanda, para ela não cobrir
@@ -970,10 +1008,10 @@ function compose(m, P, isWall, A) {
     const q = rect(o); if (!q) return;
     if (longe(q.l, q.t, q.w, q.h)) { if (o.xmas) sc.xt.push({ b: (TW[o.k] || []).map(([u, v, k]) => [q.l + u * q.w, q.t + v * q.h, k]), cut: o.y + 1 - (o.fh || 1), r: Math.max(0.035, q.w * 0.026) }); return; }
     if (!o.prop) { const k = o.sombra || 1, ry = Math.max(0.08, Math.min(0.3, q.w * 0.1 * k)); c.fillStyle = 'rgba(22,32,48,.2)'; c.beginPath(); c.ellipse(o.x, q.t + q.h - ry * 0.45, q.w * 0.48 * k, ry, 0, 0, 7); c.fill(); }   // sombra de contato: móvel grande (sinuca, totó) não parece flutuar
-    c.drawImage(img, q.r[0], q.r[1], q.r[2], q.r[3], q.l, q.t, q.w, q.h);
+    c.drawImage(IM(q.r), q.r[0], q.r[1], q.r[2], q.r[3], q.l, q.t, q.w, q.h);
     const cut = o.y + 1 - (o.fh || 1);
-    if (o.fgLow) { const k = o.fgLow; f.drawImage(img, q.r[0], q.r[1] + q.r[3] * (1 - k), q.r[2], q.r[3] * k, q.l, q.t + q.h * (1 - k), q.w, q.h * k); }
-    else if (!o.nofg && !o.prop && q.t < cut - 0.02) { const k = Math.min(1, (cut - q.t) / q.h); f.drawImage(img, q.r[0], q.r[1], q.r[2], q.r[3] * k, q.l, q.t, q.w, q.h * k); }
+    if (o.fgLow) { const k = o.fgLow; f.drawImage(IM(q.r), q.r[0], q.r[1] + q.r[3] * (1 - k), q.r[2], q.r[3] * k, q.l, q.t + q.h * (1 - k), q.w, q.h * k); }
+    else if (!o.nofg && !o.prop && q.t < cut - 0.02) { const k = Math.min(1, (cut - q.t) / q.h); f.drawImage(IM(q.r), q.r[0], q.r[1], q.r[2], q.r[3] * k, q.l, q.t, q.w, q.h * k); }
     if (o.xmas) sc.xt.push({ b: (TW[o.k] || []).map(([u, v, k]) => [q.l + u * q.w, q.t + v * q.h, k]), cut, r: Math.max(0.035, q.w * 0.026) });
   });
   try { desenhaMarca(c, m, a.x - 1, a.y - 1, a.x + a.w + 1, a.y + a.h + 1, ['totem']); } catch (e) {}
@@ -1335,5 +1373,5 @@ function encosto(c, p, fx, fy) {
 }
 window.SALINHA_CENA = { ready, render, px, over, animate, seat, portasDe, placas, censura, encosto, encostoAntes, on: () => ok,
   edicao: { alvoTam, alvoVira, lista: (id) => ((ED[id] && ED[id].d) || []).slice(), versao: (id) => (ED[id] && ED[id].v) || 0, remonta: (m, lista) => remonta(m, lista), acha, guarda: (id, d, v) => { ED[id] = { d, v }; try { localStorage.setItem('salinha.mapaEd', JSON.stringify(ED)); } catch (e) {} },
-    AT: () => AT, img: () => img, D: () => D, objs: (m) => scene(m).objs, seatDe: (m, x, y, t) => seat(m, x, y, t), medidas: (m) => { const sc = scene(m); return sc.objs.map((o) => { const q = rect(o); return q && { k: o.spr || o.k, x: o.x, y: o.y, w: +q.w.toFixed(2), h: +q.h.toFixed(2), prop: !!o.prop, fixo: o.w != null }; }).filter(Boolean).concat((sc.walls || []).map((o) => { const q = rect(o); return q && { k: o.k, x: o.x, y: o.y, w: +q.w.toFixed(2), h: +q.h.toFixed(2), parede: 1, fixo: o.w != null }; }).filter(Boolean)); }, TIPO: Object.keys(TIPO), T: { FLOOR, WALL, CHAIR, TABLE, SOFA, RUG, PLANT, CABINET } } };
+    AT: () => AT, img: () => img, imDe: (r) => (r ? IM(r) : null), pedeKit: (fim) => { let n = PG.filter((p) => !p.img).length; if (!n) return false; PG.forEach((p, i) => { if (!p.img) pedePg(i, () => { if (--n === 0 && fim) fim(); }); }); return true; }, tapKit, D: () => D, objs: (m) => scene(m).objs, seatDe: (m, x, y, t) => seat(m, x, y, t), medidas: (m) => { const sc = scene(m); return sc.objs.map((o) => { const q = rect(o); return q && { k: o.spr || o.k, x: o.x, y: o.y, w: +q.w.toFixed(2), h: +q.h.toFixed(2), prop: !!o.prop, fixo: o.w != null }; }).filter(Boolean).concat((sc.walls || []).map((o) => { const q = rect(o); return q && { k: o.k, x: o.x, y: o.y, w: +q.w.toFixed(2), h: +q.h.toFixed(2), parede: 1, fixo: o.w != null }; }).filter(Boolean)); }, TIPO: Object.keys(TIPO), T: { FLOOR, WALL, CHAIR, TABLE, SOFA, RUG, PLANT, CABINET } } };
 })();

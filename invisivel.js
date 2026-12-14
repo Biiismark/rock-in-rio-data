@@ -38,7 +38,7 @@ function pinta() {
   if (on && !aviso) {
     aviso = el('div'); aviso.id = 'ghostAviso';
     const sair = el('button', null, 'Aparecer'); sair.type = 'button'; sair.onclick = () => muda('invisivel', false);
-    aviso.append(el('span', null, '👻 Você está invisível — ninguém te vê'), sair); document.body.append(aviso);
+    aviso.append(el('span', null, 'Você está invisível: ninguém te vê'), sair); document.body.append(aviso);
   } else if (!on && aviso) { aviso.remove(); aviso = null; }
   if (painel) painel.querySelectorAll('.chave').forEach((c) => {
     const k = c.dataset.k; c.setAttribute('aria-checked', ligado(k) ? 'true' : 'false'); c.disabled = k === 'alcance' && !ligado('coroa');

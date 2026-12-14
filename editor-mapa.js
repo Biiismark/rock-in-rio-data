@@ -11,7 +11,21 @@ const NOME_COR = { base: 'Original', mostarda: 'Mostarda', terracota: 'Terracota
 const PISOS = [['madeira', 'Madeira'], ['parquet', 'Tacos'], ['carpete', 'Carpete'], ['cimento', 'Cimento queimado'], ['marmore', 'Mármore'], ['ladrilho', 'Ladrilho'], ['xadrez', 'Xadrez'], ['deck', 'Deck'], ['areia', 'Areia']];
 const TIPOS = [['bloqueia', 'Ninguém passa'], ['senta', 'Dá para sentar'], ['mesa', 'Mesa'], ['sofa', 'Sofá'], ['livre', 'Passa por cima']];
 const MARCAS = [['quadro', 'Quadro com o logo (parede)'], ['letreiro', 'Letreiro com o nome (parede)'], ['tapete', 'Tapete com o logo'], ['totem', 'Totem de recepção'], ['adesivo', 'Logo no chão']];
-const FERR = [['andar', '🚶', 'Andar'], ['mover', '✋', 'Mover'], ['apagar', '🗑️', 'Apagar'], ['tamanho', '📐', 'Tamanho'], ['virar', '🔄', 'Virar'], ['movel', '🛋️', 'Móvel'], ['parede', '🖼️', 'Parede'], ['tapete', '🟥', 'Tapete'], ['piso', '🪵', 'Piso'], ['cores', '🎨', 'Cores'], ['luz', '💡', 'Luz'], ['marca', '⭐', 'Marca']];
+// Ícones próprios do jogo, em traço (o mesmo desenho dos botões da barra), cada ferramenta com a sua cor. Nada de emoji.
+const IC = {
+  andar: 'M13 3.5a1.6 1.6 0 1 0 .01 0M12.5 8l-3 4.2 3.2 2.3V20M9.5 12.2L6 13M12.7 10.2l4 2.3M9.5 20l1.2-3.5',
+  sel: 'M5 3.5l14 6.8-6 2.1-2.1 6.1z', mover: 'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',
+  virar: 'M20 11a8 8 0 0 0-14.3-4.3L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.3L20 15.5M20 20v-4.5h-4.5',
+  tamanho: 'M5 19L19 5M13 5h6v6M11 19H5v-6', apagar: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',
+  movel: 'M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3zM6 18v2M18 18v2',
+  parede: 'M4 5h16v14H4zM4 16l4.5-4.5 3.5 3.5 3-3 5 5M15.5 9.2a.4.4 0 1 0 .01 0', tapete: 'M6 5h12v14H6zM9.5 8.5h5v7h-5zM6 3v2M10 3v2M14 3v2M18 3v2M6 19v2M10 19v2M14 19v2M18 19v2',
+  piso: 'M4 4h16v16H4zM4 12h16M12 4v8M8 12v8M16 12v8', cores: 'M12 3c4 4.6 6 7.3 6 10a6 6 0 0 1-12 0c0-2.7 2-5.4 6-10zM9.5 14a2.5 2.5 0 0 0 2.5 2.5',
+  luz: 'M9 18h6M10 21h4M8.2 14.2a6 6 0 1 1 7.6 0c-.6.6-.8 1.2-.8 1.8H9c0-.6-.2-1.2-.8-1.8z', marca: 'M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.8 6.7 19.7l1.1-6L3.4 9.5l6-.8z',
+  menor: 'M5 12h14', maior: 'M12 5v14M5 12h14', frente: 'M9 9h11v11H9zM15 9V4H4v11h5', tras: 'M4 4h11v11H4zM15 9h5v11H9v-5', desfaz: 'M8 5L4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3'
+};
+const svg = (k, t) => '<svg viewBox="0 0 24 24" width="' + (t || 20) + '" height="' + (t || 20) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + IC[k] + '"/></svg>';
+const GRUPOS = [['Mexer no que já existe', [['andar', 'Andar', '#9aa0b8'], ['sel', 'Selecionar', '#f2b84b'], ['mover', 'Mover', '#4f8cff'], ['virar', 'Virar', '#a78bfa'], ['tamanho', 'Tamanho', '#2ec4b6'], ['apagar', 'Apagar', '#ff6b6b']]],
+  ['Colocar coisa nova', [['movel', 'Móvel', '#5fd39c'], ['parede', 'Parede', '#ff7aa2'], ['tapete', 'Tapete', '#ffb04a'], ['piso', 'Piso', '#d49a6a'], ['cores', 'Cores', '#e879f9'], ['luz', 'Luz', '#ffd66b'], ['marca', 'Marca', '#f2b84b']]]];
 // vitrine separada por abas: cada desenho cai na primeira categoria que combina com o nome dele
 const ABAS = [['todos', 'Tudo'], ['mesas', 'Mesas'], ['assentos', 'Cadeiras e sofás'], ['armarios', 'Armários'], ['plantas', 'Plantas'], ['cozinha', 'Cozinha'], ['tec', 'Tecnologia'], ['lazer', 'Lazer'], ['decor', 'Decoração'], ['natal', 'Natal'], ['outros', 'Outros']];
 const REGRAS = [
@@ -29,6 +43,7 @@ const categoria = (k) => { const b = k.split('~')[0]; for (const [id, re] of REG
 const DICA = {
   andar: 'Clique no mapa para andar, como sempre. Use para chegar perto do que vai editar.',
   mover: 'Clique no móvel que quer mudar de lugar e depois no lugar novo. Esc cancela.',
+  sel: 'Clique em qualquer móvel. Aparecem as opções dele: mover, virar, aumentar, diminuir, pôr na frente ou atrás, e apagar.',
   virar: 'Clique num sofá, cadeira ou móvel que tenha mais de um lado. Cada clique gira para o próximo lado: frente, esquerda, costas, direita.',
   tamanho: 'Clique num móvel ou item de parede e use os botões para aumentar ou diminuir. Vale também para os móveis que já vieram no mapa.',
   apagar: 'Clique no que quer tirar. Sai primeiro o que está por cima (móvel, depois tapete).',
@@ -42,12 +57,13 @@ const DICA = {
 };
 const css = el('style');
 css.textContent = '#bEditor{background:linear-gradient(160deg,#f7c661,#f2a23c)!important;color:#231a05!important}'
-  + '#edMapa{position:fixed;left:12px;top:72px;z-index:70;width:316px;max-height:calc(100vh - 90px);display:flex;flex-direction:column;border-radius:18px;background:rgba(20,22,31,.96);border:1px solid rgba(242,184,75,.45);box-shadow:0 18px 50px rgba(0,0,0,.5);color:#f3f1ea;font:600 13px Nunito,system-ui,sans-serif;backdrop-filter:blur(10px)}'
+  + '#edMapa{position:fixed;left:12px;top:72px;z-index:70;width:332px;max-height:calc(100vh - 72px - 104px);display:flex;flex-direction:column;border-radius:18px;background:rgba(20,22,31,.96);border:1px solid rgba(242,184,75,.45);box-shadow:0 18px 50px rgba(0,0,0,.5);color:#f3f1ea;font:600 13px Nunito,system-ui,sans-serif;backdrop-filter:blur(10px)}'
   + '#edMapa header{display:flex;align-items:center;gap:8px;padding:12px 12px 8px}#edMapa header b{flex:1;font-size:15px;font-weight:900}#edMapa header small{display:block;color:#9aa0b8;font-weight:700;font-size:11.5px}'
   + '#edMapa .abas{display:flex;gap:5px;overflow-x:auto;padding:2px 0 7px;scrollbar-width:thin}#edMapa .abas button{flex:none;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#d7dae6;font:800 11.5px Nunito,system-ui,sans-serif;cursor:pointer;white-space:nowrap}#edMapa .abas button.on{background:#f2b84b;border-color:#f2b84b;color:#231a05}'
   + '#edMapa .vazio{color:#9aa0b8;font-size:12px;padding:8px 2px;grid-column:1/-1}#edMapa .tam{display:flex;align-items:center;gap:10px;margin:6px 0 10px}#edMapa .tam canvas{width:72px;height:72px;border-radius:12px;background:rgba(255,255,255,.06)}#edMapa .tam button{width:42px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:#fff;font:900 22px Nunito,system-ui,sans-serif;cursor:pointer}#edMapa .tam button:disabled,#edMapa .orig:disabled{opacity:.35;cursor:not-allowed}#edMapa .tam b{min-width:52px;text-align:center;font:900 17px Nunito,system-ui,sans-serif}#edMapa .orig{padding:7px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#f3f1ea;font:800 12px Nunito,system-ui,sans-serif;cursor:pointer}'
+  + '#edMapa .tam.item{margin:2px 0 8px}#edMapa .tam.item canvas{width:48px;height:48px}#edMapa .tam.item .vazio{padding:2px 0 0}#edMapa .acoes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 8px}#edMapa .acoes button{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:12px;border:1px solid transparent;background:rgba(255,255,255,.06);color:#f3f1ea;font:800 12.5px Nunito,system-ui,sans-serif;cursor:pointer;text-align:left}#edMapa .acoes button i{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}#edMapa .acoes button:hover:not(:disabled){background:color-mix(in srgb,var(--c) 16%,transparent);border-color:var(--c)}#edMapa .acoes button:disabled{opacity:.35;cursor:not-allowed}#edMapa .acoes button:last-child{grid-column:1/-1;justify-content:center}'
   + '#edMapa .x{background:transparent;border:0;color:#9aa0b8;font-size:18px;cursor:pointer;padding:4px 8px}'
-  + '#edMapa .ferr{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:0 12px}#edMapa .ferr button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:11px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.05);color:#f3f1ea;font:800 10.5px Nunito,system-ui,sans-serif;cursor:pointer}#edMapa .ferr button i{font-style:normal;font-size:17px}#edMapa .ferr button.on{background:rgba(242,184,75,.2);border-color:#f2b84b}'
+  + '#edMapa .grupos{padding:0 12px}#edMapa .gt{font:800 11px Nunito,system-ui,sans-serif;color:#9aa0b8;margin:6px 2px 4px}#edMapa .ferr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#edMapa .ferr button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px 5px;border-radius:14px;border:1px solid transparent;background:rgba(255,255,255,.06);color:#f3f1ea;font:800 10.5px Nunito,system-ui,sans-serif;cursor:pointer;transition:background .15s,transform .12s}#edMapa .ferr button i{width:34px;height:27px;border-radius:10px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}#edMapa .ferr button:hover{background:rgba(255,255,255,.1)}#edMapa .ferr button:active{transform:scale(.96)}#edMapa .ferr button.on{background:color-mix(in srgb,var(--c) 18%,transparent);border-color:var(--c)}#edMapa .ferr button.on i{background:var(--c);color:#14161f}#edMapa .ferr button:focus-visible,#edMapa .acoes button:focus-visible{outline:2px solid #f2b84b;outline-offset:2px}'
   + '#edMapa .dica{margin:9px 12px 0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);color:#c9cbd6;font-size:12px;line-height:1.35}'
   + '#edMapa .op{padding:10px 12px;overflow-y:auto;flex:1;min-height:60px}#edMapa .op label{display:block;margin:8px 0 4px;color:#9aa0b8;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}'
   + '#edMapa select,#edMapa input[type=text],#edMapa input[type=number]{width:100%;box-sizing:border-box;padding:7px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:#11131b;color:#f3f1ea;font:700 13px Nunito,system-ui,sans-serif}'
@@ -106,7 +122,7 @@ function abre() {
   cvEl = $('#cv');
   let lista = ED().lista(m.id), rasc = null; try { rasc = JSON.parse(localStorage.getItem(rascKey(m.id)) || 'null'); } catch (e) {}
   const temRasc = rasc && Array.isArray(rasc.d) && JSON.stringify(rasc.d) !== JSON.stringify(lista);
-  A = { m, lista: temRasc ? rasc.d : lista, salvo: clone(lista), hist: [], ferr: 'mover', sel: null, canto: null,
+  A = { m, lista: temRasc ? rasc.d : lista, salvo: clone(lista), hist: [], ferr: 'sel', sel: null, canto: null,
     opt: { k: null, fw: 1, t: 'bloqueia', w: 0, piso: 'madeira', cor: '#b98a5e', grade: false, neon: false, rejunte: '#efe5d7', luz: '#ffd27a', raio: 1.6, marca: 'quadro', larg: 2, rug: 'rteal', es: {} } };
   if (temRasc) { A.hist.push(A.lista.length); ED().remonta(m, A.lista); }
   cvEl.addEventListener('pointerdown', onDown, true); cvEl.addEventListener('pointermove', onMove, true); cvEl.addEventListener('pointerup', onUp, true);
@@ -144,11 +160,14 @@ function recoloca(a, x, y) {
   if (a.tipo === 'tapete') return { op: 'rug', k: o.k, x, y, w: o.w, h: o.h };
   return null;
 }
+// tudo o que dá para fazer com o que está num quadradinho (para a ferramenta Selecionar)
+function pega(x, y) { const m = A.m, a = ED().acha(m, x, y), tam = ED().alvoTam(m, x, y), vira = ED().alvoVira(m, x, y); return a || tam ? { x, y, a, tam, vira, pega: 1 } : null; }
 function clique(t) {
   const m = A.m, o = A.opt, g = m.g, T0 = ED().T, pv = (x, y) => (g[y] || [])[x], parede = (v) => v === T0.WALL || (v >= 10 && v <= 13);
   if (t.x < 0 || t.y < 0 || t.x >= m.w || t.y >= m.h) return;
   const f = A.ferr;
   if (f === 'apagar') { const a = ED().acha(m, t.x, t.y); if (!a) { status('Nada para apagar aqui.'); return; } faz([{ op: 'del', x: t.x, y: t.y }], 'Apagado.'); return; }
+  if (f === 'sel') { A.sel = pega(t.x, t.y); painel(); status(A.sel ? 'Escolha o que fazer com este item.' : 'Nada aqui. Clique em cima de um móvel.'); return; }
   if (f === 'virar') {
     const a = ED().alvoVira(m, t.x, t.y); if (!a) { status('Esse item só tem um lado desenhado. Escolha outro modelo na vitrine.'); return; }
     const d = a.pode[(a.pode.indexOf(a.atual) + 1) % a.pode.length], nome = { down: 'a frente', up: 'trás (de costas)', left: 'a esquerda', right: 'a direita' }[d];
@@ -156,13 +175,13 @@ function clique(t) {
   }
   if (f === 'tamanho') {
     const a = ED().alvoTam(m, t.x, t.y); if (!a) { status('Clique em cima de um móvel ou de um item de parede.'); return; }
-    A.sel = { tam: a }; painel(); status('Use − e + para mudar o tamanho.'); return;
+    A.sel = { tam: a, x: t.x, y: t.y }; painel(); status('Use − e + para mudar o tamanho.'); return;
   }
   if (f === 'mover') {
     if (!A.sel) { const a = ED().acha(m, t.x, t.y); if (!a) { status('Clique em cima de um móvel.'); return; } if (a.tipo === 'tapeteG') { status('Esse tapete faz parte do chão: apague e coloque outro com a ferramenta Tapete.'); return; } A.sel = { a, x: t.x, y: t.y }; status('Agora clique no lugar novo.'); return; }
     const novo = recoloca(A.sel.a, t.x, t.y); const de = A.sel; A.sel = null; if (!novo) return;
     if (novo.op === 'wall' && !parede(pv(t.x, t.y))) { status('Item de parede só vai na parede.'); return; }
-    faz([{ op: 'del', x: de.x, y: de.y }, novo], 'Mudou de lugar.'); return;
+    faz([{ op: 'del', x: de.x, y: de.y }, novo], 'Mudou de lugar.'); if (A.voltaSel) { A.voltaSel = false; A.ferr = 'sel'; A.sel = pega(t.x, t.y); painel(); } return;
   }
   if (f === 'movel') { if (!o.k) { status('Escolha um móvel na vitrine.'); return; } if (parede(pv(t.x, t.y))) { status('Clique no chão.'); return; } const op = o.w ? { w: o.w } : {}; faz([{ op: 'put', k: o.k, x: t.x, y: t.y, fw: o.fw, fh: 1, t: o.t, o: op }], 'Colocado.'); return; }
   if (f === 'parede') { if (!o.k) { status('Escolha um item na vitrine.'); return; } if (!parede(pv(t.x, t.y))) { status('Clique na parede (a faixa escura em cima do chão).'); return; } faz([{ op: 'wall', k: o.k, x: t.x, y: t.y, o: o.w ? { w: o.w } : {} }], 'Colocado na parede.'); return; }
@@ -213,9 +232,13 @@ function painel() {
   const p = el('div'); p.id = 'edMapa';
   const hd = el('header'), tt = el('b'), x = el('button', 'x', '✕'); x.type = 'button'; x.title = 'Sair do editor'; x.onclick = () => fecha();
   tt.append('Editor de mapa', el('small', null, (A.m.name || A.m.id) + ' · vale para todos os prédios com este mapa')); hd.append(tt, x);
-  const fr = el('div', 'ferr'); FERR.forEach(([k, ic, nm]) => { const b = el('button'); b.type = 'button'; b.dataset.k = k; b.append(el('i', null, ic), nm); b.onclick = () => { A.ferr = k; A.sel = null; A.canto = null; painel(); }; if (A.ferr === k) b.classList.add('on'); fr.append(b); });
-  const dica = el('div', 'dica', DICA[A.ferr]), op = el('div', 'op'); opcoes(op);
-  const ft = el('footer'), desf = el('button', 'desf', '↶ Desfazer'), sv = el('button', 'salva', 'Salvar'), rest = el('button', null, 'Voltar ao original'), st = el('div', 'st');
+  const fr = el('div', 'grupos');
+  GRUPOS.forEach(([titulo, L]) => {
+    const g = el('div', 'ferr'); fr.append(el('div', 'gt', titulo), g);
+    L.forEach(([k, nm, cor]) => { const b = el('button'), ic = el('i'); b.type = 'button'; b.dataset.k = k; b.style.setProperty('--c', cor); ic.innerHTML = svg(k, 20); b.append(ic, el('span', null, nm)); b.setAttribute('aria-pressed', A.ferr === k ? 'true' : 'false'); b.onclick = () => { A.ferr = k; A.sel = null; A.canto = null; A.voltaSel = false; painel(); }; if (A.ferr === k) b.classList.add('on'); g.append(b); });
+  });
+  const dica = el('div', 'dica', DICA[A.ferr]), op = el('div', 'op'); opcoes(op); if (A.ferr === 'sel' && A.sel && A.sel.pega) dica.hidden = true;   // com um item escolhido, o espaço é das ações dele
+  const ft = el('footer'), desf = el('button', 'desf', 'Desfazer'), sv = el('button', 'salva', 'Salvar'), rest = el('button', null, 'Voltar ao original'), st = el('div', 'st');
   [desf, sv, rest].forEach((b) => { b.type = 'button'; }); desf.onclick = desfaz; sv.onclick = salva;
   rest.onclick = () => confirma('Tirar todas as edições deste mapa? (só vale depois de Salvar)', 'Tirar tudo', () => { if (!A.lista.length) return; A.lista = []; A.hist = []; ED().remonta(A.m, A.lista); guardaRasc(); status('Mapa original. Clique em Salvar para valer para todos.'); atualiza(); });
   ft.append(desf, sv, rest, st); p.append(hd, fr, dica, op, ft); document.body.append(p); status(); atualiza();
@@ -255,6 +278,23 @@ function vitrine(box, parede) {
 }
 function opcoes(op) {
   const o = A.opt, f = A.ferr;
+  if (f === 'sel') {
+    const s0 = A.sel && A.sel.pega ? A.sel : null; if (!s0) { op.append(el('div', 'vazio', 'Nenhum item escolhido. Clique num móvel no mapa.')); return; }
+    const AT = ED().AT() || {}, im = ED().img(), k = (s0.tam && s0.tam.k) || (s0.a && s0.a.o && (s0.a.o.spr || s0.a.o.k)) || '', r = AT[k] || AT[String(k).split('~')[0]];
+    const topo = el('div', 'tam item'), cv = el('canvas'), nm = el('div'); cv.width = 72; cv.height = 72;
+    if (r && im) { const g = cv.getContext('2d'), sc = Math.min(66 / r[2], 66 / r[3]); g.imageSmoothingQuality = 'high'; g.drawImage(im, r[0], r[1], r[2], r[3], 36 - r[2] * sc / 2, 36 - r[3] * sc / 2, r[2] * sc, r[3] * sc); }
+    nm.append(el('b', null, String(k).split('~')[0] || 'Item'), el('div', 'vazio', s0.tam ? 'Tamanho ' + Math.round(s0.tam.f * 100) + '% · camada ' + (s0.tam.z > 0 ? '+' : '') + s0.tam.z : '')); nm.querySelector('b').style.cssText = 'min-width:0;text-align:left;font-size:14px'; topo.append(cv, nm);
+    const ac = el('div', 'acoes'), bt = (ic, cor, txt, dica, pode, fn) => { const b = el('button'), q = el('i'); b.type = 'button'; b.title = dica; b.disabled = !pode; b.style.setProperty('--c', cor); q.innerHTML = svg(ic, 17); b.append(q, el('span', null, txt)); b.onclick = fn; ac.append(b); return b; };
+    const refaz = (passo, msg) => { faz([passo], msg); A.sel = pega(s0.x, s0.y); painel(); };
+    bt('mover', '#4f8cff', 'Mover', 'Clique aqui e depois no lugar novo', !!s0.a && s0.a.tipo !== 'tapeteG', () => { A.ferr = 'mover'; A.voltaSel = true; A.sel = { a: s0.a, x: s0.x, y: s0.y }; painel(); status('Agora clique no lugar novo.'); });
+    bt('virar', '#a78bfa', 'Virar', s0.vira ? 'Girar para o próximo lado' : 'Este item só tem um lado desenhado', !!s0.vira, () => { const v = s0.vira, d = v.pode[(v.pode.indexOf(v.atual) + 1) % v.pode.length]; refaz({ op: 'vira', x: s0.x, y: s0.y, d }, 'Virado.'); });
+    const tm = s0.tam, poeT = (f) => { f = Math.max(0.4, Math.min(2.5, Math.round(f * 20) / 20)); refaz({ op: 'tam', x: tm.x, y: tm.y, f }, 'Tamanho: ' + Math.round(f * 100) + '%.'); };
+    bt('menor', '#2ec4b6', 'Menor', 'Diminuir 10%', !!tm && tm.f > 0.4, () => poeT(tm.f - 0.1)); bt('maior', '#2ec4b6', 'Maior', 'Aumentar 10%', !!tm && tm.f < 2.5, () => poeT(tm.f + 0.1));
+    bt('frente', '#f2b84b', 'Para frente', 'Desenhar por cima dos vizinhos da mesma linha', !!tm && tm.z < 3, () => refaz({ op: 'ordem', x: tm.x, y: tm.y, z: tm.z + 1 }, 'Foi para a frente.'));
+    bt('tras', '#f2b84b', 'Para trás', 'Desenhar por baixo dos vizinhos da mesma linha', !!tm && tm.z > -3, () => refaz({ op: 'ordem', x: tm.x, y: tm.y, z: tm.z - 1 }, 'Foi para trás.'));
+    bt('apagar', '#ff6b6b', 'Apagar', 'Tirar este item do mapa', !!s0.a, () => { faz([{ op: 'del', x: s0.x, y: s0.y }], 'Apagado.'); A.sel = null; painel(); });
+    op.append(topo, ac); return;
+  }
   if (f === 'tamanho') {
     const a = A.sel && A.sel.tam; if (!a) { op.append(el('div', 'vazio', 'Nenhum item escolhido. Clique num móvel no mapa.')); return; }
     const AT = ED().AT() || {}, im = ED().img(), r = AT[a.k] || AT[a.k.split('~')[0]], lin = el('div', 'tam'), cv = el('canvas'), menos = el('button', null, '−'), mais = el('button', null, '+'), pct = el('b', null, Math.round(a.f * 100) + '%'), orig = el('button', 'orig', 'Tamanho original');

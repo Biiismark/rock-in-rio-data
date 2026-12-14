@@ -582,6 +582,7 @@ function aplicaPasso(m, E, p) {
     if (ex) { const v = ladosDe(ex.spr || ex.k), n = v && v.r[p.d]; if (n) { ex.k = n.split('~')[0]; if (n.includes('~')) ex.spr = n; else delete ex.spr; c.vira = c.vira || {}; const fw = ex.fw || 1, x0 = Math.round(ex.x - fw / 2); for (let i = 0; i < fw; i++) { c.vira[(x0 + i) + ',' + ex.y] = p.d; if (c.dirs) delete c.dirs[(x0 + i) + ',' + ex.y]; } } }
     else if (g[y] && (g[y][x] === SOFA || g[y][x] === CHAIR)) { c.vira = c.vira || {}; let a = x, b = x; if (g[y][x] === SOFA) { while (g[y][a - 1] === SOFA) a--; while (g[y][b + 1] === SOFA) b++; } for (let i = a; i <= b; i++) c.vira[i + ',' + y] = p.d; }
   }
+  else if (p.op === 'ordem') { const z = Math.round(num(p.z, -3, 3, 0)); c.zT = c.zT || {}; if (!z) delete c.zT[x + ',' + y]; else c.zT[x + ',' + y] = z; }
   else if (p.op === 'tam') { const f = num(p.f, 0.4, 2.5, 1); c.tamT = c.tamT || {}; if (Math.abs(f - 1) < 0.01) delete c.tamT[x + ',' + y]; else c.tamT[x + ',' + y] = f; }
   else if (p.op === 'luz') E.glow(num(p.x, 0, m.w, x), num(p.y, 0, m.h, y), num(p.r, 0.5, 6, 1.6), corOk(p.cor) || undefined);
   else if (p.op === 'marca' && /^(quadro|letreiro|tapete|totem|adesivo)$/.test(p.tipo)) {
@@ -613,7 +614,7 @@ function alvoTam(m, x, y) {
   const cobre = (o) => { if (o.prop) return false; const fw = o.fw || 1, fh = o.fh || 1, x0 = Math.floor(o.x - fw / 2 + 0.499); return x >= x0 && x < x0 + fw && y <= o.y && y > o.y - fh; };
   const o = sc.objs.slice().reverse().find(cobre) || (sc.wall || []).slice().reverse().find((q) => Math.round(q.y) === y && Math.abs(q.x - (x + 0.5)) < 0.75);
   if (!o) return null; const ch = chaveTam(o).split(',');
-  return { x: +ch[0], y: +ch[1], k: String(o.spr || o.k), f: (c.tamT && c.tamT[ch.join(',')]) || 1 };
+  return { x: +ch[0], y: +ch[1], k: String(o.spr || o.k), f: (c.tamT && c.tamT[ch.join(',')]) || 1, z: (c.zT && c.zT[ch.join(',')]) || 0 };
 }
 function aplicaEd(m, lista) {
   const L = lista || (ED[m.id] && ED[m.id].d) || []; if (!L.length) return;
@@ -790,7 +791,8 @@ function scene(m) {
   }
   // itens em cima das mesas: um tamanho só para cada coisa, na proporção da mesa e um do outro (nas mesas de reunião, um pouco maiores para dar para ver)
   objs.forEach((o) => { if (o.prop && TAM_MESA[o.k]) o.w = TAM_MESA[o.k] * 1.35 * (o.grande ? 1.15 : 1); });   // todos 35% maiores, mantendo a proporção entre eles
-  objs.forEach((o) => { o.bot = o.b != null ? o.b + 0.6 : o.y + 1; });
+  // ordem de desenho: de trás para a frente pela linha do chão; o editor pode empurrar um objeto para a frente ou para trás (c.zT)
+  objs.forEach((o) => { o.bot = (o.b != null ? o.b + 0.6 : o.y + 1) + (c.zT && !o.prop ? (c.zT[chaveTam(o)] || 0) * 0.3 : 0); });
   objs.sort((a, b) => a.bot - b.bot || a.x - b.x);
   // mapa "limpo" para o desenho de base: só piso, paredes, janelas e capachos
   const g2 = g.map((r) => r.map((t) => t === WALL || t === WINDOW || t === MAT ? t : t === BOARD || t === TV || t === PICTURE ? WALL : FLOOR));

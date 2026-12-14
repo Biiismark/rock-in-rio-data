@@ -24,7 +24,7 @@ css.textContent = `
 @keyframes plSobe{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (pointer:coarse){#plTranca{bottom:88px}}
 @media (max-width:560px){#plTranca{flex-wrap:wrap;gap:8px 10px;padding:11px 12px;width:auto;font-size:13px}#plTranca span{flex:1 1 calc(100% - 64px);padding-right:26px}#plTranca span b{font-size:14.5px}#plTranca button.x{position:absolute;top:8px;right:8px;width:26px;height:26px}#plTranca a,#plTranca button.ok{flex:1 1 auto;text-align:center;padding:9px 12px}#plTranca input{flex:1 1 120px;width:auto}}
-#bSoco{font-size:21px;line-height:1}
+#bSoco{background:linear-gradient(160deg,#ffae57,#f2703a)!important;color:#fff!important;border-color:rgba(255,255,255,.25)!important}
 `;
 document.head.append(css);
 
@@ -104,7 +104,7 @@ function botaoSoco() {
   const canto = $('#canto'); if (!canto) return; let b = $('#bSoco');
   if (NIVEL[plano] < NIVEL.time) { if (b) b.remove(); return; }
   if (b) return;
-  b = el('button'); b.id = 'bSoco'; b.type = 'button'; b.title = 'Soquinho (F)'; b.setAttribute('aria-label', 'Dar um soquinho em quem está colado em você'); b.textContent = '👊';
+  b = el('button'); b.id = 'bSoco'; b.type = 'button'; b.title = 'Soquinho (F)'; b.setAttribute('aria-label', 'Dar um soquinho em quem está colado em você'); b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.5V9.2a1.6 1.6 0 0 1 3.2 0V8.4a1.6 1.6 0 0 1 3.2 0v.4a1.6 1.6 0 0 1 3.2 0v1a1.6 1.6 0 0 1 3.2 0v4.4a5.8 5.8 0 0 1-5.8 5.8h-1.6A5.4 5.4 0 0 1 6 14.6z"/><path d="M6 12.5h6.8a1.9 1.9 0 0 1 0 3.8H10.6"/><path d="M9.2 9.2v3.3M12.4 8.8v3.7M15.6 9.8v2.4"/></svg>';
   b.onclick = () => { if (!S.punch || !S.punch()) S.toast('Chegue bem pertinho de alguém para dar um soquinho.'); b.blur(); };
   const pulo = $('#bPulo'); if (pulo) pulo.after(b); else canto.append(b);
 }

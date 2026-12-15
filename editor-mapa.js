@@ -43,7 +43,7 @@ const REGRAS = [
 ];
 const TAP2 = { tap_geo: 'Geométrico cinza e amarelo', tap_listra: 'Listrado azul com franja', tap_classico: 'Listras coral e azul', tap_creme: 'Felpudo creme', tap_grafite: 'Felpudo grafite', tap_juta: 'Redondo de juta', tap_azul: 'Redondo azul', tap_passadeira: 'Passadeira vermelha', tap_cinza: 'Passadeira cinza', tap_fibra: 'Capacho de fibra', tap_borracha: 'Capacho de borracha', tap_pele: 'Pele branca', tap_natal: 'Redondo de Natal', tap_boasfestas: 'Capacho de Natal' };
 const EM_MESA = /^(pc_|plantinha_|natal_(mini_arvore|vela|globo|biscoito|casinha|panetone|prato_biscoitos|caneca|presente_peq|pinhas)|luz_(abajur|articulada)|som_(fones|mic_podcast|radio|mixer))/;
-const KIT2 = [['natal', /^natal_/], ['lazer', /^jogo_/], ['tec', /^(painel_|tv_|telao_|totem_|pc_|som_)/], ['cozinha', /^coz_/], ['plantas', /^(arvore_|planta_|plantinha_)/], ['assentos', /^(cad_|banqueta_|sofa_|banco_)/], ['mesas', /^mesa_/], ['armarios', /^arm_/], ['decor', /^(tap_|luz_)/]];
+const KIT2 = [['natal', /^natal_/], ['lazer', /^jogo_/], ['tec', /^(painel_|tv_|telao_|totem_|pc_|som_)/], ['cozinha', /^coz_/], ['plantas', /^(arvore_|planta_|plantinha_)/], ['assentos', /^(cad_|banqueta_|sofa_|banco_)/], ['mesas', /^mesa_/], ['armarios', /^arm_/], ['decor', /^(tap_|luz_|lareira_)/]];
 const categoria = (k) => { const b = k.split('~')[0], r = ((ED() && ED().AT()) || {})[b]; for (const [id, re] of (r && r[4] != null ? KIT2 : REGRAS)) if (re.test(b)) return id; return 'outros'; };
 const DICA = {
   andar: 'Clique no mapa para andar, como sempre. Use para chegar perto do que vai editar.',

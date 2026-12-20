@@ -1,6 +1,7 @@
-// Portaria: quem abre o link do prédio pede para entrar e o dono aceita, como numa chamada de vídeo.
-// Quem já foi aceito guarda um passe neste navegador e entra direto nas próximas vezes. O dono liga, desliga e
-// remove passes pelo botão de sino no canto direito.
+// Portaria: quem abre o link do prédio pede para entrar e alguém aceita, como numa chamada de vídeo.
+// Aceitam o dono e os porteiros (contas que o dono marcou). Todo mundo que está no prédio vê que tem gente na porta,
+// para avisar quando quem aceita não está por perto. Quem já foi aceito guarda um passe neste navegador e entra direto
+// nas próximas vezes. O dono escolhe entre entrada livre e só com aprovação pelo botão de sino no canto direito.
 (() => {
 const S = window.SALINHA, CFG = window.SALINHA_CONFIG || {}; if (!S || window.SALINHA_PORTARIA) return;
 const { $, el, store } = S;
@@ -40,6 +41,14 @@ css.textContent = `
 #ptPainel h4{margin:16px 2px 6px;font:900 13px Nunito,sans-serif;color:#ffd066}
 #ptPainel .ln{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);margin-top:6px}#ptPainel .ln div{flex:1;min-width:0;font-size:14px;font-weight:900}#ptPainel .ln small{display:block;color:#9aa0b8;font-weight:700;font-size:12px}
 #ptPainel .vazio{color:#9aa0b8;font-weight:700;font-size:13.5px;padding:10px 2px}
+#ptPedidos .pd.aviso{border-color:rgba(255,255,255,.2)}#ptPedidos .pd.aviso i{background:#8f96b3;color:#14161f}#ptPedidos .pd.aviso div{font-size:12.5px;color:#cfd3e4}#ptPedidos .pd.aviso div b{color:#f3f1ea;font-size:14.5px}
+#ptPainel .modo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+#ptPainel .modo button{text-align:left;padding:12px 13px;border-radius:14px;background:rgba(255,255,255,.06);border:1.5px solid transparent;color:#f3f1ea;font-family:Nunito,system-ui,sans-serif;cursor:pointer}
+#ptPainel .modo button b{display:block;font-weight:900;font-size:14.5px}#ptPainel .modo button small{display:block;margin-top:3px;color:#b8bdd4;font-weight:700;font-size:12px;line-height:1.35}
+#ptPainel .modo button.on{border-color:#f2b84b;background:rgba(242,184,75,.12)}#ptPainel .modo button:focus-visible{outline:2px solid #f2b84b;outline-offset:2px}
+#ptPainel .ln button.sim{background:#3fbf86;color:#06281a}
+#canto #bPort[hidden]{display:none}
+@media (max-width:480px){#ptPainel .modo{grid-template-columns:1fr}}
 `;
 document.head.append(css);
 
@@ -135,80 +144,141 @@ function pausado(motivo) {
 function espera(b) {
   const gid = Math.random().toString(36).slice(2, 12) + Date.now().toString(36), campo = $('#name'), nome = ((campo && campo.value) || 'Visitante').trim().slice(0, 30) || 'Visitante';
   const tela = el('div'), cx = el('div', 'cx'), st = el('div', 'st'), sair = el('button', null, 'Cancelar'), tit = el('h3', null, 'Pedindo para entrar…'), txt = el('p');
-  tela.id = 'ptEspera'; tela.setAttribute('role', 'dialog'); txt.append('O dono de ', el('b', null, (info && info.nome) || 'este prédio'), ' precisa aceitar a sua entrada.'); sair.type = 'button';
+  tela.id = 'ptEspera'; tela.setAttribute('role', 'dialog'); txt.append('Alguém de ', el('b', null, (info && info.nome) || 'este prédio'), ' precisa aceitar a sua entrada: o dono ou um porteiro.'); sair.type = 'button';
   cx.append(el('div', 'sino', '🔔'), tit, txt, st, sair); tela.append(cx); document.body.append(tela);
-  let visto = 0, fim = false; const t0 = Date.now();
-  const pinta = () => { if (fim) return; const ok = Date.now() - visto < 9000; st.className = 'st' + (ok ? '' : ' fraco'); st.textContent = ok ? 'Seu pedido chegou. Aguardando aceitarem…' : Date.now() - t0 > 7000 ? 'O dono não está no prédio agora. Seu pedido aparece para ele assim que entrar; pode deixar esta tela aberta.' : 'Enviando o seu pedido…'; };
+  let visto = 0, vistoGente = 0, fim = false; const t0 = Date.now();
+  const pinta = () => {
+    if (fim) return; const agora = Date.now(), adm = agora - visto < 9000, gente = agora - vistoGente < 20000; st.className = 'st' + (adm ? '' : ' fraco');
+    st.textContent = adm ? 'Seu pedido chegou para quem cuida da portaria. Aguardando aceitarem…'
+      : gente ? 'Quem aceita os pedidos não está no prédio agora. As pessoas que estão lá dentro viram o seu pedido e podem avisar. Pode deixar esta tela aberta.'
+      : agora - t0 > 7000 ? 'Não tem ninguém no prédio agora. Seu pedido aparece assim que alguém entrar; pode deixar esta tela aberta.' : 'Enviando o seu pedido…';
+  };
   const acaba = () => { fim = true; clearInterval(tm); try { c.fecha(); } catch (e) {} tela.remove(); ocupado = false; };
   const c = canal('portaria:' + pid(), (m) => {
     if (fim || m.to !== gid) return;
-    if (m.t === 'visto') { visto = Date.now(); pinta(); }
+    if (m.t === 'visto') { if (m.adm === 0) vistoGente = Date.now(); else visto = Date.now(); pinta(); }
     else if (m.t === 'ok') { if (m.passe) { const p = store.get('passes', {}) || {}; p[pid()] = String(m.passe); store.set('passes', p); } acaba(); segue(b); }
-    else if (m.t === 'nao') { fim = true; clearInterval(tm); try { c.fecha(); } catch (e) {} tit.textContent = 'Entrada não liberada'; txt.textContent = 'O dono do prédio não aceitou este pedido. Fale com quem te mandou o link.'; st.className = 'st nao'; st.textContent = 'Você pode fechar esta tela.'; sair.textContent = 'Fechar'; sair.onclick = () => { tela.remove(); ocupado = false; }; }
+    else if (m.t === 'nao') { fim = true; clearInterval(tm); try { c.fecha(); } catch (e) {} tit.textContent = 'Entrada não liberada'; txt.textContent = 'O pedido não foi aceito. Fale com quem te mandou o link.'; st.className = 'st nao'; st.textContent = 'Você pode fechar esta tela.'; sair.textContent = 'Fechar'; sair.onclick = () => { tela.remove(); ocupado = false; }; }
   });
   const pede = () => c.manda({ t: 'pede', id: gid, n: nome });
   const tm = setInterval(() => { pede(); pinta(); }, 3000); pede(); pinta();
   sair.onclick = () => { c.manda({ t: 'saiu', id: gid }); acaba(); };
 }
 
-// ---------- dono: recebe os pedidos ----------
-const pend = new Map(), recusados = new Map(); let cDono = null, caixa = null;
+// ---------- dentro do prédio: todo mundo vê quem está na porta; só o dono e os porteiros aceitam ----------
+// O servidor confere quem aceita: o dono (pela chave do aparelho ou pela conta) e as contas que ele marcou como porteiras.
+const rpcConta = async (fn, args) => {
+  const C = window.SALINHA_CONTA; let jwt = null; try { jwt = C && C.token ? await C.token() : null; } catch (e) {}
+  const r = await fetch(CFG.supabaseUrl + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: CFG.supabaseKey, authorization: 'Bearer ' + (jwt || CFG.supabaseKey), 'content-type': 'application/json' }, body: JSON.stringify(args) });
+  if (!r.ok) throw new Error('rpc ' + r.status); return r.json();
+};
+const pend = new Map(), recusados = new Map(), cientes = new Set(), avisados = new Map(); let cPorta = null, caixa = null, posso = false, souPorteiro = false, conferi = false, ultimoPlim = 0;
+async function confereMeuPoder() {
+  if (token()) { posso = true; souPorteiro = false; botao(); pintaPedidos(); return; }
+  let r = null; try { if (window.SALINHA_CONTA) r = await rpcConta('salinha_portaria_posso', { p_id: pid(), p_token: null }); } catch (e) {}
+  const antes = posso; posso = !!(r && r.pode); souPorteiro = posso;
+  if (posso && !antes && S.toast) S.toast(conferi ? 'O dono deixou você aceitar quem pede para entrar neste prédio.' : 'Você é porteiro deste prédio: os pedidos para entrar aparecem no alto da tela.', 5000);
+  if (!posso && antes && conferi && S.toast) S.toast('Você não aceita mais os pedidos para entrar neste prédio.', 4500);
+  conferi = true;
+  botao(); pintaPedidos();
+}
 function pintaPedidos() {
-  const sino = $('#bPort'); if (sino) { const em = sino.querySelector('em'); if (em) { em.hidden = !pend.size; em.textContent = String(pend.size); } }
-  if (!pend.size) { if (caixa) { caixa.remove(); caixa = null; } return; }
-  if (!caixa) { caixa = el('div'); caixa.id = 'ptPedidos'; document.body.append(caixa); }
-  [...caixa.children].forEach((n) => { if (!pend.has(n.dataset.id)) n.remove(); });
-  pend.forEach((p) => {
+  const sino = $('#bPort'); if (sino) { const em = sino.querySelector('em'); if (em) { em.hidden = !pend.size; em.textContent = String(pend.size); } sino.hidden = !posso && !pend.size; }
+  const mostrar = [...pend.values()].filter((p) => posso || !cientes.has(p.id));
+  if (!mostrar.length) { if (caixa) { caixa.remove(); caixa = null; } return; }
+  if (!caixa) { caixa = el('div'); caixa.id = 'ptPedidos'; caixa.setAttribute('role', 'region'); caixa.setAttribute('aria-label', 'Pedidos para entrar'); document.body.append(caixa); }
+  [...caixa.children].forEach((n) => { if (!mostrar.some((p) => p.id === n.dataset.id) || n.dataset.posso !== (posso ? '1' : '0')) n.remove(); });
+  mostrar.forEach((p) => {
     if ([...caixa.children].some((n) => n.dataset.id === p.id)) return;
-    const l = el('div', 'pd'), d = el('div'), sim = el('button', 'sim', 'Aceitar'), nao = el('button', null, 'Recusar'); l.dataset.id = p.id; sim.type = nao.type = 'button';
-    d.append(el('b', null, p.n), 'pediu para entrar'); l.append(el('i', null, (p.n[0] || '?').toUpperCase()), d, sim, nao); caixa.append(l);
-    sim.onclick = async () => {
-      sim.disabled = nao.disabled = true;
-      try { const r = await rpc('salinha_portaria_aceitar', { p_id: pid(), p_token: token(), p_nome: p.n }); if (r && r.ok) { cDono.manda({ t: 'ok', to: p.id, passe: r.passe }); pend.delete(p.id); pintaPedidos(); S.toast(p.n + ' pode entrar.'); return; } } catch (e) {}
-      sim.disabled = nao.disabled = false; S.toast('Não consegui liberar agora. Confira se este é o aparelho de quem criou o prédio.', 6000);
-    };
-    nao.onclick = () => { recusados.set(p.id, Date.now() + 120000); cDono.manda({ t: 'nao', to: p.id }); pend.delete(p.id); pintaPedidos(); };
+    const l = el('div', 'pd'), d = el('div'); l.dataset.id = p.id; l.dataset.posso = posso ? '1' : '0';
+    if (posso) {
+      const sim = el('button', 'sim', 'Aceitar'), nao = el('button', null, 'Recusar'); sim.type = nao.type = 'button';
+      d.append(el('b', null, p.n), 'pediu para entrar'); l.append(el('i', null, (p.n[0] || '?').toUpperCase()), d, sim, nao);
+      sim.onclick = async () => {
+        sim.disabled = nao.disabled = true;
+        try { const r = await rpcConta('salinha_portaria_aceitar', { p_id: pid(), p_token: token() || null, p_nome: p.n }); if (r && r.ok) { cPorta.manda({ t: 'ok', to: p.id, passe: r.passe }); pend.delete(p.id); pintaPedidos(); S.toast(p.n + ' pode entrar.'); return; } } catch (e) {}
+        sim.disabled = nao.disabled = false; S.toast('Não consegui liberar agora. Tente de novo.', 5000); confereMeuPoder();
+      };
+      nao.onclick = () => { recusados.set(p.id, Date.now() + 120000); cPorta.manda({ t: 'nao', to: p.id }); pend.delete(p.id); pintaPedidos(); };
+    } else {
+      const ok = el('button', null, 'Ok'); ok.type = 'button'; l.classList.add('aviso');
+      d.append(el('b', null, p.n + ' está na porta'), 'Só o dono ou um porteiro aceita. Avise quem cuida do prédio.'); l.append(el('i', null, (p.n[0] || '?').toUpperCase()), d, ok);
+      ok.onclick = () => { cientes.add(p.id); pintaPedidos(); };
+    }
+    caixa.append(l);
   });
 }
-function ligaDono() {
-  if (cDono || !pid() || !servidor() || !token()) return;
-  cDono = canal('portaria:' + pid(), (m) => {
+function ligaPorta() {
+  if (cPorta || !pid() || !servidor()) return;
+  cPorta = canal('portaria:' + pid(), (m) => {
     if (m.t === 'pede' && m.id) {
-      const id = String(m.id).slice(0, 40); if ((recusados.get(id) || 0) > Date.now()) { cDono.manda({ t: 'nao', to: id }); return; }
-      const novo = !pend.has(id); if (novo && pend.size >= 8) return;
-      pend.set(id, { id, n: String(m.n || 'Visitante').slice(0, 30) || 'Visitante', t: Date.now() }); cDono.manda({ t: 'visto', to: id }); if (novo) { plim(); pintaPedidos(); }
+      const id = String(m.id).slice(0, 40);
+      if (posso && (recusados.get(id) || 0) > Date.now()) { cPorta.manda({ t: 'nao', to: id }); return; }
+      const velho = pend.get(id), novo = !velho; if (novo && pend.size >= 8) return;
+      const p = { id, n: String(m.n || 'Visitante').slice(0, 30) || 'Visitante', t: Date.now(), eco: velho ? velho.eco : 0 }; pend.set(id, p);
+      // quem aceita responde sempre (a pessoa na porta vê "chegou para a portaria"); os outros respondem de vez em quando ("as pessoas lá dentro viram")
+      if (posso) cPorta.manda({ t: 'visto', to: id, adm: 1 }); else if (Date.now() - p.eco > 8000) { p.eco = Date.now(); cPorta.manda({ t: 'visto', to: id, adm: 0 }); }
+      if (novo) {
+        const agora = Date.now(), k = p.n.toLowerCase(); if (posso || agora - ultimoPlim > 20000) { ultimoPlim = agora; plim(); } pintaPedidos();
+        // no chat, uma linha por pessoa por minuto (quem cancela e pede de novo não enche a conversa de todo mundo)
+        if (!posso && S.sys && agora - (avisados.get(k) || 0) > 60000) { avisados.set(k, agora); if (avisados.size > 40) avisados.clear(); try { S.sys(p.n + ' está na porta pedindo para entrar. Só o dono ou um porteiro pode aceitar.'); } catch (e) {} }
+      }
     } else if (m.t === 'saiu' && m.id) { pend.delete(String(m.id)); pintaPedidos(); }
-    else if ((m.t === 'ok' || m.t === 'nao') && m.to) { pend.delete(String(m.to)); pintaPedidos(); }          // outro aparelho do dono já respondeu
+    else if ((m.t === 'ok' || m.t === 'nao') && m.to) { pend.delete(String(m.to)); pintaPedidos(); }          // alguém já respondeu
+    else if (m.t === 'porteiros') confereMeuPoder();                                                             // o dono mudou quem pode aceitar
   });
-  setInterval(() => { let mudou = false; pend.forEach((p, id) => { if (Date.now() - p.t > 11000) { pend.delete(id); mudou = true; } }); if (mudou) pintaPedidos(); }, 3000);
+  setInterval(() => { let mudou = false; pend.forEach((p, id) => { if (Date.now() - p.t > 11000) { pend.delete(id); cientes.delete(id); mudou = true; } }); if (mudou) pintaPedidos(); }, 3000);
 }
 
-// ---------- dono: painel da portaria ----------
+// ---------- painel da portaria (o dono muda as regras; o porteiro só vê) ----------
 async function painel() {
   if ($('#ptPainel')) return; if (S.closePops) S.closePops();
-  const fundo = el('div'), cx = el('div', 'cx'), topo = el('div', 'topo'), x = el('button', 'x', '✕'), liga = el('label', 'liga'), chave = el('input'), lista = el('div');
-  fundo.id = 'ptPainel'; x.type = 'button'; chave.type = 'checkbox'; chave.checked = true; liga.append(chave, 'Pedir aprovação para entrar');
-  topo.append(el('h3', null, '🔔 Portaria'), x); cx.append(topo, el('p', null, 'Com isto ligado, quem abre o link do prédio pede para entrar e você aceita por aqui. Quem já foi aceito entra direto nas próximas vezes, no mesmo navegador.'), liga, el('h4', null, 'Pessoas liberadas'), lista);
-  fundo.append(cx); document.body.append(fundo);
+  const dono = !!token(), fundo = el('div'), cx = el('div', 'cx'), topo = el('div', 'topo'), x = el('button', 'x', '✕');
+  fundo.id = 'ptPainel'; fundo.setAttribute('role', 'dialog'); fundo.setAttribute('aria-label', 'Portaria'); x.type = 'button'; x.setAttribute('aria-label', 'Fechar');
+  topo.append(el('h3', null, 'Portaria'), x); cx.append(topo); fundo.append(cx); document.body.append(fundo);
   const fecha = () => { fundo.remove(); removeEventListener('keydown', tecla, true); }, tecla = (e) => { if (e.key === 'Escape') { e.stopPropagation(); fecha(); } };
   x.onclick = fecha; fundo.onclick = (e) => { if (e.target === fundo) fecha(); }; addEventListener('keydown', tecla, true);
+  if (!dono) {
+    cx.append(el('p', null, posso ? 'O dono deste prédio deixou você aceitar quem pede para entrar. Os pedidos aparecem no alto da tela, com os botões Aceitar e Recusar.' : 'Quando alguém pede para entrar, só o dono ou um porteiro aceita. Se eles não estiverem por aqui, avise.'));
+    cx.append(el('h4', null, pend.size ? 'Na porta agora' : 'Ninguém na porta agora')); pend.forEach((p) => { const l = el('div', 'ln'), d = el('div'); d.append(p.n, el('small', null, 'pedindo para entrar')); l.append(d); cx.append(l); });
+    return;
+  }
+  const modo = el('div', 'modo'), mLivre = el('button', null), mAprova = el('button', null), hQuem = el('h4', null, 'Quem pode aceitar'), quem = el('div'), hLib = el('h4', null, 'Pessoas liberadas'), lista = el('div');
+  mLivre.type = mAprova.type = 'button'; mLivre.append(el('b', null, 'Entrada livre'), el('small', null, 'Quem tem o link entra direto.')); mAprova.append(el('b', null, 'Só com aprovação'), el('small', null, 'Cada pessoa pede para entrar e alguém aceita.'));
+  modo.setAttribute('role', 'radiogroup'); modo.setAttribute('aria-label', 'Como as pessoas entram'); modo.append(mLivre, mAprova);
+  cx.append(el('p', null, 'Escolha como as pessoas entram pelo link do prédio. Quem já foi aceito entra direto nas próximas vezes, no mesmo navegador.'), modo, hQuem, quem, hLib, lista);
+  let ligada = true; const pintaModo = () => { [[mLivre, !ligada], [mAprova, ligada]].forEach(([b, on]) => { b.classList.toggle('on', on); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', on ? 'true' : 'false'); }); hQuem.hidden = quem.hidden = !ligada; };
+  const muda = async (v) => {
+    if (v === ligada) return; const era = ligada; ligada = v; pintaModo();
+    try { const r = await rpc('salinha_portaria_config', { p_id: pid(), p_token: token(), p_ligada: v }); if (r && r.ok) { S.toast(v ? 'Portaria ligada: quem chegar pede para entrar.' : 'Entrada livre: quem tem o link entra direto.', 5000); return; } } catch (e) {}
+    ligada = era; pintaModo(); S.toast('Não consegui salvar agora.');
+  };
+  mLivre.onclick = () => muda(false); mAprova.onclick = () => muda(true);
   const quando = (t) => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
   const carrega = async () => {
     lista.textContent = ''; lista.append(el('div', 'vazio', 'Buscando…')); let r = null; try { r = await rpc('salinha_portaria_lista', { p_id: pid(), p_token: token() }); } catch (e) {}
-    lista.textContent = ''; if (!r || !r.ok) { lista.append(el('div', 'vazio', 'Não consegui carregar. Este painel só abre no aparelho de quem criou o prédio.')); return; }
-    chave.checked = r.ligada !== false; if (!r.lista.length) { lista.append(el('div', 'vazio', 'Ninguém ainda. As pessoas aparecem aqui depois que você aceitar.')); return; }
+    lista.textContent = ''; quem.textContent = ''; if (!r || !r.ok) { lista.append(el('div', 'vazio', 'Não consegui carregar. Este painel só abre no aparelho de quem criou o prédio.')); return; }
+    ligada = r.ligada !== false; pintaModo();
+    // quem pode aceitar: o dono, os porteiros e, para dar a permissão, quem está no prédio agora com conta
+    const port = Array.isArray(r.porteiros) ? r.porteiros : [], l0 = el('div', 'ln'), d0 = el('div'); d0.append('Você', el('small', null, 'dono do prédio')); l0.append(d0); quem.append(l0);
+    const dar = async (conta, nome, on, b) => { b.disabled = true; let k = null; try { k = await rpc('salinha_portaria_porteiro', { p_id: pid(), p_token: token(), p_conta: conta, p_nome: nome, p_on: on }); } catch (e) {} if (k && k.ok) { try { cPorta && cPorta.manda({ t: 'porteiros' }); } catch (e) {} S.toast(on ? nome + ' agora pode aceitar quem pede para entrar.' : nome + ' não aceita mais pedidos.', 4500); } else S.toast(k && k.erro === 'limite' ? 'Já são 20 porteiros. Tire alguém para dar a permissão a outra pessoa.' : 'Não consegui salvar agora.', 5000); carrega(); };
+    port.forEach((p) => { const l = el('div', 'ln'), d = el('div'), b = el('button', null, 'Tirar'); b.type = 'button'; d.append(p.nome || 'Pessoa', el('small', null, 'porteiro desde ' + quando(p.em))); l.append(d, b); quem.append(l); b.onclick = () => dar(p.conta, p.nome || 'Pessoa', false, b); });
+    const ja = new Set(port.map((p) => p.conta)), eu = window.SALINHA_CONTA && window.SALINHA_CONTA.uid, aqui = []; let semConta = 0;
+    S.peers.forEach((p) => { if (p.bot || p.known === false) return; const c = p.meta && p.meta.cid; if (!c) { semConta++; return; } if (c !== eu && !ja.has(c) && !aqui.some((q) => q.c === c)) aqui.push({ c, n: p.name }); });
+    aqui.forEach((p) => { const l = el('div', 'ln'), d = el('div'), b = el('button', 'sim', 'Pode aceitar'); b.type = 'button'; d.append(p.n, el('small', null, 'está no prédio agora')); l.append(d, b); quem.append(l); b.onclick = () => dar(p.c, p.n, true, b); });
+    quem.append(el('div', 'vazio', aqui.length || port.length ? 'Para dar a permissão a outra pessoa, ela precisa estar no prédio agora e ter entrado com a conta dela.' : 'Só você aceita por enquanto. Para dividir a tarefa, peça para a pessoa entrar no prédio com a conta dela: ela aparece aqui com o botão "Pode aceitar".' + (semConta ? ' (' + semConta + (semConta === 1 ? ' pessoa está' : ' pessoas estão') + ' aqui sem conta.)' : '')));
+    if (!r.lista.length) { lista.append(el('div', 'vazio', 'Ninguém ainda. As pessoas aparecem aqui depois de aceitas.')); return; }
     r.lista.forEach((p) => { const l = el('div', 'ln'), d = el('div'), b = el('button', null, 'Remover'); b.type = 'button'; d.append(p.nome || 'Visitante', el('small', null, 'Aceito em ' + quando(p.em) + (p.ultimo ? ' · entrou por último em ' + quando(p.ultimo) : ''))); l.append(d, b); lista.append(l);
       b.onclick = async () => { b.disabled = true; try { await rpc('salinha_portaria_remover', { p_id: pid(), p_token: token(), p_passe_id: p.id }); } catch (e) {} carrega(); }; });
   };
-  chave.onchange = async () => { const v = chave.checked; try { const r = await rpc('salinha_portaria_config', { p_id: pid(), p_token: token(), p_ligada: v }); if (r && r.ok) { S.toast(v ? 'Portaria ligada: quem chegar pede para entrar.' : 'Portaria desligada: quem tem o link entra direto.', 5000); return; } } catch (e) {} chave.checked = !v; S.toast('Não consegui salvar agora.'); };
-  carrega();
+  pintaModo(); carrega();
 }
 function botao() {
-  const canto = $('#canto'); if (!canto || $('#bPort') || !pid() || !servidor() || !token()) return;
+  const canto = $('#canto'); if (!canto || $('#bPort') || !pid() || !servidor()) return;
   const b = el('button'); b.id = 'bPort'; b.type = 'button'; b.title = 'Portaria: quem pode entrar no prédio'; b.setAttribute('aria-label', b.title);
   b.innerHTML = "<svg viewBox='0 0 24 24'><path d='M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9'/><path d='M10 20a2 2 0 0 0 4 0'/></svg><em hidden>0</em>";
-  b.onclick = () => { b.blur(); painel(); }; canto.prepend(b); pintaPedidos();
+  b.onclick = () => { b.blur(); painel(); }; b.hidden = !posso; canto.prepend(b); pintaPedidos();
 }
-S.on('enter', () => { setTimeout(() => { ligaDono(); botao(); }, 700); });
-window.SALINHA_PORTARIA = { pedidos: () => [...pend.values()], liberado: () => liberado };
+S.on('enter', () => { setTimeout(() => { ligaPorta(); botao(); confereMeuPoder(); }, 700); setTimeout(confereMeuPoder, 6000); });
+window.SALINHA_PORTARIA = { pedidos: () => [...pend.values()], liberado: () => liberado, posso: () => posso };
 })();

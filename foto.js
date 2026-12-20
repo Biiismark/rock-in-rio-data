@@ -43,7 +43,7 @@ const visualDe = (p) => (!p || p.bot ? null : p === S.me() ? (meuAdm && PODER.ge
 const ehAdm = (p) => !!visualDe(p);
 S.ehAdm = ehAdm;
 // conversa por proximidade: com um adm no meio, o alcance da voz fica 2,5 vezes maior (dos dois lados)
-S.raioExtra = (p) => ((meuAdm && PODER.get('coroa') && PODER.get('alcance')) || (p && ehAdm(p) && !(p.meta && p.meta.admCurto)) ? 2.5 : 1);
+S.raioExtra = (p) => ((meuAdm && PODER.get('coroa') && PODER.get('alcance')) || (p && ehAdm(p) && !(p.meta && p.meta.admCurto)) ? 2 : 1);      // o alcance comum subiu para 4,6 e 6: com 2x o do adm fica onde estava (9 e 12)
 async function confere() {
   if (conferindo || !S.peers || !CFG.supabaseUrl) return;
   const itens = []; for (const p of S.peers.values()) { const pr = p.meta && p.meta.adm; if (!p.bot && typeof pr === 'string' && /^[0-9a-f]{40,80}$/.test(pr) && !conferidos.has(p.id + ':' + pr)) itens.push({ pid: String(p.id).slice(0, 80), prova: pr }); }
@@ -71,6 +71,7 @@ async function carrega() {
   } catch (e) {}
 }
 S.on('enter', () => { setTimeout(carrega, 1200); setTimeout(() => { if (!meu) carrega(); }, 6000); });
+window.SALINHA_FOTO_RECARREGA = carrega;      // fotoja.js chama depois de trocar a foto sem sair do prédio
 // voltou para a aba (talvez depois de trocar a foto no painel): busca de novo
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.me && S.me()) carrega(); });
 
@@ -95,8 +96,8 @@ S.on('person', (p) => {
   if (ehAdm(p)) { const nm = pop.querySelector('.ph2 strong'); if (nm) nm.append(el('span', 'fp-adm', '👑 ADM')); }
   if (recado && !foto) { const r = el('p', 'bio', '💬 ' + recado); const head = pop.querySelector('.ph2'); if (head) head.after(r); }
   if (eu) {
-    const C = window.SALINHA_CONTA, b = el('button', 'ghost fp-edita', C ? (foto ? 'Trocar foto e capa' : 'Colocar foto de perfil') : 'Entre com sua conta para ter foto de perfil');
-    b.onclick = () => window.open(C ? '/painel#perfil' : '/conta?entrar=1', '_blank', 'noopener');
+    const C = window.SALINHA_CONTA, b = el('button', 'ghost fp-edita', C ? (foto ? 'Trocar a foto do perfil' : 'Colocar foto de perfil') : 'Entre com sua conta para ter foto de perfil');
+    b.onclick = () => { if (window.SALINHA_FOTOJA) { pop.hidden = true; window.SALINHA_FOTOJA.abre(); } else window.open(C ? '/painel#perfil' : '/conta?entrar=1', '_blank', 'noopener'); };
     const fecha = [...pop.querySelectorAll('button.ghost')].pop(); if (fecha) fecha.before(b); else pop.append(b);
   }
   return false;

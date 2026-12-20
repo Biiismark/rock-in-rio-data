@@ -47,7 +47,10 @@ S.on('enter', () => setTimeout(async () => {
 let surdo = false, micEstava = false, mexendo = false;
 const micLigado = () => { const m = $('#bMic'); return !!m && !m.classList.contains('off'); };
 const clicaMic = () => { const m = $('#bMic'); if (!m) return; mexendo = true; m.click(); setTimeout(() => { mexendo = false; }, 400); };
-const aplicaSom = () => { document.querySelectorAll('#tiles audio').forEach((a) => { if (a.muted !== surdo) a.muted = surdo; }); };
+// quem foi silenciado só para mim (chamada.js marca data-calado) continua mudo mesmo com o Ouvir ligado;
+// data-longe é a ligação em espera de quem acabou de sair do alcance
+const aplicaSom = () => { document.querySelectorAll('#tiles audio').forEach((a) => { const m = surdo || a.dataset.calado === '1' || a.dataset.longe === '1'; if (a.muted !== m) a.muted = m; }); };
+window.SALINHA_SOM = aplicaSom;
 function botaoOuvir() {
   if ($('#bOuv') || !$('#bMic')) return;
   const b = el('button'); b.id = 'bOuv'; b.type = 'button';

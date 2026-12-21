@@ -137,7 +137,7 @@ function pausado(motivo) {
   const tela = el('div'), cx = el('div', 'cx'), txt = el('p'), sair = el('button', null, dono ? 'Agora não' : 'Fechar'); tela.id = 'ptEspera'; tela.setAttribute('role', 'dialog'); sair.type = 'button'; sair.onclick = () => tela.remove();
   cx.append(el('div', 'sino parado', '🔒'), el('h3', null, dono ? 'O teste grátis terminou' : 'Este prédio está pausado'), txt);
   if (dono && noApp()) { txt.append('O ', el('b', null, nome), ' está pausado. Enviamos para o seu e-mail como continuar. As salas e as configurações continuam guardadas.'); cx.append(botaoAtualiza(tela)); }
-  else if (dono) { const a = el('a', 'vai', 'Ativar um plano'); a.href = '/painel#planos'; txt.append('Para continuar usando o ', el('b', null, nome), ', ative um plano na sua conta. As salas e as configurações continuam guardadas.'); cx.append(a); }
+  else if (dono) { const a = el('a', 'vai', 'Ativar um plano'); a.href = '/painel#planos'; txt.append('O ', el('b', null, nome), ' está pausado e o seu time não consegue entrar. Tudo o que você montou continua guardado: as salas, os cargos, o mural e as configurações. Ative um plano e o prédio abre na hora, para todo mundo. Os planos começam em R$ 49,90 por mês.'); cx.append(a); }
   else txt.append('O teste grátis de ', el('b', null, nome), ' terminou. Avise quem te convidou: assim que o dono ativar um plano, o prédio volta a abrir.');
   cx.append(sair); tela.append(cx); document.body.append(tela);
 }

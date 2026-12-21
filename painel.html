@@ -125,6 +125,15 @@ input:focus{outline:0;border-color:var(--ambar)}
 #aviso.ruim{border-color:var(--ruim)}
 dialog{width:min(480px,calc(100vw - 24px));border:1px solid rgba(255,255,255,.12);border-top:6px solid var(--ambar);border-radius:20px;padding:24px 22px 20px;background:var(--painel);color:var(--creme);box-shadow:0 30px 80px rgba(0,0,0,.6)}
 dialog::backdrop{background:rgba(8,9,14,.72);backdrop-filter:blur(4px)}
+.vazio .lnk2{color:var(--fraco);font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.vazio .lnk2:hover{color:var(--creme)}
+dialog.guia h2{font:800 25px/1.15 "Bricolage Grotesque",sans-serif}
+dialog.guia .gSub{margin:8px 0 0;color:var(--fraco);font-size:15.5px}
+dialog.guia ol{list-style:none;padding:0;counter-reset:g;gap:12px}
+dialog.guia li{counter-increment:g;display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
+dialog.guia li::before{content:counter(g);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(242,184,75,.14);box-shadow:inset 0 0 0 2px rgba(242,184,75,.5);color:var(--ambar);font-weight:900;font-size:16px}
+dialog.guia li span{display:block;color:var(--fraco);font-size:14.5px;margin-top:2px}
+dialog.guia #gDepois{margin-top:10px}
 dialog h2{margin:0}
 dialog .resumoPlano{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;align-items:baseline;margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(242,184,75,.1);box-shadow:inset 0 0 0 2px rgba(242,184,75,.4)}
 dialog .resumoPlano strong{font:800 21px/1.1 "Bricolage Grotesque",sans-serif}
@@ -352,6 +361,17 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
   <label class="zoom">−<input type="range" id="zFoto" min="1" max="4" step="0.01" value="1" aria-label="Aproximar">+</label>
   <div class="dAcoes"><button class="bt calmo" type="button" id="btCorteNao">Cancelar</button><button class="bt" type="button" id="btCorteSim">Usar esta foto</button></div>
 </dialog>
+<dialog id="dGuia" class="guia" aria-labelledby="gTit">
+  <h2 id="gTit">Seu escritório fica pronto em 3 passos</h2>
+  <p class="gSub">Leva uns dois minutos. Você pode parar quando quiser.</p>
+  <ol>
+    <li><div><b>Crie o seu prédio</b><span>Dê um nome e escolha o mapa.</span></div></li>
+    <li><div><b>Entre com o seu boneco</b><span>Ande pelas salas e veja como a conversa funciona.</span></div></li>
+    <li><div><b>Chame o seu time</b><span>Mande o link pelo WhatsApp ou copie e cole onde preferir.</span></div></li>
+  </ol>
+  <a class="bt" id="gIr" href="/app?guia=1">Criar meu prédio</a>
+  <button class="bt calmo" id="gDepois" type="button">Agora não</button>
+</dialog>
 <dialog id="dPagar" aria-labelledby="dTitulo">
   <h2 id="dTitulo">Confirme a assinatura</h2>
   <div class="resumoPlano"><strong id="dPlano"></strong><span id="dPreco"></span></div>
@@ -429,8 +449,8 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
   var NOME = { essencial: 'Essencial', time: 'Time', supremo: 'Supremo' };
   var PLANOS = [
     { id: 'essencial', mes: '49,90', anoMes: '39,90', ano: '478,80', pts: ['1 prédio', 'Até 5 pessoas ao mesmo tempo', 'Voz, câmera, chat e tela', 'Salas básicas da sede'] },
-    { id: 'time', mes: '97,90', anoMes: '77,90', ano: '934,80', rec: true, pts: ['Até 3 prédios', 'Até 20 pessoas em cada', 'Sede completa e todos os mapas', 'Transcrição com resumo por IA e gravador', 'Jogos, música e todos os personagens'] },
-    { id: 'supremo', mes: '197,90', anoMes: '157,90', ano: '1.894,80', pts: ['Prédios ilimitados', 'Até 50 pessoas em cada', 'Tudo do plano Time', 'Marca da empresa e salas com senha', 'Presença, histórico de reuniões e telão com metas'] }
+    { id: 'time', mes: '97,90', anoMes: '77,90', ano: '934,80', rec: true, pts: ['Até 3 prédios', 'Até 15 pessoas em cada', 'Sede completa e todos os mapas', 'Transcrição com resumo por IA e gravador', 'Jogos, música e todos os personagens'] },
+    { id: 'supremo', mes: '197,90', anoMes: '157,90', ano: '1.894,80', pts: ['Prédios ilimitados', 'Pessoas ilimitadas em cada', 'Tudo do plano Time', 'Marca da empresa e salas com senha', 'Presença, histórico de reuniões e telão com metas'] }
   ];
   var dia = function (d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
   var donos = function () { try { return JSON.parse(localStorage.getItem('salinha.donos') || '{}') || {}; } catch (e) { return {}; } };
@@ -540,11 +560,31 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
   }
   try { var q = JSON.parse(localStorage.getItem('salinha.querAssinar') || 'null'); if (q && q.plano && NOME[q.plano] && Date.now() - (q.em || 0) < 3 * 36e5) { escolhido = q.plano; ciclo = q.ciclo === 'ano' ? 'ano' : 'mes'; } } catch (e) {}
 
+  // passo a passo de quem criou a conta pelo site e ainda não tem prédio: abre sozinho uma vez por visita
+  function abreGuia() {
+    try { if (sessionStorage.getItem('salinha.guiaVisto')) return; var dp = +localStorage.getItem('salinha.guiaDepois') || 0; if (Date.now() - dp < 864e5) return; sessionStorage.setItem('salinha.guiaVisto', '1'); } catch (e) {}
+    var g = $('#dGuia'), m = (user && user.user_metadata) || {}, n = (m.nome || m.full_name || m.name || '').split(' ')[0];
+    $('#gTit').textContent = (n ? n + ', seu' : 'Seu') + ' escritório fica pronto em 3 passos';
+    if (g.showModal) g.showModal(); else g.setAttribute('open', '');
+    $('#gIr').focus();
+  }
+  $('#gDepois').onclick = function () { try { localStorage.setItem('salinha.guiaDepois', String(Date.now())); } catch (e) {} var g = $('#dGuia'); if (g.close) g.close(); else g.removeAttribute('open'); };
   function pintaRua() {
     var rua = $('#rua'), lista = dados.predios || []; rua.textContent = ''; rua.className = '';
     if (!lista.length) {
-      var v = el('div', 'vazio'), img = el('img'), d = el('div'), a = el('a', 'bt', 'Criar meu primeiro prédio'); img.src = '/painel-sede.webp'; img.alt = ''; a.href = '/app';
-      d.append(el('strong', null, 'Seu escritório começa aqui'), el('p', null, 'Escolha o mapa, dê um nome ao prédio e mande o link para o time. Leva um minuto.'), a); v.append(img, d); rua.append(v); return;
+      var meta = (user && user.user_metadata) || {}, cv = /^[a-z0-9]{1,32}$/i.test(meta.convite || '') ? meta.convite : '';
+      // conta que nasceu de um convite: o caminho é voltar para o prédio de quem chamou, não criar um prédio
+      if (meta.origem === 'convite' && cv) {
+        var v2 = el('div', 'vazio'), img2 = el('img'), d2 = el('div'), ir = el('a', 'bt', 'Voltar para o prédio'), tit = el('strong', null, 'Você entrou por um convite'), meu = el('a', 'lnk2', 'Quero criar o meu próprio prédio');
+        img2.src = '/painel-sede.webp'; img2.alt = ''; ir.href = '/app?p=' + encodeURIComponent(cv); meu.href = '/app?guia=1';
+        d2.append(tit, el('p', null, 'Sua conta já está pronta. É só voltar para o prédio de quem te chamou e entrar.'), ir, meu); v2.append(img2, d2); rua.append(v2);
+        Promise.resolve(sb.rpc('salinha_info', { p_id: cv })).then(function (r) { if (r && r.data && r.data.nome) { tit.textContent = 'Você foi convidado para o prédio ' + r.data.nome; ir.textContent = 'Entrar no prédio'; } }).catch(function () {});
+        return;
+      }
+      var v = el('div', 'vazio'), img = el('img'), d = el('div'), a = el('a', 'bt', 'Criar meu primeiro prédio'); img.src = '/painel-sede.webp'; img.alt = ''; a.href = '/app?guia=1';
+      d.append(el('strong', null, 'Seu escritório começa aqui'), el('p', null, 'Escolha o mapa, dê um nome ao prédio e mande o link para o time. Leva um minuto.'), a); v.append(img, d); rua.append(v);
+      if (meta.origem === 'site') abreGuia();
+      return;
     }
     rua.className = 'predios';
     lista.forEach(function (p) {
@@ -580,6 +620,10 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
     } else if (t.dias > 0) {
       e.append(el('strong', null, 'Teste grátis'), el('p', null, 'Vai até ' + t.fim + ' (' + t.dias + (t.dias === 1 ? ' dia' : ' dias') + '). Durante o teste os seus prédios ficam com tudo do plano Time, inclusive para quem você convidar.'));
       frase.append('Teste grátis até ', el('b', null, t.fim), ' (' + t.dias + (t.dias === 1 ? ' dia' : ' dias') + ').');
+      if (t.dias <= 3 && !document.documentElement.classList.contains('modo-app')) {        // reta final do teste: deixa claro o que acontece depois
+        e.classList.add('ruim'); f.classList.add('ruim'); ver.textContent = 'Escolher um plano';
+        e.append(el('p', null, 'Quando o teste acabar, os seus prédios ficam pausados e o time não consegue entrar. Tudo o que você montou continua guardado: é só escolher um plano para seguir.'));
+      }
     } else {
       if (dados && dados.teste_negado) { e.classList.add('ruim'); f.classList.add('ruim'); e.append(el('strong', null, 'Teste grátis já usado'), el('p', null, 'O teste de 7 dias vale uma vez por pessoa, e este aparelho ou e-mail já usou o seu. Escolha um plano para criar e abrir prédios.')); frase.append('O teste grátis já foi usado neste aparelho.'); ver.textContent = 'Escolher um plano'; return; }
       e.classList.add('ruim'); f.classList.add('ruim'); e.append(el('strong', null, 'Teste grátis encerrado'), el('p', null, 'Terminou em ' + t.fim + (document.documentElement.classList.contains('modo-app') ? '. Enviamos para o seu e-mail como continuar.' : '. Escolha um plano para a conta.')));

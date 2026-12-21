@@ -111,7 +111,7 @@ function botaoSoco() {
 S.on('enter', () => setTimeout(botaoSoco, 300));
 ouvintes.push(botaoSoco);
 // lotação: cada plano recebe um número de pessoas ao mesmo tempo no prédio (o dono sempre entra)
-const LOTACAO = { essencial: 5, time: 20, supremo: 50 };
+const LOTACAO = { essencial: 5, time: 15 };   // Supremo: sem limite de pessoas
 function confereLotacao() {
   if (!online() || teste || (S.dono && S.dono()) || !S.peers || (window.SALINHA_EU_ADM && (!window.SALINHA_ADM_PODER || window.SALINHA_ADM_PODER.get('lotacao')))) return;   // o dono e os adm da Salinha sempre entram
   // mapas pequenos (a Praia) têm lotação própria, menor que a do plano

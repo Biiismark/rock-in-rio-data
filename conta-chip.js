@@ -97,6 +97,24 @@ function portaria(predio) {
   fundo.append(box); document.body.append(fundo); criar.focus();
 }
 
+// reta final do teste grátis (3 dias ou menos): o dono vê, uma vez por dia e dentro do prédio dele, quando o teste acaba e o que acontece depois
+let dadosTeste = null;
+function avisoTeste(d) {
+  if (d) dadosTeste = d; d = dadosTeste;
+  if (!d || !d.teste_fim || document.documentElement.classList.contains('modo-app')) return;
+  if (d.assinatura && d.assinatura.vale && d.assinatura.status === 'ativa') return;
+  const resta = new Date(d.teste_fim).getTime() - Date.now(), dias = Math.ceil(resta / 864e5); if (!(resta > 0) || dias > 3) return;
+  if (!noJogo() || !(S && S.dono && S.dono()) || document.querySelector('#avisoTeste,#ptEspera,#ttCaixa,#guiaCartao')) return;
+  const hoje = new Date().toDateString(); try { if (localStorage.getItem('salinha.avisoTeste') === hoje) return; localStorage.setItem('salinha.avisoTeste', hoje); } catch (e) {}
+  if (!document.querySelector('#avisoTesteCss')) { const c = document.createElement('style'); c.id = 'avisoTesteCss'; c.textContent = '#avisoTeste{position:fixed;z-index:60;left:16px;bottom:92px;width:min(360px,calc(100vw - 32px));padding:16px 16px 12px;border-radius:18px;background:linear-gradient(170deg,#2c2540,#14161f 80%);border:1.5px solid rgba(239,123,123,.6);box-shadow:0 20px 50px rgba(0,0,0,.55);color:#f3f1ea;font-family:Nunito,system-ui,sans-serif}#avisoTeste h3{margin:0;font-size:18px;font-weight:900}#avisoTeste p{margin:6px 0 0;color:#c3c6d6;font-size:14px;line-height:1.45}#avisoTeste .bts{display:flex;gap:8px;margin-top:12px}#avisoTeste a,#avisoTeste button{flex:1;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:10px;font:900 14.5px Nunito,system-ui,sans-serif;cursor:pointer}#avisoTeste a{background:#f2b84b;color:#231a05;box-shadow:0 3px 0 #b97f1c}#avisoTeste button{background:transparent;color:#9aa0b8}#avisoTeste button:hover{color:#f3f1ea}@media (max-width:760px){#avisoTeste{left:50%;transform:translateX(-50%);bottom:150px}}'; document.head.append(c); }
+  const box = document.createElement('div'), h = document.createElement('h3'), p = document.createElement('p'), bts = document.createElement('div'), a = document.createElement('a'), x = document.createElement('button');
+  box.id = 'avisoTeste'; box.setAttribute('role', 'status'); bts.className = 'bts'; x.type = 'button';
+  h.textContent = dias <= 1 ? 'Seu teste grátis acaba em menos de 1 dia' : 'Seu teste grátis acaba em ' + dias + ' dias';
+  p.textContent = 'Depois disso o prédio fica pausado e o time não consegue entrar. Tudo o que você montou continua guardado. Os planos começam em R$ 49,90 por mês.';
+  a.href = '/painel#planos'; a.textContent = 'Ver planos'; x.textContent = 'Depois';
+  x.onclick = () => box.remove(); bts.append(a, x); box.append(h, p, bts); document.body.append(box);
+}
+if (S && S.on) S.on('enter', () => setTimeout(() => avisoTeste(), 9000));
 function pausa(negado) {
   if (document.querySelector('#portaria')) return; const fundo = el('div'), box = el('div'), a1 = el('a', 'Ativar um plano'), a2 = el('a', 'Abrir meu painel');
   fundo.id = 'portaria'; fundo.setAttribute('role', 'dialog'); fundo.setAttribute('aria-modal', 'true'); a1.href = '/painel#planos'; a2.href = '/painel';
@@ -126,7 +144,7 @@ sb.auth.getSession().then(({ data }) => {
   const aparelho = () => new Promise((ok) => { if (window.salinhaAparelho) return ok(window.salinhaAparelho(sb)); const s = document.createElement('script'); s.src = '/aparelho.js'; s.onload = () => ok(window.salinhaAparelho ? window.salinhaAparelho(sb) : null); s.onerror = () => ok(null); document.head.append(s); });
   aparelho().then((ap) => {
     if (ap && ap.teste_fim && !convite) { const d = Math.ceil((new Date(ap.teste_fim).getTime() - Date.now()) / 864e5); txt.textContent = nome + (d > 0 ? ' (teste grátis: ' + d + (d === 1 ? ' dia)' : ' dias)') : ''); }
-    if (!convite) Promise.resolve(sb.rpc('salinha_painel')).then((r) => { if (r && r.data && r.data.bloqueada && !noJogo()) pausa(r.data.teste_negado); }).catch(() => {});
+    if (!convite) Promise.resolve(sb.rpc('salinha_painel')).then((r) => { if (r && r.data && r.data.bloqueada && !noJogo()) pausa(r.data.teste_negado); else if (r && r.data) avisoTeste(r.data); }).catch(() => {});
   });
   // o nome da conta já vem preenchido
   const preenche = () => { const campo = document.querySelector('#name'); if (campo && !campo.value && inteiro && !noJogo()) { campo.value = inteiro.split(' ')[0].slice(0, 18); campo.dispatchEvent(new Event('input', { bubbles: true })); } };

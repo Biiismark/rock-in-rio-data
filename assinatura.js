@@ -6,8 +6,8 @@ const { $, el, store } = S, { TIPOS, bt } = J;
 const token = () => (store.get('donos', {}) || {})[P.pid()] || '';
 const PLANOS = [
   { id: 'essencial', nome: 'Essencial', mes: '49,90', anoMes: '39,90', ano: '478,80', pts: ['Até 5 pessoas ao mesmo tempo', 'Voz, câmera, chat e tela', 'Sede com as salas básicas'] },
-  { id: 'time', nome: 'Time', mes: '97,90', anoMes: '77,90', ano: '934,80', destaque: true, pts: ['Até 20 pessoas, com a sede completa', 'Transcrição com resumo por IA e gravador', 'Sala de jogos, música e todos os personagens'] },
-  { id: 'supremo', nome: 'Supremo', mes: '197,90', anoMes: '157,90', ano: '1.894,80', pts: ['Tudo do Time, para até 50 pessoas', 'Marca da empresa, salas com senha e presença', 'Telão de vendas com metas e ranking'] }
+  { id: 'time', nome: 'Time', mes: '97,90', anoMes: '77,90', ano: '934,80', destaque: true, pts: ['Até 15 pessoas, com a sede completa', 'Transcrição com resumo por IA e gravador', 'Sala de jogos, música e todos os personagens'] },
+  { id: 'supremo', nome: 'Supremo', mes: '197,90', anoMes: '157,90', ano: '1.894,80', pts: ['Tudo do Time, com pessoas ilimitadas', 'Marca da empresa, salas com senha e presença', 'Telão de vendas com metas e ranking'] }
 ];
 const NOME = { essencial: 'Essencial', time: 'Time', supremo: 'Supremo' };
 const ERROS = { sem_chave: 'A cobrança ainda não está ligada neste site.', dono: 'Só quem criou o prédio consegue assinar, e neste mesmo aparelho.', doc: 'CPF ou CNPJ inválido. Confira os números.', nome: 'Escreva o nome completo ou a razão social.', email: 'E-mail inválido.', ja_ativa: 'Esse plano já está ativo neste prédio.', calma: 'Espere alguns segundos e tente de novo.', plano: 'Escolha um plano.', origem: 'Abra a Salinha pelo endereço oficial para assinar.', banco: 'Não consegui falar com o servidor agora.' };

@@ -222,6 +222,16 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
   } catch (e) {}
   function seguir() { try { localStorage.removeItem('salinha-voltar'); } catch (e) {} location.replace(voltar || '/painel'); }
   var convite = (/[?&]p=([^&#]+)/.exec(voltar) || [])[1] || '', predio = '';
+  // de onde a conta veio: pelo convite de um prédio ou pelo próprio site. Fica gravado uma vez, só nas contas novas, para o
+  // painel saber se mostra o passo a passo de criar o prédio (quem veio por convite vai direto para o prédio de quem chamou)
+  function origem(user) {
+    try {
+      var m = (user && user.user_metadata) || {};
+      if (!user || m.origem || Date.now() - new Date(user.created_at).getTime() > 864e5) return Promise.resolve();
+      var d = convite ? { origem: 'convite', convite: String(convite).replace(/[^a-z0-9]/gi, '').slice(0, 32) } : { origem: 'site' };
+      return Promise.race([Promise.resolve(sb.auth.updateUser({ data: d })).catch(function () {}), new Promise(function (ok) { setTimeout(ok, 2500); })]);
+    } catch (e) { return Promise.resolve(); }
+  }
   var aqui = location.origin + '/conta' + (voltar ? '?voltar=' + encodeURIComponent(voltar) : '');
   // veio do link de confirmação do e-mail: mostra a tela de entrar, com o e-mail já preenchido
   var confirmou = /[?&]confirmado=1/.test(location.search), saiuDaConfirmacao = false;
@@ -296,7 +306,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
     $('#quem').textContent = 'Você entrou como ' + user.email + '.';
     $('#teste').textContent = dias > 0 ? 'Seu teste grátis vai até ' + fim.toLocaleDateString('pt-BR') + ' (' + dias + (dias === 1 ? ' dia).' : ' dias).') : 'Seu teste grátis terminou em ' + fim.toLocaleDateString('pt-BR') + '.';
     ver('vDentro');
-    if (!voltar && !recuperando) location.replace('/painel');          // quem já está dentro vai direto para o painel
+    if (!voltar && !recuperando) origem(user).then(function () { location.replace('/painel'); });          // quem já está dentro vai direto para o painel
   }
 
   sb.auth.onAuthStateChange(function (ev, sessao) {
@@ -304,9 +314,9 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
     if (recuperando) return;
     // o link de confirmação já abre a sessão: a pessoa segue direto (para o prédio do convite ou para o painel),
     // sem pedir a senha de novo (antes a sessão era fechada aqui e parecia que o site tinha "deslogado")
-    if (confirmou && sessao && sessao.user) { saiuDaConfirmacao = true; if (voltar) { seguir(); return; } location.replace('/painel'); return; }
+    if (confirmou && sessao && sessao.user) { saiuDaConfirmacao = true; origem(sessao.user).then(function () { if (voltar) seguir(); else location.replace('/painel'); }); return; }
     if (sessao && sessao.user) {
-      if (voltou || voltar) { seguir(); return; }
+      if (voltou || voltar) { origem(sessao.user).then(seguir); return; }
       dentro(sessao.user);
     } else if (ev === 'SIGNED_OUT') { ver('vForm'); }
   });
@@ -325,7 +335,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
       });
     } else if (criar) {
       var depoisDeConfirmar = location.origin + '/conta?confirmado=1' + (voltar ? '&voltar=' + encodeURIComponent(voltar) : '');
-      sb.auth.signUp({ email: email, password: senha, options: { data: { nome: nome }, emailRedirectTo: depoisDeConfirmar } }).then(function (r) {
+      sb.auth.signUp({ email: email, password: senha, options: { data: convite ? { nome: nome, origem: 'convite', convite: String(convite).replace(/[^a-z0-9]/gi, '').slice(0, 32) } : { nome: nome, origem: 'site' }, emailRedirectTo: depoisDeConfirmar } }).then(function (r) {
         fim(); if (r.error) return msg(traduz(r.error));
         var u = r.data && r.data.user;
         if (r.data && r.data.session) { seguir(); return; }

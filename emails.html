@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>E-mails da Salinha</title>
+<link rel="icon" href="/icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--fundo:#14161f;--cartao:#1e2231;--linha:#343a55;--creme:#f3f1ea;--fraco:#9aa0b8;--ambar:#f2b84b}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--fundo);color:var(--creme);font:500 16px/1.55 Nunito,system-ui,sans-serif}
+main{min-height:100vh;display:grid;place-items:center;padding:24px}
+.cx{width:min(460px,100%);background:var(--cartao);border:1px solid var(--linha);border-radius:22px;padding:28px}
+.logo{display:flex;align-items:center;gap:10px;font:800 20px "Bricolage Grotesque",sans-serif;margin-bottom:22px}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--ambar)}
+h1{margin:0 0 10px;font:800 25px/1.2 "Bricolage Grotesque",sans-serif}
+p{margin:0 0 12px;color:#c9ccda}
+.bt{display:inline-block;margin-top:10px;padding:12px 18px;border-radius:13px;border:0;background:var(--ambar);color:#231a05;font:900 15px Nunito,sans-serif;text-decoration:none;cursor:pointer}
+.calmo{background:transparent;color:var(--fraco);text-decoration:underline;text-underline-offset:3px;padding:12px 4px}
+.bt:focus-visible{outline:3px solid var(--creme);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <div class="cx" role="status" aria-live="polite">
+    <div class="logo"><i></i>Salinha</div>
+    <h1 id="tit">Um momento…</h1>
+    <p id="txt">Estamos atualizando as suas preferências de e-mail.</p>
+    <div id="acoes"></div>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
+<script>
+(function () {
+  // Saída da lista de dicas e novidades (o link vem no rodapé dos e-mails). Avisos do teste e da cobrança continuam chegando.
+  var q = new URLSearchParams(location.search), c = q.get('c') || '', t = q.get('t') || '';
+  var tit = document.getElementById('tit'), txt = document.getElementById('txt'), acoes = document.getElementById('acoes');
+  function mostra(h, p, botao, fn) {
+    tit.textContent = h; txt.textContent = p; acoes.innerHTML = '';
+    if (botao) { var b = document.createElement('button'); b.className = 'bt calmo'; b.type = 'button'; b.textContent = botao; b.onclick = fn; acoes.append(b); }
+    var a = document.createElement('a'); a.className = 'bt'; a.href = '/'; a.textContent = 'Ir para a Salinha'; acoes.prepend(a);
+  }
+  if (!/^[0-9a-f-]{36}$/i.test(c) || !/^[0-9a-f]{32}$/i.test(t)) { mostra('Link incompleto', 'Abra o link direto do e-mail que você recebeu. Se não der certo, responda o e-mail e a gente tira você da lista.'); return; }
+  var CFG = window.SALINHA_CONFIG || {}, sb = window.supabase && window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: false } });
+  function chama(volta) {
+    if (!sb) { mostra('Não deu para conectar', 'Tente de novo em alguns minutos.'); return; }
+    Promise.resolve(sb.rpc('salinha_email_sair', { p_conta: c, p_token: t, p_volta: !!volta })).then(function (r) {
+      if (!r || r.error || !r.data || !r.data.ok) { mostra('Link inválido', 'Este link não é mais válido. Responda qualquer e-mail da Salinha e a gente tira você da lista.'); return; }
+      if (r.data.saiu) mostra('Pronto, você saiu da lista', 'Você não vai mais receber dicas e novidades da Salinha. Os avisos importantes da sua conta, como o fim do teste e a cobrança do plano, continuam chegando.', 'Quero voltar a receber', function () { chama(true); });
+      else mostra('Você voltou para a lista', 'Você vai voltar a receber dicas e novidades da Salinha.', 'Sair da lista', function () { chama(false); });
+    }).catch(function () { mostra('Não deu para conectar', 'Tente de novo em alguns minutos.'); });
+  }
+  chama(false);
+})();
+</script>
+</body>
+</html>

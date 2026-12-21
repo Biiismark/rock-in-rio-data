@@ -81,7 +81,7 @@ function editor(m, c0) {
     estilo(x, y, w, h, o) { (c.estilos || (c.estilos = [])).push(Object.assign({ x, y, w, h }, o)); },
     bloq(x, y, w, h) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) { g[j][i] = CABINET; c.skip.add(i + ',' + j); } },
     senta(x, y, w, h) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) { g[j][i] = CHAIR; c.skip.add(i + ',' + j); } },
-    prop(k, x, b, w) { c.extra.push({ k, x, y: Math.floor(b), b, prop: 1, w }); },
+    prop(k, x, b, w, z) { c.extra.push({ k, x, y: Math.floor(b), b, prop: 1, w, z }); },   // z: empurra a ordem de desenho (coisa em cima da mesa, desenhada depois dela)
     arvore(x, y, w) { this.put('xtree_s', x, y, 1, 1, CABINET, { xmas: 1, w: w || 1.0, dy: 0.04 }); }
   };
 }
@@ -205,8 +205,8 @@ function sede(m) {
   E.clear(2, 34, 8, 1); E.put('balc_cafe3', 2, 34, 2); E.put('balc_micro2', 4, 34, 2); E.put('balc_pia2', 6, 34, 2); E.put('prat_lanches2', 8, 34, 2);
   E.put('bar_balcao', 2, 36, 8, 1, COUNTER, { w: 8 });
   [3, 5, 7].forEach((x) => E.fill(x, 37, 1, 1, CHAIR));
-  // mesas do café com cara de uso: xícara (com vapor) e, em algumas, um copo para viagem ou biscoitos
-  [[13, 37], [17, 37], [4, 40], [8, 40], [13, 40], [17, 40], [4, 42], [8, 42], [13, 42], [17, 42]].forEach(([x, y], i) => { E.prop('mug', x + 0.36, y + 0.5, 0.24); if (i % 3 === 0) E.prop('copo_viagem', x + 0.68, y + 0.52, 0.17); else if (i % 3 === 1) E.prop('cookies', x + 0.66, y + 0.55, 0.3); });
+  // mesas do café com cara de uso: xícara (com vapor) e, em algumas, um copo para viagem ou biscoitos, no meio do tampo
+  [[13, 37], [17, 37], [4, 40], [8, 40], [13, 40], [17, 40], [4, 42], [8, 42], [13, 42], [17, 42]].forEach(([x, y], i) => { E.prop('mug', x + 0.4, y + 0.3, 0.22, 0.3); if (i % 3 === 0) E.prop('copo_viagem', x + 0.62, y + 0.31, 0.16, 0.3); else if (i % 3 === 1) E.prop('cookies', x + 0.6, y + 0.38, 0.26, 0.3); });
   E.wall('armario_sup', 3, 33, { x: 4 }); E.wall('armario_sup', 7, 33, { x: 7.6 }); E.wall('q_cafe', 15, 33, { x: 15.5 });
   // Lounge em cantos de conversa (nada de fileira de sala de espera): lareira com duas poltronas, TV com sofá de frente,
   // ilha central com dois sofás frente a frente, canto de leitura, e o sofá em L com a poltrona pendente
@@ -831,7 +831,7 @@ function scene(m) {
   // itens em cima das mesas: um tamanho só para cada coisa, na proporção da mesa e um do outro (nas mesas de reunião, um pouco maiores para dar para ver)
   objs.forEach((o) => { if (o.prop && TAM_MESA[o.k]) o.w = TAM_MESA[o.k] * 1.35 * (o.grande ? 1.15 : 1); });   // todos 35% maiores, mantendo a proporção entre eles
   // ordem de desenho: de trás para a frente pela linha do chão; o editor pode empurrar um objeto para a frente ou para trás (c.zT)
-  objs.forEach((o) => { o.bot = (o.b != null ? o.b + 0.6 : o.y + 1) + (c.zT && !o.prop ? (c.zT[chaveTam(o)] || 0) * 0.3 : 0) + (!o.prop && o.dy > 0.5 ? 0.02 : 0); });   // o que foi posto em cima de uma mesa (dy alto) é desenhado depois dela
+  objs.forEach((o) => { o.bot = (o.b != null ? o.b + 0.6 + (o.z || 0) : o.y + 1) + (c.zT && !o.prop ? (c.zT[chaveTam(o)] || 0) * 0.3 : 0) + (!o.prop && o.dy > 0.5 ? 0.02 : 0); });   // o que foi posto em cima de uma mesa (dy alto) é desenhado depois dela
   objs.sort((a, b) => a.bot - b.bot || a.x - b.x);
   // mapa "limpo" para o desenho de base: só piso, paredes, janelas e capachos
   const g2 = g.map((r) => r.map((t) => t === WALL || t === WINDOW || t === MAT ? t : t === BOARD || t === TV || t === PICTURE ? WALL : FLOOR));

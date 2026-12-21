@@ -35,11 +35,73 @@ function camada(linha, tinta) {
   const W = M.cw * 12; t = document.createElement('canvas'); t.width = W; t.height = M.ch; const g = t.getContext('2d');
   g.drawImage(img, 0, linha * M.ch, W, M.ch, 0, 0, W, M.ch);
   if (tinta) {
-    g.globalCompositeOperation = 'multiply'; g.fillStyle = tinta; g.fillRect(0, 0, W, M.ch);
-    g.globalCompositeOperation = 'destination-in'; g.drawImage(img, 0, linha * M.ch, W, M.ch, 0, 0, W, M.ch);
+    // mapa de tons: o tom mais comum da camada vira exatamente a cor escolhida, as sombras escurecem e o brilho clareia um pouco
+    // (antes a cor era multiplicada sobre o cinza, e tudo saía escuro e apagado; a manga saía mais clara que a camisa)
+    const d = g.getImageData(0, 0, W, M.ch), px = d.data, m = tomRef(linha, px), c = [1, 3, 5].map((i) => parseInt(tinta.slice(i, i + 2), 16)), sobe = 255 / m - 1;
+    for (let i = 0; i < px.length; i += 4) {
+      if (!px[i + 3]) continue;
+      const k = (px[i] + px[i + 1] + px[i + 2]) / 3 / m;
+      if (k <= 1) { px[i] = c[0] * k; px[i + 1] = c[1] * k; px[i + 2] = c[2] * k; }
+      else { const t = Math.min(1, (k - 1) / sobe) * 0.4; px[i] = c[0] + (255 - c[0]) * t; px[i + 1] = c[1] + (255 - c[1]) * t; px[i + 2] = c[2] + (255 - c[2]) * t; }
+    }
+    g.putImageData(d, 0, 0);
   }
   if (camadas.size > 28) camadas.delete(camadas.keys().next().value);
   camadas.set(ch, t); return t;
+}
+// tom de referência de cada linha (o tom que fica igual à cor escolhida): 3/4 dos pontos opacos são mais escuros que ele
+const refs = new Map();
+function tomRef(linha, px) {
+  if (refs.has(linha)) return refs.get(linha);
+  const h = new Uint32Array(256); let n = 0;
+  for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 200) { h[((px[i] + px[i + 1] + px[i + 2]) / 3) | 0]++; n++; }
+  let r = 128; if (n) { let acc = 0; for (let v = 0; v < 256; v++) { acc += h[v]; if (acc >= n * 0.75) { r = v; break; } } }
+  r = Math.max(40, Math.min(235, r)); refs.set(linha, r); return r;
+}
+// alfa de uma linha do atlas (para recortar o cabelo pelo contorno do chapéu e achar o rosto)
+const alfas = new Map();
+function alfa(linha) {
+  let a = alfas.get(linha); if (a) return a;
+  const W = M.cw * 12, t = document.createElement('canvas'); t.width = W; t.height = M.ch; const g = t.getContext('2d');
+  g.drawImage(img, 0, linha * M.ch, W, M.ch, 0, 0, W, M.ch); const px = g.getImageData(0, 0, W, M.ch).data; a = new Uint8Array(W * M.ch);
+  for (let i = 0; i < a.length; i++) a[i] = px[i * 4 + 3]; alfas.set(linha, a); return a;
+}
+const CONT = 3, ESCURO = 22;   // contorno do cabelo onde ele é cortado (3 pontos, quase preto, como o resto do desenho)
+// chapéu, boné e gorro: em cada coluna, o cabelo some acima da borda de baixo do chapéu; fora do chapéu o corte desce
+// em diagonal (o cabelo sai de baixo da aba), e o que sobra ganha contorno escuro em cima. Antes era um corte reto,
+// que deixava o cabelo comprido com um topo quadrado sobrando dos lados.
+function cortaChapeu(hc, cab) {
+  const W = M.cw * 12, H = M.ch, g = hc.getContext('2d'), d = g.getImageData(0, 0, W, H), px = d.data, ch = alfa(M.acess + cab);
+  for (let f = 0; f < 12; f++) {
+    const x0 = f * M.cw, fundo = new Int16Array(M.cw).fill(-1); let xl = -1, xr = -1;
+    for (let x = 0; x < M.cw; x++) { for (let y = H - 1; y >= 0; y--) if (ch[y * W + x0 + x] > 40) { fundo[x] = y; break; } if (fundo[x] >= 0) { if (xl < 0) xl = x; xr = x; } }
+    if (xl < 0) continue;
+    for (let x = 0; x < M.cw; x++) {
+      const corte = fundo[x] >= 0 ? fundo[x] - 2 : x < xl ? fundo[xl] + Math.floor(1.1 * (xl - x)) : fundo[xr] + Math.floor(1.1 * (x - xr));
+      for (let y = 0; y < Math.min(H, corte); y++) px[(y * W + x0 + x) * 4 + 3] = 0;
+      if (fundo[x] < 0) for (let y = Math.max(0, corte); y < H; y++) { const i = (y * W + x0 + x) * 4; if (px[i + 3] > 40) { for (let k = 0; k < CONT && y + k < H; k++) { const j = i + k * W * 4; if (px[j + 3] > 40) px[j] = px[j + 1] = px[j + 2] = ESCURO; } break; } }
+    }
+  }
+  g.putImageData(d, 0, 0);
+}
+// de lado, o cabelo ondulado caía na frente do rosto e tapava olho e boca: libera a parte da frente do rosto, com contorno
+const ROSTO_LIVRE = ['Ondulado'];
+function liberaRosto(hc, s) {
+  const W = M.cw * 12, H = M.ch, g = hc.getContext('2d'), d = g.getImageData(0, 0, W, H), px = d.data, pele = alfa(M.pele + s);
+  for (let f = 3; f < 9; f++) {
+    const x0 = f * M.cw; let b0 = M.cw, b1 = -1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < M.cw; x++) if (pele[y * W + x0 + x] > 200) { if (x < b0) b0 = x; if (x > b1) b1 = x; }
+    if (b1 < 0) continue;
+    const w = b1 - b0, za = f < 6 ? b0 : b1 - Math.floor(0.42 * w), zb = f < 6 ? b0 + Math.floor(0.42 * w) : b1, zona = new Uint8Array(M.cw * H);
+    for (let y = 80; y < 118; y++) for (let x = za; x <= zb; x++) if (pele[y * W + x0 + x] > 200) { zona[y * M.cw + x] = 1; px[(y * W + x0 + x) * 4 + 3] = 0; }
+    for (let y = 80 - CONT; y < 118 + CONT; y++) for (let x = za - CONT; x <= zb + CONT; x++) {
+      if (x < 0 || x >= M.cw || y < 0 || y >= H || zona[y * M.cw + x]) continue;
+      const i = (y * W + x0 + x) * 4; if (px[i + 3] <= 40) continue;
+      let perto = false; for (let dy = -CONT; dy <= CONT && !perto; dy++) for (let dx = -CONT; dx <= CONT; dx++) { const yy = y + dy, xx = x + dx; if (yy >= 0 && yy < H && xx >= 0 && xx < M.cw && zona[yy * M.cw + xx]) { perto = true; break; } }
+      if (perto) px[i] = px[i + 1] = px[i + 2] = ESCURO;
+    }
+  }
+  g.putImageData(d, 0, 0);
 }
 function copia(cv) { const t = document.createElement('canvas'); t.width = cv.width; t.height = cv.height; t.getContext('2d').drawImage(cv, 0, 0); return t; }
 // estampa por cima da roupa (só onde já tem tecido)
@@ -93,6 +155,9 @@ function tira(L) {
   // de lado, manga comprida: o braço que balança, com a manga na cor da roupa e a mão na cor da pele
   if (M.manga != null && !curta) { g.drawImage(estampa(camada(M.manga, r.cr), r.z), 0, 0); g.drawImage(...linha(M.mao + r.s)); }
   if (r.b > 0) g.drawImage(camada(M.barba + r.b - 1, r.ch), 0, 0);
+  // óculos: de lado e de costas ficam por baixo do cabelo (a haste não passa por cima do cabelo comprido); de frente, por cima
+  const oc = r.ros >= 0 ? camada(M.acess + r.ros, r.cg) : null, F3 = 3 * M.cw;
+  if (oc) g.drawImage(oc, F3, 0, W - F3, M.ch, F3, 0, W - F3, M.ch);
   const cobre = r.cab >= 0 && (M.cobreCabelo || []).includes(r.cab);
   if (r.y < M.nCabelo && !cobre) {
     let hc = camada(M.cabelo + r.y, r.ch);
@@ -102,20 +167,50 @@ function tira(L) {
       else { q.fillStyle = 'rgba(0,0,0,.9)'; for (let x = 0; x < W; x += 9) q.fillRect(x, 0, 3, M.ch); }
       hc.getContext('2d').drawImage(lz, 0, 0);
     }
-    // chapéu, boné e gorro: o cabelo que ficaria por cima da aba some (antes o black power e o moicano vazavam)
+    if (ROSTO_LIVRE.includes(M.cabelos[r.y])) { if (hc === camada(M.cabelo + r.y, r.ch)) hc = copia(hc); liberaRosto(hc, r.s); }
+    // chapéu, boné e gorro: o cabelo acompanha o contorno do chapéu (antes o black power e o moicano vazavam e o liso ficava quadrado)
     const corte = r.cab >= 0 && M.chapeuCorte && M.chapeuCorte[r.cab];
-    if (corte) { if (hc === camada(M.cabelo + r.y, r.ch)) hc = copia(hc); const q = hc.getContext('2d'); corte.forEach((y, f) => q.clearRect(f * M.cw, 0, M.cw, Math.max(0, y - 3)));
+    if (corte) { if (hc === camada(M.cabelo + r.y, r.ch)) hc = copia(hc); const q = hc.getContext('2d');
       // cabelo curto: embaixo do chapéu só fica o que está dentro do contorno da cabeça (o volume dos lados some)
       const fx = (M.cabeloFaixa || [])[r.y]; if (fx && fx[1] < 112) { q.globalCompositeOperation = 'destination-in'; q.drawImage(img, 0, (M.pele + r.s) * M.ch, W, M.ch, 0, 0, W, M.ch); q.globalCompositeOperation = 'source-over'; }
-      soltos(hc); }
+      cortaChapeu(hc, r.cab); soltos(hc); }
     g.drawImage(hc, 0, 0);
   }
   if (r.cab >= 0) g.drawImage(camada(M.acess + r.cab, r.ce), 0, 0);
-  if (r.ros >= 0) g.drawImage(camada(M.acess + r.ros, r.cg), 0, 0);
+  if (oc) g.drawImage(oc, 0, 0, F3, M.ch, 0, 0, F3, M.ch);
   if (cache.size > 48) cache.delete(cache.keys().next().value);
   cache.set(chave, cv); return cv;
 }
 
+// personagem sorteado com cara de pronto: cabelo de cor natural (às vezes uma cor divertida), roupa com cores que combinam
+// (combinações escolhidas a dedo, não cores soltas), acessório e óculos de vez em quando, nunca tudo junto
+const CABELO_NATURAL = ['#1b1512', '#3a2a1f', '#5a3a26', '#6e4a2f', '#8a5a36', '#a8743f', '#c08a4e', '#e8c27a', '#d9b88a', '#9e9ea6'];
+const CABELO_DIVERTIDO = ['#ff7a59', '#2fb3c9', '#e58fb8', '#7d5ba6', '#3b5ba9', '#b23a48'];
+const LOOKS = [   // [roupas que combinam, cor de cima, calça ou saia, sapato]
+  [[5, 4, 2], '#f3f1ea', '#1e3a8a', '#0f172a'], [[5, 2, 4], '#0f172a', '#334155', '#ffffff'], [[4, 1, 5], '#14532d', '#c2a383', '#7c2d12'],
+  [[5, 2, 1], '#be123c', '#0f172a', '#ffffff'], [[2, 5, 4], '#facc15', '#334155', '#0f172a'], [[4, 5, 1], '#0ea5e9', '#f3f1ea', '#c2a383'],
+  [[0, 2, 1], '#a855f7', '#0f172a', '#f472b6'], [[1, 4, 3], '#c2a383', '#14532d', '#7c2d12'], [[5, 2], '#fb923c', '#1e3a8a', '#ffffff'],
+  [[5, 0, 2], '#99f6e4', '#334155', '#ffffff'], [[0, 5, 1], '#f472b6', '#f3f1ea', '#ffffff'], [[3], '#1e3a8a', '#1e3a8a', '#0f172a'],
+  [[3], '#334155', '#334155', '#0f172a'], [[3], '#0f172a', '#0f172a', '#7c2d12'], [[3, 1], '#7c2d12', '#c2a383', '#0f172a'],
+  [[0], '#be123c', '#0f172a', '#0f172a'], [[0], '#14532d', '#0f172a', '#c2a383'], [[2, 4], '#6b7280', '#0f172a', '#ffffff'],
+  [[1, 4], '#1e3a8a', '#0f172a', '#c2a383'], [[2, 5], '#84cc16', '#334155', '#ffffff']
+];
+const ENFEITE = ['#0f172a', '#ffffff', '#be123c', '#0ea5e9', '#facc15', '#14532d', '#c2a383', '#a855f7', '#fb923c'];
+const umDe = (a) => a[rnd(a.length)];
+function sorteia() {
+  const nC = M ? M.nCabelo : 12, cabelos = M ? M.cabelos : [];
+  const lk = umDe(LOOKS), t = umDe(lk[0]) % (M ? M.nRoupa : 6), y = Math.random() < 0.06 ? nC : rnd(nC);
+  const L = { v: 2, s: rnd(8), y, h: Math.random() < 0.16 ? umDe(CABELO_DIVERTIDO) : umDe(CABELO_NATURAL), m: 0, n: 0, t, c: lk[1], p: lk[2], f: lk[3], z: 0, a: 0, e: 0, o: 0, g: 0, b: 0 };
+  if (t !== 3 && Math.random() < 0.18) L.z = 1 + rnd(3);                                   // listras, xadrez ou bolinhas, nunca no terno
+  if (y < nC && Math.random() < 0.1) { L.m = 1 + rnd(2); L.n = umDe(COR_LUZES.colors); }   // luzes de vez em quando
+  const r = Math.random();
+  if (r < 0.22) { L.a = 1 + rnd(4); L.e = umDe(ENFEITE.filter((c) => c !== lk[1])); }       // chapéu, fone, boné ou gorro numa cor diferente da roupa
+  else if (r < 0.27) { L.a = 5 + rnd(2); L.e = umDe(ENFEITE.filter((c) => c !== lk[1])); }  // turbante ou hijab
+  if (!L.a && Math.random() < 0.25) { L.o = 1 + rnd(2); L.g = umDe(['#20222c', '#7a5234', '#b23a48', '#3b5ba9', '#d9b25f']); }
+  const curto = /curto|Moicano|Espetado|Social|Twists/.test(cabelos[y] || '') || y === nC;
+  if (curto && Math.random() < 0.3) L.b = 1 + rnd((M && M.barbas || ['', '']).length);
+  return L;
+}
 // troca as opções do editor de boneco
 function ajusta() {
   const A = AVp(); if (!A || !M) return;
@@ -130,8 +225,14 @@ function ajusta() {
   if (M.calca != null && calca && sapato) { calca.label = 'Cor da calça ou saia'; sapato.label = 'Cor do sapato'; lista.push(calca, sapato); }
   if (ace && corAce && M.acessorios) { ace.label = 'Na cabeça'; ace.names = CABECA.slice(); corAce.label = 'Cor do acessório'; lista.push(ace, corAce, OCULOS, COR_OCULOS); }
   A.parts.splice(0, A.parts.length, ...lista);
-  A.randLook = () => ({ v: 2, s: rnd(8), y: rnd(M.nCabelo + 1), h: rnd(corCab.colors.length), m: Math.random() < 0.15 ? 1 + rnd(2) : 0, n: rnd(COR_LUZES.colors.length), t: rnd(M.nRoupa), c: rnd(corRoupa.colors.length), z: Math.random() < 0.3 ? 1 + rnd(4) : 0, p: rnd(calca ? calca.colors.length : 1), f: rnd(sapato ? sapato.colors.length : 1), a: Math.random() < 0.3 ? 1 + rnd(CABECA.length - 1) : 0, e: corAce ? rnd(corAce.colors.length) : 0, o: Math.random() < 0.25 ? 1 + rnd(2) : 0, g: rnd(COR_OCULOS.colors.length), b: M.barbas && Math.random() < 0.2 ? 1 + rnd(M.barbas.length) : 0 });
+  A.randLook = sorteia;
   refazLobby();
+}
+// botão de sortear: nome claro e destaque (o clique continua sendo o da tela de entrada, que chama A.randLook)
+function botaoSortear() {
+  const b = $('#rnd'); if (!b || b.dataset.sorteio) return; b.dataset.sorteio = '1';
+  b.textContent = '🎲 Sortear personagem'; b.title = 'Monta um personagem pronto, com cores que combinam. Clique de novo para outro.';
+  if (!$('#sorteioCss')) { const c = el('style'); c.id = 'sorteioCss'; c.textContent = '#rnd[data-sorteio]{background:#f2b84b;color:#231a05;font-weight:900;font-size:14px;white-space:nowrap;box-shadow:0 3px 0 #b97f1c;padding:10px 14px;border-radius:12px}#rnd[data-sorteio]:hover{filter:brightness(1.06)}#rnd[data-sorteio]:active{transform:translateY(2px);box-shadow:0 1px 0 #b97f1c}'; document.head.append(c); }
 }
 // visual do formato antigo vira o novo (óculos saem da lista de chapéus; calça e sapato passam a ter cor própria, iguais à roupa)
 function novo(L) {
@@ -180,6 +281,7 @@ function refazLobby() {
     const ant = AVp().parts[i - 1], ref = ant && lob.querySelector('.sw[data-k="' + ant.k + '"]'); if (!ref) return;
     const lab = el('div', 'swl', pt.label), box = el('div', 'sw'); box.dataset.k = pt.k; opcoes(box, pt); ref.after(lab, box);
   });
+  botaoSortear();
   // abas que ficaram vazias somem
   const tabs = lob.querySelector('.tabs'), opts = lob.querySelector('.opts');
   if (tabs && opts) [...opts.children].forEach((g, i) => { if (tabs.children[i]) tabs.children[i].hidden = !g.querySelector('.sw') && !g.querySelector('.pb'); });

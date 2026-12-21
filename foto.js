@@ -170,4 +170,25 @@ S.placa = (c, p, lb, sx, sy, dpr, now, bd) => {
   if (bd) { c.fillStyle = bd; c.strokeStyle = '#1b1f2e'; c.lineWidth = 2 * dpr; c.beginPath(); c.arc(x + 2 * dpr, y + 2 * dpr, 4.5 * dpr, 0, 7); c.fill(); c.stroke(); }
   c.font = fonte; return true;
 };
+
+// foto de perfil no quadradinho da chamada: com a câmera desligada aparece a foto no lugar da inicial
+const cssCh = el('style');
+cssCh.textContent = '#tiles .ph.comfoto{background-size:cover!important;background-position:center!important;color:transparent!important;box-shadow:0 0 0 3px rgba(255,255,255,.18)}' +
+  '#tiles .tile.big .ph.comfoto,#tiles .tile.tam-m .ph.comfoto,#tiles .tile.tam-g .ph.comfoto{width:clamp(64px,24%,150px);height:auto;aspect-ratio:1/1}' +
+  '#tiles .tile.tam-p .ph.comfoto{width:clamp(56px,26%,96px);height:auto;aspect-ratio:1/1}';
+document.head.append(cssCh);
+function fotoNoQuadro(t, foto) {
+  const ph = t && t.querySelector('.ph'); if (!ph) return;
+  if (!ph.dataset.letra) ph.dataset.letra = ph.textContent;
+  const f = fotoOk(foto) ? foto : '';
+  if ((ph.dataset.foto || '') === f) return; ph.dataset.foto = f;
+  if (f) { ph.style.backgroundImage = 'url("' + f + '")'; ph.classList.add('comfoto'); ph.setAttribute('aria-label', 'Foto de perfil'); }
+  else { ph.style.backgroundImage = ''; ph.classList.remove('comfoto'); ph.textContent = ph.dataset.letra; ph.removeAttribute('aria-label'); }
+}
+function fotosNaChamada() {
+  const tiles = document.querySelectorAll('#tiles .tile'); if (!tiles.length) return;
+  tiles.forEach((t) => { const nm = t.querySelector('.nm'); if (nm && nm.textContent.trim() === 'Você') fotoNoQuadro(t, S.meta && S.meta.foto); });
+  for (const p of S.peers.values()) if (p.tile && p.tile.t) fotoNoQuadro(p.tile.t, p.meta && p.meta.foto);
+}
+setInterval(fotosNaChamada, 1500);
 })();

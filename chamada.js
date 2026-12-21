@@ -155,4 +155,47 @@ S.on('enter', () => {
   new MutationObserver((ms) => { ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) setTimeout(() => veste(n), 0); })); if (pop && !pop.isConnected) fechaPop(); }).observe(c, { childList: true });
   setInterval(todos, 4000);
 });
+
+/* ---------- celular no modo economia de bateria ----------
+   No modo economia (e no iPhone em Modo de Pouca Energia) o navegador deixa o som parado até um toque, não deixa
+   vídeo tocar sozinho e a tela apaga em 30 segundos, o que derruba a chamada. Então: todo toque religa o som e os
+   vídeos parados; se algo continuar parado, aparece um botão grande para tocar; e a tela fica acesa enquanto a
+   pessoa está numa chamada. */
+const AUDIOS = new Set();
+['AudioContext', 'webkitAudioContext'].forEach((k) => {
+  const Orig = window[k]; if (!Orig || Orig._salinha) return;
+  try { const Novo = class extends Orig { constructor(...a) { super(...a); AUDIOS.add(this); } }; Novo._salinha = 1; window[k] = Novo; } catch (e) {}
+});
+const naChamada = () => { const g = $('#game'); return !!(g && !g.hidden && document.querySelectorAll('#tiles .tile').length > 1); };
+const parados = () => {
+  const r = [];
+  document.querySelectorAll('#tiles audio, #tiles video').forEach((m) => { const st = m.srcObject; if (st && st.getTracks && st.getTracks().some((t) => t.readyState === 'live') && m.paused) r.push(m); });
+  return r;
+};
+function religa() {
+  AUDIOS.forEach((c) => { try { if (c.state === 'closed') AUDIOS.delete(c); else if (c.state !== 'running') c.resume().catch(() => {}); } catch (e) {} });
+  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
+  parados().forEach((m) => { try { m.play().catch(() => {}); } catch (e) {} });
+}
+['pointerdown', 'touchend', 'keydown', 'click'].forEach((ev) => addEventListener(ev, () => { religa(); setTimeout(religa, 60); setTimeout(confere, 600); }, true));
+function confere() {
+  const b = $('#unlock'); if (!b) return;
+  const audioParado = [...AUDIOS].some((c) => c.state === 'suspended' || c.state === 'interrupted'), mudo = parados().some((m) => m.tagName === 'AUDIO');
+  const precisa = naChamada() && !document.hidden && (mudo || audioParado);
+  if (precisa) { if (b.hidden || !b.dataset.energia) { b.dataset.energia = '1'; b.textContent = 'Toque aqui para ouvir e falar na chamada'; b.hidden = false; } }
+  else if (b.dataset.energia) { b.hidden = true; delete b.dataset.energia; }
+}
+setInterval(() => { if (naChamada()) { religa(); confere(); } }, 2500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { religa(); setTimeout(confere, 800); } segura(); });
+// tela acesa durante a chamada (onde o navegador deixa): evita que o celular apague a tela e corte a conversa
+let trava = null, pedindo = false;
+async function segura() {
+  const quer = naChamada() && !document.hidden;
+  if (!quer) { if (trava) { try { trava.release(); } catch (e) {} trava = null; } return; }
+  if (trava || pedindo || !navigator.wakeLock || !navigator.wakeLock.request) return;
+  pedindo = true;
+  try { trava = await navigator.wakeLock.request('screen'); trava.addEventListener('release', () => { trava = null; }); } catch (e) { trava = null; }
+  pedindo = false;
+}
+setInterval(segura, 5000); addEventListener('pagehide', () => { if (trava) { try { trava.release(); } catch (e) {} trava = null; } });
 })();

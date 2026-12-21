@@ -35,7 +35,16 @@ css.textContent = `
 #tcVol output{flex:none;width:46px;text-align:right;font-weight:900;font-size:14px;font-variant-numeric:tabular-nums}
 #tcVol .bt{display:flex;gap:8px;margin-top:12px}#tcVol .bt button{flex:1;height:38px;border-radius:11px;background:rgba(255,255,255,.1);color:#f3f1ea;font:900 13.5px Nunito,system-ui,sans-serif;cursor:pointer}
 #tcVol .bt button:hover{background:rgba(255,255,255,.16)}#tcVol .bt .mudo.on{background:#e5484d;color:#fff}
-@media (max-width:760px){.tile.big .tc button{padding:0 11px;font-size:13px}.tile.big .tc .cheia span{display:none}}
+/* tamanhos para ver um quadradinho ampliado: pequena (cantinho, dá para andar e jogar), média e grande (a de antes) */
+.tile .tc .tams{display:none}.tile.big .tc .tams{display:flex;gap:2px;padding:2px;border-radius:13px;background:rgba(15,17,26,.82);border:1px solid rgba(255,255,255,.16)}
+.tile.big .tc .tams button{height:34px;min-width:0;padding:0 12px;border:0;border-radius:10px;background:transparent;font-weight:900;font-size:13.5px}
+.tile.big .tc .tams button[aria-pressed=true]{background:#f3f1ea;color:#14161f}
+.tile.big.tam-m{inset:72px 16vw auto 16vw!important;height:auto;aspect-ratio:16/9;max-height:calc(100vh - 190px);max-height:calc(100dvh - 190px)}
+.tile.big.tam-p{inset:auto 72px 100px auto!important;width:min(420px,44vw)!important;height:auto;aspect-ratio:16/9}
+.tile.big.tam-p .tc{top:6px;left:6px;right:6px;gap:5px}.tile.big.tam-p .tc button{height:30px;min-width:30px;padding:0 8px;font-size:12.5px}.tile.big.tam-p .tc span{display:none}
+.tile.big.tam-p .tc .tams button{height:26px;padding:0 9px}.tile.big.tam-p .tc .volta{box-shadow:none}
+@media (max-width:760px){.tile.big .tc button{padding:0 11px;font-size:13px}.tile.big .tc .cheia span{display:none}.tile.big .tc .volta span{display:none}
+  .tile.big.tam-m{inset:64px 8px auto 8px!important}.tile.big.tam-p{width:min(300px,62vw)!important;inset:auto 58px 96px auto!important}}
 `;
 document.head.append(css);
 const svg = (d) => "<svg viewBox='0 0 24 24' aria-hidden='true'>" + d + '</svg>';
@@ -121,9 +130,18 @@ function veste(t) {
     const v = t.querySelector('video'), f = t.requestFullscreen || t.webkitRequestFullscreen;
     try { if (f) { const r = f.call(t); if (r && r.catch) r.catch(() => {}); } else if (v && v.webkitEnterFullscreen) v.webkitEnterFullscreen(); } catch (e) {}
   });
-  const p = donoDe(t); bar.append(volta); if (p) bar.append(vol); bar.append(amp, cheia); t.append(bar);
+  const tams = el('div', 'tams'); tams.setAttribute('role', 'group'); tams.setAttribute('aria-label', 'Tamanho da tela');
+  [['p', 'P', 'Tela pequena, no canto'], ['m', 'M', 'Tela média'], ['g', 'G', 'Tela grande']].forEach(([k, txt, rot]) => { const b = bt('tm' + k, rot, txt, () => { fechaPop(); poeTam(t, k, true); }); b.dataset.k = k; tams.append(b); });
+  const p = donoDe(t); bar.append(volta, tams); if (p) bar.append(vol); bar.append(amp, cheia); t.append(bar);
+  // ao ampliar (pelo botão ou tocando no quadradinho) entra no último tamanho escolhido; ao voltar, perde o tamanho
+  new MutationObserver(() => { const g = t.classList.contains('big'); if (g && !/\btam-/.test(t.className)) poeTam(t, store.get('telaTam', 'm')); else if (!g && /\btam-/.test(t.className)) t.classList.remove('tam-p', 'tam-m', 'tam-g'); }).observe(t, { attributes: true, attributeFilter: ['class'] });
   bar.addEventListener('pointerdown', (e) => e.stopPropagation());
   if (p) aplica(p);
+}
+function poeTam(t, k, guarda) {
+  if (!/^[pmg]$/.test(k)) k = 'm'; t.classList.remove('tam-p', 'tam-m', 'tam-g'); t.classList.add('tam-' + k);
+  t.querySelectorAll('.tc .tams button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === k ? 'true' : 'false'));
+  if (guarda) store.set('telaTam', k);
 }
 const todos = () => { const c = $('#tiles'); if (c) [...c.children].forEach(veste); };
 document.addEventListener('fullscreenchange', () => { document.querySelectorAll('.tile .tc .cheia span').forEach((s) => { s.textContent = cheio() ? 'Sair da tela cheia' : 'Tela cheia'; }); });

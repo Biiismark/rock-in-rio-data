@@ -1365,16 +1365,35 @@ function encostoDe(c, p, fx, fy) {
     });
   }
   const o = _enc.get(p.x + ',' + p.y); if (!o) return null; const q = rect(o); if (!q) return null;
-  // de costas para a tela só a cabeça aparece: o corte fica no pescoço, ou no alto do encosto quando ele é mais baixo que isso
-  const corte = Math.max(fy - 0.58, q.t); if (q.t + q.h <= corte) return null;
-  return { o, q, corte };
+  // de costas para a tela só a cabeça aparece: o corte fica no pescoço, ou no alto do encosto quando ele é mais baixo que isso.
+  // "alto do encosto" = primeira linha desenhada de verdade (os desenhos do kit têm uma margem transparente em cima; cortar
+  // na caixa deixava o cabelo cortado reto e um buraco até a cadeira)
+  const topo = q.t + topoOpaco(q.r) * q.h, corte = Math.max(fy - 0.58, topo); if (q.t + q.h <= corte) return null;
+  // o corpo só some da altura do assento para baixo (as pernas ficam embaixo dele); acima disso o encosto, desenhado por cima,
+  // esconde só o que ele cobre: o cabelo e os ombros que passam pelos lados continuam à mostra
+  const assento = Math.min(fy - 0.02, Math.max(corte, topo + (q.t + q.h - topo) * 0.6));
+  return { o, q, corte, assento };
+}
+// fração da altura do desenho onde começa o que é visível (alfa > 60), guardada por desenho
+const _topo = new Map();
+function topoOpaco(r) {
+  const ch = r.join(','); if (_topo.has(ch)) return _topo.get(ch);
+  let f = 0; const im = IM(r);
+  try {
+    if (!im || !im.complete || !im.naturalWidth) return 0;      // ainda carregando: sem guardar, tenta de novo no próximo quadro
+    const w = Math.max(1, Math.round(r[2])), h = Math.max(1, Math.round(r[3])), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, r[0], r[1], r[2], r[3], 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data;
+    let y = 0; achou: for (; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 60) break achou;
+    f = y >= h ? 0 : y / h;
+  } catch (e) { f = 0; }
+  _topo.set(ch, f); return f;
 }
 // antes do boneco: esconde o corpo abaixo do corte (ele está atrás do encosto); depois do boneco: a cadeira inteira por cima
 let _encAberto = 0;
 function encostoAntes(c, p, fx, fy) {
   while (_encAberto > 0) { c.restore(); _encAberto--; }
   const e = encostoDe(c, p, fx, fy); if (!e) return;
-  c.save(); c.beginPath(); c.rect(fx - 2, fy - 4, 4, e.corte - (fy - 4)); c.clip(); _encAberto = 1;
+  c.save(); c.beginPath(); c.rect(fx - 2, fy - 4, 4, e.assento - (fy - 4)); c.clip(); _encAberto = 1;
 }
 function encosto(c, p, fx, fy) {
   if (_encAberto > 0) { c.restore(); _encAberto = 0; }

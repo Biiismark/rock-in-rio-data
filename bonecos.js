@@ -33,8 +33,15 @@ function install() {
       const pe = M.ch * (1 - 2 / 124), hip = Math.round(pe - M.body * 0.3), legs = Math.round(pe) - hip, drop = 0.17, lado = dir === 'left' ? -0.07 : dir === 'right' ? 0.07 : 0;
       // de lado só aparece a perna da frente (a de trás some atrás do corpo); de frente e de costas, as duas
       const a0 = dir === 'left' ? 0 : dir === 'right' ? 0.42 : 0, a1 = dir === 'left' ? 0.58 : 1, lw = Math.round(M.cw * (a1 - a0)), lx = Math.round(M.cw * a0);
-      c.drawImage(fonte, sx + lx, sy + hip, lw, legs, x - w / 2 + lx * k + lado, y - h + drop + hip * k - 0.01, lw * k, legs * k * 0.55);
-      c.drawImage(fonte, sx, sy, M.cw, hip, x - w / 2, y - h + drop, w, hip * k);
+      if (dir === 'up') {
+        // de costas: as pernas ficam na frente do corpo (não aparecem) e o cabelo comprido continua inteiro pelas costas;
+        // antes ele era espremido junto com as pernas e sumia atrás do encosto, deixando um corte reto
+        const ate = hip + Math.round(legs * 0.7);
+        c.drawImage(fonte, sx, sy, M.cw, ate, x - w / 2, y - h + drop, w, ate * k);
+      } else {
+        c.drawImage(fonte, sx + lx, sy + hip, lw, legs, x - w / 2 + lx * k + lado, y - h + drop + hip * k - 0.01, lw * k, legs * k * 0.55);
+        c.drawImage(fonte, sx, sy, M.cw, hip, x - w / 2, y - h + drop, w, hip * k);
+      }
     }
     else c.drawImage(fonte, sx, sy, M.cw, M.ch, x - w / 2, y - h + 0.03, w, h);
   };

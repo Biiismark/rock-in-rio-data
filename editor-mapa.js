@@ -263,7 +263,7 @@ function vitrine(box, parede) {
       const b = el('button'), cv = el('canvas'), r = AT[k]; b.type = 'button'; b.title = k; cv.width = 64; cv.height = 64;
       const g = cv.getContext('2d'), sc = Math.min(60 / r[2], 60 / r[3]); g.imageSmoothingQuality = 'high'; const ii = imDe(r); if (ii) g.drawImage(ii, r[0], r[1], r[2], r[3], 32 - r[2] * sc / 2, 32 - r[3] * sc / 2, r[2] * sc, r[3] * sc);
       if (A.opt.k === k) b.classList.add('on');
-      b.onclick = () => { A.opt.k = k; A.opt.w = 0; A.opt.fw = Math.max(1, Math.min(6, Math.round(r[2] / D))); if (r[4] != null && !parede) A.opt.t = /^(cad_|banqueta_)/.test(k) ? 'senta' : /^(sofa_|banco_)/.test(k) ? 'sofa' : /^mesa_/.test(k) ? 'mesa' : 'bloqueia'; [...grade.children].forEach((q2) => q2.classList.toggle('on', q2 === b)); medidas(); };
+      b.onclick = () => { A.opt.k = k; A.opt.w = 0; A.opt.fw = Math.max(1, Math.min(6, Math.round(r[2] / D))); if (r[4] != null && !parede) A.opt.t = /^(cad_|banqueta_|natal_poltrona)/.test(k) ? 'senta' : /^(sofa_|banco_|natal_banco)/.test(k) ? 'sofa' : /^mesa_/.test(k) ? 'mesa' : 'bloqueia'; [...grade.children].forEach((q2) => q2.classList.toggle('on', q2 === b)); medidas(); };
       b.append(cv); grade.append(b);
     });
   };

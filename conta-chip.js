@@ -159,25 +159,66 @@ sb.auth.getSession().then(({ data }) => {
   window.SALINHA_VERSAO = { confere, mostra };
 })();
 
-// Depois de "Atualizar agora" (ou quando o dono atualiza o prédio), a página volta direto para dentro do prédio,
-// sem mostrar a tela de montar o boneco no meio do caminho: uma tela de "atualizando" cobre tudo até entrar.
+// Trocas de tela sem "piscada": atualizar, recarregar (F5), trocar de prédio e sair passam por uma tela de espera só,
+// e quem estava dentro do prédio volta direto para dentro, sem passar pela tela de entrada.
 (() => {
   const K = 'salinha.voltar', dentro = () => { const g = document.getElementById('game'); return !!(g && !g.hidden); };
-  const marca = () => { if (!dentro()) return; try { sessionStorage.setItem(K, JSON.stringify({ u: location.href, t: Date.now() })); } catch (e) {} };
+  const le = () => { try { return JSON.parse(sessionStorage.getItem(K) || 'null'); } catch (e) { return null; } };
+  const grava = (o) => { try { sessionStorage.setItem(K, JSON.stringify(o)); } catch (e) {} };
+  const senha = () => { try { return window.__salinhaSenha || ''; } catch (e) { return ''; } };
+  let saindo = false;
+  // "volte direto para dentro deste prédio": chamado antes de um recarregamento pedido pelo app
+  const marca = (txt) => { if (!dentro()) return; grava({ u: location.href, t: Date.now(), fixo: 1, txt: typeof txt === 'string' && txt ? txt : 'Atualizando a Salinha…', s: senha() }); };
   window.SALINHA_VOLTAR = marca;
-  try { new MutationObserver(() => { const t = document.getElementById('toast'); if (t && /Recarregando/.test(t.textContent || '')) marca(); }).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (e) {}
-  let v = null; try { v = JSON.parse(sessionStorage.getItem(K) || 'null'); sessionStorage.removeItem(K); } catch (e) {}
-  if (!v || Date.now() - v.t > 90000 || v.u !== location.href) return;
-  const st = document.createElement('style');
-  st.textContent = '#voltando{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#14161f;color:#f3f1ea;font:800 17px Nunito,system-ui,sans-serif;transition:opacity .25s}#voltando div{display:flex;flex-direction:column;align-items:center;gap:14px}#voltando i{width:34px;height:34px;border-radius:50%;border:4px solid rgba(242,184,75,.25);border-top-color:#f2b84b;animation:voltaGira .8s linear infinite}@keyframes voltaGira{to{transform:rotate(360deg)}}';
-  const ov = document.createElement('div'), box = document.createElement('div'), ic = document.createElement('i'), tx = document.createElement('span');
-  ov.id = 'voltando'; tx.textContent = 'Atualizando a Salinha…'; box.append(ic, tx); ov.append(box); document.head.append(st); document.body.append(ov);
-  const tira = () => { ov.style.opacity = '0'; setTimeout(() => ov.remove(), 260); clearInterval(iv); };
-  let clicou = 0; const t0 = Date.now();
+  try { new MutationObserver(() => { const t = document.getElementById('toast'); if (t && /Recarregando/.test(t.textContent || '')) { const v = le(); if (!(v && v.fixo && Date.now() - v.t < 8000)) marca('Recarregando o prédio…'); } }).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (e) {}
+  // F5 (ou o botão de recarregar do navegador) com a pessoa dentro do prédio: também volta direto
+  addEventListener('pagehide', () => { if (saindo || !dentro()) return; const v = le(); if (v && v.fixo && Date.now() - v.t < 8000) return; grava({ u: location.href, t: Date.now(), txt: 'Voltando para o prédio…', s: senha() }); });
+  // tela de espera na página atual (a mesma que a página seguinte mostra ao abrir): a troca não mostra nada no meio
+  const cobre = (txt) => {
+    if (document.getElementById('abrindo')) return;
+    const ov = document.createElement('div'), box = document.createElement('div'), tx = document.createElement('span'); ov.id = 'abrindo'; ov.setAttribute('role', 'status'); tx.textContent = txt;
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:#14161f;color:#f3f1ea;font:800 17px Nunito,system-ui,sans-serif;animation:none';
+    box.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;text-align:center'; box.append(document.createElement('i'), tx); ov.append(box); document.body.append(ov);
+  };
+  // ir para outra tela do app: "entra" = cair direto dentro do prédio de destino (trocar de prédio)
+  window.SALINHA_TROCA = (u, txt, entra) => {
+    let abs = u; try { abs = new URL(u, location.href).href; } catch (e) {}
+    txt = String(txt || 'Abrindo a Salinha…').slice(0, 60); saindo = true;
+    try { sessionStorage.setItem('salinha.abrindo', JSON.stringify({ txt, t: Date.now() })); } catch (e) {}
+    if (entra) grava({ u: abs, t: Date.now(), fixo: 1, txt }); else try { sessionStorage.removeItem(K); } catch (e) {}
+    cobre(txt); setTimeout(() => { location.href = abs; }, 70);
+  };
+
+  const v = le(); try { sessionStorage.removeItem(K); } catch (e) {}
+  if (!v || v.u !== location.href || document.getElementById('viagemCapa')) return;      // a viagem tem a própria chegada
+  const idade = Date.now() - v.t; let tipo = ''; try { tipo = performance.getEntriesByType('navigation')[0].type; } catch (e) {}
+  if (v.fixo ? idade > 40000 : (idade > 15000 || tipo !== 'reload')) return;
+  // trava: no máximo 4 voltas automáticas por minuto (nunca fica recarregando e entrando sem parar)
+  try { let c = JSON.parse(sessionStorage.getItem('salinha.voltas') || 'null'); if (!c || Date.now() - c.t > 60000) c = { n: 0, t: Date.now() }; if (c.n >= 4) return; c.n++; sessionStorage.setItem('salinha.voltas', JSON.stringify(c)); } catch (e) {}
+  const txt = String(v.txt || 'Voltando para o prédio…').slice(0, 60), A = window.SALINHA_ABRINDO; let tira;
+  if (A && A.segura(txt)) tira = () => A.solta();
+  else {      // página sem a tela de espera própria: cobre por aqui
+    const st = document.createElement('style');
+    st.textContent = '#voltando{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#14161f;color:#f3f1ea;font:800 17px Nunito,system-ui,sans-serif;transition:opacity .25s}#voltando div{display:flex;flex-direction:column;align-items:center;gap:14px}#voltando i{width:34px;height:34px;border-radius:50%;border:4px solid rgba(242,184,75,.25);border-top-color:#f2b84b;animation:voltaGira .8s linear infinite}@keyframes voltaGira{to{transform:rotate(360deg)}}';
+    const ov = document.createElement('div'), box = document.createElement('div'), ic = document.createElement('i'), tx = document.createElement('span');
+    ov.id = 'voltando'; tx.textContent = txt; box.append(ic, tx); ov.append(box); document.head.append(st); document.body.append(ov);
+    tira = () => { ov.style.opacity = '0'; setTimeout(() => ov.remove(), 260); };
+  }
+  let clicou = 0, visto = 0; const t0 = Date.now(), fim = () => { clearInterval(iv); tira(); };
   const iv = setInterval(() => {
-    if (dentro()) return tira();
-    const b = document.getElementById('enter');
-    if (!clicou && b && !b.disabled && document.getElementById('name') && document.getElementById('name').value.trim()) { clicou = Date.now(); b.click(); }
-    if ((clicou && Date.now() - clicou > 9000) || Date.now() - t0 > 20000) tira();   // não deu para entrar sozinho (senha, portaria): mostra a tela normal
-  }, 150);
+    if (dentro()) return fim();
+    const b = document.getElementById('enter'), nm = document.getElementById('name'), agora = Date.now();
+    if (!clicou) {
+      if (!visto && document.querySelector('#lobby .wiz')) visto = agora;
+      // só entra com o app inteiro carregado (quem entra antes dos módulos fica sem parte dos botões)
+      const pronto = window.SALINHA_MODULOS_OK || (visto && agora - visto > 7000);
+      if (pronto && b && !b.disabled && nm && nm.value.trim()) {
+        const sp = document.getElementById('bpass');
+        if (sp && !sp.value) { if (v.s) sp.value = v.s; else return fim(); }      // prédio com senha: a pessoa digita na tela normal
+        clicou = agora; b.click();
+      }
+    } else if (b && !b.disabled && agora - clicou > 2500) return fim();      // a entrada falhou (senha trocada, portaria...): mostra a tela normal
+    else if (document.getElementById('ptEspera')) return fim();             // portaria: a tela de "aguardando" aparece
+    if (agora - t0 > 22000) fim();
+  }, 100);
 })();

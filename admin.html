@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel de administração · Salinha</title>
+<link rel="icon" href="/icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Painel da equipe: quantas contas, quantos testes, quantas assinaturas e quanto o prédio está sendo usado.
+   Só quem está na lista de administradores recebe os números (a conferência é feita no servidor). */
+:root{--noite:#14161f;--painel:#1e2231;--painel2:#191c29;--linha:#2f3550;--creme:#f3f1ea;--fraco:#a3a9c0;--ambar:#f2b84b;--azul:#6aa9ff;--bom:#5fd39c;--ruim:#ef7b7b;--aviso:#f2b84b}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--noite);color:var(--creme);font-family:Nunito,system-ui,sans-serif;font-weight:500;font-size:16px;line-height:1.45;min-height:100vh;min-height:100dvh}
+a{color:var(--ambar)}a:hover{color:#ffd88a}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--ambar);outline-offset:2px;border-radius:8px}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1240px;margin:0 auto;padding:22px 20px 0}
+.marca{display:flex;align-items:center;gap:10px;font:800 22px/1 "Bricolage Grotesque",sans-serif;color:var(--creme);text-decoration:none}
+.marca img{width:34px;height:34px;border-radius:9px;display:block}
+.topo .dir{display:flex;align-items:center;gap:12px;font-weight:700;color:var(--fraco);font-size:14.5px}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.09);font-weight:900;font-size:14.5px;text-decoration:none;color:var(--creme)}
+.bt:hover{background:rgba(255,255,255,.15);color:var(--creme)}
+.bt.vai{background:var(--ambar);color:#231a05}.bt.vai:hover{background:#ffcd6e;color:#231a05}
+.bt svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:1240px;margin:0 auto;padding:22px 20px 70px}
+h1{font:800 clamp(28px,4vw,38px)/1.05 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;margin:0}
+.sub{color:var(--fraco);font-weight:700;margin:8px 0 0;max-width:70ch}
+h2{font:800 20px/1.15 "Bricolage Grotesque",sans-serif;letter-spacing:-.01em;margin:0}
+.aviso{margin-top:26px;padding:26px;border-radius:20px;background:var(--painel);border:1px solid var(--linha);max-width:560px}
+.aviso p{margin:8px 0 18px;color:var(--fraco);font-weight:700}
+.grade{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:24px}
+.num{grid-column:span 2;padding:18px 20px;border-radius:18px;background:var(--painel);border:1px solid var(--linha);min-width:0}
+.num .r{font-weight:800;font-size:14.5px;color:var(--fraco)}
+.num .v{font:800 44px/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em;margin-top:10px;font-variant-numeric:tabular-nums}
+.num .d{margin-top:9px;font-weight:700;font-size:14px;color:var(--fraco);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.num .d b{color:var(--creme);font-weight:900}
+.seta{display:inline-flex;align-items:center;gap:4px;font-weight:900}
+.seta.sobe{color:var(--bom)}.seta.desce{color:var(--ruim)}
+.seta svg{width:13px;height:13px;fill:currentColor}
+.caixa{padding:20px;border-radius:18px;background:var(--painel);border:1px solid var(--linha);min-width:0}
+.c4{grid-column:span 4}.c3{grid-column:span 3}.c2{grid-column:span 2}.c6{grid-column:span 6}
+.caixa .cab{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.caixa .cab small{color:var(--fraco);font-weight:700;font-size:13.5px}
+.nota{color:var(--fraco);font-weight:700;font-size:13.5px;margin:12px 0 0}
+/* gráfico de barras: uma medida, uma cor; eixo e grade discretos; valor no toque ou no mouse */
+.graf{position:relative;margin-top:14px}
+.graf svg{display:block;width:100%;height:auto;overflow:visible}
+.graf .gr{stroke:rgba(255,255,255,.08);stroke-width:1}
+.graf .ex{fill:var(--fraco);font:700 12px Nunito,system-ui,sans-serif}
+.graf .rot{fill:var(--creme);font:900 12.5px Nunito,system-ui,sans-serif}
+.graf .alvo{fill:transparent;cursor:default}
+.graf .b,.graf .rot,.graf .ex{pointer-events:none}
+.graf .alvo:hover + .b,.graf .alvo:focus + .b{filter:brightness(1.25)}
+.dica{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-100%);padding:7px 10px;border-radius:10px;background:#0c0e15;border:1px solid var(--linha);font-weight:800;font-size:13px;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.dica[hidden]{display:none}
+details.tab{margin-top:10px}details.tab summary{cursor:pointer;color:var(--fraco);font-weight:800;font-size:13.5px;width:max-content}
+/* funil */
+.funil{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.funil .l{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}
+.funil .l span{font-weight:800}.funil .l b{font:800 20px/1 "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums}
+.funil .l small{color:var(--fraco);font-weight:700;font-size:13px;margin-left:6px}
+.funil .tr{grid-column:1/-1;height:10px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden}
+.funil .tr i{display:block;height:100%;min-width:3px;border-radius:5px;background:var(--ambar)}
+/* tabelas */
+.rolo{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{font-weight:800;color:var(--fraco);text-align:left;font-size:13px;padding:8px 10px;border-bottom:1px solid var(--linha);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid rgba(255,255,255,.06);font-weight:700;white-space:nowrap}
+td.e{max-width:280px;overflow:hidden;text-overflow:ellipsis}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.sit{display:inline-flex;align-items:center;gap:7px;font-weight:900;font-size:13px}
+.sit i{width:9px;height:9px;border-radius:50%;flex:none}
+.sit.teste i{background:var(--azul)}.sit.pagante i{background:var(--bom)}.sit.vencido i{background:transparent;box-shadow:inset 0 0 0 2px var(--fraco)}.sit.cortesia i{background:var(--ambar)}
+.vazio{color:var(--fraco);font-weight:700;padding:16px 0 4px}
+.mais{margin-top:12px;height:38px;font-size:13.5px}
+.busca{height:40px;width:min(280px,100%);border-radius:11px;border:1px solid var(--linha);background:var(--painel2);color:var(--creme);padding:0 12px;font:700 14.5px Nunito,system-ui,sans-serif}
+.pilula{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-weight:900;font-size:13px;background:rgba(255,255,255,.08)}
+.pilula i{width:9px;height:9px;border-radius:50%;background:var(--bom)}.pilula.off i{background:var(--ruim)}
+[hidden]{display:none!important}
+@media (max-width:980px){.num{grid-column:span 3}.c4,.c3,.c2{grid-column:span 6}}
+@media (max-width:560px){.num{grid-column:span 6}.num .v{font-size:38px}main{padding:18px 14px 60px}.topo{padding:16px 14px 0}}
+@media (prefers-reduced-motion:no-preference){.gira{animation:gira .8s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}}
+</style>
+</head>
+<body>
+<div class="topo">
+  <a class="marca" href="/"><img src="/icone-192.png" alt="">Salinha</a>
+  <div class="dir"><span id="quando" role="status"></span><button class="bt" id="btAtualiza" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Atualizar</button><a class="bt" href="/painel">Minha conta</a></div>
+</div>
+<main>
+  <h1>Painel de administração</h1>
+  <p class="sub" id="sub">Carregando os números…</p>
+
+  <div class="aviso" id="aviso" hidden><h2 id="avisoT"></h2><p id="avisoP"></p><a class="bt vai" id="avisoB" href="/conta?voltar=%2Fadmin">Entrar</a></div>
+
+  <div id="corpo" hidden>
+    <div class="grade" id="numeros"></div>
+
+    <div class="grade">
+      <section class="caixa c4" aria-labelledby="tCad">
+        <div class="cab"><h2 id="tCad">Cadastros por dia</h2><small>Últimos 30 dias</small></div>
+        <div class="graf" id="gCad"></div>
+        <details class="tab"><summary>Ver em tabela</summary><div class="rolo" id="tabCad"></div></details>
+      </section>
+      <section class="caixa c2" aria-labelledby="tFun">
+        <div class="cab"><h2 id="tFun">Do cadastro à assinatura</h2></div>
+        <div class="funil" id="funil"></div>
+        <p class="nota">Convidado também cria conta para entrar no prédio de outra pessoa, então nem toda conta vai criar um prédio.</p>
+      </section>
+
+      <section class="caixa c4" aria-labelledby="tUso">
+        <div class="cab"><h2 id="tUso">Pessoas nos prédios por dia</h2><small>Últimos 14 dias</small></div>
+        <div class="graf" id="gUso"></div>
+        <details class="tab"><summary>Ver em tabela</summary><div class="rolo" id="tabUso"></div></details>
+      </section>
+      <section class="caixa c2" aria-labelledby="tHoje">
+        <div class="cab"><h2 id="tHoje">Hoje</h2></div>
+        <div class="funil" id="hoje"></div>
+      </section>
+
+      <section class="caixa c6" aria-labelledby="tFim">
+        <div class="cab"><h2 id="tFim">Testes que terminam primeiro</h2><small id="fimSub"></small></div>
+        <div class="rolo" id="tabFim"></div>
+      </section>
+
+      <section class="caixa c6" aria-labelledby="tUlt">
+        <div class="cab"><h2 id="tUlt">Últimos cadastros</h2><input class="busca" id="busca" type="search" placeholder="Procurar por e-mail" aria-label="Procurar por e-mail nos últimos cadastros"></div>
+        <div class="rolo" id="tabUlt"></div>
+      </section>
+
+      <section class="caixa c3" aria-labelledby="tPag">
+        <div class="cab"><h2 id="tPag">Assinantes</h2><small id="pagSub"></small></div>
+        <div class="rolo" id="tabPag"></div>
+      </section>
+      <section class="caixa c3" aria-labelledby="tCob">
+        <div class="cab"><h2 id="tCob">Cobrança</h2><span class="pilula" id="cobEstado"><i></i><span></span></span></div>
+        <div class="rolo" id="tabCob"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var CFG = window.SALINHA_CONFIG || {};
+  var PRECO = { essencial: 49.9, time: 97.9, supremo: 197.9 }, NOMEP = { essencial: 'Essencial', time: 'Time', supremo: 'Supremo' };
+  var SIT = { teste: 'Em teste', pagante: 'Assinante', vencido: 'Teste encerrado', cortesia: 'Cortesia' };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var num = function (n) { return Number(n || 0).toLocaleString('pt-BR'); };
+  var reais = function (n) { return 'R$ ' + Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var dia = function (iso) { var p = String(iso).slice(0, 10).split('-'); return p[2] + '/' + p[1]; };
+  var diaHora = function (iso) { if (!iso) return 'nunca'; var d = new Date(iso); return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
+  function faz(ms) {      // "há 3 h", "em 2 dias"
+    var a = Math.abs(ms), m = Math.round(a / 6e4), h = Math.round(a / 36e5), d = Math.round(a / 864e5);
+    var t = m < 60 ? m + ' min' : h < 48 ? h + ' h' : d + ' dias';
+    return ms < 0 ? 'há ' + t : 'em ' + t;
+  }
+  function aviso(t, p, botao, href) { $('#corpo').hidden = true; $('#aviso').hidden = false; $('#avisoT').textContent = t; $('#avisoP').textContent = p; var b = $('#avisoB'); b.hidden = !botao; if (botao) { b.textContent = botao; b.href = href; } $('#sub').textContent = ''; $('#btAtualiza').hidden = true; }
+
+  if (!window.supabase || !CFG.supabaseUrl) { aviso('Sem conexão com o servidor', 'Confira a sua internet e recarregue a página.'); return; }
+  var sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { storageKey: 'salinha-conta', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+  var dados = null, carregando = false;
+
+  // ---------- gráfico de barras (uma medida) ----------
+  function barras(alvo, pontos, cor, um, varios) {
+    var W = 760, H = 230, E = 34, D = 8, T = 22, B = 26, n = pontos.length, larg = (W - E - D) / n, max = Math.max.apply(null, pontos.map(function (p) { return p.v; }).concat([1]));
+    var passo = max <= 5 ? 1 : max <= 10 ? 2 : max <= 25 ? 5 : max <= 50 ? 10 : max <= 100 ? 20 : Math.ceil(max / 5 / 10) * 10, topo = Math.ceil(max / passo) * passo, y = function (v) { return T + (H - T - B) * (1 - v / topo); };
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(alvo.dataset.rotulo || '') + '">';
+    for (var g = 0; g <= topo; g += passo) s += '<line class="gr" x1="' + E + '" x2="' + (W - D) + '" y1="' + y(g) + '" y2="' + y(g) + '"/><text class="ex" x="' + (E - 8) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + g + '</text>';
+    var iMax = 0; pontos.forEach(function (p, i) { if (p.v > pontos[iMax].v) iMax = i; });
+    var cada = n > 20 ? 5 : n > 10 ? 2 : 1, bw = Math.max(4, Math.min(26, larg - 2));
+    pontos.forEach(function (p, i) {
+      var x = E + i * larg + (larg - bw) / 2, h = p.v ? Math.max(3, y(0) - y(p.v)) : 0, r = Math.min(4, bw / 2, h);
+      s += '<rect class="alvo" tabindex="0" x="' + (E + i * larg) + '" y="' + T + '" width="' + larg + '" height="' + (H - T - B) + '" data-i="' + i + '" aria-label="' + esc(p.r + ': ' + num(p.v) + ' ' + (p.v === 1 ? um : varios)) + '"/>';
+      s += h ? '<path class="b" fill="' + cor + '" d="M' + x + ' ' + y(0) + 'v' + (-(h - r)) + 'q0 ' + (-r) + ' ' + r + ' ' + (-r) + 'h' + (bw - 2 * r) + 'q' + r + ' 0 ' + r + ' ' + r + 'v' + (h - r) + 'z"/>' : '<path class="b" d=""/>';
+      if ((i === iMax || i === n - 1) && p.v) s += '<text class="rot" x="' + (x + bw / 2) + '" y="' + (y(p.v) - 6) + '" text-anchor="middle">' + num(p.v) + '</text>';
+      if ((n - 1 - i) % cada === 0) s += '<text class="ex" x="' + (x + bw / 2) + '" y="' + (H - 7) + '" text-anchor="middle">' + esc(p.r) + '</text>';
+    });
+    alvo.innerHTML = s + '</svg><div class="dica" hidden></div>';
+    var dica = alvo.querySelector('.dica'), svg = alvo.querySelector('svg');
+    var mostra = function (e) { var i = +e.target.dataset.i, p = pontos[i]; if (!p) return; var k = svg.getBoundingClientRect().width / W; dica.textContent = p.r + ': ' + num(p.v) + ' ' + (p.v === 1 ? um : varios); dica.style.left = ((E + (i + 0.5) * larg) * k) + 'px'; dica.style.top = (Math.max(T, y(p.v)) * k - 8) + 'px'; dica.hidden = false; };
+    var some = function () { dica.hidden = true; };
+    Array.prototype.forEach.call(alvo.querySelectorAll('.alvo'), function (a) { a.addEventListener('pointerenter', mostra); a.addEventListener('focus', mostra); a.addEventListener('pointerleave', some); a.addEventListener('blur', some); });
+  }
+  function tabela(cab, linhas, vazio) {
+    if (!linhas.length) return '<div class="vazio">' + esc(vazio || 'Nada por aqui ainda.') + '</div>';
+    return '<table><thead><tr>' + cab.map(function (c) { return '<th' + (c[1] ? ' class="' + c[1] + '"' : '') + ' scope="col">' + esc(c[0]) + '</th>'; }).join('') + '</tr></thead><tbody>' + linhas.map(function (l) { return '<tr>' + l.map(function (v, i) { return '<td' + (cab[i][1] ? ' class="' + cab[i][1] + '"' : '') + '>' + v + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+  }
+  var aberto = {};      // tabelas que a pessoa mandou abrir inteiras
+  function longa(alvo, chave, cab, linhas, vazio, corte) {
+    var todas = aberto[chave] || linhas.length <= corte;
+    alvo.innerHTML = tabela(cab, todas ? linhas : linhas.slice(0, corte), vazio) + (linhas.length > corte ? '<button class="bt mais" type="button" aria-expanded="' + (todas ? 'true' : 'false') + '">' + (todas ? 'Mostrar menos' : 'Mostrar todas (' + num(linhas.length) + ')') + '</button>' : '');
+    var b = alvo.querySelector('.mais'); if (b) b.onclick = function () { aberto[chave] = !aberto[chave]; longa(alvo, chave, cab, linhas, vazio, corte); };
+  }
+  var sit = function (s) { return '<span class="sit ' + esc(s) + '"><i></i>' + esc(SIT[s] || s) + '</span>'; };
+
+  function pinta() {
+    var d = dados, c = d.contas, agora = Date.now();
+    $('#aviso').hidden = true; $('#corpo').hidden = false; $('#btAtualiza').hidden = false;
+    $('#sub').textContent = 'Contas, testes, assinaturas e uso dos prédios. A sua equipe (' + num(c.adm) + (c.adm === 1 ? ' conta' : ' contas') + ') fica fora da contagem de clientes.';
+    $('#quando').textContent = 'Atualizado às ' + new Date(d.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    // receita mensal estimada: preço de tabela; o plano anual entra com 20% a menos por mês
+    var mrr = 0; d.planos.forEach(function (p) { mrr += (PRECO[p.plano] || 0) * (p.ciclo === 'mes' ? 1 : 0.8) * p.n; });
+    var encerrados = c.pagantes + c.vencido, conv = encerrados ? Math.round(c.pagantes / encerrados * 1000) / 10 : 0;
+    var dif = c.d7_antes ? Math.round((c.d7 - c.d7_antes) / c.d7_antes * 100) : null;
+    var seta = dif == null ? '' : '<span class="seta ' + (dif >= 0 ? 'sobe' : 'desce') + '"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="' + (dif >= 0 ? 'M6 2l5 8H1z' : 'M6 10L1 2h10z') + '"/></svg>' + (dif >= 0 ? '+' : '') + dif + '%</span>';
+    var N = [
+      ['Contas criadas', num(c.total), '<b>' + num(c.hoje) + '</b> hoje · <b>' + num(c.ontem) + '</b> ontem'],
+      ['Novas em 7 dias', num(c.d7), seta + ' <span>' + num(c.d7_antes) + ' nos 7 dias antes</span>'],
+      ['Em teste agora', num(c.teste), '<b>' + num(c.acabando) + '</b> ' + (c.acabando === 1 ? 'termina' : 'terminam') + ' em até 2 dias'],
+      ['Assinantes', num(c.pagantes), 'Receita mensal estimada: <b>' + reais(mrr) + '</b>'],
+      ['Teste encerrado, sem plano', num(c.vencido), 'Contas que não assinaram depois dos 7 dias'],
+      ['Conversão', String(conv).replace('.', ',') + '%', 'De quem já terminou o teste (' + num(encerrados) + ')']
+    ];
+    $('#numeros').innerHTML = N.map(function (x) { return '<div class="num"><div class="r">' + x[0] + '</div><div class="v">' + x[1] + '</div><div class="d">' + x[2] + '</div></div>'; }).join('');
+
+    var gc = $('#gCad'); gc.dataset.rotulo = 'Cadastros por dia nos últimos 30 dias'; barras(gc, d.serie.map(function (p) { return { r: dia(p.dia), v: p.n }; }), 'var(--ambar)', 'cadastro', 'cadastros');
+    $('#tabCad').innerHTML = tabela([['Dia'], ['Cadastros', 'n']], d.serie.slice().reverse().map(function (p) { return [dia(p.dia), num(p.n)]; }));
+    var gu = $('#gUso'); gu.dataset.rotulo = 'Pessoas nos prédios por dia nos últimos 14 dias'; barras(gu, d.uso.map(function (p) { return { r: dia(p.dia), v: p.pessoas }; }), 'var(--azul)', 'pessoa', 'pessoas');
+    $('#tabUso').innerHTML = tabela([['Dia'], ['Pessoas', 'n'], ['Prédios com gente', 'n'], ['Horas somadas', 'n']], d.uso.slice().reverse().map(function (p) { return [dia(p.dia), num(p.pessoas), num(p.predios), (p.minutos / 60).toLocaleString('pt-BR', { maximumFractionDigits: 1 })]; }));
+
+    var F = [['Contas de clientes', c.clientes], ['Criaram um prédio', c.com_predio], ['Voltaram depois do primeiro dia', c.voltaram], ['Assinaram', c.pagantes]];
+    $('#funil').innerHTML = F.map(function (f) { var pc = c.clientes ? f[1] / c.clientes * 100 : 0; return '<div class="l"><span>' + f[0] + '</span><b>' + num(f[1]) + '<small>' + (Math.round(pc * 10) / 10).toString().replace('.', ',') + '%</small></b><div class="tr"><i style="width:' + pc + '%"></i></div></div>'; }).join('');
+    var h = d.uso[d.uso.length - 1] || { pessoas: 0, predios: 0, minutos: 0 };
+    var HJ = [['Pessoas nos prédios', num(h.pessoas)], ['Prédios com gente', num(h.predios)], ['Horas somadas', (h.minutos / 60).toLocaleString('pt-BR', { maximumFractionDigits: 1 })], ['Prédios criados (total)', num(d.predios.total)], ['Prédios criados em 7 dias', num(d.predios.d7)], ['Entraram com Google', num(c.google) + ' de ' + num(c.total)]];
+    $('#hoje').innerHTML = HJ.map(function (x) { return '<div class="l"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('');
+
+    $('#fimSub').textContent = d.acabando.length ? 'Boa hora para chamar no e-mail antes de o teste acabar' : '';
+    longa($('#tabFim'), 'fim', [['E-mail', 'e'], ['Teste termina'], ['Prédios', 'n'], ['Último acesso']], d.acabando.map(function (x) { return [esc(x.email), dia(x.teste_fim) + ' · ' + faz(new Date(x.teste_fim) - agora), num(x.predios), diaHora(x.acesso)]; }), 'Nenhuma conta em teste agora.', 8);
+    ultimos();
+    $('#pagSub').textContent = d.pagantes.length ? num(d.pagantes.length) + (d.pagantes.length === 1 ? ' conta' : ' contas') : '';
+    $('#tabPag').innerHTML = tabela([['E-mail', 'e'], ['Plano'], ['Ciclo'], ['Pago até']], d.pagantes.map(function (x) { return [esc(x.email), esc(NOMEP[x.plano] || x.plano), x.ciclo === 'mes' ? 'Mensal' : 'Anual', x.ate ? dia(x.ate) : 'sem data']; }), 'Ninguém assinou ainda. A primeira assinatura aparece aqui.');
+    var ce = $('#cobEstado'); ce.className = 'pilula' + (d.cobranca ? '' : ' off'); ce.lastElementChild.textContent = d.cobranca ? 'Ligada' : 'Desligada';
+    longa($('#tabCob'), 'cob', [['Quando'], ['Evento'], ['Nota', 'e']], d.gateway.map(function (x) { return [diaHora(x.em), esc(x.tipo), esc(x.nota)]; }), 'Nenhum evento de pagamento registrado.', 6);
+  }
+  function ultimos() {
+    var q = $('#busca').value.trim().toLowerCase(), agora = Date.now();
+    var l = dados.ultimos.filter(function (x) { return !q || String(x.email).toLowerCase().indexOf(q) >= 0; });
+    longa($('#tabUlt'), 'ult', [['E-mail', 'e'], ['Criada'], ['Situação'], ['Teste'], ['Prédios', 'n'], ['Último acesso'], ['Entrou com']], l.map(function (x) {
+      var t = x.situ === 'teste' ? 'termina ' + faz(new Date(x.teste_fim) - agora) : x.situ === 'pagante' ? esc(NOMEP[x.plano] || x.plano) : 'terminou ' + faz(new Date(x.teste_fim) - agora);
+      return [esc(x.email), diaHora(x.criado), sit(x.situ), t, num(x.predios), diaHora(x.acesso), x.via === 'google' ? 'Google' : 'E-mail'];
+    }), q ? 'Nenhum e-mail com esse texto nos últimos 40 cadastros.' : 'Nenhuma conta de cliente ainda.', q ? 40 : 12);
+  }
+  $('#busca').addEventListener('input', function () { if (dados) ultimos(); });
+
+  function carrega() {
+    if (carregando) return; carregando = true;
+    return Promise.resolve(sb.rpc('salinha_adm_resumo')).then(function (r) {
+      carregando = false;
+      if (r.error) { if (!dados) aviso('O painel ainda não está ligado', 'O servidor não respondeu a este pedido. Se o problema continuar, avise quem cuida do sistema.'); return; }
+      if (!r.data || !r.data.ok) { aviso('Esta página é só da equipe', 'A conta em que você entrou não está na lista de administradores da Salinha.', 'Ir para a minha conta', '/painel'); return; }
+      dados = r.data; pinta();
+    }).catch(function () { carregando = false; if (!dados) aviso('Sem conexão com o servidor', 'Confira a sua internet e recarregue a página.'); });
+  }
+  $('#btAtualiza').addEventListener('click', carrega);
+  sb.auth.getSession().then(function (r) {
+    if (!r.data || !r.data.session) { aviso('Entre com a sua conta', 'O painel de administração só abre para a equipe da Salinha.', 'Entrar', '/conta?voltar=%2Fadmin'); return; }
+    carrega();
+    setInterval(function () { if (!document.hidden && dados) carrega(); }, 60000);      // números frescos a cada minuto, só com a aba à vista
+  });
+})();
+</script>
+</body>
+</html>

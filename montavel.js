@@ -146,6 +146,11 @@ function novo(L) {
 let pend = null, raf = 0;
 function aplica(k, v) {
   pend = Object.assign(pend || novo(Object.assign({}, S.look())), { [k]: v, v: 2 }); delete pend.pre;
+  // turbante e hijab cobrem o cabelo inteiro: quem mexe no cabelo (corte, cor ou luzes) quer ver o cabelo, então eles saem
+  if (/^[yhmn]$/.test(k) && M && (M.cobreCabelo || []).includes(CAB[pend.a | 0])) {
+    const nome = CABECA[pend.a | 0] || 'acessório'; pend.a = 0;
+    try { S.toast('Tiramos o ' + nome.toLowerCase() + ' para mostrar o cabelo. Ele volta pela opção "Na cabeça".', 4500); } catch (e) {}
+  }
   if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const L = pend; pend = null; S.look(L); visiveis(); });
 }
 function opcoes(box, pt) {

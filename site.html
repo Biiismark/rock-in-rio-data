@@ -403,10 +403,10 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
 /* vídeo de apresentação, logo abaixo da capa */
 .filme{max-width:980px;margin:64px auto 0;text-align:center}
 .filme h2{font-size:clamp(24px,3vw,34px);margin-bottom:20px}
-.filme .tela{position:relative;aspect-ratio:16/9;border:10px solid var(--parede);border-top-color:var(--parede-topo);border-radius:18px;background:#0e1018;box-shadow:0 30px 70px rgba(0,0,0,.5);overflow:hidden}
+.filme .tela{position:relative;aspect-ratio:1/1;max-width:min(640px,100%);margin:0 auto;border:10px solid var(--parede);border-top-color:var(--parede-topo);border-radius:18px;background:#0e1018;box-shadow:0 30px 70px rgba(0,0,0,.5);overflow:hidden}
 .filme video,.filme .capa-filme{position:absolute;inset:0;width:100%;height:100%;display:block}
 .filme video{object-fit:contain;background:#0e1018}
-.filme .capa-filme{border:0;padding:0;margin:0;cursor:pointer;background:#0e1018 url(/salinha-video-capa.webp) center/cover no-repeat;font:inherit;color:var(--creme)}
+.filme .capa-filme{border:0;padding:0;margin:0;cursor:pointer;background:#0e1018 url(/salinha-apresentacao-capa.webp) center/cover no-repeat;font:inherit;color:var(--creme)}
 .filme .capa-filme::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,rgba(14,16,24,0) 30%,rgba(14,16,24,.45) 100%)}
 .filme .play{position:absolute;left:50%;top:50%;z-index:1;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:var(--ambar);box-shadow:0 6px 0 var(--ambar-fundo),0 18px 40px rgba(0,0,0,.45);transition:transform .15s}
 .filme .play::before{content:"";position:absolute;left:36px;top:28px;border-style:solid;border-width:18px 0 18px 28px;border-color:transparent transparent transparent #231a05}
@@ -453,12 +453,12 @@ html.modo-app #filme{display:none!important}
       <div class="planta" id="planta"><div class="mapa" id="mapa"><img src="/site-predio.webp" width="1452" height="968" alt="Planta do prédio da Salinha vista de cima: escritórios, recepção, sala de jogos, salas de reunião, auditório, café, lounge, banheiros e um jardim no meio, com os nomes das pessoas em cima de cada boneco."></div><p class="legenda" id="legenda" hidden></p></div>
     </div>
     <div class="filme" id="filme">
-      <h2>Um minuto e você entende tudo</h2>
+      <h2>Em dois minutos você entende tudo</h2>
       <div class="tela">
-        <video id="filmeV" controls preload="none" playsinline poster="/salinha-video-capa.webp" aria-label="Vídeo de apresentação da Salinha">
-          <source src="/salinha-video.mp4" type="video/mp4">
+        <video id="filmeV" controls preload="none" playsinline poster="/salinha-apresentacao-capa.webp" aria-label="Vídeo de apresentação da Salinha">
+          <source src="/salinha-apresentacao.mp4" type="video/mp4">
         </video>
-        <button type="button" class="capa-filme" id="filmeBt" aria-label="Assistir ao vídeo da Salinha, 1 minuto e 17 segundos"><span class="play"></span><span class="dur">1:17</span></button>
+        <button type="button" class="capa-filme" id="filmeBt" aria-label="Assistir ao vídeo da Salinha, 2 minutos e 14 segundos"><span class="play"></span><span class="dur">2:14</span></button>
       </div>
     </div>
     <script>

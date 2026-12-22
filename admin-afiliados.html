@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afiliados · Admin · Salinha</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14161f">
+<link rel="icon" href="/icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--noite:#14161f;--painel:#1e2231;--painel2:#242940;--linha:#2f3550;--creme:#f3f1ea;--fraco:#a3a9c0;--ambar:#f2b84b;--ambar-fundo:#b97f1c;--bom:#5fd39c;--ruim:#ef7b7b;--azul:#8fb0ff}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--noite);color:var(--creme);font-family:Nunito,system-ui,sans-serif;font-weight:500;font-size:16px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ambar);outline-offset:3px;border-radius:8px}
+[hidden]{display:none!important}
+h1,h2{font-family:"Bricolage Grotesque",Nunito,sans-serif;font-weight:800;letter-spacing:-.02em;margin:0}
+.topo{display:flex;align-items:center;gap:12px;padding:18px 26px 0;max-width:1320px;margin:0 auto}
+.marca{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:22px;margin-right:auto}
+.marca img{width:32px;height:32px;border-radius:9px}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 14px;border-radius:11px;background:rgba(255,255,255,.09);font-weight:900;font-size:14px;text-decoration:none;white-space:nowrap}
+.bt:hover{background:rgba(255,255,255,.14)}
+.bt.am{background:var(--ambar);color:#231a05}
+.bt.bom{background:rgba(95,211,156,.18);color:var(--bom)}
+.bt.ruim{background:rgba(239,123,123,.15);color:var(--ruim)}
+.bt[disabled]{opacity:.5;cursor:not-allowed}
+main{max-width:1320px;margin:0 auto;padding:20px 26px 70px}
+h1{font-size:34px}
+.sub{color:var(--fraco);margin:6px 0 20px}
+.grade{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.caixa{background:var(--painel);border:1px solid var(--linha);border-radius:18px;padding:20px;min-width:0}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c5{grid-column:span 5}.c4{grid-column:span 4}
+.cab{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.cab h2{font-size:20px}
+.cab small{color:var(--fraco)}
+.num{grid-column:span 3;background:var(--painel);border:1px solid var(--linha);border-radius:16px;padding:16px 18px}
+.num b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:30px;line-height:1.1}
+.num span{color:var(--fraco);font-size:14px;font-weight:700}
+.num.destaque{border-color:rgba(242,184,75,.6)}
+.num.destaque b{color:var(--ambar)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font-size:12.5px;color:var(--fraco);font-weight:800;padding:0 8px 8px;white-space:nowrap}
+td{padding:9px 8px;border-top:1px solid var(--linha);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.n{font-weight:900}
+.rolar{overflow-x:auto}
+.chave{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}
+.mini{font-size:12.5px;color:var(--fraco)}
+.pilula{display:inline-block;font-size:12.5px;font-weight:900;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.p-pedido,.p-em_saque{background:rgba(242,184,75,.16);color:var(--ambar)}
+.p-pago,.p-disponivel{background:rgba(95,211,156,.15);color:var(--bom)}
+.p-recusado,.p-cancelada{background:rgba(239,123,123,.14);color:var(--ruim)}
+.p-espera{background:rgba(143,176,255,.15);color:var(--azul)}
+.p-paga{background:rgba(243,241,234,.1)}
+.acoes{display:flex;gap:6px;flex-wrap:wrap}
+form{display:grid;gap:10px}
+label{display:grid;gap:4px;font-size:13px;font-weight:800;color:#c9cbd8}
+input,select,textarea{width:100%;background:#0f1119;border:1px solid var(--linha);border-radius:10px;padding:9px 11px;font-size:15px}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--ambar);outline:none}
+.linha2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.regras{grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:end;gap:12px}
+.linha4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.dica{font-size:12.5px;color:var(--fraco);font-weight:600}
+.mats{display:grid;gap:8px}
+.mat{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:var(--painel2);border-radius:12px;padding:8px 10px}
+.mat .tb{width:64px;height:64px;border-radius:8px;background:#0f1119;object-fit:cover;display:grid;place-items:center;font-size:12px;color:var(--fraco);overflow:hidden}
+.mat .tb img,.mat .tb video{width:100%;height:100%;object-fit:cover}
+.mat.off{opacity:.55}
+.vazio{color:var(--fraco);padding:14px;border:1px dashed var(--linha);border-radius:12px;text-align:center}
+.porta{max-width:520px;margin:60px auto;text-align:center}
+.abas{display:inline-flex;background:#0f1119;border:1px solid var(--linha);border-radius:11px;padding:3px;gap:3px}
+.abas button{background:none;padding:6px 11px;border-radius:8px;font-weight:900;font-size:13px;color:var(--fraco)}
+.abas button[aria-selected=true]{background:var(--painel2);color:var(--creme);box-shadow:inset 0 0 0 1px var(--linha)}
+.busca{width:260px;max-width:100%;min-height:36px;padding:6px 11px;font-size:14px}
+.gres{color:var(--fraco);font-size:14px;margin:-4px 0 8px;font-weight:700}
+.gbox{position:relative}
+.gbox svg{display:block;width:100%;height:170px;overflow:visible}
+.gbox .eixo{font-size:11px;fill:var(--fraco);font-family:Nunito,sans-serif;font-weight:700}
+.gbox .grade-l{stroke:rgba(243,241,234,.08);stroke-width:1}
+.gbox .barra{fill:var(--ambar);pointer-events:none}
+.gbox .alvo{fill:transparent}
+.gbox .barra.on{fill:#ffd27a}
+.dica-g{position:absolute;pointer-events:none;background:#0f1119;border:1px solid var(--linha);border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.35;white-space:nowrap;transform:translate(-50%,-100%);box-shadow:0 8px 20px rgba(0,0,0,.4);z-index:3}
+.dica-g b{display:block;font-size:12px;color:var(--fraco)}
+.sr{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ranking{background:radial-gradient(90% 120% at 50% 0%,rgba(242,184,75,.10),transparent 60%),var(--painel)}
+.podio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:10px;margin:8px 0 14px}
+.degrau{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.degrau .ava{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:22px;color:#231a05;box-shadow:0 0 0 3px var(--painel),0 0 0 5px currentColor}
+.degrau .coroa{position:absolute;top:-21px;left:50%;transform:translateX(-50%);width:26px;height:19px;color:#f2b84b}
+.degrau .nome{margin-top:10px;font-weight:900;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--creme)}
+.degrau .em{font-size:11.5px;color:var(--fraco);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.degrau .ganho{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:19px;color:var(--bom);margin-top:2px}
+.degrau .vend{font-size:12.5px;color:var(--fraco);font-weight:800}
+.degrau .base{width:100%;margin-top:10px;border-radius:12px 12px 5px 5px;display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:28px;color:rgba(20,22,31,.55)}
+.degrau.p1{color:#f2b84b}.degrau.p1 .ava{background:#f2b84b}.degrau.p1 .base{height:96px;background:linear-gradient(180deg,#f7cf7a,#d99a2b)}
+.degrau.p2{color:#d7dceb}.degrau.p2 .ava{background:#d7dceb}.degrau.p2 .base{height:70px;background:linear-gradient(180deg,#e3e7f2,#a9b1c7)}
+.degrau.p3{color:#d99a6c}.degrau.p3 .ava{background:#d99a6c}.degrau.p3 .base{height:52px;background:linear-gradient(180deg,#e5ad84,#b3734a)}
+.degrau.vago{opacity:.45}.degrau.vago .ava{background:#2a3048;color:var(--fraco)}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.rank li{display:grid;grid-template-columns:30px 1fr auto auto;gap:10px;align-items:center;padding:7px 10px;border-radius:10px;background:var(--painel2);font-size:14px}
+.rank .pos{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#0f1119;font-weight:900;font-size:13px}
+.rank .g{font-weight:900;color:var(--bom)}
+#aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:#0f1119;border:1px solid var(--linha);border-left:4px solid var(--bom);padding:11px 16px;border-radius:12px;font-weight:800;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+#aviso.ruim{border-left-color:var(--ruim)}
+@media (max-width:980px){.regras{grid-template-columns:1fr 1fr}.num{grid-column:span 6}.c8,.c7,.c5,.c4{grid-column:span 12}.linha4{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){main{padding:16px 14px 60px}.topo{padding:16px 14px 0;flex-wrap:wrap;gap:8px}.topo .bt{font-size:13px;padding:0 10px;min-height:34px}.marca{font-size:19px}.num{grid-column:span 12}.linha2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="topo">
+  <a class="marca" href="/"><img src="/icone-192.png" alt="">Salinha</a>
+  <a class="bt" href="/admin">Admin</a>
+  <a class="bt" href="/afiliados">Minha área de afiliado</a>
+</div>
+<main>
+  <h1>Afiliados</h1>
+  <p class="sub" id="sub">Carregando…</p>
+  <div class="porta" id="porta" hidden><p id="portaT"></p><p style="margin-top:14px"><a class="bt am" href="/conta?entrar=1">Entrar</a></p></div>
+
+  <div id="corpo" hidden>
+    <div class="grade" id="numeros"></div>
+
+    <div class="grade">
+      <section class="caixa c7" aria-labelledby="hGraf">
+        <div class="cab"><h2 id="hGraf">Últimos 30 dias</h2>
+          <div class="abas" role="tablist" aria-label="O que mostrar no gráfico">
+            <button type="button" role="tab" data-g="cadastros" aria-selected="true">Contas</button>
+            <button type="button" role="tab" data-g="vendas" aria-selected="false">Vendas</button>
+            <button type="button" role="tab" data-g="cliques" aria-selected="false">Cliques</button>
+          </div>
+        </div>
+        <p class="gres" id="gResumo"></p>
+        <div class="gbox" id="grafico"></div>
+      </section>
+      <section class="caixa c5 ranking" aria-labelledby="hRank">
+        <div class="cab"><h2 id="hRank">Top afiliados</h2>
+          <div class="abas" role="tablist" aria-label="Período do ranking">
+            <button type="button" role="tab" id="abaMes" aria-selected="true">Mês</button>
+            <button type="button" role="tab" id="abaGeral" aria-selected="false">Geral</button>
+          </div>
+        </div>
+        <div class="podio" id="podio"></div>
+        <ol class="rank" id="rank"></ol>
+      </section>
+    </div>
+
+    <div class="grade">
+      <section class="caixa c12" aria-labelledby="hSaq">
+        <div class="cab"><h2 id="hSaq">Saques para pagar</h2><small>Faça o Pix pelo seu banco e marque como pago</small></div>
+        <div class="rolar"><table>
+          <thead><tr><th>Pedido em</th><th>Afiliado</th><th class="n">Valor</th><th>Chave Pix</th><th>Titular</th><th>Situação</th><th></th></tr></thead>
+          <tbody id="saq"></tbody>
+        </table></div>
+        <p class="vazio" id="saqVazio" hidden>Nenhum saque pedido.</p>
+      </section>
+    </div>
+
+    <div class="grade">
+      <section class="caixa c7" aria-labelledby="hMat">
+        <div class="cab"><h2 id="hMat">Materiais de divulgação</h2><small>Aparecem na área de todos os afiliados</small></div>
+        <div class="mats" id="mats"></div>
+      </section>
+      <section class="caixa c5" aria-labelledby="hNovo">
+        <div class="cab"><h2 id="hNovo">Adicionar material</h2></div>
+        <form id="fMat">
+          <div class="linha2">
+            <label>Tipo
+              <select id="mTipo"><option value="video">Vídeo</option><option value="imagem">Imagem</option><option value="texto">Só texto</option></select>
+            </label>
+            <label>Ordem
+              <input id="mOrdem" type="number" value="0" step="1">
+            </label>
+          </div>
+          <label>Título
+            <input id="mTitulo" maxlength="120" required placeholder="Ex.: Vídeo de 30 segundos para stories">
+          </label>
+          <label id="lArq">Arquivo do computador
+            <input id="mArq" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
+            <span class="dica">Até 50 MB. Ou cole um link abaixo.</span>
+          </label>
+          <label id="lUrl">Ou link do arquivo (https)
+            <input id="mUrl" type="url" placeholder="https://">
+          </label>
+          <label>Texto sugerido para a legenda
+            <textarea id="mTexto" maxlength="4000" placeholder="O afiliado copia com o link dele no final"></textarea>
+          </label>
+          <div><button class="bt am" type="submit" id="btMat">Adicionar</button> <span class="dica" id="mEnvio"></span></div>
+        </form>
+      </section>
+    </div>
+
+    <div class="grade">
+      <section class="caixa c12" aria-labelledby="hReg">
+        <div class="cab"><h2 id="hReg">Regras da comissão</h2><small>Vale para as próximas vendas; comissões já lançadas não mudam</small></div>
+        <form id="fReg" class="regras">
+          <label>1º pagamento (%)<input id="rP1" type="number" min="0" max="100" step="0.5" required></label>
+          <label>Renovações (%)<input id="rP2" type="number" min="0" max="100" step="0.5" required></label>
+          <label>Dias em espera<input id="rDias" type="number" min="0" max="120" step="1" required></label>
+          <label>Saque mínimo (R$)<input id="rMin" type="number" min="0" step="1" required></label>
+          <div><button class="bt am" type="submit">Salvar regras</button></div>
+        </form>
+      </section>
+      <section class="caixa c12" aria-labelledby="hAf">
+        <div class="cab"><h2 id="hAf">Afiliados com movimento</h2><input class="busca" id="busca" type="search" placeholder="Procurar por e-mail, nome ou link" aria-label="Procurar afiliado"></div>
+        <p class="mini" id="afSub" style="margin:-4px 0 8px"></p>
+        <div class="rolar"><table>
+          <thead><tr><th>Afiliado</th><th>Link</th><th class="n">Cliques</th><th class="n">Contas</th><th class="n">Vendas</th><th class="n">Conversão</th><th class="n">Ganho total</th><th class="n">Disponível</th><th class="n">Recebido</th><th></th></tr></thead>
+          <tbody id="afs"></tbody>
+        </table></div>
+        <p class="vazio" id="afVazio" hidden>Ninguém divulgou ainda.</p>
+      </section>
+    </div>
+
+    <div class="grade">
+      <section class="caixa c12" aria-labelledby="hCom">
+        <div class="cab"><h2 id="hCom">Últimas comissões</h2></div>
+        <div class="rolar"><table>
+          <thead><tr><th>Data</th><th>Afiliado</th><th>Cliente</th><th>Plano</th><th>Tipo</th><th class="n">Venda</th><th class="n">Comissão</th><th>Situação</th></tr></thead>
+          <tbody id="com"></tbody>
+        </table></div>
+        <p class="vazio" id="comVazio" hidden>Nenhuma venda por afiliado ainda.</p>
+      </section>
+    </div>
+  </div>
+</main>
+<div id="aviso" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
+<script>
+// Admin dos afiliados: saques para pagar, materiais, regras, lista de afiliados e comissões.
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var el = function (t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  var CFG = window.SALINHA_CONFIG || {}, tAv = 0;
+  function aviso(t, ruim) { var a = $('#aviso'); a.textContent = t; a.classList.toggle('ruim', !!ruim); a.hidden = false; clearTimeout(tAv); tAv = setTimeout(function () { a.hidden = true; }, 4500); }
+  var real = function (c) { return (Number(c || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); };
+  var data = function (d) { return d ? new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }) : ''; };
+  var PLANO = { essencial: 'Essencial', time: 'Time', supremo: 'Supremo' };
+  var TIPO = { primeira: '1º pagamento', renovacao: 'Renovação', ajuste: 'Desconto' };
+  var SIT = { espera: 'Em espera', disponivel: 'Disponível', em_saque: 'Saque pedido', paga: 'Paga', cancelada: 'Cancelada', pedido: 'Pagar', pago: 'Pago', recusado: 'Recusado' };
+  var PIX = { cpf: 'CPF', cnpj: 'CNPJ', email: 'E-mail', telefone: 'Celular', aleatoria: 'Aleatória' };
+  function porta(t) { $('#sub').hidden = true; $('#porta').hidden = false; $('#portaT').textContent = t; }
+  if (!window.supabase || !CFG.supabaseUrl) { porta('Não foi possível falar com o servidor.'); return; }
+  var sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { storageKey: 'salinha-conta', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+  var rpc = function (f, a) { return Promise.resolve(sb.rpc(f, a || {})).then(function (r) { if (r.error) throw r.error; return r.data; }); };
+
+  function numeros(T) {
+    var g = $('#numeros'); g.textContent = '';
+    [['a_pagar', real(T.a_pagar), 'Saques para pagar', 1], ['espera', real(T.espera), 'Comissões em espera'], ['pago', real(T.pago), 'Já pago aos afiliados'], ['faturado', real(T.faturado), 'Vendido por afiliados'],
+     ['afiliados', T.ativos + ' / ' + T.afiliados, 'Afiliados com indicação / total'], ['cadastros', T.cadastros, 'Contas que vieram de afiliado'], ['vendas', T.vendas_mes + ' / ' + T.vendas, 'Vendas no mês / total'], ['comissao', real(T.comissao_total), 'Comissões geradas']
+    ].forEach(function (n) { var d = el('div', 'num' + (n[3] && Number(T.a_pagar) > 0 ? ' destaque' : '')); d.append(el('b', null, String(n[1])), el('span', null, n[2])); g.append(d); });
+  }
+  function saques(l) {
+    var tb = $('#saq'); tb.textContent = ''; $('#saqVazio').hidden = !!l.length;
+    l.forEach(function (s) {
+      var tr = el('tr'), af = el('td'); af.append(el('div', null, s.email || ''), el('div', 'mini', '/r/' + s.codigo));
+      var ch = el('td'); ch.append(el('div', 'mini', PIX[s.pix_tipo] || ''), el('div', 'chave', s.pix_chave || ''));
+      tr.append(el('td', null, data(s.pedido_em)), af, el('td', 'n', real(s.centavos)), ch, el('td', null, s.pix_nome || ''));
+      var st = el('td'); st.append(el('span', 'pilula p-' + s.status, SIT[s.status] || s.status)); if (s.nota) st.append(el('div', 'mini', s.nota)); tr.append(st);
+      var ac = el('td'), box = el('div', 'acoes');
+      if (s.status === 'pedido') {
+        var cp = el('button', 'bt', 'Copiar chave'); cp.type = 'button'; cp.onclick = function () { navigator.clipboard.writeText(s.pix_chave || '').then(function () { aviso('Chave copiada.'); }); };
+        var pg = el('button', 'bt bom', 'Marcar como pago'); pg.type = 'button';
+        pg.onclick = function () { if (!confirm('Confirma que você já fez o Pix de ' + real(s.centavos) + ' para ' + (s.pix_nome || s.email) + '?')) return; var nota = prompt('Observação para o afiliado (opcional):', '') || ''; resolve(s.id, 'pago', nota); };
+        var rc = el('button', 'bt ruim', 'Recusar'); rc.type = 'button';
+        rc.onclick = function () { var nota = prompt('Por que o saque foi recusado? O afiliado vê esta mensagem e o valor volta para o saldo dele.', 'Chave Pix não confere com o titular'); if (nota == null) return; resolve(s.id, 'recusado', nota); };
+        box.append(cp, pg, rc);
+      } else if (s.resolvido_em) box.append(el('span', 'mini', data(s.resolvido_em)));
+      ac.append(box); tr.append(ac); tb.append(tr);
+    });
+  }
+  function resolve(id, st, nota) {
+    rpc('salinha_adm_afiliado_saque', { p_id: id, p_status: st, p_nota: nota }).then(function (d) {
+      if (!d || !d.ok) { aviso('Não consegui atualizar este saque.', true); return; }
+      aviso(st === 'pago' ? 'Saque marcado como pago.' : 'Saque recusado; o valor voltou para o afiliado.'); carrega();
+    }).catch(function () { aviso('Não consegui atualizar este saque.', true); });
+  }
+  function materiais(l) {
+    var box = $('#mats'); box.textContent = '';
+    if (!l.length) { box.append(el('p', 'vazio', 'Nenhum material ainda. Adicione vídeos, imagens e textos ao lado.')); return; }
+    l.forEach(function (m) {
+      var d = el('div', 'mat' + (m.ativo ? '' : ' off')), tb = el('div', 'tb');
+      if (m.url && m.tipo === 'imagem') { var i = el('img'); i.src = m.url; i.alt = ''; tb.append(i); }
+      else if (m.url && m.tipo === 'video') { var v = el('video'); v.src = m.url; v.muted = true; v.preload = 'metadata'; tb.append(v); }
+      else tb.textContent = m.tipo === 'texto' ? 'Texto' : '—';
+      var info = el('div'); info.append(el('b', null, m.titulo), el('div', 'mini', (m.tipo === 'video' ? 'Vídeo' : m.tipo === 'imagem' ? 'Imagem' : 'Texto') + ' · ordem ' + m.ordem + (m.ativo ? '' : ' · escondido')));
+      var ac = el('div', 'acoes'), liga = el('button', 'bt', m.ativo ? 'Esconder' : 'Mostrar'); liga.type = 'button';
+      liga.onclick = function () { rpc('salinha_adm_afiliado_material', { p_id: m.id, p_tipo: m.tipo, p_titulo: m.titulo, p_url: m.url, p_texto: m.texto, p_ordem: m.ordem, p_ativo: !m.ativo }).then(carrega); };
+      var ap = el('button', 'bt ruim', 'Apagar'); ap.type = 'button';
+      ap.onclick = function () { if (!confirm('Apagar "' + m.titulo + '" da área dos afiliados? Isso não pode ser desfeito.')) return; rpc('salinha_adm_afiliado_material_apaga', { p_id: m.id }).then(function () { aviso('Material apagado.'); carrega(); }); };
+      ac.append(liga, ap); d.append(tb, info, ac); box.append(d);
+    });
+  }
+  function afiliados(l) {
+    var tb = $('#afs'); tb.textContent = ''; $('#afVazio').hidden = !!l.length;
+    var vis = l.filter(function (a) { return !filtro || [a.email, a.apelido, a.codigo].join(' ').toLowerCase().indexOf(filtro) >= 0; });
+    $('#afSub').textContent = l.length ? (filtro ? vis.length + ' de ' + l.length + ' afiliados' : l.length + ' afiliados com cliques ou indicações, do que mais ganhou para o que menos ganhou') : '';
+    vis.forEach(function (a) {
+      var tr = el('tr'), q = el('td'); q.append(el('div', null, a.apelido || ''), el('div', 'mini', a.email || ''));
+      tr.append(q, el('td', 'chave', '/r/' + a.codigo), el('td', 'n', String(a.cliques)), el('td', 'n', String(a.cadastros)), el('td', 'n', String(a.vendas)), el('td', 'n', a.cadastros ? Math.round(a.vendas / a.cadastros * 100) + '%' : '—'), el('td', 'n', real(a.ganho)), el('td', 'n', real(a.disponivel)), el('td', 'n', real(a.recebido)));
+      var ac = el('td'), b = el('button', 'bt' + (a.bloqueado ? ' bom' : ' ruim'), a.bloqueado ? 'Reativar' : 'Pausar'); b.type = 'button';
+      b.title = a.bloqueado ? 'Volta a contar cliques e comissões' : 'Para de contar cliques e de gerar comissão nova (por fraude, por exemplo)';
+      b.onclick = function () { if (!a.bloqueado && !confirm('Pausar o afiliado ' + (a.email || a.codigo) + '? O link para de contar e ele não ganha comissões novas.')) return; rpc('salinha_adm_afiliado_bloqueio', { p_conta: a.conta, p_bloqueado: !a.bloqueado }).then(carrega); };
+      ac.append(b); tr.append(ac); tb.append(tr);
+    });
+  }
+  function comissoes(l) {
+    var tb = $('#com'); tb.textContent = ''; $('#comVazio').hidden = !!l.length;
+    l.forEach(function (c) {
+      var tr = el('tr'); tr.append(el('td', null, data(c.em)), el('td', 'chave', '/r/' + c.codigo), el('td', null, c.cliente || ''), el('td', null, c.plano ? (PLANO[c.plano] || c.plano) + ' ' + (c.ciclo === 'ano' ? 'anual' : 'mensal') : '—'), el('td', null, TIPO[c.tipo] || c.tipo));
+      tr.append(el('td', 'n', c.venda_centavos ? real(c.venda_centavos) : '—'), el('td', 'n', real(c.centavos)));
+      var st = el('td'); st.append(el('span', 'pilula p-' + c.situacao, SIT[c.situacao] || c.situacao)); if (c.nota) st.append(el('div', 'mini', c.nota)); tr.append(st); tb.append(tr);
+    });
+  }
+  var abaRank = 'mes', campoG = 'cadastros', filtro = '';
+  var COROA = '<svg class="coroa" viewBox="0 0 30 22" aria-hidden="true"><path fill="currentColor" d="M2 7l7 6 6-11 6 11 7-6-3 15H5z"/></svg>';
+  function ranking(d) {
+    var l = (abaRank === 'mes' ? d.ranking_mes : d.ranking_geral) || [];
+    $('#abaMes').setAttribute('aria-selected', abaRank === 'mes'); $('#abaGeral').setAttribute('aria-selected', abaRank !== 'mes');
+    var po = $('#podio'); po.textContent = '';
+    [2, 1, 3].forEach(function (pos) {
+      var x = l[pos - 1], dg = el('div', 'degrau p' + pos + (x ? '' : ' vago')), ava = el('div', 'ava', x ? String(x.apelido || '?').charAt(0).toUpperCase() : '?');
+      if (pos === 1) ava.insertAdjacentHTML('afterbegin', COROA);
+      dg.append(ava, el('div', 'nome', x ? x.apelido : 'Vago'));
+      if (x) dg.append(el('div', 'em', x.email || ''), el('div', 'ganho', real(x.ganho)), el('div', 'vend', x.vendas + (x.vendas === 1 ? ' venda' : ' vendas')));
+      dg.append(el('div', 'base', pos + 'º')); po.append(dg);
+    });
+    var ol = $('#rank'); ol.textContent = '';
+    l.slice(3).forEach(function (x) { var li = el('li'); li.append(el('span', 'pos', String(x.posicao)), el('span', null, x.apelido + ' · ' + (x.email || '')), el('span', 'mini', x.vendas + (x.vendas === 1 ? ' venda' : ' vendas')), el('span', 'g', real(x.ganho))); ol.append(li); });
+    if (!l.length) ol.append(el('p', 'vazio', abaRank === 'mes' ? 'Nenhuma venda por afiliado este mês.' : 'Nenhuma venda por afiliado ainda.'));
+  }
+  $('#abaMes').onclick = function () { abaRank = 'mes'; if (dados) ranking(dados); };
+  $('#abaGeral').onclick = function () { abaRank = 'geral'; if (dados) ranking(dados); };
+  var ROT = { cadastros: 'contas criadas', vendas: 'vendas', cliques: 'cliques' };
+  document.querySelectorAll('[data-g]').forEach(function (b) { b.onclick = function () { campoG = b.getAttribute('data-g'); document.querySelectorAll('[data-g]').forEach(function (o) { o.setAttribute('aria-selected', o === b); }); if (dados) grafico(); }; });
+  function grafico() {
+    var box = $('#grafico'), serie = dados.serie || [], campo = campoG, rot = ROT[campo]; box.textContent = '';
+    var tot = function (k) { return serie.reduce(function (a, x) { return a + (Number(x[k]) || 0); }, 0); };
+    $('#gResumo').textContent = tot('cliques') + ' cliques, ' + tot('cadastros') + ' contas e ' + tot('vendas') + ' vendas vindas de afiliados em 30 dias';
+    if (!serie.length) return;
+    var W = Math.max(280, Math.round(box.clientWidth || 600)), H = 170, E = 28, B = 18, n = serie.length, ns = 'http://www.w3.org/2000/svg';
+    var max = Math.max(1, Math.max.apply(null, serie.map(function (x) { return Number(x[campo]) || 0; }))), topo = Math.max(4, Math.ceil(max / 4) * 4), larg = (W - E) / n;
+    var svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('aria-hidden', 'true');
+    for (var k = 0; k <= 4; k++) { var y = (H - B) - (H - B - 6) * k / 4, ln = document.createElementNS(ns, 'line'); ln.setAttribute('x1', E); ln.setAttribute('x2', W); ln.setAttribute('y1', y); ln.setAttribute('y2', y); ln.setAttribute('class', 'grade-l'); svg.append(ln);
+      if (k % 2 === 0) { var tx = document.createElementNS(ns, 'text'); tx.setAttribute('x', E - 6); tx.setAttribute('y', y + 4); tx.setAttribute('text-anchor', 'end'); tx.setAttribute('class', 'eixo'); tx.textContent = String(topo * k / 4); svg.append(tx); } }
+    var dica = el('div', 'dica-g'); dica.hidden = true;
+    serie.forEach(function (x, i) {
+      var v = Number(x[campo]) || 0, h = (H - B - 6) * v / topo, bx = E + i * larg + 1, bw = Math.max(2, larg - 2), by = (H - B) - h, r = Math.min(4, bw / 2, h);
+      var alvo = document.createElementNS(ns, 'rect'); alvo.setAttribute('x', E + i * larg); alvo.setAttribute('y', 0); alvo.setAttribute('width', larg); alvo.setAttribute('height', H - B); alvo.setAttribute('class', 'alvo');
+      var pth = document.createElementNS(ns, 'path'); pth.setAttribute('class', 'barra');
+      pth.setAttribute('d', h <= 0 ? 'M0 0' : 'M' + bx + ' ' + (H - B) + 'V' + (by + r) + 'Q' + bx + ' ' + by + ' ' + (bx + r) + ' ' + by + 'H' + (bx + bw - r) + 'Q' + (bx + bw) + ' ' + by + ' ' + (bx + bw) + ' ' + (by + r) + 'V' + (H - B) + 'Z');
+      alvo.addEventListener('mouseenter', function () { pth.classList.add('on'); dica.textContent = ''; dica.append(el('b', null, new Date(x.dia + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })), document.createTextNode((x.cliques || 0) + ' cliques · ' + (x.cadastros || 0) + ' contas · ' + (x.vendas || 0) + ' vendas')); dica.style.left = Math.min(W - 100, Math.max(100, bx + bw / 2)) + 'px'; dica.style.top = (by - 6) + 'px'; dica.hidden = false; });
+      alvo.addEventListener('mouseleave', function () { pth.classList.remove('on'); dica.hidden = true; });
+      svg.append(alvo, pth);
+      if ((i % 7 === 0 && i < n - 4) || i === n - 1) { var t = document.createElementNS(ns, 'text'); t.setAttribute('x', bx + bw / 2); t.setAttribute('y', H - 3); t.setAttribute('text-anchor', 'middle'); t.setAttribute('class', 'eixo'); t.textContent = i === n - 1 ? 'hoje' : new Date(x.dia + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }); svg.append(t); }
+    });
+    var tb = el('table'); tb.append(el('caption', null, rot + ' por dia, últimos 30 dias')); serie.forEach(function (x) { var tr = el('tr'); tr.append(el('td', null, x.dia), el('td', null, String(x[campo] || 0))); tb.append(tr); });
+    var srw = el('div', 'sr'); srw.append(tb); box.append(svg, dica, srw);
+  }
+  var tGraf = 0; window.addEventListener('resize', function () { clearTimeout(tGraf); tGraf = setTimeout(function () { if (dados) grafico(); }, 150); });
+  $('#busca').oninput = function () { filtro = $('#busca').value.trim().toLowerCase(); if (dados) afiliados(dados.afiliados || []); };
+  var dados = null;
+  function pinta(d) {
+    dados = d; $('#sub').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '.'; $('#corpo').hidden = false;
+    numeros(d.totais || {}); grafico(); ranking(d); saques(d.saques || []); materiais(d.materiais || []); afiliados(d.afiliados || []); comissoes(d.comissoes || []);
+    var c = d.config || {}; $('#rP1').value = c.pct_primeira; $('#rP2').value = c.pct_renovacao; $('#rDias').value = c.dias_espera; $('#rMin').value = Math.round(Number(c.saque_minimo || 0) / 100);
+  }
+  function carrega() {
+    return rpc('salinha_adm_afiliados').then(function (d) {
+      if (!d || !d.ok) { porta(d && d.erro === 'adm' ? 'Esta página é só para quem administra a Salinha.' : 'Não consegui carregar agora.'); return; }
+      pinta(d);
+    }).catch(function () { $('#sub').textContent = 'Não consegui carregar agora. Recarregue a página.'; });
+  }
+  $('#mTipo').onchange = function () { var t = $('#mTipo').value === 'texto'; $('#lArq').hidden = t; $('#lUrl').hidden = t; };
+  $('#fMat').onsubmit = function (e) {
+    e.preventDefault(); var bt = $('#btMat'), tipo = $('#mTipo').value, arq = $('#mArq').files[0], url = $('#mUrl').value.trim(), titulo = $('#mTitulo').value.trim(), texto = $('#mTexto').value.trim();
+    if (tipo !== 'texto' && !arq && !url) { aviso('Escolha um arquivo ou cole um link.', true); return; }
+    if (tipo === 'texto' && !texto) { aviso('Escreva o texto.', true); return; }
+    if (url && !/^https:\/\//.test(url)) { aviso('O link precisa começar com https://', true); return; }
+    if (arq && arq.size > 50 * 1024 * 1024) { aviso('O arquivo passa de 50 MB. Use um link do YouTube ou do Drive.', true); return; }
+    bt.disabled = true;
+    var envia = Promise.resolve(url);
+    if (tipo !== 'texto' && arq) {
+      $('#mEnvio').textContent = 'Enviando arquivo…';
+      var ext = (arq.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5);
+      var nome = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+      envia = Promise.resolve(sb.storage.from('salinha-afiliados').upload(nome, arq, { contentType: arq.type, upsert: false })).then(function (r) {
+        if (r.error) throw r.error; return sb.storage.from('salinha-afiliados').getPublicUrl(nome).data.publicUrl;
+      });
+    }
+    envia.then(function (u) {
+      return rpc('salinha_adm_afiliado_material', { p_id: null, p_tipo: tipo, p_titulo: titulo, p_url: tipo === 'texto' ? null : u, p_texto: texto || null, p_ordem: parseInt($('#mOrdem').value, 10) || 0, p_ativo: true });
+    }).then(function (d) {
+      bt.disabled = false; $('#mEnvio').textContent = '';
+      if (!d || !d.ok) { aviso('Não consegui salvar o material.', true); return; }
+      aviso('Material adicionado para todos os afiliados.'); $('#fMat').reset(); $('#lArq').hidden = false; $('#lUrl').hidden = false; carrega();
+    }).catch(function (err) { bt.disabled = false; $('#mEnvio').textContent = ''; aviso('Não consegui enviar: ' + ((err && err.message) || 'erro'), true); });
+  };
+  $('#fReg').onsubmit = function (e) {
+    e.preventDefault();
+    var p1 = Number($('#rP1').value), p2 = Number($('#rP2').value), dias = parseInt($('#rDias').value, 10), min = Math.round(Number($('#rMin').value) * 100);
+    if (!confirm('Salvar as regras: ' + p1 + '% no 1º pagamento, ' + p2 + '% nas renovações, ' + dias + ' dias de espera e saque a partir de ' + real(min) + '?')) return;
+    rpc('salinha_adm_afiliado_config', { p_pct_primeira: p1, p_pct_renovacao: p2, p_dias: dias, p_minimo: min }).then(function (d) { if (d && d.ok) { aviso('Regras salvas.'); carrega(); } else aviso('Não consegui salvar.', true); }).catch(function () { aviso('Valores inválidos.', true); });
+  };
+  sb.auth.getSession().then(function (r) {
+    var u = r.data && r.data.session && r.data.session.user;
+    if (!u) { porta('Entre com a sua conta de administrador.'); return; }
+    carrega();
+  });
+})();
+</script>
+</body>
+</html>

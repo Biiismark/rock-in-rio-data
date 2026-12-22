@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Afiliados · Salinha</title>
+<meta name="description" content="Indique a Salinha com o seu link e ganhe 60% do primeiro pagamento de cada cliente que assinar.">
+<meta name="theme-color" content="#14161f">
+<link rel="icon" href="/icone-192.png">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--noite:#14161f;--lado:#191c29;--painel:#1e2231;--painel2:#242940;--linha:#2f3550;--creme:#f3f1ea;--fraco:#9aa0b8;--ambar:#f2b84b;--ambar-fundo:#b97f1c;--ruim:#ef7b7b;--bom:#5fd39c;--azul:#8fb0ff}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--noite);color:var(--creme);font-family:Nunito,system-ui,sans-serif;font-weight:500;font-size:17px;line-height:1.5;min-height:100vh;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ambar);outline-offset:3px;border-radius:8px}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:"Bricolage Grotesque",Nunito,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
+p{margin:0}
+.miolo{max-width:1120px;margin:0 auto;padding:0 20px}
+.topo{display:flex;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.marca{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:23px;margin-right:auto}
+.marca img{width:34px;height:34px;border-radius:10px}
+.marca small{font-family:Nunito,sans-serif;font-weight:900;font-size:13px;color:var(--ambar);background:rgba(242,184,75,.14);padding:3px 9px;border-radius:999px;letter-spacing:0}
+.lnk{background:none;color:var(--fraco);font-weight:800;font-size:15px;text-decoration:none;padding:8px 4px}
+.lnk:hover{color:var(--creme)}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:16px;text-decoration:none;border-radius:13px;padding:12px 18px;background:var(--ambar);color:#231a05;box-shadow:0 4px 0 var(--ambar-fundo);transition:transform .1s,box-shadow .1s,filter .15s;white-space:nowrap}
+.bt:hover{filter:brightness(1.05);transform:translateY(-1px);box-shadow:0 5px 0 var(--ambar-fundo)}
+.bt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ambar-fundo)}
+.bt[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 4px 0 var(--ambar-fundo)}
+.bt.sec{background:var(--painel2);color:var(--creme);box-shadow:inset 0 0 0 1px var(--linha)}
+.bt.sec:hover{box-shadow:inset 0 0 0 1px var(--fraco)}
+.bt svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+main{padding-bottom:70px}
+.grade{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
+.caixa{background:var(--painel);border:1px solid var(--linha);border-radius:18px;padding:22px}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
+.cab{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.cab h2{font-size:22px}
+.cab small{color:var(--fraco);font-size:14px}
+
+/* link: o protagonista da página */
+.link{padding:28px;background:radial-gradient(120% 140% at 100% 0%,rgba(242,184,75,.16),transparent 55%),var(--painel)}
+.link h1{font-size:clamp(28px,3.6vw,40px)}
+.link .sub{color:#c9cbd8;margin-top:8px;max-width:44em}
+.url{display:flex;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+.url output{flex:1 1 340px;min-width:0;display:block;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(19px,2.3vw,26px);letter-spacing:-.01em;padding:14px 18px;border-radius:14px;background:#0f1119;border:2px dashed rgba(242,184,75,.5);overflow-wrap:anywhere;color:var(--ambar)}
+.aviso-link{margin-top:14px;font-size:14px;color:var(--fraco)}
+.chips{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0}
+.chips li{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:rgba(15,17,25,.6);border:1px solid var(--linha);font-size:14px;font-weight:800}
+.chips li b{color:var(--ambar);font-weight:900}
+
+/* gráfico de 30 dias */
+.grafico{margin-top:18px;background:var(--painel2);border-radius:14px;padding:14px 16px 10px}
+.gcab{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px;margin-bottom:6px}
+.gcab small{color:var(--fraco);font-weight:700}
+.gbox{position:relative}
+.gbox svg{display:block;width:100%;height:150px;overflow:visible}
+.gbox .eixo{font-size:11px;fill:var(--fraco);font-family:Nunito,sans-serif;font-weight:700}
+.gbox .grade-l{stroke:rgba(243,241,234,.08);stroke-width:1}
+.gbox .barra{fill:var(--ambar);pointer-events:none}
+.gbox .alvo{fill:transparent;cursor:default}
+.gbox .alvo:hover+.barra,.gbox .barra.on{fill:#ffd27a}
+.dica-g{position:absolute;pointer-events:none;background:#0f1119;border:1px solid var(--linha);border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.35;white-space:nowrap;transform:translate(-50%,-100%);box-shadow:0 8px 20px rgba(0,0,0,.4);z-index:3}
+.dica-g b{display:block;font-size:12px;color:var(--fraco)}
+.sr{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ranking com pódio */
+.ranking{background:radial-gradient(90% 120% at 50% 0%,rgba(242,184,75,.10),transparent 60%),var(--painel)}
+.abas{display:inline-flex;background:#0f1119;border:1px solid var(--linha);border-radius:12px;padding:3px;gap:3px}
+.abas button{background:none;padding:7px 13px;border-radius:9px;font-weight:900;font-size:14px;color:var(--fraco)}
+.abas button[aria-selected=true]{background:var(--painel2);color:var(--creme);box-shadow:inset 0 0 0 1px var(--linha)}
+.podio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:14px;max-width:760px;margin:10px auto 20px}
+.degrau{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.degrau .ava{position:relative;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:26px;color:#231a05;box-shadow:0 0 0 4px var(--painel),0 0 0 6px currentColor}
+.degrau .coroa{position:absolute;top:-24px;left:50%;transform:translateX(-50%);width:30px;height:22px;color:#f2b84b}
+.degrau .nome{margin-top:12px;font-weight:900;font-size:17px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.degrau .ganho{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:22px;color:var(--bom);line-height:1.15;margin-top:2px}
+.degrau .ganho small{display:block;font-family:Nunito,sans-serif;font-size:12px;font-weight:800;color:var(--fraco)}
+.degrau .vend{font-size:13px;color:var(--fraco);font-weight:800;margin-top:2px}
+.degrau .base{width:100%;margin-top:12px;border-radius:14px 14px 6px 6px;display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:34px;color:rgba(20,22,31,.55)}
+.degrau.p1 .ava{background:#f2b84b;color:#231a05}.degrau.p1{color:#f2b84b}.degrau.p1 .base{height:118px;background:linear-gradient(180deg,#f7cf7a,#d99a2b)}
+.degrau.p2 .ava{background:#d7dceb}.degrau.p2{color:#d7dceb}.degrau.p2 .base{height:86px;background:linear-gradient(180deg,#e3e7f2,#a9b1c7)}
+.degrau.p3 .ava{background:#d99a6c}.degrau.p3{color:#d99a6c}.degrau.p3 .base{height:64px;background:linear-gradient(180deg,#e5ad84,#b3734a)}
+.degrau .nome,.degrau .vend{color:var(--creme)}
+.degrau .vend{color:var(--fraco)}
+.degrau.vago{opacity:.45}
+.degrau.vago .ava{background:#2a3048;color:var(--fraco)}
+.degrau.voce .nome::after{content:" (você)";color:var(--ambar);font-size:13px}
+.rank{max-width:760px;margin:0 auto}
+.eu{text-align:center}
+.eu b{color:var(--ambar)}
+
+.meta{margin:0 0 14px}
+.trilho{height:10px;border-radius:999px;background:#0f1119;overflow:hidden;border:1px solid var(--linha)}
+.trilho i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#3fbf8a,#5fd39c);transition:width .6s ease}
+.meta span{display:block;margin-top:6px;font-size:14px;color:#c9cbd8;font-weight:700}
+.colunas{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.col{display:grid;gap:12px;align-content:start}
+
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.num{background:var(--painel2);border-radius:14px;padding:14px 16px}
+.num b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:30px;line-height:1.1}
+.num span{font-size:14px;color:var(--fraco);font-weight:700}
+
+.saldo-grande{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:44px;line-height:1;color:var(--bom)}
+.saldo-grande.neg{color:var(--ruim)}
+.saldos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.saldos div{background:var(--painel2);border-radius:12px;padding:10px 12px}
+.saldos b{display:block;font-size:18px;font-weight:900}
+.saldos span{font-size:13px;color:var(--fraco);font-weight:700}
+.motivo{font-size:14px;color:var(--fraco);margin-top:10px}
+
+.passos{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:p}
+.passos li{counter-increment:p;display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
+.passos li::before{content:counter(p);display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(242,184,75,.16);color:var(--ambar);font-weight:900}
+.passos b{color:var(--creme)}
+.passos p{color:#c9cbd8;font-size:16px}
+
+form.dados{display:grid;gap:12px}
+label{display:grid;gap:5px;font-size:14px;font-weight:800;color:#c9cbd8}
+input,select{width:100%;background:#0f1119;border:1px solid var(--linha);border-radius:11px;padding:11px 12px;font-size:16px}
+input:focus,select:focus{border-color:var(--ambar);outline:none}
+.dupla{display:grid;grid-template-columns:150px 1fr;gap:10px}
+.dica{font-size:13px;color:var(--fraco);font-weight:600}
+
+.mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.mat{background:var(--painel2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.mat .midia{aspect-ratio:4/5;background:#0f1119;display:grid;place-items:center}
+.mat .midia img,.mat .midia video{width:100%;height:100%;object-fit:contain;display:block}
+.mat .corpo{padding:12px 14px 14px;display:grid;gap:8px;flex:1;align-content:start;grid-template-rows:auto auto 1fr}
+.mat .acoes{align-self:end}
+.mat h3{font-size:17px}
+.mat .leg{font-size:14px;color:#c9cbd8;white-space:pre-wrap;max-height:7.5em;overflow:auto}
+.mat .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.mat .acoes .bt{padding:9px 12px;font-size:14px;box-shadow:0 3px 0 var(--ambar-fundo)}
+.mat .acoes .bt.sec{box-shadow:inset 0 0 0 1px var(--linha)}
+.mat.texto .midia{display:none}
+.vazio{color:var(--fraco);font-size:15px;padding:18px;border:1px dashed var(--linha);border-radius:14px;text-align:center}
+
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rank li{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:var(--painel2)}
+.rank .pos{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#0f1119;font-weight:900;font-size:15px}
+.rank li.voce{box-shadow:inset 0 0 0 2px var(--ambar)}
+.rank .v{font-weight:900}
+.rank small{color:var(--fraco);font-weight:700}
+.eu{margin-top:10px;font-size:15px;color:#c9cbd8}
+
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--fraco);font-weight:800;padding:0 10px 8px}
+td{padding:10px;border-top:1px solid var(--linha);vertical-align:middle}
+td.n{text-align:right;font-weight:900;white-space:nowrap}
+th.n{text-align:right}
+.rolar{overflow-x:auto}
+.pilula{display:inline-block;font-size:13px;font-weight:900;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.p-espera{background:rgba(143,176,255,.15);color:var(--azul)}
+.p-disponivel{background:rgba(95,211,156,.15);color:var(--bom)}
+.p-em_saque{background:rgba(242,184,75,.16);color:var(--ambar)}
+.p-paga{background:rgba(243,241,234,.1);color:var(--creme)}
+.p-cancelada,.p-recusado{background:rgba(239,123,123,.14);color:var(--ruim)}
+.p-pedido{background:rgba(242,184,75,.16);color:var(--ambar)}
+.p-pago{background:rgba(95,211,156,.15);color:var(--bom)}
+
+/* quem ainda não entrou */
+.porta{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;padding:40px 0 60px}
+.porta h1{font-size:clamp(36px,5vw,58px)}
+.porta .sub{font-size:19px;color:#c9cbd8;margin-top:16px;max-width:30em}
+.porta .acoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.porta .acoes .bt{font-size:18px;padding:14px 22px}
+.conta-ex{background:var(--painel);border:1px solid var(--linha);border-radius:18px;padding:24px}
+.conta-ex h2{font-size:20px;margin-bottom:12px}
+.conta-ex table td{font-size:16px}
+
+#aviso{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:50;background:#0f1119;border:1px solid var(--linha);border-left:4px solid var(--bom);padding:12px 18px;border-radius:12px;font-weight:800;box-shadow:0 12px 30px rgba(0,0,0,.45);max-width:calc(100vw - 30px)}
+#aviso.ruim{border-left-color:var(--ruim)}
+.carrega{padding:60px 0;color:var(--fraco)}
+
+@media (max-width:900px){
+  .colunas{grid-template-columns:1fr}
+  .c8,.c7,.c6,.c5,.c4{grid-column:span 12}
+  .porta{grid-template-columns:minmax(0,1fr);gap:26px;padding-top:16px}
+}
+@media (max-width:560px){
+  .nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .saldos{gap:6px}
+  .saldos div{padding:9px 9px}
+  .saldos b{font-size:15px}
+  .saldos span{font-size:12px}
+  .cab{flex-wrap:wrap}
+  .saldo-grande{font-size:38px}
+  .caixa{padding:18px}
+  .link{padding:20px}
+  .url .bt{flex:1 1 auto}
+  .dupla{grid-template-columns:1fr}
+  .colunas{grid-template-columns:1fr}
+  .podio{gap:8px}
+  .degrau .ava{width:48px;height:48px;font-size:20px}
+  .degrau .nome{font-size:14px}
+  .degrau .ganho{font-size:16px}
+  .degrau.p1 .base{height:92px}.degrau.p2 .base{height:68px}.degrau.p3 .base{height:50px}
+  .degrau .base{font-size:26px}
+  .topo .lnk.voltar{display:none}
+}
+</style>
+</head>
+<body>
+<header class="miolo topo">
+  <a class="marca" href="/"><img src="/icone-192.png" alt="" width="34" height="34">Salinha <small>Afiliados</small></a>
+  <a class="lnk voltar" href="/painel" id="lnkPainel" hidden>Voltar ao painel</a>
+  <button class="lnk" id="btSair" type="button" hidden>Sair</button>
+</header>
+
+<main class="miolo">
+  <p class="carrega" id="carrega">Carregando…</p>
+
+  <!-- quem não entrou: explicação e convite para criar conta -->
+  <section class="porta" id="porta" hidden>
+    <div>
+      <h1>Indique a Salinha e fique com 60% da primeira venda.</h1>
+      <p class="sub">Toda conta da Salinha ganha um link de afiliado. Quem entrar pelo seu link e assinar um plano gera comissão para você: 60% do primeiro pagamento e 20% das renovações. O dinheiro cai por Pix.</p>
+      <div class="acoes">
+        <a class="bt" href="/conta?criar=1">Criar conta e pegar meu link</a>
+        <a class="bt sec" href="/conta?entrar=1">Já tenho conta</a>
+      </div>
+      <p class="aviso-link">Depois de entrar, abra <b>Afiliados</b> no menu do seu painel.</p>
+    </div>
+    <div class="conta-ex" aria-label="Exemplo de comissão por plano">
+      <h2>Quanto você ganha no 1º pagamento</h2>
+      <table>
+        <thead><tr><th>Plano</th><th class="n">Mensal</th><th class="n">Anual</th></tr></thead>
+        <tbody id="exemplo"></tbody>
+      </table>
+      <p class="dica" style="margin-top:12px">Valores com as regras atuais. Nas renovações você continua ganhando 20% de cada pagamento.</p>
+    </div>
+  </section>
+
+  <!-- área do afiliado -->
+  <div class="grade" id="area" hidden>
+    <section class="caixa c12 link" aria-labelledby="hLink">
+      <h1 id="hLink">Seu link de afiliado</h1>
+      <p class="sub" id="subLink"></p>
+      <ul class="chips" id="chips"></ul>
+      <div class="url">
+        <output id="url" aria-live="polite"></output>
+        <button class="bt" id="btCopiar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copiar link</button>
+        <a class="bt sec" id="btZap" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg>Mandar no WhatsApp</a>
+        <button class="bt sec" id="btPartilhar" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Compartilhar</button>
+      </div>
+      <p class="aviso-link">Este link é só para divulgar a Salinha e é diferente do convite do seu prédio. Para chamar alguém para o seu escritório, use o convite que fica no prédio.</p>
+    </section>
+
+    <section class="caixa c12" aria-labelledby="hNums">
+      <div class="cab"><h2 id="hNums">Seus resultados</h2><small id="nums30"></small></div>
+      <div class="nums">
+        <div class="num"><b id="nCliques">0</b><span>Pessoas abriram o link</span></div>
+        <div class="num"><b id="nCadastros">0</b><span>Criaram conta</span></div>
+        <div class="num"><b id="nVendas">0</b><span>Assinaram um plano</span></div>
+        <div class="num"><b id="nRenov">0</b><span>Renovações</span></div>
+      </div>
+      <div class="grafico">
+        <div class="gcab"><b>Cliques no seu link por dia</b><small id="gResumo"></small></div>
+        <div class="gbox" id="grafico"></div>
+      </div>
+    </section>
+
+    <section class="caixa c12 ranking" aria-labelledby="hRank">
+      <div class="cab"><h2 id="hRank">Ranking dos afiliados</h2>
+        <div class="abas" role="tablist" aria-label="Período do ranking">
+          <button type="button" role="tab" id="abaMes" aria-selected="true">Este mês</button>
+          <button type="button" role="tab" id="abaGeral" aria-selected="false">Desde o início</button>
+        </div>
+      </div>
+      <div class="podio" id="podio"></div>
+      <ol class="rank" id="rank" start="4"></ol>
+      <p class="eu" id="eu"></p>
+    </section>
+
+    <section class="caixa c7" aria-labelledby="hSaldo">
+      <div class="cab"><h2 id="hSaldo">Disponível para saque</h2></div>
+      <div class="saldo-grande" id="sDisp">R$ 0,00</div>
+      <div class="saldos">
+        <div><b id="sEspera">R$ 0,00</b><span>Em espera</span></div>
+        <div><b id="sSaque">R$ 0,00</b><span>Saque pedido</span></div>
+        <div><b id="sRecebido">R$ 0,00</b><span>Já recebido</span></div>
+      </div>
+      <div class="meta" id="meta" hidden><div class="trilho"><i id="metaBarra"></i></div><span id="metaTxt"></span></div>
+      <button class="bt" id="btSacar" type="button" disabled>Pedir saque por Pix</button>
+      <p class="motivo" id="motivo"></p>
+    </section>
+
+    <section class="caixa c5" aria-labelledby="hComo">
+      <div class="cab"><h2 id="hComo">Como funciona</h2></div>
+      <ol class="passos" id="passos"></ol>
+    </section>
+
+    <section class="caixa c12" aria-labelledby="hMat">
+      <div class="cab"><h2 id="hMat">Materiais para divulgar</h2><small>Baixe e poste com o seu link</small></div>
+      <div class="mats" id="mats"></div>
+    </section>
+
+    <section class="caixa c12" aria-labelledby="hDados">
+      <div class="cab"><h2 id="hDados">Seus dados para receber</h2></div>
+      <form class="dados" id="fDados">
+        <div class="colunas"><div class="col">
+        <label>Nome no ranking
+          <input id="iApelido" maxlength="24" autocomplete="nickname" required>
+          <span class="dica">Aparece para os outros afiliados no ranking.</span>
+        </label>
+        </div><div class="col">
+        <div class="dupla">
+          <label>Tipo de chave Pix
+            <select id="iPixTipo">
+              <option value="">Escolha</option>
+              <option value="cpf">CPF</option>
+              <option value="cnpj">CNPJ</option>
+              <option value="email">E-mail</option>
+              <option value="telefone">Celular</option>
+              <option value="aleatoria">Chave aleatória</option>
+            </select>
+          </label>
+          <label>Chave Pix
+            <input id="iPixChave" maxlength="80" autocomplete="off" inputmode="text">
+          </label>
+        </div>
+        <label>Nome completo do titular da chave
+          <input id="iPixNome" maxlength="80" autocomplete="name">
+          <span class="dica">Conferimos o nome antes de mandar o Pix.</span>
+        </label>
+        </div></div>
+        <div><button class="bt" type="submit" id="btDados">Salvar dados</button></div>
+      </form>
+    </section>
+
+    <section class="caixa c12" aria-labelledby="hCom">
+      <div class="cab"><h2 id="hCom">Suas comissões</h2></div>
+      <div class="rolar"><table>
+        <thead><tr><th>Data</th><th>Plano</th><th>Tipo</th><th class="n">Venda</th><th class="n">Sua parte</th><th>Situação</th></tr></thead>
+        <tbody id="com"></tbody>
+      </table></div>
+      <p class="vazio" id="comVazio" hidden>Quando alguém que entrou pelo seu link assinar um plano, a comissão aparece aqui.</p>
+    </section>
+
+    <section class="caixa c12" aria-labelledby="hSaq" id="cxSaques" hidden>
+      <div class="cab"><h2 id="hSaq">Seus saques</h2></div>
+      <div class="rolar"><table>
+        <thead><tr><th>Pedido em</th><th class="n">Valor</th><th>Situação</th><th>Observação</th></tr></thead>
+        <tbody id="saq"></tbody>
+      </table></div>
+    </section>
+  </div>
+</main>
+<div id="aviso" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
+<script>
+// Área do afiliado: link próprio (diferente do convite de prédio), resultados, saldo, saque por Pix, materiais e ranking.
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var el = function (t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  var CFG = window.SALINHA_CONFIG || {}, tAviso = 0;
+  function aviso(t, ruim) { var a = $('#aviso'); a.textContent = t; a.classList.toggle('ruim', !!ruim); a.hidden = false; clearTimeout(tAviso); tAviso = setTimeout(function () { a.hidden = true; }, 4800); }
+  var real = function (c) { return (Number(c || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); };
+  var data = function (d) { if (!d) return ''; var x = new Date(d); return x.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }); };
+  var pct = function (n) { return String(Number(n)).replace('.', ',') + '%'; };
+  var PLANO = { essencial: 'Essencial', time: 'Time', supremo: 'Supremo' };
+  var PRECO = { essencial: [4990, 47880], time: [9790, 93480], supremo: [19790, 189480] };
+  var REGRAS = { pct_primeira: 60, pct_renovacao: 20, dias_espera: 7, saque_minimo: 5000 };
+
+  function porta() {
+    $('#carrega').hidden = true; $('#porta').hidden = false;
+    var tb = $('#exemplo'); tb.textContent = '';
+    ['essencial', 'time', 'supremo'].forEach(function (p) {
+      var tr = el('tr'); tr.append(el('td', null, PLANO[p]));
+      tr.append(el('td', 'n', real(Math.round(PRECO[p][0] * REGRAS.pct_primeira / 100))));
+      tr.append(el('td', 'n', real(Math.round(PRECO[p][1] * REGRAS.pct_primeira / 100))));
+      tb.append(tr);
+    });
+  }
+  if (!window.supabase || !CFG.supabaseUrl) { porta(); return; }
+  var sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { storageKey: 'salinha-conta', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+  var dados = null, tGraf = 0;
+
+  function linkDe(c) { return 'https://usesalinha.com/r/' + c; }
+  var TXT_ZAP = 'Conhece a Salinha? É um escritório virtual: cada pessoa anda com um bonequinho pelo prédio e, chegou perto, a voz liga. Dá para testar grátis: ';
+
+  function pinta(d) {
+    dados = d; var R = d.regras || REGRAS, url = linkDe(d.codigo);
+    $('#carrega').hidden = true; $('#area').hidden = false; $('#lnkPainel').hidden = false; $('#btSair').hidden = false;
+    $('#url').textContent = url.replace('https://', '');
+    $('#subLink').textContent = 'Quem criar conta por este link e assinar um plano gera comissão para você: ' + pct(R.pct_primeira) + ' do primeiro pagamento e ' + pct(R.pct_renovacao) + ' de cada renovação.';
+    $('#btZap').href = 'https://wa.me/?text=' + encodeURIComponent(TXT_ZAP + url);
+    if (navigator.share) $('#btPartilhar').hidden = false;
+    var ch = $('#chips'); ch.textContent = '';
+    [[pct(R.pct_primeira), 'no 1º pagamento'], [pct(R.pct_renovacao), 'nas renovações'], ['Pix', '1 vez por mês']].forEach(function (c) { var li = el('li'); li.append(el('b', null, c[0]), document.createTextNode(c[1])); ch.append(li); });
+    var N = d.numeros || {};
+    $('#nCliques').textContent = N.cliques || 0; $('#nCadastros').textContent = N.cadastros || 0; $('#nVendas').textContent = N.vendas || 0; $('#nRenov').textContent = N.renovacoes || 0;
+    $('#nums30').textContent = 'Últimos 30 dias';
+    var se = d.serie || [], soma = function (k) { return se.reduce(function (a, x) { return a + (Number(x[k]) || 0); }, 0); };
+    $('#gResumo').textContent = soma('cliques') + ' cliques, ' + soma('cadastros') + ' contas e ' + soma('vendas') + ' vendas em 30 dias';
+    grafico($('#grafico'), se, 'cliques', 'cliques');
+    clearTimeout(tGraf); window.onresize = function () { clearTimeout(tGraf); tGraf = setTimeout(function () { grafico($('#grafico'), se, 'cliques', 'cliques'); }, 150); };
+    var S = d.saldos || {};
+    $('#sDisp').textContent = real(S.disponivel); $('#sDisp').classList.toggle('neg', Number(S.disponivel) < 0);
+    $('#sEspera').textContent = real(S.espera); $('#sSaque').textContent = real(S.em_saque); $('#sRecebido').textContent = real(S.recebido);
+    var sq = d.saque || {}, MOT = {
+      bloqueado: 'Sua conta de afiliado está pausada. Fale com o suporte.',
+      ja_pediu_mes: 'Você já pediu um saque este mês. O próximo pedido abre no dia 1º.',
+      minimo: 'O saque abre a partir de ' + real(R.saque_minimo) + ' disponíveis.',
+      sem_pix: 'Cadastre sua chave Pix abaixo para pedir o saque.'
+    };
+    $('#btSacar').disabled = !sq.pode;
+    var disp = Number(S.disponivel) || 0, minimo = Number(R.saque_minimo) || 0;
+    $('#meta').hidden = !(minimo > 0 && disp >= 0 && disp < minimo);
+    if (!$('#meta').hidden) { $('#metaBarra').style.width = Math.max(3, Math.min(100, disp / minimo * 100)) + '%'; $('#metaTxt').textContent = 'Faltam ' + real(minimo - disp) + ' para liberar o saque (mínimo de ' + real(minimo) + ').'; }
+    $('#motivo').textContent = sq.pode ? 'O valor disponível vai inteiro para a sua chave Pix. Quando o Pix for feito, o saque aparece aqui como pago.' : (MOT[sq.motivo] || '');
+    if (Number(S.disponivel) < 0) $('#motivo').textContent = 'Um cliente pediu reembolso depois do seu saque, e o valor será descontado das próximas comissões.';
+    var ps = $('#passos'); ps.textContent = '';
+    [['Copie o seu link', 'e divulgue onde quiser: status, grupos, stories, e-mail.'],
+     ['A pessoa cria conta pelo link', 'em até 30 dias depois do clique, e fica ligada a você.'],
+     ['Ela assina um plano', 'e você ganha ' + pct(R.pct_primeira) + ' do primeiro pagamento e ' + pct(R.pct_renovacao) + ' das renovações.'],
+     ['O valor libera em ' + R.dias_espera + ' dias', 'depois do pagamento, que é o prazo de reembolso.'],
+     ['Peça o saque 1 vez por mês', 'a partir de ' + real(R.saque_minimo) + '. O dinheiro cai na sua chave Pix.']
+    ].forEach(function (p) { var li = el('li'), dv = el('div'), t = el('p'); t.append(el('b', null, p[0] + ' '), document.createTextNode(p[1])); dv.append(t); li.append(dv); ps.append(li); });
+    pintaMateriais(d.materiais || []);
+    pintaRanking(d);
+    $('#iApelido').value = d.apelido || ''; $('#iPixTipo').value = (d.pix && d.pix.tipo) || ''; $('#iPixChave').value = (d.pix && d.pix.chave) || ''; $('#iPixNome').value = (d.pix && d.pix.nome) || '';
+    pintaComissoes(d.comissoes || []); pintaSaques(d.saques || []);
+  }
+
+  function baixar(url) { return /\/storage\/v1\/object\/public\//.test(url) ? url + (url.indexOf('?') < 0 ? '?' : '&') + 'download=' : url; }
+  function copia(t, ok) {
+    var feito = function () { aviso(ok); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(feito, function () { velho(); });
+    else velho();
+    function velho() { var a = el('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.append(a); a.select(); try { document.execCommand('copy'); feito(); } catch (e) { aviso('Não consegui copiar. Selecione e copie manualmente.', true); } a.remove(); }
+  }
+  function pintaMateriais(lista) {
+    var box = $('#mats'); box.textContent = '';
+    if (!lista.length) { var v = el('p', 'vazio', 'Os vídeos e imagens para divulgar aparecem aqui em breve.'); v.style.gridColumn = '1 / -1'; box.append(v); return; }
+    lista.forEach(function (m) {
+      var c = el('article', 'mat' + (m.tipo === 'texto' ? ' texto' : '')), md = el('div', 'midia'), corpo = el('div', 'corpo'), ac = el('div', 'acoes');
+      if (m.url && /^https:\/\//.test(m.url)) {
+        if (m.tipo === 'video') { var vd = el('video'); vd.controls = true; vd.preload = 'metadata'; vd.playsInline = true; vd.src = m.url; md.append(vd); }
+        else if (m.tipo === 'imagem') { var im = el('img'); im.loading = 'lazy'; im.alt = m.titulo; im.src = m.url; md.append(im); }
+        var b = el('a', 'bt', m.tipo === 'video' ? 'Baixar vídeo' : 'Baixar imagem'); b.href = baixar(m.url); b.target = '_blank'; b.rel = 'noopener'; b.setAttribute('download', ''); ac.append(b);
+      }
+      corpo.append(el('h3', null, m.titulo));
+      if (m.texto) {
+        corpo.append(el('p', 'leg', m.texto));
+        var cp = el('button', 'bt sec', 'Copiar texto com meu link'); cp.type = 'button';
+        cp.onclick = function () { copia(m.texto + '\n\n' + linkDe(dados.codigo), 'Texto copiado com o seu link.'); }; ac.append(cp);
+      }
+      corpo.append(ac); c.append(md, corpo); box.append(c);
+    });
+  }
+  // ranking com pódio: os 3 primeiros mostram quanto já ganharam
+  var abaRank = 'mes';
+  var COROA = '<svg class="coroa" viewBox="0 0 30 22" aria-hidden="true"><path fill="currentColor" d="M2 7l7 6 6-11 6 11 7-6-3 15H5z"/></svg>';
+  function inicial(n) { return String(n || '?').trim().charAt(0).toUpperCase() || '?'; }
+  function pintaRanking(d) {
+    var lista = (abaRank === 'mes' ? d.ranking_mes : d.ranking_geral) || [], eu = abaRank === 'mes' ? d.eu_mes : d.eu_geral;
+    $('#abaMes').setAttribute('aria-selected', abaRank === 'mes'); $('#abaGeral').setAttribute('aria-selected', abaRank !== 'mes');
+    var po = $('#podio'); po.textContent = '';
+    [2, 1, 3].forEach(function (pos) {
+      var x = lista[pos - 1], dg = el('div', 'degrau p' + pos + (x ? '' : ' vago') + (x && x.voce ? ' voce' : '')), ava = el('div', 'ava', x ? inicial(x.apelido) : '?');
+      if (pos === 1) ava.insertAdjacentHTML('afterbegin', COROA);
+      dg.append(ava, el('div', 'nome', x ? (x.apelido || 'Afiliado') : 'Lugar vago'));
+      if (x) {
+        var g = el('div', 'ganho', real(x.ganho)); g.prepend(el('small', null, abaRank === 'mes' ? 'ganhou este mês' : 'já ganhou'));
+        dg.append(g, el('div', 'vend', x.vendas + (x.vendas === 1 ? ' venda' : ' vendas')));
+      } else dg.append(el('div', 'vend', 'A primeira venda ocupa'));
+      dg.append(el('div', 'base', pos + 'º')); po.append(dg);
+    });
+    var ol = $('#rank'); ol.textContent = '';
+    lista.slice(3).forEach(function (x) {
+      var li = el('li', x.voce ? 'voce' : ''); li.append(el('span', 'pos', String(x.posicao)));
+      var n = el('span', 'v', x.apelido || 'Afiliado'); if (x.voce) n.append(el('small', null, ' (você)')); li.append(n);
+      li.append(el('small', null, x.vendas + (x.vendas === 1 ? ' venda' : ' vendas'))); ol.append(li);
+    });
+    var t = $('#eu'); t.textContent = '';
+    if (eu) {
+      t.append(document.createTextNode('Você está em '), el('b', null, eu.posicao + 'º lugar'), document.createTextNode(' com ' + eu.vendas + (eu.vendas === 1 ? ' venda' : ' vendas') + ' e ' + real(eu.ganho) + ' em comissões' + (abaRank === 'mes' ? ' este mês.' : '.')));
+    } else t.textContent = lista.length ? 'Faça sua primeira venda' + (abaRank === 'mes' ? ' do mês' : '') + ' para entrar no ranking.' : 'Ninguém vendeu ainda' + (abaRank === 'mes' ? ' este mês' : '') + '. A primeira venda já coloca você no topo.';
+  }
+  $('#abaMes').onclick = function () { abaRank = 'mes'; if (dados) pintaRanking(dados); };
+  $('#abaGeral').onclick = function () { abaRank = 'geral'; if (dados) pintaRanking(dados); };
+
+  // gráfico de barras dos últimos 30 dias (uma série), com dica ao passar o mouse e tabela para leitor de tela
+  function grafico(box, serie, campo, rotulo) {
+    box.textContent = ''; if (!serie || !serie.length) return;
+    var W = Math.max(280, Math.round(box.clientWidth || 600)), H = 150, E = 26, B = 18, n = serie.length, max = Math.max(1, Math.max.apply(null, serie.map(function (x) { return Number(x[campo]) || 0; })));
+    var topo = Math.max(4, Math.ceil(max / 4) * 4), larg = (W - E) / n, ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('aria-hidden', 'true');
+    for (var k = 0; k <= 4; k++) {
+      var y = (H - B) - (H - B - 6) * k / 4, ln = document.createElementNS(ns, 'line'); ln.setAttribute('x1', E); ln.setAttribute('x2', W); ln.setAttribute('y1', y); ln.setAttribute('y2', y); ln.setAttribute('class', 'grade-l'); svg.append(ln);
+      if (k % 2 === 0) { var tx = document.createElementNS(ns, 'text'); tx.setAttribute('x', E - 6); tx.setAttribute('y', y + 4); tx.setAttribute('text-anchor', 'end'); tx.setAttribute('class', 'eixo'); tx.textContent = String(topo * k / 4); svg.append(tx); }
+    }
+    var dica = el('div', 'dica-g'); dica.hidden = true;
+    serie.forEach(function (x, i) {
+      var v = Number(x[campo]) || 0, h = (H - B - 6) * v / topo, bx = E + i * larg + 1, bw = Math.max(2, larg - 2), by = (H - B) - h;
+      var alvo = document.createElementNS(ns, 'rect'); alvo.setAttribute('x', E + i * larg); alvo.setAttribute('y', 0); alvo.setAttribute('width', larg); alvo.setAttribute('height', H - B); alvo.setAttribute('class', 'alvo');
+      var r = Math.min(4, bw / 2, h), pth = document.createElementNS(ns, 'path');
+      pth.setAttribute('d', h <= 0 ? 'M0 0' : 'M' + bx + ' ' + (H - B) + 'V' + (by + r) + 'Q' + bx + ' ' + by + ' ' + (bx + r) + ' ' + by + 'H' + (bx + bw - r) + 'Q' + (bx + bw) + ' ' + by + ' ' + (bx + bw) + ' ' + (by + r) + 'V' + (H - B) + 'Z');
+      pth.setAttribute('class', 'barra');
+      alvo.addEventListener('mouseenter', function () {
+        pth.classList.add('on'); var d = new Date(x.dia + 'T12:00:00'); dica.textContent = '';
+        dica.append(el('b', null, d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })), document.createTextNode(v + ' ' + rotulo), el('br'), document.createTextNode((x.cadastros || 0) + ' contas · ' + (x.vendas || 0) + ' vendas'));
+        dica.style.left = Math.min(W - 70, Math.max(70, bx + bw / 2)) + 'px'; dica.style.top = (by - 6) + 'px'; dica.hidden = false;
+      });
+      alvo.addEventListener('mouseleave', function () { pth.classList.remove('on'); dica.hidden = true; });
+      svg.append(alvo, pth);
+      if ((i % 7 === 0 && i < n - 4) || i === n - 1) { var t = document.createElementNS(ns, 'text'); t.setAttribute('x', bx + bw / 2); t.setAttribute('y', H - 3); t.setAttribute('text-anchor', 'middle'); t.setAttribute('class', 'eixo'); var dd = new Date(x.dia + 'T12:00:00'); t.textContent = i === n - 1 ? 'hoje' : dd.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }); svg.append(t); }
+    });
+    var tb = el('table'), cap = el('caption', null, rotulo + ', contas e vendas por dia nos últimos 30 dias'); tb.append(cap);
+    serie.forEach(function (x) { var tr = el('tr'); tr.append(el('td', null, x.dia), el('td', null, (x[campo] || 0) + ' ' + rotulo), el('td', null, (x.cadastros || 0) + ' contas'), el('td', null, (x.vendas || 0) + ' vendas')); tb.append(tr); });
+    var srw = el('div', 'sr'); srw.append(tb); box.append(svg, dica, srw);
+  }
+
+  var TIPO = { primeira: '1º pagamento', renovacao: 'Renovação', ajuste: 'Desconto de reembolso' };
+  var SIT = { espera: 'Em espera', disponivel: 'Disponível', em_saque: 'Saque pedido', paga: 'Paga', cancelada: 'Cancelada' };
+  function pintaComissoes(lista) {
+    var tb = $('#com'); tb.textContent = ''; $('#comVazio').hidden = !!lista.length; tb.parentNode.hidden = !lista.length;
+    lista.forEach(function (c) {
+      var tr = el('tr');
+      tr.append(el('td', null, data(c.em)), el('td', null, c.plano ? (PLANO[c.plano] || c.plano) + (c.ciclo === 'ano' ? ' anual' : c.ciclo === 'mes' ? ' mensal' : '') : '—'), el('td', null, TIPO[c.tipo] || c.tipo));
+      tr.append(el('td', 'n', c.venda_centavos ? real(c.venda_centavos) : '—'), el('td', 'n', real(c.centavos)));
+      var td = el('td'), p = el('span', 'pilula p-' + c.situacao, SIT[c.situacao] || c.situacao);
+      if (c.situacao === 'espera') p.textContent = 'Libera em ' + data(c.libera_em);
+      td.append(p); tr.append(td); tb.append(tr);
+    });
+  }
+  function pintaSaques(lista) {
+    $('#cxSaques').hidden = !lista.length; var tb = $('#saq'); tb.textContent = '';
+    var ST = { pedido: 'Aguardando Pix', pago: 'Pago', recusado: 'Recusado' };
+    lista.forEach(function (s) {
+      var tr = el('tr'); tr.append(el('td', null, data(s.pedido_em)), el('td', 'n', real(s.centavos)));
+      var td = el('td'); td.append(el('span', 'pilula p-' + s.status, ST[s.status] || s.status)); tr.append(td);
+      tr.append(el('td', null, s.nota || (s.status === 'pago' && s.resolvido_em ? 'Pago em ' + data(s.resolvido_em) : ''))); tb.append(tr);
+    });
+  }
+
+  function carrega() {
+    return Promise.resolve(sb.rpc('salinha_afiliado_meu')).then(function (r) {
+      if (r.error || !r.data || !r.data.ok) { $('#carrega').textContent = 'Não consegui abrir a área de afiliados agora. Recarregue a página.'; return; }
+      pinta(r.data);
+    });
+  }
+
+  $('#btCopiar').onclick = function () { if (dados) copia(linkDe(dados.codigo), 'Link copiado. Agora é só divulgar.'); };
+  $('#btPartilhar').onclick = function () { if (dados) navigator.share({ title: 'Salinha', text: TXT_ZAP, url: linkDe(dados.codigo) }).catch(function () {}); };
+  var ERR = { apelido: 'Escreva um nome de 2 a 24 letras para o ranking.', pix: 'Essa chave Pix não parece certa para o tipo escolhido. Confira os números.', pix_nome: 'Escreva o nome completo do titular da chave.' };
+  $('#fDados').onsubmit = function (e) {
+    e.preventDefault(); var bt = $('#btDados'); bt.disabled = true;
+    var tipo = $('#iPixTipo').value, chave = $('#iPixChave').value.trim();
+    if (!tipo && chave) { bt.disabled = false; aviso('Escolha o tipo da chave Pix.', true); return; }
+    Promise.resolve(sb.rpc('salinha_afiliado_dados', { p_apelido: $('#iApelido').value.trim(), p_pix_tipo: tipo || null, p_pix_chave: chave, p_pix_nome: $('#iPixNome').value.trim() })).then(function (r) {
+      bt.disabled = false;
+      if (r.error || !r.data) { aviso('Não consegui salvar agora. Tente de novo.', true); return; }
+      if (!r.data.ok) { aviso(ERR[r.data.erro] || 'Não consegui salvar.', true); return; }
+      aviso('Dados salvos.'); carrega();
+    });
+  };
+  $('#btSacar').onclick = function () {
+    if (!dados || !dados.saque || !dados.saque.pode) return;
+    var p = dados.pix || {}, ok = window.confirm('Pedir saque de ' + real(dados.saldos.disponivel) + ' para a chave Pix ' + p.chave + ' (' + p.nome + ')?');
+    if (!ok) return;
+    var bt = $('#btSacar'); bt.disabled = true;
+    Promise.resolve(sb.rpc('salinha_afiliado_sacar')).then(function (r) {
+      if (r.error || !r.data) { bt.disabled = false; aviso('Não consegui pedir o saque agora. Tente de novo.', true); return; }
+      if (!r.data.ok) { bt.disabled = false; aviso({ minimo: 'Saldo abaixo do mínimo para saque.', ja_pediu_mes: 'Você já pediu um saque este mês.', sem_pix: 'Cadastre sua chave Pix primeiro.', bloqueado: 'Sua conta de afiliado está pausada.' }[r.data.erro] || 'Não consegui pedir o saque.', true); return; }
+      aviso('Saque de ' + real(r.data.centavos) + ' pedido. Quando o Pix for feito, ele aparece aqui como pago.'); carrega();
+    });
+  };
+  $('#btSair').onclick = function () { sb.auth.signOut().then(function () { location.replace('/'); }); };
+
+  sb.auth.getSession().then(function (r) {
+    var u = r.data && r.data.session && r.data.session.user;
+    if (!u) { porta(); return; }
+    carrega().catch(function () { $('#carrega').textContent = 'Não consegui abrir a área de afiliados agora. Recarregue a página.'; });
+  });
+})();
+</script>
+</body>
+</html>

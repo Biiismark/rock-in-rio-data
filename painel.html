@@ -264,7 +264,7 @@ dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);pad
 var s=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||/SalinhaApp/i.test(navigator.userAgent)||document.referrer.indexOf('android-app://')===0;
 if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('salinha.app','1');document.documentElement.classList.add('modo-app');}}catch(e){}})();
 </script>
-<style>html.modo-app [data-tela="planos"],html.modo-app #tPlanos,html.modo-app .venda,html.modo-app a[href*="planos"],html.modo-app a[href*="azirt"],html.modo-app #dPagar,html.modo-app #dCheckout{display:none!important}</style>
+<style>html.modo-app [data-tela="planos"],html.modo-app #tPlanos,html.modo-app .venda,html.modo-app a[href*="planos"],html.modo-app a[href*="azirt"],html.modo-app #dPagar,html.modo-app #dCheckout,html.modo-app .nav .afil{display:none!important}</style>
 </head>
 <body>
 <div class="app">
@@ -275,6 +275,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
       <button type="button" data-tela="predios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 10h4a1 1 0 0 1 1 1v10M2 21h20M8 8h3M8 12h3M8 16h3"/></svg>Prédios</button>
       <button type="button" data-tela="perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="10.5" r="3"/><path d="M7 17.5a5.5 5.5 0 0 1 10 0"/></svg>Perfil</button>
       <button type="button" data-tela="planos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Assinatura</button>
+      <button type="button" data-ir="/afiliados" class="afil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.2A6.5 6.5 0 0 1 21.5 20"/></svg>Afiliados</button>
       <button type="button" data-tela="conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Conta</button>
     </nav>
     <div class="pe"><span id="quem"></span><button class="lnk" id="btSair" type="button">Sair</button></div>
@@ -691,7 +692,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
     document.querySelectorAll('.nav button').forEach(function (b) { if (b.getAttribute('data-tela') === qual) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (!semHash) { try { history.replaceState(null, '', location.pathname + location.search + (qual === 'predios' ? '' : '#' + qual)); } catch (e) {} window.scrollTo(0, 0); }
   }
-  document.querySelectorAll('.nav button').forEach(function (b) { b.onclick = function () { mostra(b.getAttribute('data-tela')); }; });
+  document.querySelectorAll('.nav button').forEach(function (b) { b.onclick = function () { if (b.getAttribute('data-ir')) { location.href = b.getAttribute('data-ir'); return; } mostra(b.getAttribute('data-tela')); }; });
   addEventListener('hashchange', function () { mostra(location.hash.slice(1), true); });
   mostra(location.hash.slice(1) || (/[?&]pago=1/.test(location.search) ? 'planos' : 'predios'), true);
   $('#cMes').onclick = function () { ciclo = 'mes'; pintaPlanos(); }; $('#cAno').onclick = function () { ciclo = 'ano'; pintaPlanos(); };
@@ -819,7 +820,21 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
     }, 'image/webp', 0.86);
   };
 
+  function indica(user) {
+    // conta nova que chegou pelo link de afiliado (usesalinha.com/r/CODIGO): fica ligada a quem indicou
+    try {
+      if (!user) return Promise.resolve();
+      var g = null; try { g = JSON.parse(localStorage.getItem('salinha.indicacao') || 'null'); } catch (e) {}
+      var cod = g && g.c && Date.now() - g.t < 30 * 864e5 ? g.c : '', meta = (user.user_metadata || {}).indicacao || '';
+      if (!cod && !meta) return Promise.resolve();
+      if (Date.now() - new Date(user.created_at).getTime() > 30 * 864e5) { try { localStorage.removeItem('salinha.indicacao'); } catch (e) {} return Promise.resolve(); }
+      return Promise.resolve(sb.rpc('salinha_afiliado_vincular', { p_codigo: cod || meta })).then(function (r) {
+        var d = r && r.data; if (d && (d.ok || /^(ja|proprio|antiga|ja_pagou|codigo)$/.test(d.erro || ''))) { try { localStorage.removeItem('salinha.indicacao'); } catch (e) {} }
+      }).catch(function () {});
+    } catch (e) { return Promise.resolve(); }
+  }
   function entra(u) {
+    indica(u);
     user = u; var m = u.user_metadata || {}, nome = m.nome || m.full_name || m.name || '';
     $('#ola').textContent = nome ? 'Olá, ' + nome.split(' ')[0] : 'Seu painel'; $('#quem').textContent = u.email || ''; $('#mail').textContent = u.email || ''; $('#iNome').value = nome;
     dados = { predios: [], assinatura: null }; pintaPlanos(); pintaPerfil(); carregaPerfil(); carrega().catch(function () { $('#rua').textContent = ''; $('#rua').append(el('p', 'aguarde', 'Não consegui carregar a sua conta agora. Recarregue a página.')); });

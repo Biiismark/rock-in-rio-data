@@ -19,7 +19,7 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icone-192.png">
 <link rel="apple-touch-icon" href="/icone-180.png">
-<script>if(/[?&]p=/.test(location.search))location.replace('/app'+location.search);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('anima');</script>
+<script>if(/[?&]p=/.test(location.search))location.replace('/app'+location.search);(function(){try{var m=/^\/r\/([A-Za-z0-9]{4,20})\/?$/.exec(location.pathname)||/[?&]r=([A-Za-z0-9]{4,20})(&|$)/.exec(location.search);if(!m)return;var c=m[1].toLowerCase();localStorage.setItem('salinha.indicacao',JSON.stringify({c:c,t:Date.now()}));history.replaceState(null,'','/'+location.hash);var k='salinha.clique.'+c,d=new Date().toISOString().slice(0,10);if(localStorage.getItem(k)===d)return;localStorage.setItem(k,d);fetch('https://zatezrueqipewbipepet.supabase.co/rest/v1/rpc/salinha_afiliado_clique',{method:'POST',keepalive:true,headers:{apikey:'sb_publishable_ZtXoNfuaEd5v9Guhksel0A_qKZAtYjV','content-type':'application/json'},body:JSON.stringify({p_codigo:c})}).catch(function(){});}catch(e){}})();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('anima');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
@@ -875,6 +875,7 @@ html.modo-app #filme{display:none!important}
       <a href="/app">Abrir a Salinha</a>
       <a href="/termos">Termos de uso</a>
       <a href="/privacidade">Privacidade</a>
+      <a href="/afiliados">Seja afiliado</a>
       <a href="https://www.instagram.com/use.salinha/" target="_blank" rel="noopener">Instagram</a>
       <a href="mailto:sup.salinha@gmail.com">Contato</a>
     </div>

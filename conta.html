@@ -224,7 +224,24 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
   var convite = (/[?&]p=([^&#]+)/.exec(voltar) || [])[1] || '', predio = '';
   // de onde a conta veio: pelo convite de um prédio ou pelo próprio site. Fica gravado uma vez, só nas contas novas, para o
   // painel saber se mostra o passo a passo de criar o prédio (quem veio por convite vai direto para o prédio de quem chamou)
+  function indica(user) {
+    // conta nova que chegou pelo link de afiliado (usesalinha.com/r/CODIGO): fica ligada a quem indicou
+    try {
+      if (!user) return Promise.resolve();
+      var g = null; try { g = JSON.parse(localStorage.getItem('salinha.indicacao') || 'null'); } catch (e) {}
+      var cod = g && g.c && Date.now() - g.t < 30 * 864e5 ? g.c : '', meta = (user.user_metadata || {}).indicacao || '';
+      if (!cod && !meta) return Promise.resolve();
+      if (Date.now() - new Date(user.created_at).getTime() > 30 * 864e5) { try { localStorage.removeItem('salinha.indicacao'); } catch (e) {} return Promise.resolve(); }
+      return Promise.resolve(sb.rpc('salinha_afiliado_vincular', { p_codigo: cod || meta })).then(function (r) {
+        var d = r && r.data; if (d && (d.ok || /^(ja|proprio|antiga|ja_pagou|codigo)$/.test(d.erro || ''))) { try { localStorage.removeItem('salinha.indicacao'); } catch (e) {} }
+      }).catch(function () {});
+    } catch (e) { return Promise.resolve(); }
+  }
   function origem(user) {
+    var ind = indica(user);
+    return Promise.all([ind, origem1(user)]);
+  }
+  function origem1(user) {
     try {
       var m = (user && user.user_metadata) || {};
       if (!user || m.origem || Date.now() - new Date(user.created_at).getTime() > 864e5) return Promise.resolve();
@@ -232,6 +249,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
       return Promise.race([Promise.resolve(sb.auth.updateUser({ data: d })).catch(function () {}), new Promise(function (ok) { setTimeout(ok, 2500); })]);
     } catch (e) { return Promise.resolve(); }
   }
+  function comIndicacao(d) { try { var g = JSON.parse(localStorage.getItem('salinha.indicacao') || 'null'); if (g && g.c && Date.now() - g.t < 30 * 864e5) d.indicacao = String(g.c).replace(/[^a-z0-9]/g, '').slice(0, 20); } catch (e) {} return d; }
   var aqui = location.origin + '/conta' + (voltar ? '?voltar=' + encodeURIComponent(voltar) : '');
   // veio do link de confirmação do e-mail: mostra a tela de entrar, com o e-mail já preenchido
   var confirmou = /[?&]confirmado=1/.test(location.search), saiuDaConfirmacao = false;
@@ -335,7 +353,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
       });
     } else if (criar) {
       var depoisDeConfirmar = location.origin + '/conta?confirmado=1' + (voltar ? '&voltar=' + encodeURIComponent(voltar) : '');
-      sb.auth.signUp({ email: email, password: senha, options: { data: convite ? { nome: nome, origem: 'convite', convite: String(convite).replace(/[^a-z0-9]/gi, '').slice(0, 32) } : { nome: nome, origem: 'site' }, emailRedirectTo: depoisDeConfirmar } }).then(function (r) {
+      sb.auth.signUp({ email: email, password: senha, options: { data: comIndicacao(convite ? { nome: nome, origem: 'convite', convite: String(convite).replace(/[^a-z0-9]/gi, '').slice(0, 32) } : { nome: nome, origem: 'site' }), emailRedirectTo: depoisDeConfirmar } }).then(function (r) {
         fim(); if (r.error) return msg(traduz(r.error));
         var u = r.data && r.data.user;
         if (r.data && r.data.session) { seguir(); return; }

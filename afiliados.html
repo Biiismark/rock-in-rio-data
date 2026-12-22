@@ -400,7 +400,7 @@ th.n{text-align:right}
     $('#btZap').href = 'https://wa.me/?text=' + encodeURIComponent(TXT_ZAP + url);
     if (navigator.share) $('#btPartilhar').hidden = false;
     var ch = $('#chips'); ch.textContent = '';
-    [[pct(R.pct_primeira), 'no 1º pagamento'], [pct(R.pct_renovacao), 'nas renovações'], ['Pix', '1 vez por mês']].forEach(function (c) { var li = el('li'); li.append(el('b', null, c[0]), document.createTextNode(c[1])); ch.append(li); });
+    [[pct(R.pct_primeira), 'no 1º pagamento'], [pct(R.pct_renovacao), 'nas renovações'], ['Pix', '2 vezes por mês']].forEach(function (c) { var li = el('li'); li.append(el('b', null, c[0]), document.createTextNode(c[1])); ch.append(li); });
     var N = d.numeros || {};
     $('#nCliques').textContent = N.cliques || 0; $('#nCadastros').textContent = N.cadastros || 0; $('#nVendas').textContent = N.vendas || 0; $('#nRenov').textContent = N.renovacoes || 0;
     $('#nums30').textContent = 'Últimos 30 dias';
@@ -413,7 +413,7 @@ th.n{text-align:right}
     $('#sEspera').textContent = real(S.espera); $('#sSaque').textContent = real(S.em_saque); $('#sRecebido').textContent = real(S.recebido);
     var sq = d.saque || {}, MOT = {
       bloqueado: 'Sua conta de afiliado está pausada. Fale com o suporte.',
-      ja_pediu_mes: 'Você já pediu um saque este mês. O próximo pedido abre no dia 1º.',
+      ja_pediu_mes: 'Você já fez os 2 pedidos de saque deste mês. O próximo abre no dia 1º.',
       minimo: 'O saque abre a partir de ' + real(R.saque_minimo) + ' disponíveis.',
       sem_pix: 'Cadastre sua chave Pix abaixo para pedir o saque.'
     };
@@ -428,7 +428,7 @@ th.n{text-align:right}
      ['A pessoa cria conta pelo link', 'em até 30 dias depois do clique, e fica ligada a você.'],
      ['Ela assina um plano', 'e você ganha ' + pct(R.pct_primeira) + ' do primeiro pagamento e ' + pct(R.pct_renovacao) + ' das renovações.'],
      ['O valor libera em ' + R.dias_espera + ' dias', 'depois do pagamento, que é o prazo de reembolso.'],
-     ['Peça o saque 1 vez por mês', 'a partir de ' + real(R.saque_minimo) + '. O dinheiro cai na sua chave Pix.']
+     ['Peça o saque até 2 vezes por mês', 'a partir de ' + real(R.saque_minimo) + '. O dinheiro cai na sua chave Pix.']
     ].forEach(function (p) { var li = el('li'), dv = el('div'), t = el('p'); t.append(el('b', null, p[0] + ' '), document.createTextNode(p[1])); dv.append(t); li.append(dv); ps.append(li); });
     pintaMateriais(d.materiais || []);
     pintaRanking(d);
@@ -576,7 +576,7 @@ th.n{text-align:right}
     var bt = $('#btSacar'); bt.disabled = true;
     Promise.resolve(sb.rpc('salinha_afiliado_sacar')).then(function (r) {
       if (r.error || !r.data) { bt.disabled = false; aviso('Não consegui pedir o saque agora. Tente de novo.', true); return; }
-      if (!r.data.ok) { bt.disabled = false; aviso({ minimo: 'Saldo abaixo do mínimo para saque.', ja_pediu_mes: 'Você já pediu um saque este mês.', sem_pix: 'Cadastre sua chave Pix primeiro.', bloqueado: 'Sua conta de afiliado está pausada.' }[r.data.erro] || 'Não consegui pedir o saque.', true); return; }
+      if (!r.data.ok) { bt.disabled = false; aviso({ minimo: 'Saldo abaixo do mínimo para saque.', ja_pediu_mes: 'Você já fez os 2 pedidos de saque deste mês.', sem_pix: 'Cadastre sua chave Pix primeiro.', bloqueado: 'Sua conta de afiliado está pausada.' }[r.data.erro] || 'Não consegui pedir o saque.', true); return; }
       aviso('Saque de ' + real(r.data.centavos) + ' pedido. Quando o Pix for feito, ele aparece aqui como pago.'); carrega();
     });
   };

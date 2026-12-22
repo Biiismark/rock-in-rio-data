@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Esse andar não existe | Salinha</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14161f">
+<link rel="icon" href="/icone-192.png">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--noite:#14161f;--parede:#2c3252;--parede-topo:#454d7a;--creme:#f3f1ea;--ambar:#f2b84b;--ambar-fundo:#b97f1c;--suave:#9aa0b8}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--noite);color:var(--creme);font-family:Nunito,system-ui,sans-serif;font-weight:500;font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;min-height:100vh}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ambar);outline-offset:3px;border-radius:6px}
+.miolo{width:100%;max-width:1120px;margin:0 auto;padding:0 22px}
+.topo{display:flex;align-items:center;padding-top:18px;padding-bottom:18px}
+.marca{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:"Bricolage Grotesque",Nunito,sans-serif;font-weight:800;font-size:24px;letter-spacing:-.02em}
+.marca img{width:36px;height:36px;border-radius:9px}
+main{flex:1;display:flex;align-items:center}
+.palco{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center;padding-top:30px;padding-bottom:60px}
+.quadro{border:10px solid var(--parede);border-top-color:var(--parede-topo);border-radius:18px;background:var(--parede);box-shadow:0 30px 70px rgba(0,0,0,.5);overflow:hidden}
+.cena{display:block;width:100%;height:auto;image-rendering:pixelated}
+.andar{font-family:"Bricolage Grotesque",Nunito,sans-serif;font-weight:800;color:var(--ambar);font-size:20px;margin:0 0 14px}
+h1{font-family:"Bricolage Grotesque",Nunito,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;font-size:clamp(38px,5vw,60px);margin:0;text-wrap:balance}
+.sub{margin:18px 0 0;font-size:20px;color:#c9cbd8;max-width:30em}
+.acoes{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+.bt{display:inline-block;font:inherit;font-weight:900;font-size:18px;text-decoration:none;text-align:center;border-radius:14px;padding:15px 24px;background:var(--ambar);color:#231a05;box-shadow:0 5px 0 var(--ambar-fundo);transition:transform .1s,box-shadow .1s,filter .15s}
+.bt:hover{filter:brightness(1.05);transform:translateY(-2px);box-shadow:0 7px 0 var(--ambar-fundo)}
+.bt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ambar-fundo)}
+.bt.calmo{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.bt.calmo:hover{background:rgba(243,241,234,.1);box-shadow:inset 0 0 0 2px currentColor}
+.ajuda{margin:34px 0 0;padding-top:20px;border-top:1px solid #2c3252;font-size:16px;color:var(--suave);max-width:34em}
+.ajuda a{color:var(--creme);font-weight:700}
+.caminho{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:var(--suave);word-break:break-all}
+footer{padding:22px 0 28px;font-size:15px;color:var(--suave)}
+footer .miolo{display:flex;flex-wrap:wrap;gap:8px 24px}
+footer span{margin-right:auto}
+footer a{text-decoration:none}
+footer a:hover{color:var(--creme)}
+@keyframes pisca{0%,86%,100%{opacity:1}88%,92%{opacity:.25}90%,94%{opacity:1}}
+@keyframes boia{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes respira{0%,100%{transform:translateY(0)}50%{transform:translateY(.6px)}}
+.anima .cena .led{animation:pisca 3.2s steps(1) infinite}
+.anima .cena .balao{animation:boia 1.6s steps(2) infinite}
+.anima .cena .boneco{animation:respira 1.2s steps(2) infinite}
+@media (max-width:860px){
+  .palco{grid-template-columns:minmax(0,1fr);gap:30px;padding-top:10px;padding-bottom:40px}
+  .quadro{order:-1;border-width:7px}
+  .sub{font-size:18px}
+  .acoes .bt{flex:1 1 220px}
+}
+</style>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('anima');</script>
+</head>
+<body>
+<header class="miolo topo">
+  <a class="marca" href="/"><img src="/icone-192.png" alt="" width="36" height="36">Salinha</a>
+</header>
+<main>
+  <div class="miolo palco">
+    <div>
+      <p class="andar">Erro 404</p>
+      <h1>Esse andar não existe no prédio.</h1>
+      <p class="sub">O link pode estar errado, ou a página mudou de lugar. Volte para a entrada e siga de lá.</p>
+      <div class="acoes">
+        <a class="bt" href="/">Ir para a página inicial</a>
+        <a class="bt calmo" href="/app">Abrir a Salinha</a>
+      </div>
+      <p class="ajuda">Recebeu esse link de alguém para entrar num escritório? Peça o convite de novo. Se precisar de ajuda, fale com a gente no Instagram <a href="https://www.instagram.com/use.salinha/" target="_blank" rel="noopener">@use.salinha</a> ou pelo e-mail <a href="mailto:sup.salinha@gmail.com">sup.salinha@gmail.com</a>.<br><span class="caminho" id="caminho"></span></p>
+    </div>
+    <div class="quadro"><svg class="cena" viewBox="0 0 192 128" shape-rendering="crispEdges" role="img" aria-label="Um boneco olha para o visor do elevador, que mostra o andar 404, e não entende nada."><rect x="0" y="0" width="192" height="96" fill="#2c3252"/><rect x="0" y="0" width="192" height="6" fill="#454d7a"/><rect x="0" y="6" width="1" height="90" fill="#283048"/><rect x="24" y="6" width="1" height="90" fill="#283048"/><rect x="48" y="6" width="1" height="90" fill="#283048"/><rect x="72" y="6" width="1" height="90" fill="#283048"/><rect x="96" y="6" width="1" height="90" fill="#283048"/><rect x="120" y="6" width="1" height="90" fill="#283048"/><rect x="144" y="6" width="1" height="90" fill="#283048"/><rect x="168" y="6" width="1" height="90" fill="#283048"/><rect x="0" y="92" width="192" height="4" fill="#1e2438"/><rect x="0" y="96" width="192" height="32" fill="#8a5a36"/><rect x="0" y="96" width="192" height="1" fill="#6f4529"/><rect x="0" y="96" width="1" height="6" fill="#6f4529"/><rect x="36" y="96" width="1" height="6" fill="#6f4529"/><rect x="72" y="96" width="1" height="6" fill="#6f4529"/><rect x="108" y="96" width="1" height="6" fill="#6f4529"/><rect x="144" y="96" width="1" height="6" fill="#6f4529"/><rect x="180" y="96" width="1" height="6" fill="#6f4529"/><rect x="0" y="102" width="192" height="1" fill="#6f4529"/><rect x="18" y="102" width="1" height="6" fill="#6f4529"/><rect x="54" y="102" width="1" height="6" fill="#6f4529"/><rect x="90" y="102" width="1" height="6" fill="#6f4529"/><rect x="126" y="102" width="1" height="6" fill="#6f4529"/><rect x="162" y="102" width="1" height="6" fill="#6f4529"/><rect x="0" y="108" width="192" height="1" fill="#6f4529"/><rect x="0" y="108" width="1" height="6" fill="#6f4529"/><rect x="36" y="108" width="1" height="6" fill="#6f4529"/><rect x="72" y="108" width="1" height="6" fill="#6f4529"/><rect x="108" y="108" width="1" height="6" fill="#6f4529"/><rect x="144" y="108" width="1" height="6" fill="#6f4529"/><rect x="180" y="108" width="1" height="6" fill="#6f4529"/><rect x="0" y="114" width="192" height="1" fill="#6f4529"/><rect x="18" y="114" width="1" height="6" fill="#6f4529"/><rect x="54" y="114" width="1" height="6" fill="#6f4529"/><rect x="90" y="114" width="1" height="6" fill="#6f4529"/><rect x="126" y="114" width="1" height="6" fill="#6f4529"/><rect x="162" y="114" width="1" height="6" fill="#6f4529"/><rect x="0" y="120" width="192" height="1" fill="#6f4529"/><rect x="0" y="120" width="1" height="6" fill="#6f4529"/><rect x="36" y="120" width="1" height="6" fill="#6f4529"/><rect x="72" y="120" width="1" height="6" fill="#6f4529"/><rect x="108" y="120" width="1" height="6" fill="#6f4529"/><rect x="144" y="120" width="1" height="6" fill="#6f4529"/><rect x="180" y="120" width="1" height="6" fill="#6f4529"/><rect x="0" y="126" width="192" height="1" fill="#6f4529"/><rect x="18" y="126" width="1" height="6" fill="#6f4529"/><rect x="54" y="126" width="1" height="6" fill="#6f4529"/><rect x="90" y="126" width="1" height="6" fill="#6f4529"/><rect x="126" y="126" width="1" height="6" fill="#6f4529"/><rect x="162" y="126" width="1" height="6" fill="#6f4529"/><rect x="70" y="96" width="52" height="3" fill="#9c6a42"/><rect x="76" y="99" width="40" height="2" fill="#956340"/><rect x="66" y="22" width="60" height="74" fill="#5b6488"/><rect x="68" y="24" width="56" height="72" fill="#7a84ab"/><rect x="70" y="26" width="52" height="70" fill="#454d7a"/><rect x="72" y="30" width="23" height="66" fill="#aab3cf"/><rect x="97" y="30" width="23" height="66" fill="#aab3cf"/><rect x="72" y="30" width="23" height="2" fill="#c7cee2"/><rect x="97" y="30" width="23" height="2" fill="#c7cee2"/><rect x="93" y="30" width="2" height="66" fill="#8e97b8"/><rect x="97" y="30" width="2" height="66" fill="#8e97b8"/><rect x="95" y="30" width="2" height="66" fill="#0b0c12"/><rect x="75" y="44" width="16" height="1" fill="#98a1c1"/><rect x="100" y="44" width="16" height="1" fill="#98a1c1"/><rect x="75" y="62" width="16" height="1" fill="#98a1c1"/><rect x="100" y="62" width="16" height="1" fill="#98a1c1"/><rect x="75" y="80" width="16" height="1" fill="#98a1c1"/><rect x="100" y="80" width="16" height="1" fill="#98a1c1"/><rect x="80" y="10" width="32" height="12" fill="#1a1d2b"/><rect x="81" y="11" width="30" height="10" fill="#0b0c12"/><rect x="84" y="11" width="2" height="2" fill="#f2b84b" class="led"/><rect x="88" y="11" width="2" height="2" fill="#f2b84b" class="led"/><rect x="84" y="13" width="2" height="2" fill="#f2b84b" class="led"/><rect x="88" y="13" width="2" height="2" fill="#f2b84b" class="led"/><rect x="84" y="15" width="2" height="2" fill="#f2b84b" class="led"/><rect x="86" y="15" width="2" height="2" fill="#f2b84b" class="led"/><rect x="88" y="15" width="2" height="2" fill="#f2b84b" class="led"/><rect x="88" y="17" width="2" height="2" fill="#f2b84b" class="led"/><rect x="88" y="19" width="2" height="2" fill="#f2b84b" class="led"/><rect x="93" y="11" width="2" height="2" fill="#f2b84b" class="led"/><rect x="95" y="11" width="2" height="2" fill="#f2b84b" class="led"/><rect x="97" y="11" width="2" height="2" fill="#f2b84b" class="led"/><rect x="93" y="13" width="2" height="2" fill="#f2b84b" class="led"/><rect x="97" y="13" width="2" height="2" fill="#f2b84b" class="led"/><rect x="93" y="15" width="2" height="2" fill="#f2b84b" class="led"/><rect x="97" y="15" width="2" height="2" fill="#f2b84b" class="led"/><rect x="93" y="17" width="2" height="2" fill="#f2b84b" class="led"/><rect x="97" y="17" width="2" height="2" fill="#f2b84b" class="led"/><rect x="93" y="19" width="2" height="2" fill="#f2b84b" class="led"/><rect x="95" y="19" width="2" height="2" fill="#f2b84b" class="led"/><rect x="97" y="19" width="2" height="2" fill="#f2b84b" class="led"/><rect x="102" y="11" width="2" height="2" fill="#f2b84b" class="led"/><rect x="106" y="11" width="2" height="2" fill="#f2b84b" class="led"/><rect x="102" y="13" width="2" height="2" fill="#f2b84b" class="led"/><rect x="106" y="13" width="2" height="2" fill="#f2b84b" class="led"/><rect x="102" y="15" width="2" height="2" fill="#f2b84b" class="led"/><rect x="104" y="15" width="2" height="2" fill="#f2b84b" class="led"/><rect x="106" y="15" width="2" height="2" fill="#f2b84b" class="led"/><rect x="106" y="17" width="2" height="2" fill="#f2b84b" class="led"/><rect x="106" y="19" width="2" height="2" fill="#f2b84b" class="led"/><rect x="130" y="52" width="8" height="16" fill="#5b6488"/><rect x="131" y="53" width="6" height="14" fill="#3a4166"/><rect x="132" y="55" width="4" height="4" fill="#f2b84b" class="led"/><rect x="132" y="61" width="4" height="4" fill="#7a84ab"/><rect x="28" y="30" width="26" height="14" fill="#ecdcbb"/><rect x="29" y="31" width="24" height="12" fill="#fbf7ee"/><rect x="32" y="33" width="18" height="1" fill="#9aa0b8"/><rect x="32" y="36" width="12" height="1" fill="#9aa0b8"/><rect x="32" y="39" width="15" height="1" fill="#9aa0b8"/><rect x="40" y="24" width="2" height="6" fill="#7a84ab"/><rect x="16" y="80" width="14" height="16" fill="#b97f1c"/><rect x="16" y="80" width="14" height="3" fill="#d39a32"/><rect x="18" y="94" width="10" height="2" fill="#8f5f14"/><rect x="19" y="62" width="4" height="18" fill="#3fbf8a"/><rect x="23" y="58" width="4" height="22" fill="#3fbf8a"/><rect x="14" y="66" width="5" height="10" fill="#3fbf8a"/><rect x="27" y="64" width="5" height="12" fill="#3fbf8a"/><rect x="12" y="70" width="4" height="4" fill="#3fbf8a"/><rect x="31" y="68" width="4" height="6" fill="#3fbf8a"/><rect x="21" y="54" width="4" height="6" fill="#3fbf8a"/><rect x="20" y="64" width="1" height="14" fill="#2a9468"/><rect x="24" y="60" width="1" height="18" fill="#2a9468"/><rect x="15" y="68" width="1" height="6" fill="#2a9468"/><rect x="28" y="66" width="1" height="8" fill="#2a9468"/><rect x="143" y="95" width="15" height="2" fill="#6f4529"/><g class="boneco"><rect x="144" y="58" width="12" height="1" fill="#14161f"/><rect x="143" y="59" width="1" height="1" fill="#14161f"/><rect x="156" y="59" width="1" height="1" fill="#14161f"/><rect x="142" y="60" width="1" height="11" fill="#14161f"/><rect x="157" y="60" width="1" height="11" fill="#14161f"/><rect x="143" y="71" width="1" height="1" fill="#14161f"/><rect x="156" y="71" width="1" height="1" fill="#14161f"/><rect x="144" y="72" width="12" height="1" fill="#14161f"/><rect x="144" y="59" width="12" height="13" fill="#d89b6f"/><rect x="143" y="60" width="14" height="11" fill="#d89b6f"/><rect x="144" y="59" width="12" height="4" fill="#3a2418"/><rect x="143" y="60" width="2" height="6" fill="#3a2418"/><rect x="155" y="60" width="2" height="4" fill="#3a2418"/><rect x="147" y="63" width="3" height="1" fill="#3a2418"/><rect x="146" y="60" width="4" height="1" fill="#55372a"/><rect x="146" y="65" width="2" height="2" fill="#14161f"/><rect x="152" y="65" width="2" height="2" fill="#14161f"/><rect x="146" y="65" width="1" height="1" fill="#fbf7ee"/><rect x="152" y="65" width="1" height="1" fill="#fbf7ee"/><rect x="148" y="69" width="3" height="1" fill="#8f4d33"/><rect x="151" y="68" width="1" height="1" fill="#8f4d33"/><rect x="144" y="68" width="2" height="1" fill="#e9a78a"/><rect x="154" y="68" width="2" height="1" fill="#e9a78a"/><rect x="145" y="73" width="10" height="1" fill="#14161f"/><rect x="144" y="74" width="1" height="10" fill="#14161f"/><rect x="155" y="74" width="1" height="10" fill="#14161f"/><rect x="145" y="74" width="10" height="10" fill="#f2b84b"/><rect x="145" y="74" width="10" height="1" fill="#f7cf7a"/><rect x="149" y="74" width="2" height="3" fill="#d39a32"/><rect x="142" y="75" width="2" height="7" fill="#14161f"/><rect x="143" y="76" width="1" height="5" fill="#f2b84b"/><rect x="142" y="82" width="2" height="2" fill="#d89b6f"/><rect x="156" y="72" width="2" height="4" fill="#14161f"/><rect x="157" y="68" width="2" height="5" fill="#14161f"/><rect x="156" y="73" width="1" height="2" fill="#f2b84b"/><rect x="157" y="67" width="2" height="2" fill="#d89b6f"/><rect x="145" y="84" width="10" height="8" fill="#5b6488"/><rect x="149" y="87" width="2" height="5" fill="#454d7a"/><rect x="144" y="84" width="1" height="8" fill="#14161f"/><rect x="155" y="84" width="1" height="8" fill="#14161f"/><rect x="144" y="92" width="5" height="3" fill="#14161f"/><rect x="151" y="92" width="5" height="3" fill="#14161f"/></g><g class="balao"><rect x="151" y="36" width="12" height="1" fill="#14161f"/><rect x="150" y="37" width="1" height="12" fill="#14161f"/><rect x="163" y="37" width="1" height="12" fill="#14161f"/><rect x="151" y="49" width="12" height="1" fill="#14161f"/><rect x="151" y="37" width="12" height="12" fill="#fbf7ee"/><rect x="153" y="50" width="2" height="2" fill="#14161f"/><rect x="154" y="50" width="1" height="1" fill="#fbf7ee"/><rect x="155" y="39" width="4" height="1" fill="#14161f"/><rect x="154" y="40" width="2" height="1" fill="#14161f"/><rect x="158" y="40" width="2" height="2" fill="#14161f"/><rect x="157" y="42" width="2" height="1" fill="#14161f"/><rect x="156" y="43" width="2" height="2" fill="#14161f"/><rect x="156" y="46" width="2" height="2" fill="#14161f"/></g></svg></div>
+  </div>
+</main>
+<footer>
+  <div class="miolo">
+    <span>© 2026 Salinha</span>
+    <a href="/#planos">Planos</a>
+    <a href="/#duvidas">Dúvidas</a>
+    <a href="/conta">Entrar</a>
+    <a href="https://www.instagram.com/use.salinha/" target="_blank" rel="noopener">Instagram</a>
+    <a href="mailto:sup.salinha@gmail.com">Contato</a>
+  </div>
+</footer>
+<script>
+(function () {
+  var c = document.getElementById('caminho');
+  var p = location.pathname;
+  if (c && p && p !== '/404' && p !== '/404.html') { var t = p; try { t = decodeURIComponent(p); } catch (e) {} c.textContent = 'Endereço procurado: ' + t.slice(0, 120); }
+})();
+</script>
+</body>
+</html>

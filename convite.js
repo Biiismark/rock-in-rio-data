@@ -13,6 +13,7 @@ const css = el('style');
 css.textContent = `
 #lobby.convite.novo{max-width:980px}
 #lobby.convite .steps{display:none}
+#lobby.convite:not([hidden]){min-height:100vh;min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding-top:24px;padding-bottom:32px}
 #lobby.convite.temPredio #seuPredio{display:none}
 #cvPane{padding:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
 #cvPane[hidden]{display:none}
@@ -148,9 +149,14 @@ function monta() {
     pinta(); [900, 2500, 5000].forEach((t) => setTimeout(pinta, t));
     // ponto de chegada: com o mapa cortado para caber (cover), o alfinete acompanha o corte
     const sp = m.spawn || [2, 2];
+    // o corte do mapa fica centrado no ponto de chegada (a recepção), e não no meio do prédio: assim o alfinete
+    // cai em cima do lugar certo em vez de ficar preso na beirada, em cima de outra sala
     const poe = () => {
-      const W = mapa.clientWidth, H = mapa.clientHeight; if (!W || !H) return; const e = Math.max(W / m.w, H / m.h), ox = (W - m.w * e) / 2, oy = (H - m.h * e) / 2;
-      const x = ox + (sp[0] + 0.5) * e, y = oy + (sp[1] + 0.2) * e; pin.style.left = Math.round(Math.max(64, Math.min(W - 64, x))) + 'px'; pin.style.top = Math.round(Math.max(70, Math.min(H - 84, y))) + 'px'; pin.hidden = false;
+      const W = mapa.clientWidth, H = mapa.clientHeight; if (!W || !H) return; const e = Math.max(W / m.w, H / m.h), mw = m.w * e, mh = m.h * e;
+      const cx = (sp[0] + 0.5) * e, cy = (sp[1] + 0.5) * e;
+      const ox = Math.min(0, Math.max(W - mw, W / 2 - cx)), oy = Math.min(0, Math.max(H - mh, H * 0.55 - cy));
+      mp.style.objectPosition = (W - mw < -0.5 ? (ox / (W - mw)) * 100 : 50) + '% ' + (H - mh < -0.5 ? (oy / (H - mh)) * 100 : 50) + '%';
+      const x = ox + cx, y = oy + cy; pin.style.left = Math.round(Math.max(64, Math.min(W - 64, x))) + 'px'; pin.style.top = Math.round(Math.max(48, Math.min(H - 84, y))) + 'px'; pin.hidden = false;
     };
     poe(); addEventListener('resize', poe); setTimeout(poe, 400);
     const perto = (() => { let best = null, bd = 1e9; (m.zones || []).forEach((z) => { const dx = Math.max(z.x - sp[0], 0, sp[0] - (z.x + z.w - 1)), dy = Math.max(z.y - sp[1], 0, sp[1] - (z.y + z.h - 1)), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = z; } }); return best && bd <= 6 ? { z: best, dentro: bd === 0 } : null; })();

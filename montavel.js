@@ -29,11 +29,98 @@ let BARBA = { k: 'b', label: 'Barba', names: ['Nenhuma'] };
 // acessório de cabeça: índice no editor -> linha de acessório no atlas
 const CABECA = ['Nenhum', 'Chapéu', 'Fone', 'Boné', 'Gorro', 'Turbante', 'Hijab'], CAB = [-1, 0, 1, 2, 3, 6, 7];
 
+// ---- encaixe das peças na cabeça (cabelo, acessórios, óculos e barba) ----
+// Nos quadros de passo a cabeça anda 1 a 2 pontos para o lado, mas as peças eram desenhadas paradas: o cabelo, o chapéu,
+// o fone, os óculos e a barba "escorregavam" da cabeça enquanto o boneco andava. Aqui cada peça acompanha a cabeça.
+const PASSO = [0, 0, -2, 0, -1, -2, 0, 1, 2, 0, 2, 0];
+// De lado, os cabelos curtos e volumosos ficavam para trás e para cima da cabeça (pareciam um capacete solto, com a nuca
+// aparecendo embaixo): puxa o cabelo para a frente, para abraçar a cabeça. Pontos para o lado do rosto.
+const LADO_CABELO = { 'Cacheado curto': 4, 'Afro curto': 4, 'Black power': 4, 'Moicano': 4, 'Espetado': 4, 'Social': 4, 'Twists': 2 };
+// Chapéu: ficava em cima da cabeça, sem "vestir" (de lado, a aba da frente ficava alta e o chapéu inclinado para trás,
+// parecendo flutuar). Desce o chapéu e, de lado, endireita a aba. O gorro, de lado, também ficava com a dobra da frente
+// levantada, solta da testa: desce um pouco e endireita. (índice do acessório: 0 chapéu, 3 gorro)
+const VESTE = { 0: { desce: 6, lado: 6, inclina: 0.14 }, 3: { desce: 0, lado: 2, inclina: 0.08 } }, EIXO = 72;
+// Fone: as conchas ficavam em cima do rosto (encostando nos olhos) em vez de nas orelhas, e o arco ficava colado na careca,
+// atravessando o cabelo. Abre as conchas para as orelhas e, com cabelo, o arco sobe até o topo do cabelo.
+const FONE = { abre: 6, desce: 3, centro: 72, corte: 70, corteLado: 71, afunda: 2, rente: ['Moicano'] };
+const brutas = new Map();
+// endireita a aba do chapéu de lado: cada coluna desce um pouco mais quanto mais perto do rosto (sem borrar o pixel art)
+function inclinaQuadro(px, W, x0, w, h, k, cx) {
+  const q = new Uint8ClampedArray(w * h * 4);
+  for (let x = 0; x < w; x++) { const d = Math.round(k * (cx - x)); for (let y = 0; y < h; y++) { const ys = y - d; if (ys < 0 || ys >= h) continue; const i = (ys * W + x0 + x) * 4, j = (y * w + x) * 4; q[j] = px[i]; q[j + 1] = px[i + 1]; q[j + 2] = px[i + 2]; q[j + 3] = px[i + 3]; } }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * W + x0 + x) * 4, j = (y * w + x) * 4; px[i] = q[j]; px[i + 1] = q[j + 1]; px[i + 2] = q[j + 2]; px[i + 3] = q[j + 3]; }
+}
+// abre o fone de frente e de costas: metade esquerda para a esquerda, metade direita para a direita, o meio do arco esticado
+function abreQuadro(px, W, x0, w, h, e, c) {
+  const q = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const xs = x <= c - e ? x + e : x >= c + 1 + e ? x - e : (x <= c ? c : c + 1); if (xs < 0 || xs >= w) continue;
+    const i = (y * W + x0 + xs) * 4, j = (y * w + x) * 4; q[j] = px[i]; q[j + 1] = px[i + 1]; q[j + 2] = px[i + 2]; q[j + 3] = px[i + 3];
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * W + x0 + x) * 4, j = (y * w + x) * 4; px[i] = q[j]; px[i + 1] = q[j + 1]; px[i + 2] = q[j + 2]; px[i + 3] = q[j + 3]; }
+}
+// sobe o arco do fone d pontos: tudo acima da linha "corte" sobe e o pedaço reto das hastes (a linha do corte) é repetido
+function sobeArco(px, W, x0, w, h, d, corte) {
+  if (d <= 0) return;
+  for (let y = 0; y < corte; y++) for (let x = 0; x < w; x++) {
+    const i = (y * W + x0 + x) * 4, ys = y + d, j = (ys < corte ? ys * W + x0 + x : corte * W + x0 + x) * 4;
+    px[i] = px[j]; px[i + 1] = px[j + 1]; px[i + 2] = px[j + 2]; px[i + 3] = px[j + 3];
+  }
+}
+// a linha do atlas já com as peças no lugar (sem cor)
+function bruta(linha) {
+  let t = brutas.get(linha); if (t) return t;
+  const W = M.cw * 12, H = M.ch; t = document.createElement('canvas'); t.width = W; t.height = H; const g = t.getContext('2d');
+  const peca = linha >= M.cabelo && (M.calca == null || linha < M.calca);
+  if (!peca) { g.drawImage(img, 0, linha * H, W, H, 0, 0, W, H); return t; }
+  const cab = linha - M.cabelo, ac = linha - M.acess, nome = cab >= 0 && cab < M.nCabelo ? M.cabelos[cab] : '';
+  const veste = M.acess != null && VESTE[ac], fone = ac === 1, lado = LADO_CABELO[nome] || 0;
+  for (let f = 0; f < 12; f++) {
+    const de = f >= 3 && f <= 5 ? -1 : f >= 6 && f <= 8 ? 1 : 0;   // de lado: para que lado fica o rosto
+    const dx = PASSO[f] + de * lado, dy = veste ? (de ? veste.lado : veste.desce) : fone && !de ? FONE.desce : 0;
+    g.save(); g.beginPath(); g.rect(f * M.cw, 0, M.cw, H); g.clip();
+    g.drawImage(img, f * M.cw, linha * H, M.cw, H, f * M.cw + dx, dy, M.cw, H); g.restore();
+  }
+  if (veste || fone) {
+    const d = g.getImageData(0, 0, W, H), px = d.data;
+    for (let f = 0; f < 12; f++) {
+      const de = f >= 3 && f <= 5 ? -1 : f >= 6 && f <= 8 ? 1 : 0;
+      if (veste && de) inclinaQuadro(px, W, f * M.cw, M.cw, H, -de * veste.inclina, EIXO + PASSO[f]);
+      if (fone && !de) abreQuadro(px, W, f * M.cw, M.cw, H, FONE.abre, FONE.centro + PASSO[f]);
+    }
+    g.putImageData(d, 0, 0);
+  }
+  if (brutas.size > 14) brutas.delete(brutas.keys().next().value);
+  brutas.set(linha, t); return t;
+}
+// o fone em cima desse cabelo: em cada quadro o arco sobe até encostar no topo do cabelo (afundando um pouquinho), sem passar
+// do contorno do cabelo em nenhum ponto (conta pela coluna em que o cabelo está mais baixo, ignorando pontinhos soltos)
+function foneNoCabelo(fc, y) {
+  const nome = M.cabelos[y]; if (y >= M.nCabelo || FONE.rente.includes(nome)) return fc;
+  const W = M.cw * 12, H = M.ch, ha = alfa(M.cabelo + y), fa = alfa(M.acess + 1), sobe = [];
+  for (let f = 0; f < 12; f++) {
+    const de = f >= 3 && f <= 8, corte = de ? FONE.corteLado : FONE.corte + FONE.desce, dif = [], topo = new Int16Array(M.cw).fill(-1);
+    for (let x = 0; x < M.cw; x++) for (let yy = 0; yy < corte; yy++) if (fa[yy * W + f * M.cw + x] > 100) { topo[x] = yy; break; }
+    // de frente e de costas conta só a parte de cima do arco (as hastes dos lados descem junto do rosto)
+    let alto = H; for (let x = 0; x < M.cw; x++) if (topo[x] >= 0 && topo[x] < alto) alto = topo[x];
+    for (let x = 0; x < M.cw; x++) {
+      let ht = -1; const X = f * M.cw + x, bt = topo[x];
+      if (bt < 0 || (!de && bt > alto + 8)) continue;
+      for (let yy = 0; yy < H; yy++) if (ha[yy * W + X] > 100) { ht = yy; break; }
+      dif.push(ht < 0 ? 0 : bt - ht);
+    }
+    dif.sort((a, b) => a - b); sobe.push(dif.length ? Math.max(0, dif[Math.floor(dif.length * 0.1)] - FONE.afunda) : 0);
+  }
+  if (!sobe.some((v) => v > 0)) return fc;
+  fc = copia(fc); const g = fc.getContext('2d'), d = g.getImageData(0, 0, W, H);
+  for (let f = 0; f < 12; f++) sobeArco(d.data, W, f * M.cw, M.cw, H, sobe[f], f >= 3 && f <= 8 ? FONE.corteLado : FONE.corte + FONE.desce);
+  g.putImageData(d, 0, 0); return fc;
+}
 // uma linha do atlas, tingida (multiplica a cor sobre o cinza e devolve a transparência original). Guardada para reaproveitar.
 function camada(linha, tinta) {
   const ch = linha + '|' + (tinta || ''); let t = camadas.get(ch); if (t) return t;
   const W = M.cw * 12; t = document.createElement('canvas'); t.width = W; t.height = M.ch; const g = t.getContext('2d');
-  g.drawImage(img, 0, linha * M.ch, W, M.ch, 0, 0, W, M.ch);
+  g.drawImage(bruta(linha), 0, 0);
   if (tinta) {
     // mapa de tons: o tom mais comum da camada vira exatamente a cor escolhida, as sombras escurecem e o brilho clareia um pouco
     // (antes a cor era multiplicada sobre o cinza, e tudo saía escuro e apagado; a manga saía mais clara que a camisa)
@@ -63,7 +150,7 @@ const alfas = new Map();
 function alfa(linha) {
   let a = alfas.get(linha); if (a) return a;
   const W = M.cw * 12, t = document.createElement('canvas'); t.width = W; t.height = M.ch; const g = t.getContext('2d');
-  g.drawImage(img, 0, linha * M.ch, W, M.ch, 0, 0, W, M.ch); const px = g.getImageData(0, 0, W, M.ch).data; a = new Uint8Array(W * M.ch);
+  g.drawImage(bruta(linha), 0, 0); const px = g.getImageData(0, 0, W, M.ch).data; a = new Uint8Array(W * M.ch);
   for (let i = 0; i < a.length; i++) a[i] = px[i * 4 + 3]; alfas.set(linha, a); return a;
 }
 const CONT = 3, ESCURO = 22;   // contorno do cabelo onde ele é cortado (3 pontos, quase preto, como o resto do desenho)
@@ -176,7 +263,7 @@ function tira(L) {
       cortaChapeu(hc, r.cab); soltos(hc); }
     g.drawImage(hc, 0, 0);
   }
-  if (r.cab >= 0) g.drawImage(camada(M.acess + r.cab, r.ce), 0, 0);
+  if (r.cab >= 0) g.drawImage(r.cab === 1 ? foneNoCabelo(camada(M.acess + 1, r.ce), cobre ? M.nCabelo : r.y) : camada(M.acess + r.cab, r.ce), 0, 0);
   if (oc) g.drawImage(oc, 0, 0, F3, M.ch, 0, 0, F3, M.ch);
   if (cache.size > 48) cache.delete(cache.keys().next().value);
   cache.set(chave, cv); return cv;

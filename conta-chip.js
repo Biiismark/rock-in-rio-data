@@ -124,6 +124,83 @@ function pausa(negado) {
   fundo.append(box); document.body.append(fundo); a1.focus();
 }
 
+// Afiliados dentro do jogo: um botão brilhando no canto do mapa e outro no menu do prédio (junto de "Plano e assinatura")
+// levam ao painel de afiliado. Só para quem está com a conta aberta e fora do app das lojas.
+function afiliadoNoJogo(sb) {
+  if (document.documentElement.classList.contains('modo-app') || document.querySelector('#afilBtn')) return;
+  const st = document.createElement('style');
+  st.textContent = '@keyframes afilBrilho{0%,100%{box-shadow:0 0 0 1.5px #f2b84b,0 0 14px 2px rgba(242,184,75,.45),0 10px 24px rgba(0,0,0,.45)}50%{box-shadow:0 0 0 1.5px #ffd27a,0 0 26px 7px rgba(242,184,75,.75),0 10px 24px rgba(0,0,0,.45)}}'
+    + '@keyframes afilReflexo{0%,55%{transform:translateX(-130%) skewX(-20deg)}100%{transform:translateX(330%) skewX(-20deg)}}'
+    + '#afilBtn{position:fixed;left:12px;top:12px;z-index:58;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-radius:999px;background:linear-gradient(135deg,#2b2412,#1a1c28 60%);color:#f3f1ea;font:800 14px/1.1 Nunito,system-ui,sans-serif;border:0;cursor:pointer;overflow:hidden;animation:afilBrilho 1.8s ease-in-out infinite;max-width:calc(100vw - 24px)}'
+    + '#afilBtn::after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,230,160,.38),transparent);animation:afilReflexo 3.2s ease-in-out infinite;pointer-events:none}'
+    + '#afilBtn .ic{font-size:18px}#afilBtn b{color:#f2b84b;font-weight:900}#afilBtn .tag{font-size:11px;font-weight:900;color:#231a05;background:#f2b84b;border-radius:999px;padding:3px 8px;white-space:nowrap}'
+    + '#afilBtn .x{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#9aa0b8;font-size:15px;line-height:1}#afilBtn .x:hover{background:rgba(255,255,255,.1);color:#f3f1ea}'
+    + '#afilBtn:hover{filter:brightness(1.08)}#afilBtn:focus-visible{outline:3px solid #f2b84b;outline-offset:3px}'
+    + '#afilCard{position:fixed;left:12px;top:64px;z-index:75;width:min(360px,calc(100vw - 24px));padding:18px;border-radius:20px;background:linear-gradient(170deg,#2b2614,#14161f 70%);border:1.5px solid rgba(242,184,75,.7);box-shadow:0 0 30px rgba(242,184,75,.25),0 24px 56px rgba(0,0,0,.6);color:#f3f1ea;font-family:Nunito,system-ui,sans-serif}'
+    + '#afilCard h3{margin:0 0 8px;font:800 21px/1.15 "Bricolage Grotesque",Nunito,sans-serif;letter-spacing:-.01em}#afilCard p{margin:0 0 10px;font-size:15px;color:#d6d8e3;line-height:1.45}#afilCard .faixa{display:inline-block;margin-bottom:10px;font-size:12px;font-weight:900;color:#231a05;background:#f2b84b;border-radius:999px;padding:4px 10px}'
+    + '#afilCard .num{display:flex;gap:8px;margin:4px 0 12px}#afilCard .num div{flex:1;background:rgba(15,17,25,.7);border:1px solid #2f3550;border-radius:12px;padding:8px 10px}#afilCard .num b{display:block;font:800 22px/1 "Bricolage Grotesque",sans-serif;color:#5fd39c}#afilCard .num span{font-size:12px;color:#9aa0b8;font-weight:800}'
+    + '#afilCard .acoes{display:flex;gap:8px;flex-wrap:wrap}#afilCard .acoes a,#afilCard .acoes button{flex:1 1 140px;text-align:center;text-decoration:none;font:900 14px Nunito,sans-serif;border-radius:12px;padding:11px 12px;border:0;cursor:pointer}'
+    + '#afilCard .ir{background:#f2b84b;color:#231a05;box-shadow:0 3px 0 #b97f1c}#afilCard .cp{background:rgba(255,255,255,.09);color:#f3f1ea}#afilCard .fx{position:absolute;right:10px;top:8px;background:none;border:0;color:#9aa0b8;font-size:20px;cursor:pointer}'
+    + '#afilMenu{display:block;margin:10px 14px 2px;width:calc(100% - 28px);padding:12px;border-radius:12px;border:0;cursor:pointer;font:900 15px Nunito,sans-serif;color:#231a05;background:linear-gradient(90deg,#f2b84b,#ffd27a,#f2b84b);background-size:200% 100%;animation:afilBrilho 1.8s ease-in-out infinite,afilFaixa 2.6s linear infinite;text-align:left}'
+    + '#afilMenu small{display:block;font-size:12px;font-weight:800;opacity:.75}@keyframes afilFaixa{to{background-position:-200% 0}}'
+    + '@media (max-width:760px){#afilBtn{font-size:12.5px;padding:6px 6px 6px 10px}#afilBtn .long{display:none}#afilCard{top:56px}}'
+    + '@media (prefers-reduced-motion:reduce){#afilBtn,#afilMenu{animation:none;box-shadow:0 0 0 1.5px #f2b84b,0 0 18px 4px rgba(242,184,75,.55)}#afilBtn::after{display:none}}';
+  document.head.append(st);
+  let fechado = false, card = null, dados = null;
+  const pegaDados = () => dados ? Promise.resolve(dados) : Promise.resolve(sb.rpc('salinha_afiliado_meu')).then((r) => { if (r && r.data && r.data.ok) dados = r.data; return dados; }).catch(() => null);
+  const real = (c) => (Number(c || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  function abreCard() {
+    if (card) { card.remove(); card = null; return; }
+    card = el('div'); card.id = 'afilCard'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Programa de afiliados');
+    const fx = el('button', '×'); fx.className = 'fx'; fx.type = 'button'; fx.setAttribute('aria-label', 'Fechar'); fx.onclick = () => { card.remove(); card = null; };
+    const num = el('div'); num.className = 'num';
+    const ir = el('a', 'Abrir meu painel de afiliado'); ir.className = 'ir'; ir.href = '/afiliados'; ir.target = '_blank'; ir.rel = 'noopener';
+    const cp = el('button', 'Copiar meu link'); cp.className = 'cp'; cp.type = 'button';
+    cp.onclick = () => pegaDados().then((d) => {
+      if (!d) { cp.textContent = 'Abra o painel para pegar o link'; return; }
+      const link = 'https://usesalinha.com/r/' + d.codigo;
+      (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => { cp.textContent = 'Link copiado!'; if (S && S.toast) S.toast('Seu link de afiliado foi copiado: ' + link.replace('https://', ''), 5000); }, () => { cp.textContent = link.replace('https://', ''); });
+    });
+    const acoes = el('div'); acoes.className = 'acoes'; acoes.append(ir, cp);
+    const faixa = el('span', 'Condição de lançamento'); faixa.className = 'faixa';
+    card.append(fx, faixa, el('h3', 'Indique a Salinha e ganhe 60%'),
+      el('p', 'Quem criar conta pelo seu link e assinar um plano vale 60% do primeiro pagamento para você, e mais 20% de cada renovação. O dinheiro cai por Pix.'),
+      el('p', 'Os 60% são uma oportunidade de lançamento, enquanto a Salinha está começando. Aproveite agora.'), num, acoes);
+    document.body.append(card);
+    pegaDados().then((d) => { if (!d || !card) return; num.textContent = ''; [[d.numeros.cadastros || 0, 'contas pelo seu link'], [real((d.saldos.disponivel || 0) + (d.saldos.espera || 0)), 'a receber']].forEach((x) => { const c = el('div'); c.append(el('b', String(x[0])), el('span', x[1])); num.append(c); }); });
+  }
+  const btn = el('button'); btn.id = 'afilBtn'; btn.type = 'button'; btn.hidden = true; btn.setAttribute('aria-label', 'Programa de afiliados: ganhe 60% indicando a Salinha');
+  const ic = el('span', '💰'); ic.className = 'ic'; const tx = el('span'); tx.append(el('span', 'Ganhe '), el('b', '60%'), (() => { const l = el('span', ' indicando a Salinha'); l.className = 'long'; return l; })());
+  const tag = el('span', 'Só agora'); tag.className = 'tag';
+  const x = el('span', '×'); x.className = 'x'; x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Esconder');
+  x.onclick = (ev) => { ev.stopPropagation(); fechado = true; btn.hidden = true; if (card) { card.remove(); card = null; } };
+  btn.append(ic, tx, tag, x); btn.onclick = abreCard; document.body.append(btn);
+  // aparece no jogo, fora do tutorial; desce se o convite para instalar o app estiver no mesmo canto
+  setInterval(() => {
+    const T = window.SALINHA_TUTORIAL, tut = !!(T && T.passo && T.passo() >= 0) || !!document.querySelector('#guiaCartao');
+    btn.hidden = fechado || !noJogo() || tut;
+    // procura um lugar livre na coluna da esquerda: não fica em cima de vídeo, botão, chat, aviso nem do joystick
+    let topo = -1;
+    if (!btn.hidden) {
+      const OBST = '#tiles .tile, #game button:not(#afilBtn), #game a, #game .pop:not([hidden]), #chat:not([hidden]), #people:not([hidden]), #escAviso, #zone, #canto, #toast, #joy, #novaVersao, #instalarApp, #avisoTeste, #guiaFaixa, #ptEspera, #ttCaixa, #portaria, .tut, #tutorial';
+      const W = innerWidth, H = innerHeight, larg = btn.offsetWidth || 230, alt = btn.offsetHeight || 36, m = 6;
+      const caixas = [...document.querySelectorAll(OBST)].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 4 && r.height > 4 && r.width * r.height < W * H * 0.4 && r.bottom > 0 && r.top < H);
+      const livre = (y) => caixas.every((r) => r.right < 12 - m || r.left > 12 + larg + m || r.bottom < y - m || r.top > y + alt + m);
+      for (let y = 12; y < H - alt - 90; y += 8) { if (livre(y)) { topo = y; break; } }
+    }
+    if (topo < 0) { if (!btn.hidden) btn.style.visibility = 'hidden'; topo = 12; } else btn.style.visibility = '';
+    btn.style.top = topo + 'px'; if (card) card.style.top = Math.max(8, Math.min(topo + (btn.offsetHeight || 36) + 10, innerHeight - card.offsetHeight - 8)) + 'px';
+    if (card && !noJogo()) { card.remove(); card = null; }
+    // menu do prédio: botão logo abaixo de "Plano e assinatura"
+    const pop = document.querySelector('#admin');
+    if (pop && !pop.querySelector('#afilMenu')) {
+      const m = el('button'); m.id = 'afilMenu'; m.type = 'button'; m.append('💰 Afiliados: ganhe 60% indicando', el('small', 'Oportunidade de lançamento. Abre o seu painel de afiliado.'));
+      m.onclick = () => { window.open('/afiliados', '_blank', 'noopener'); };
+      const as = pop.querySelector('#asBotao'); if (as) as.after(m); else pop.prepend(m);
+    } else if (pop) { const m = pop.querySelector('#afilMenu'), as = pop.querySelector('#asBotao'); if (m && as && as.nextElementSibling !== m) as.after(m); }
+  }, 1200);
+}
+
 sb.auth.getSession().then(({ data }) => {
   const u = data && data.session && data.session.user;
   if (!u) {
@@ -137,6 +214,7 @@ sb.auth.getSession().then(({ data }) => {
   const dias = Math.ceil((new Date(u.created_at).getTime() + 7 * 864e5 - Date.now()) / 864e5);
   txt.textContent = nome + (!convite && dias > 0 ? ' (teste grátis: ' + dias + (dias === 1 ? ' dia)' : ' dias)') : '');
   chip.title = 'Seu painel: prédios e assinatura'; chip.href = '/painel'; chip.hidden = noJogo();
+  afiliadoNoJogo(sb);
   // o prédio fica ligado à conta de quem criou: assim ele aparece no painel e o dono entra por qualquer aparelho
   if (S && S.on && S.store) S.on('enter', () => setTimeout(() => { try { const id = new URLSearchParams(location.search).get('p'), tok = (S.store.get('donos', {}) || {})[id]; if (id && tok) Promise.resolve(sb.rpc('salinha_predio_vincular', { p_id: id, p_token: tok })).catch(() => {}); } catch (e) {} }, 1500));
   // teste vencido e sem plano: não dá para criar prédio novo
@@ -158,6 +236,37 @@ sb.auth.getSession().then(({ data }) => {
     if (S && S.on && S.toast) S.on('enter', () => setTimeout(() => { if (!(S.dono && S.dono())) S.toast('Dica: com a sua conta você também pode criar o seu prédio.'); }, 5000));
   }
 }).catch(() => {});
+})();
+
+// Celular: a coluna de botões da direita começa recolhida num botão só ("Mais"); um toque abre, outro fecha.
+// No computador fica tudo à mostra, como sempre.
+(() => {
+  const pequeno = () => matchMedia('(max-width: 760px), (max-height: 500px)').matches;
+  const st = document.createElement('style');
+  st.textContent = '#canto.recolhe>button:not(#cantoMais){display:none!important}#canto.recolhe.espia>button::after,#canto.recolhe.espia>button::before{display:none!important}'
+    + '#cantoMais{position:relative;order:-1}#cantoMais svg{transition:transform .2s}#canto:not(.recolhe) #cantoMais svg{transform:rotate(45deg)}'
+    + '#cantoMais i{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#ef7b7b;box-shadow:0 0 0 2px #14161f}'
+    + '@media (min-width:761px) and (min-height:501px){#cantoMais{display:none!important}}';
+  document.head.append(st);
+  let feito = false;
+  const liga = () => {
+    const c = document.getElementById('canto'); if (!c) return;
+    if (!document.getElementById('cantoMais')) {
+      const b = document.createElement('button'); b.id = 'cantoMais'; b.type = 'button'; b.setAttribute('aria-label', 'Mais ferramentas'); b.setAttribute('aria-expanded', 'false');
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+      b.onclick = (e) => { e.stopPropagation(); c.classList.toggle('recolhe'); b.setAttribute('aria-expanded', String(!c.classList.contains('recolhe'))); };
+      c.prepend(b);
+      // tocou numa ferramenta: a coluna volta a recolher
+      c.addEventListener('click', (e) => { const t = e.target.closest('button'); if (t && t !== b && pequeno()) setTimeout(() => { c.classList.add('recolhe'); b.setAttribute('aria-expanded', 'false'); }, 250); });
+      document.addEventListener('pointerdown', (e) => { if (pequeno() && !c.contains(e.target) && !c.classList.contains('recolhe')) { c.classList.add('recolhe'); b.setAttribute('aria-expanded', 'false'); } }, true);
+    }
+    if (!feito) { feito = true; if (pequeno()) c.classList.add('recolhe'); }
+    // aviso escondido (por exemplo, alguém esperando na portaria): bolinha vermelha no botão "Mais"
+    const b = document.getElementById('cantoMais'), aviso = [...c.querySelectorAll('button:not(#cantoMais) em')].some((e) => !e.hidden && e.textContent.trim() && e.textContent.trim() !== '0');
+    let i = b.querySelector('i'); if (aviso && !i) { i = document.createElement('i'); b.append(i); } else if (!aviso && i) i.remove();
+  };
+  setInterval(liga, 1000);
+  addEventListener('resize', () => { const c = document.getElementById('canto'); if (c && !pequeno()) c.classList.remove('recolhe'); else if (c && pequeno() && !c.classList.contains('recolhe')) c.classList.add('recolhe'); });
 })();
 
 // Versão nova no ar: quem está com a página aberta há tempo recebe um convite para atualizar (as novidades só entram ao recarregar).

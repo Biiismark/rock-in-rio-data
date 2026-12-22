@@ -2,7 +2,9 @@
 (() => {
   try {
     const q = /[?&]origem=app\b/.test(location.search);
-    const s = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true || /SalinhaApp/i.test(navigator.userAgent) || document.referrer.indexOf('android-app://') === 0;
+    // no computador (Windows, Microsoft Store, Mac) o app instalado mostra tudo; a restrição de compra vale só para celular e tablet
+    const ua = navigator.userAgent, mov = /Android|iPhone|iPad|iPod/i.test(ua) || !!(navigator.userAgentData && navigator.userAgentData.mobile) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const s = (((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true) && mov) || /SalinhaApp/i.test(ua) || document.referrer.indexOf('android-app://') === 0;
     if (q || s || sessionStorage.getItem('salinha.app') === '1') { sessionStorage.setItem('salinha.app', '1'); document.documentElement.classList.add('modo-app'); }
   } catch (e) {}
   const st = document.createElement('style');
@@ -272,7 +274,7 @@ sb.auth.getSession().then(({ data }) => {
 // Versão nova no ar: quem está com a página aberta há tempo recebe um convite para atualizar (as novidades só entram ao recarregar).
 (() => {
   const ARQ = ['app.js', 'bonecos.js', 'cenario.js', 'jogos.js', 'jogos2.js', 'telao.js', 'reuniao.js', 'planos.js', 'supremo.js', 'tutorial.js', 'portaria.js', 'voz.js', 'arquivos.js', 'montavel.js', 'fliperama.js', 'mural.js', 'equipe.js', 'campanhas.js', 'escritorios.js', 'tarefas-voz.js', 'objetos.js', 'vivos.js', 'termometro.js', 'agenda.js', 'escaninho.js', 'foto.js', 'config.js', 'conta-chip.js']; let base = null, avisou = false;
-  const marca = () => Promise.all(ARQ.map((f) => fetch(f, { method: 'HEAD', cache: 'no-store' }).then((r) => (r.ok ? r.headers.get('etag') || r.headers.get('last-modified') || '' : '')).catch(() => null))).then((l) => (l.includes(null) ? null : l.join('|')));
+  const marca = (modo) => Promise.all(ARQ.map((f) => fetch(f, { method: 'HEAD', cache: modo || 'no-store' }).then((r) => (r.ok ? r.headers.get('etag') || r.headers.get('last-modified') || '' : '')).catch(() => null))).then((l) => (l.includes(null) ? null : l.join('|')));
   function mostra() {
     avisou = true;
     const st = document.createElement('style');
@@ -281,7 +283,8 @@ sb.auth.getSession().then(({ data }) => {
     b.id = 'novaVersao'; t.textContent = 'Tem novidade na Salinha'; ok.type = x.type = 'button'; ok.textContent = 'Atualizar agora'; x.textContent = '✕'; x.className = 'x'; x.title = 'Depois';
     ok.onclick = () => { if (window.SALINHA_VOLTAR) window.SALINHA_VOLTAR(); location.reload(); }; x.onclick = () => b.remove(); b.append(t, ok, x); document.head.append(st); document.body.append(b);
   }
-  const confere = () => { if (avisou || document.hidden) return; marca().then((m) => { if (m == null) return; if (base == null) base = m; else if (m !== base) mostra(); }); };
+  // base = a versão que esta página carregou (o que está no cache do navegador); se o app abriu com arquivos velhos, o aviso aparece logo
+  const confere = () => { if (avisou || document.hidden) return; (base == null ? marca('force-cache').then((b) => { if (b != null) base = b; }) : Promise.resolve()).then(() => marca()).then((m) => { if (m == null || base == null) return; if (m !== base) mostra(); }); };
   setTimeout(confere, 5000); setInterval(confere, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(confere, 800); });
   window.SALINHA_VERSAO = { confere, mostra };
 })();

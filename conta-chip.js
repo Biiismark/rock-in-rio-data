@@ -11,6 +11,20 @@
   st.textContent = 'html.modo-app a[href*="planos"],html.modo-app a[href*="azirt"],html.modo-app .venda,html.modo-app #instalarApp,html.modo-app .as-pag{display:none!important}';
   document.head.append(st);
 })();
+// Quem já tem conta e abre a Salinha "pelo começo" (app do computador, app do celular, atalho, /app sem prédio)
+// vai direto para "Meus prédios" no painel, em vez de cair na tela de criar prédio.
+(() => {
+  try {
+    if (location.pathname.replace(/\.html$/, '') !== '/app') return;
+    const q = new URLSearchParams(location.search);
+    for (const k of q.keys()) if (k !== 'origem' && !/^utm_/.test(k)) return;      // link de prédio, guia, novo prédio etc.: segue normal
+    if (sessionStorage.getItem('salinha.voltar')) return;                         // recarregando de dentro de um prédio
+    const t = JSON.parse(localStorage.getItem('salinha-conta') || 'null');
+    if (!t || !(t.refresh_token || (t.currentSession && t.currentSession.refresh_token))) return;
+    document.documentElement.style.visibility = 'hidden';
+    location.replace('/painel' + (q.get('origem') === 'app' ? '?origem=app' : ''));
+  } catch (e) {}
+})();
 // Salinha: a conta dentro do app.
 // - mostra quem está com a conta aberta;
 // - quando o servidor de contas já deixa qualquer pessoa se cadastrar (Google ligado ou cadastro sem e-mail de

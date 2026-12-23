@@ -75,6 +75,18 @@ h2{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:22px;l
 .marcas li{padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.07);font-size:13px;font-weight:700;color:#cfd3e4}
 .predio .acoes{display:flex;gap:8px;margin-top:auto;padding-top:16px}
 .predio .acoes .bt{flex:1;padding:11px 8px;font-size:15px}
+.predio .apaga{align-self:flex-start;margin-top:12px;padding:4px 2px;background:none;border:0;color:#e88b8b;font:800 13.5px Nunito,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.predio .apaga:hover{color:#ff9f9f}
+#dApagar{border-top-color:#e05a5a}
+#dApagar h2{margin:0;font:800 22px/1.2 "Bricolage Grotesque",sans-serif;overflow-wrap:anywhere}
+#dApagar p{margin:10px 0 0;color:var(--fraco);font-size:15px;line-height:1.5}
+#dApagar label{display:block;margin-top:16px;font-weight:800;font-size:14.5px;overflow-wrap:anywhere}
+#dApagar input{width:100%;margin-top:8px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--linha);background:rgba(255,255,255,.04);color:var(--creme);font:700 16px Nunito,sans-serif}
+#dApagar input:focus{outline:none;border-color:#e05a5a}
+#dApagar .erroA{margin:10px 0 0;color:#ff9f9f;font-weight:800;font-size:14px}
+#dApagar .dAcoes{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+#dApagar .bt.perigo{background:#d94c4c;color:#fff;box-shadow:0 4px 0 #8f2b2b}
+#dApagar .bt.perigo:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 4px 0 #8f2b2b}
 .vazio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:20px;overflow:hidden;background:var(--painel);border:1px solid var(--linha)}
 .vazio img{display:block;width:100%;height:100%;min-height:220px;object-fit:cover}
 .vazio div{padding:28px 26px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px}
@@ -355,6 +367,14 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
     </section>
   </main>
 </div>
+<dialog id="dApagar" aria-labelledby="dApTit">
+  <h2 id="dApTit">Excluir o prédio?</h2>
+  <p>O prédio some para sempre, com tudo o que tem dentro: escritórios, mural, agenda, recados, cargos e a lista de quem tinha acesso. Quem tiver o link não entra mais. Não dá para desfazer.</p>
+  <label for="apNome">Para confirmar, digite o nome do prédio: <span id="apNomeVer"></span></label>
+  <input id="apNome" type="text" autocomplete="off" spellcheck="false">
+  <p class="erroA" id="apErro" hidden></p>
+  <div class="dAcoes"><button class="bt calmo" type="button" id="apNao">Cancelar</button><button class="bt perigo" type="button" id="apSim" disabled>Excluir para sempre</button></div>
+</dialog>
 <dialog id="dFoto" aria-labelledby="dFotoTit">
   <h2 id="dFotoTit">Ajustar a foto</h2>
   <p>Arraste para posicionar e use o controle para aproximar.</p>
@@ -570,6 +590,34 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
     $('#gIr').focus();
   }
   $('#gDepois').onclick = function () { try { localStorage.setItem('salinha.guiaDepois', String(Date.now())); } catch (e) {} var g = $('#dGuia'); if (g.close) g.close(); else g.removeAttribute('open'); };
+  // excluir prédio: confirma digitando o nome; o servidor confere de novo e só deixa o dono apagar
+  var apAlvo = null;
+  function apFecha() { var d = $('#dApagar'); if (d.close) d.close(); else d.removeAttribute('open'); apAlvo = null; }
+  function apIgual() { return apAlvo && $('#apNome').value.trim().toLowerCase() === String(apAlvo.nome || '').trim().toLowerCase(); }
+  function abreApagar(p) {
+    apAlvo = p; var d = $('#dApagar');
+    $('#dApTit').textContent = 'Excluir o prédio ' + (p.nome || '') + '?'; $('#apNomeVer').textContent = p.nome || '';
+    $('#apNome').value = ''; $('#apErro').hidden = true; $('#apSim').disabled = true; $('#apSim').textContent = 'Excluir para sempre';
+    if (d.showModal) d.showModal(); else d.setAttribute('open', ''); setTimeout(function () { $('#apNome').focus(); }, 30);
+  }
+  $('#apNome').oninput = function () { $('#apSim').disabled = !apIgual(); $('#apErro').hidden = true; };
+  $('#apNome').onkeydown = function (e) { if (e.key === 'Enter' && apIgual()) $('#apSim').click(); };
+  $('#apNao').onclick = apFecha;
+  $('#apSim').onclick = function () {
+    if (!apIgual()) return; var p = apAlvo, bt = $('#apSim'), erro = $('#apErro');
+    bt.disabled = true; bt.textContent = 'Excluindo…';
+    var falha = function (t) { erro.textContent = t; erro.hidden = false; bt.disabled = !apIgual(); bt.textContent = 'Excluir para sempre'; };
+    Promise.resolve(sb.rpc('salinha_predio_apagar', { p_id: p.id, p_nome: $('#apNome').value })).then(function (r) {
+      var j = r && r.data;
+      if (!j || !j.ok) {
+        var e = (j && j.erro) || '';
+        return falha(e === 'nome' ? 'O nome não confere. Digite exatamente como aparece acima.' : e === 'assinatura' ? 'Este prédio tem uma assinatura ativa. Cancele a assinatura antes de excluir.' : e === 'dono' ? 'Só quem criou o prédio pode excluir.' : e === 'sessao' ? 'Sua sessão expirou. Entre de novo e tente outra vez.' : 'Não consegui excluir agora. Tente de novo em instantes.');
+      }
+      dados.predios = (dados.predios || []).filter(function (x) { return x.id !== p.id; });
+      try { var d = donos(); delete d[p.id]; localStorage.setItem('salinha.donos', JSON.stringify(d)); } catch (e2) {}
+      apFecha(); pintaRua(); aviso('Prédio ' + (p.nome || '') + ' excluído.');
+    }).catch(function () { falha('Não consegui excluir agora. Confira a internet e tente de novo.'); });
+  };
   function pintaRua() {
     var rua = $('#rua'), lista = dados.predios || []; rua.textContent = ''; rua.className = '';
     if (!lista.length) {
@@ -594,7 +642,8 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
       capa.append(img, el('span', 'selo' + (p.bloqueado || p.excedente ? ' ruim' : ''), p.bloqueado ? 'Pausado' : p.excedente ? 'Acima do plano' : 'Plano ' + (NOME[p.plano] || 'Time')));
       if (p.excedente && !p.bloqueado) marcas.append(el('li', null, 'Fechado: o plano da conta inclui ' + (dados.limite_predios === 1 ? '1 prédio' : 'até ' + dados.limite_predios + ' prédios')));
       if (p.portaria) marcas.append(el('li', null, 'Entrada com aprovação')); if (p.senha) marcas.append(el('li', null, 'Com senha')); if (p.liberados) marcas.append(el('li', null, p.liberados + (p.liberados === 1 ? ' pessoa liberada' : ' pessoas liberadas')));
-      ac.append(entrar, conv); corpo.append(el('h3', null, p.nome || 'Prédio'), el('p', 'mapa', 'Mapa ' + (MAPAS[p.mapa] || 'Sede')), marcas, ac); c.append(capa, corpo); rua.append(c);
+      var apaga = el('button', 'apaga', 'Excluir prédio'); apaga.type = 'button'; apaga.onclick = function () { abreApagar(p); };
+      ac.append(entrar, conv); corpo.append(el('h3', null, p.nome || 'Prédio'), el('p', 'mapa', 'Mapa ' + (MAPAS[p.mapa] || 'Sede')), marcas, ac, apaga); c.append(capa, corpo); rua.append(c);
       entrar.onclick = function () {
         if (donos()[p.id]) { location.href = '/app?p=' + encodeURIComponent(p.id); return; }
         entrar.disabled = true; entrar.textContent = 'Abrindo…';

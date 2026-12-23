@@ -23,9 +23,23 @@ function carregaPessoas() {
   })).catch(() => false);
   return P.vem;
 }
+// ---------- personagens exclusivos: só aparecem na escolha da conta dona (a conta é conferida por um resumo do id) ----------
+const EXCL = { pmuse: { arq: 'pessoa-muse.webp', nome: 'Muse', dono: 'b68934117de55926d04d5845', img: null, vem: null } };
+const MX = { cw: 160, ch: 160, body: 147, pe: 158 };
+function exclImg(id) {
+  const e = EXCL[id]; if (!e.vem) e.vem = new Promise((res) => { const i = new Image(); i.onload = () => { e.img = i; res(i); try { if (S.look && S.look() && S.look().pre === id) S.look(S.look()); } catch (x) {} }; i.onerror = () => { e.vem = null; res(null); }; i.src = e.arq; });
+  return e;
+}
+async function souDono(id) {
+  try {
+    const u = window.SALINHA_CONTA && window.SALINHA_CONTA.uid; if (!u || !window.crypto || !crypto.subtle) return false;
+    const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(u))))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    return h.slice(0, 24) === EXCL[id].dono;
+  } catch (e) { return false; }
+}
 // colunas: frente 0-5 (parado, piscando, 4 passos), lado 6-11, costas 12-17, sentado 18-20, acenando 21, olhando 22, olhos fechados 23
-function pessoa(c, x, y, L, dir, t, moving, sit) {
-  const Mp = P.M, n = P.idx[L.pre], e = estado(L), k = TALL / Mp.body, w = Mp.cw * k, h = Mp.ch * k;
+function pessoa(c, x, y, L, dir, t, moving, sit, fonte, linha, Mf) {
+  const Mp = Mf || P.M, n = fonte ? linha : P.idx[L.pre], src = fonte || P.img, e = estado(L), k = TALL / Mp.body, w = Mp.cw * k, h = Mp.ch * k;
   const base = dir === 'up' ? 12 : dir === 'down' ? 0 : 6, espelha = dir === 'right';
   if (e.visto == null) e.visto = t;
   let col = base, r = 0, topo = y + 0.03 - h, larg = w, alt = h;
@@ -39,13 +53,14 @@ function pessoa(c, x, y, L, dir, t, moving, sit) {
     alt = h * (1 + 0.016 * r); larg = w * (1 - 0.007 * r); topo = y + 0.03 - alt;
   }
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-  if (espelha) { c.save(); c.translate(x, 0); c.scale(-1, 1); c.drawImage(P.img, col * Mp.cw, n * Mp.ch, Mp.cw, Mp.ch, -larg / 2, topo, larg, alt); c.restore(); }
-  else c.drawImage(P.img, col * Mp.cw, n * Mp.ch, Mp.cw, Mp.ch, x - larg / 2, topo, larg, alt);
+  if (espelha) { c.save(); c.translate(x, 0); c.scale(-1, 1); c.drawImage(src, col * Mp.cw, n * Mp.ch, Mp.cw, Mp.ch, -larg / 2, topo, larg, alt); c.restore(); }
+  else c.drawImage(src, col * Mp.cw, n * Mp.ch, Mp.cw, Mp.ch, x - larg / 2, topo, larg, alt);
 }
 // miniatura para a escolha de personagem (mesmo tamanho das antigas, pés no mesmo lugar)
 function miniatura(id) {
   const cv = el('canvas'); cv.width = M ? M.cw : 144; cv.height = M ? M.ch : 186; const g = cv.getContext('2d');
-  if (/^p/.test(id) && P.img) { const n = P.idx[id], Mp = P.M; g.drawImage(P.img, 0, n * Mp.ch, Mp.cw, Mp.ch, (cv.width - Mp.cw) / 2, cv.height * (1 - 2 / 124) - Mp.pe, Mp.cw, Mp.ch); }
+  if (EXCL[id]) { const e = exclImg(id), pinta = () => g.drawImage(e.img, 0, 0, MX.cw, MX.ch, (cv.width - MX.cw) / 2, cv.height * (1 - 2 / 124) - MX.pe, MX.cw, MX.ch); if (e.img) pinta(); else e.vem.then((i) => { if (i) pinta(); }); }
+  else if (/^p/.test(id) && P.img) { const n = P.idx[id], Mp = P.M; g.drawImage(P.img, 0, n * Mp.ch, Mp.cw, Mp.ch, (cv.width - Mp.cw) / 2, cv.height * (1 - 2 / 124) - Mp.pe, Mp.cw, Mp.ch); }
   else if (img && idx[id] != null) g.drawImage(img, 0, idx[id] * M.ch, M.cw, M.ch, 0, 0, M.cw, M.ch);
   return cv;
 }
@@ -64,9 +79,14 @@ function install() {
   };
   AV.draw = (c, x, y, L, dir, t, moving, sit) => {
     // personagens novos (24 poses): andam com 4 passos, piscam, sentam e acenam com desenho próprio
-    if (L && typeof L.pre === 'string' && /^p/.test(L.pre)) {
+    if (L && EXCL[L.pre]) { const e = exclImg(L.pre); if (e.img) return pessoa(c, x, y, L, dir, t, moving, sit, e.img, 0, MX); }
+    else if (L && typeof L.pre === 'string' && /^p/.test(L.pre)) {
       if (P.img && P.idx[L.pre] != null) return pessoa(c, x, y, L, dir, t, moving, sit);
       carregaPessoas();
+    }
+    // boneco do montador novo (m2.js): mesmas animações dos personagens novos
+    if (L && L.pre == null && typeof L.m2 === 'string' && window.SALINHA_M2) {
+      const tr = window.SALINHA_M2.tira(L); if (tr) return pessoa(c, x, y, L, dir, t, moving, sit, tr, 0, window.SALINHA_M2.M);
     }
     let i = img && L && L.pre != null ? idx[RESERVADO[L.pre] || L.pre] : undefined, fonte = img;
     // sem boneco pronto: o montável em pixel art (montavel.js), se já carregou
@@ -155,6 +175,13 @@ S.on('lobby', () => setTimeout(async () => {
   opts.addEventListener('input', off, true);
   const rnd = $('#rnd'); if (rnd) rnd.addEventListener('click', () => setTimeout(mark, 0));
   tabs.append(b); opts.append(g); mark(); show();
+  Object.keys(EXCL).forEach((id) => souDono(id).then((ok) => {
+    if (!ok || g.querySelector('.pb[data-id="' + id + '"]')) return;
+    const t = el('button', 'pb'), cv = miniatura(id); t.type = 'button'; t.dataset.id = id; t.title = EXCL[id].nome + ' (só seu)';
+    t.append(cv); t.onclick = () => { S.look(Object.assign({}, S.look(), { pre: id })); mark(); }; g.firstElementChild.after(t);
+    if (!S.store.get('excl_' + id, 0)) { S.store.set('excl_' + id, 1); const L = Object.assign({}, S.look(), { pre: id }); S.look(L); S.store.set('look', L); }
+    mark();
+  }));
 }, 40));
 
 // Dentro do mapa: clicar no próprio boneco deixa trocar o nome e o personagem; no cartão dos outros entra o soquinho.
@@ -189,6 +216,11 @@ S.on('person', (p) => {
       g.append(t);
     });
     box.append(el('div', 'swl', 'Personagem'), g); pinta();
+    Object.keys(EXCL).forEach((id) => souDono(id).then((ok) => {
+      if (!ok) return; const t = el('button', 'pb'), cv = miniatura(id); t.type = 'button'; t.dataset.id = id; t.title = EXCL[id].nome + ' (só seu)'; t.append(cv);
+      t.onclick = () => { const L = Object.assign({}, me.look, { pre: id }); me.look = L; if (S.look) S.look(L); S.store.set('look', L); pinta(); S.retrack(); };
+      g.prepend(t); pinta();
+    }));
   }
   head.after(box);
 });
@@ -210,6 +242,10 @@ function trocaReservado() {
     const N = Object.assign({}, L, { pre: RESERVADO[L.pre] }); if (me) me.look = N; if (S.look) S.look(N); if (S.store) S.store.set('look', N); if (S.retrack) S.retrack(); } catch (e) {}
 }
 S.on('enter', () => { setTimeout(trocaReservado, 300); carregaPessoas();
+  Object.keys(EXCL).forEach((id) => souDono(id).then((ok) => {
+    if (!ok || S.store.get('excl_' + id, 0)) return; S.store.set('excl_' + id, 1);
+    const me = S.me && S.me(); if (!me) return; const L = Object.assign({}, me.look, { pre: id }); me.look = L; if (S.look) S.look(L); S.store.set('look', L); if (S.retrack) S.retrack();
+  }));
   const game = $('#game');
   new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
     if (n.id !== 'aviso') return;
@@ -223,4 +259,6 @@ S.on('enter', () => { setTimeout(trocaReservado, 300); carregaPessoas();
 
 // sala de jogos e música do lounge moram em outro arquivo
 { const sj = document.createElement('script'); sj.src = 'jogos.js'; document.head.append(sj); }
+// montador novo (peça por peça, com cor para cada peça)
+{ const sm = document.createElement('script'); sm.src = 'm2.js'; document.head.append(sm); }
 })();

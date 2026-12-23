@@ -7,6 +7,48 @@ const { $, el } = S;
 let img = null, M = null; const idx = {};
 const TALL = 1.45;                                          // altura do corpo, em quadradinhos do mapa
 const COL = { down: 0, left: 3, right: 6, up: 9 };          // primeira coluna de cada direção no atlas
+// ---------- animação parada: respirar; nos personagens novos também piscar, olhar para o lado e acenar ao chegar ----------
+const ANIM = new WeakMap();
+function estado(L) { let e = ANIM.get(L); if (!e) { e = { fase: Math.random() * 6.28, pisca: 2600 + Math.random() * 2600, desloc: Math.random() * 9000, visto: null }; ANIM.set(L, e); } return e; }
+function respira(L, t) { const e = estado(L); return Math.sin(t / 1000 * 6.283 * 0.3 + e.fase); }
+function piscando(L, t) { const e = estado(L), q = (t + e.desloc) % (e.pisca * 2); return (q % e.pisca) < 120 || (q > e.pisca && q < e.pisca + 300 && q % e.pisca > 190 && q % e.pisca < 300 && e.fase > 4.4); }
+window.SALINHA_ANIM = { estado };
+// ---------- personagens novos (folhas de 24 poses) ----------
+const P = { img: null, M: null, idx: {}, vem: null };
+function carregaPessoas() {
+  if (!P.vem) P.vem = fetch('pessoas.json').then((r) => r.json()).then((j) => new Promise((res) => {
+    const im = new Image();
+    im.onload = () => { P.M = j; j.ids.forEach((id, n) => { P.idx[id] = n; }); P.img = im; res(true); try { if (S.look && S.look()) S.look(S.look()); } catch (e) {} };
+    im.onerror = () => res(false); im.src = 'pessoas.webp';
+  })).catch(() => false);
+  return P.vem;
+}
+// colunas: frente 0-5 (parado, piscando, 4 passos), lado 6-11, costas 12-17, sentado 18-20, acenando 21, olhando 22, olhos fechados 23
+function pessoa(c, x, y, L, dir, t, moving, sit) {
+  const Mp = P.M, n = P.idx[L.pre], e = estado(L), k = TALL / Mp.body, w = Mp.cw * k, h = Mp.ch * k;
+  const base = dir === 'up' ? 12 : dir === 'down' ? 0 : 6, espelha = dir === 'right';
+  if (e.visto == null) e.visto = t;
+  let col = base, r = 0, topo = y + 0.03 - h, larg = w, alt = h;
+  if (sit) { col = dir === 'up' ? 20 : dir === 'down' ? 18 : 19; topo += 0.14; }
+  else if (moving) col = base + 2 + Math.floor(t / 130) % 4;
+  else {
+    const desde = t - e.visto, ciclo = (t + e.desloc) % 26000;
+    if (dir === 'down' && desde > 300 && desde < 2000) col = 21;                 // acena quando chega
+    else if (dir === 'down' && ciclo < 1500) col = 22;                           // de vez em quando olha para o lado
+    else { if (piscando(L, t) && dir !== 'up') col = base + 1; r = respira(L, t); }
+    alt = h * (1 + 0.016 * r); larg = w * (1 - 0.007 * r); topo = y + 0.03 - alt;
+  }
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  if (espelha) { c.save(); c.translate(x, 0); c.scale(-1, 1); c.drawImage(P.img, col * Mp.cw, n * Mp.ch, Mp.cw, Mp.ch, -larg / 2, topo, larg, alt); c.restore(); }
+  else c.drawImage(P.img, col * Mp.cw, n * Mp.ch, Mp.cw, Mp.ch, x - larg / 2, topo, larg, alt);
+}
+// miniatura para a escolha de personagem (mesmo tamanho das antigas, pés no mesmo lugar)
+function miniatura(id) {
+  const cv = el('canvas'); cv.width = M ? M.cw : 144; cv.height = M ? M.ch : 186; const g = cv.getContext('2d');
+  if (/^p/.test(id) && P.img) { const n = P.idx[id], Mp = P.M; g.drawImage(P.img, 0, n * Mp.ch, Mp.cw, Mp.ch, (cv.width - Mp.cw) / 2, cv.height * (1 - 2 / 124) - Mp.pe, Mp.cw, Mp.ch); }
+  else if (img && idx[id] != null) g.drawImage(img, 0, idx[id] * M.ch, M.cw, M.ch, 0, 0, M.cw, M.ch);
+  return cv;
+}
 function install() {
   const AV = window.SALINHA_AVATAR; if (!AV || AV.pre) return; AV.pre = true;
   const antigo = AV.draw; let tela = null;
@@ -21,12 +63,17 @@ function install() {
     c.imageSmoothingEnabled = false; c.drawImage(tela, x - lado / 2 / s, y - lado * 0.82 / s, lado / s, lado / s);
   };
   AV.draw = (c, x, y, L, dir, t, moving, sit) => {
+    // personagens novos (24 poses): andam com 4 passos, piscam, sentam e acenam com desenho próprio
+    if (L && typeof L.pre === 'string' && /^p/.test(L.pre)) {
+      if (P.img && P.idx[L.pre] != null) return pessoa(c, x, y, L, dir, t, moving, sit);
+      carregaPessoas();
+    }
     let i = img && L && L.pre != null ? idx[RESERVADO[L.pre] || L.pre] : undefined, fonte = img;
     // sem boneco pronto: o montável em pixel art (montavel.js), se já carregou
     if (i === undefined && L && window.SALINHA_MONTAVEL) { const tr = window.SALINHA_MONTAVEL.tira(L); if (tr) { fonte = tr; i = 0; } }
-    if (i === undefined) return base(c, x, y, L, dir, t, moving, sit);
+    if (i === undefined || !M) return base(c, x, y, L, dir, t, moving, sit);
     const k = TALL / M.body, w = M.cw * k, h = M.ch * k, fr = moving ? [1, 0, 2, 0][Math.floor(t / 150) % 4] : 0;
-    const sx = ((COL[dir] || 0) + fr) * M.cw, sy = i * M.ch;
+    const col = (COL[dir] || 0) + fr, sx = col * M.cw, sy = i * M.ch;
     c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
     if (sit) {
       // sentado: o tronco desce e as pernas aparecem dobradas (mais curtas e um pouco para a frente), sem cortar o boneco
@@ -42,8 +89,17 @@ function install() {
         c.drawImage(fonte, sx + lx, sy + hip, lw, legs, x - w / 2 + lx * k + lado, y - h + drop + hip * k - 0.01, lw * k, legs * k * 0.55);
         c.drawImage(fonte, sx, sy, M.cw, hip, x - w / 2, y - h + drop, w, hip * k);
       }
+      return;
     }
-    else c.drawImage(fonte, sx, sy, M.cw, M.ch, x - w / 2, y - h + 0.03, w, h);
+    if (moving) {
+      // andando: o corpo sobe um pouquinho no passo do meio (quadro 0), como um passo de verdade
+      const sobe = fr === 0 ? 0.022 : 0;
+      c.drawImage(fonte, sx, sy, M.cw, M.ch, x - w / 2, y - h + 0.03 - sobe, w, h);
+      return;
+    }
+    // parado: respira devagar (o corpo estica e encolhe de leve, preso nos pés). Piscar só nos personagens novos, que têm o desenho do olho fechado.
+    const r = respira(L, t), h2 = h * (1 + 0.016 * r), w2 = w * (1 - 0.007 * r), x0 = x - w2 / 2, y0 = y + 0.03 - h2;
+    c.drawImage(fonte, sx, sy, M.cw, M.ch, x0, y0, w2, h2);
   };
   // a prévia da tela de entrada pode ter sido desenhada com o boneco antigo antes de tudo carregar: desenha de novo
   try { if (S.look && S.look()) S.look(S.look()); } catch (e) {}
@@ -59,7 +115,10 @@ const ready = fetch('bonecos.json').then((r) => r.json()).then((j) => new Promis
 const RESERVADO = { b0: 'b10', c1: 'c5' };
 function ordem() {
   const d = new Date(), natal = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
-  return M.ids.map((id, n) => [id, n]).filter((q) => !RESERVADO[q[0]]).sort((a, b) => natal ? (b[0][0] === 'n') - (a[0][0] === 'n') : (a[0][0] === 'n') - (b[0][0] === 'n'));
+  const eNatal = (id) => id[0] === 'n' || /^pn/.test(id);
+  const novos = P.M ? P.M.ids.slice() : [], velhos = M ? M.ids.filter((id) => !RESERVADO[id]) : [];
+  const fila = novos.concat(velhos).map((id, n) => [id, n]);
+  return fila.sort((a, b) => (natal ? eNatal(b[0]) - eNatal(a[0]) : eNatal(a[0]) - eNatal(b[0])) || a[1] - b[1]);
 }
 const css = el('style');
 css.textContent = '.prontos{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}.prontos[hidden]{display:none}.prontos p{grid-column:1/-1;margin:0 0 2px;color:var(--mute);font-size:13px}'
@@ -77,7 +136,7 @@ document.head.append(css);
 
 // Na entrada: uma aba "Prontos" antes das abas de montar o boneco
 S.on('lobby', () => setTimeout(async () => {
-  install(); if (!(await ready)) return; install();
+  install(); await carregaPessoas(); if (!(await ready)) return; install();
   const tabs = document.querySelector('#lobby .tabs'), opts = document.querySelector('#lobby .opts');
   if (!tabs || !opts || !S.look || tabs.querySelector('.tp')) return;
   const b = el('button', 'tp', 'Prontos'), g = el('div', 'grp prontos'); b.type = 'button'; b.style.order = -1;
@@ -87,8 +146,7 @@ S.on('lobby', () => setTimeout(async () => {
   g.append(el('p', null, 'Escolha um boneco pronto, ou monte o seu nas outras abas.'));
   // na época de Natal os personagens natalinos aparecem primeiro
   ordem().forEach(([id, n]) => {
-    const t = el('button', 'pb'), cv = el('canvas'); t.type = 'button'; t.dataset.id = id; t.title = 'Usar este boneco'; cv.width = M.cw; cv.height = M.ch;
-    cv.getContext('2d').drawImage(img, 0, n * M.ch, M.cw, M.ch, 0, 0, M.cw, M.ch);
+    const t = el('button', 'pb'), cv = miniatura(id); t.type = 'button'; t.dataset.id = id; t.title = (P.M && P.M.nomes && P.idx[id] != null ? P.M.nomes[P.idx[id]] : 'Usar este boneco');
     t.append(cv); t.onclick = () => { S.look(Object.assign({}, S.look(), { pre: id })); mark(); }; g.append(t);
   });
   // mexeu nas peças do boneco montável ou sorteou: sai do boneco pronto
@@ -126,8 +184,7 @@ S.on('person', (p) => {
       if (cv0) { cv0.width = 192; cv0.height = 240; const c = cv0.getContext('2d'); c.setTransform(96, 0, 0, 96, 96, 212); window.SALINHA_AVATAR.draw(c, 0, 0, me.look, 'down', 0, false); }
     };
     ordem().forEach(([id, n]) => {
-      const t = el('button', 'pb'), cv = el('canvas'); t.type = 'button'; t.dataset.id = id; t.title = 'Usar este boneco'; cv.width = M.cw; cv.height = M.ch;
-      cv.getContext('2d').drawImage(img, 0, n * M.ch, M.cw, M.ch, 0, 0, M.cw, M.ch); t.append(cv);
+      const t = el('button', 'pb'), cv = miniatura(id); t.type = 'button'; t.dataset.id = id; t.title = (P.M && P.M.nomes && P.idx[id] != null ? P.M.nomes[P.idx[id]] : 'Usar este boneco'); t.append(cv);
       t.onclick = () => { const L = Object.assign({}, me.look, { pre: id }); me.look = L; if (S.look) S.look(L); S.store.set('look', L); pinta(); S.retrack(); };
       g.append(t);
     });
@@ -152,7 +209,7 @@ function trocaReservado() {
   try { const me = S.me && S.me(), L = (me && me.look) || (S.look && S.look()); if (!L || !RESERVADO[L.pre]) return;
     const N = Object.assign({}, L, { pre: RESERVADO[L.pre] }); if (me) me.look = N; if (S.look) S.look(N); if (S.store) S.store.set('look', N); if (S.retrack) S.retrack(); } catch (e) {}
 }
-S.on('enter', () => { setTimeout(trocaReservado, 300);
+S.on('enter', () => { setTimeout(trocaReservado, 300); carregaPessoas();
   const game = $('#game');
   new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
     if (n.id !== 'aviso') return;

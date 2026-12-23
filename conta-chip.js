@@ -18,7 +18,7 @@
     if (location.pathname.replace(/\.html$/, '') !== '/app') return;
     const q = new URLSearchParams(location.search);
     for (const k of q.keys()) if (k !== 'origem' && !/^utm_/.test(k)) return;      // link de prédio, guia, novo prédio etc.: segue normal
-    if (sessionStorage.getItem('salinha.voltar')) return;                         // recarregando de dentro de um prédio
+    if (sessionStorage.getItem('salinha.voltar') || sessionStorage.getItem('salinha.pausado')) return;   // recarregando de dentro de um prédio, ou janela pausada
     const t = JSON.parse(localStorage.getItem('salinha-conta') || 'null');
     if (!t || !(t.refresh_token || (t.currentSession && t.currentSession.refresh_token))) return;
     document.documentElement.style.visibility = 'hidden';
@@ -189,7 +189,9 @@ function afiliadoNoJogo(sb) {
   const ic = el('span', '💰'); ic.className = 'ic'; const tx = el('span'); tx.append(el('span', 'Ganhe '), el('b', '60%'), (() => { const l = el('span', ' indicando a Salinha'); l.className = 'long'; return l; })());
   const tag = el('span', 'Só agora'); tag.className = 'tag';
   const x = el('span', '×'); x.className = 'x'; x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Esconder');
-  x.onclick = (ev) => { ev.stopPropagation(); fechado = true; btn.hidden = true; if (card) { card.remove(); card = null; } };
+  // fechou: some por 7 dias neste aparelho (antes voltava a cada entrada). O acesso continua pelo menu do Prédio.
+  x.onclick = (ev) => { ev.stopPropagation(); fechado = true; btn.hidden = true; try { localStorage.setItem('salinha.afilFechado', String(Date.now())); } catch (e2) {} if (card) { card.remove(); card = null; } };
+  try { if (Date.now() - Number(localStorage.getItem('salinha.afilFechado') || 0) < 7 * 864e5) fechado = true; } catch (e3) {}
   btn.append(ic, tx, tag, x); btn.onclick = abreCard; document.body.append(btn);
   // aparece no jogo, fora do tutorial; desce se o convite para instalar o app estiver no mesmo canto
   setInterval(() => {
@@ -289,16 +291,18 @@ sb.auth.getSession().then(({ data }) => {
 (() => {
   const ARQ = ['app.js', 'bonecos.js', 'cenario.js', 'jogos.js', 'jogos2.js', 'telao.js', 'reuniao.js', 'planos.js', 'supremo.js', 'tutorial.js', 'portaria.js', 'voz.js', 'arquivos.js', 'montavel.js', 'fliperama.js', 'mural.js', 'equipe.js', 'campanhas.js', 'escritorios.js', 'tarefas-voz.js', 'objetos.js', 'vivos.js', 'termometro.js', 'agenda.js', 'escaninho.js', 'foto.js', 'config.js', 'conta-chip.js']; let base = null, avisou = false;
   const marca = (modo) => Promise.all(ARQ.map((f) => fetch(f, { method: 'HEAD', cache: modo || 'no-store' }).then((r) => (r.ok ? r.headers.get('etag') || r.headers.get('last-modified') || '' : '')).catch(() => null))).then((l) => (l.includes(null) ? null : l.join('|')));
-  function mostra() {
+  function mostra(m) {
+    try { if (m && localStorage.getItem('salinha.versaoVista') === m) return; } catch (e) {}   // já dispensou esta versão: não insiste
     avisou = true;
     const st = document.createElement('style');
     st.textContent = '#novaVersao{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:10px;padding:9px 10px 9px 16px;border-radius:999px;background:rgba(20,22,31,.96);border:1.5px solid #f2b84b;box-shadow:0 0 0 5px rgba(242,184,75,.14),0 16px 36px rgba(0,0,0,.5);color:#f3f1ea;font:800 14px Nunito,system-ui,sans-serif;white-space:nowrap;animation:nvCai .5s cubic-bezier(.2,1.4,.4,1) both}#novaVersao button{border-radius:999px;padding:8px 14px;background:linear-gradient(160deg,#ffd066,#f2a23c);color:#231a05;font:900 13.5px Nunito,system-ui,sans-serif}#novaVersao button.x{background:none;color:#9aa0b8;padding:6px 8px}@keyframes nvCai{from{opacity:0;transform:translate(-50%,-40px)}to{opacity:1;transform:translate(-50%,0)}}';
     const b = document.createElement('div'), t = document.createElement('span'), ok = document.createElement('button'), x = document.createElement('button');
     b.id = 'novaVersao'; t.textContent = 'Tem novidade na Salinha'; ok.type = x.type = 'button'; ok.textContent = 'Atualizar agora'; x.textContent = '✕'; x.className = 'x'; x.title = 'Depois';
-    ok.onclick = () => { if (window.SALINHA_VOLTAR) window.SALINHA_VOLTAR(); location.reload(); }; x.onclick = () => b.remove(); b.append(t, ok, x); document.head.append(st); document.body.append(b);
+    const vista = () => { try { if (m) localStorage.setItem('salinha.versaoVista', m); } catch (e) {} };
+    ok.onclick = () => { vista(); if (window.SALINHA_VOLTAR) window.SALINHA_VOLTAR(); location.reload(); }; x.onclick = () => { vista(); b.remove(); }; b.append(t, ok, x); document.head.append(st); document.body.append(b);
   }
   // base = a versão que esta página carregou (o que está no cache do navegador); se o app abriu com arquivos velhos, o aviso aparece logo
-  const confere = () => { if (avisou || document.hidden) return; (base == null ? marca('force-cache').then((b) => { if (b != null) base = b; }) : Promise.resolve()).then(() => marca()).then((m) => { if (m == null || base == null) return; if (m !== base) mostra(); }); };
+  const confere = () => { if (avisou || document.hidden) return; (base == null ? marca('force-cache').then((b) => { if (b != null) base = b; }) : Promise.resolve()).then(() => marca()).then((m) => { if (m == null || base == null) return; if (m !== base) mostra(m); }); };
   setTimeout(confere, 5000); setInterval(confere, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(confere, 800); });
   window.SALINHA_VERSAO = { confere, mostra };
 })();
@@ -365,4 +369,40 @@ sb.auth.getSession().then(({ data }) => {
     else if (document.getElementById('ptEspera')) return fim();             // portaria: a tela de "aguardando" aparece
     if (agora - t0 > 22000) fim();
   }, 100);
+})();
+
+// Uma presença por conta: se a mesma conta entra em outra janela ou aparelho, a janela mais antiga sai do prédio
+// e avisa. Assim não aparecem dois bonecos iguais com o mesmo nome. Cada janela anuncia "conta + quando entrou".
+(() => {
+  const S = window.SALINHA; if (!S || !S.on || window.SALINHA_SESSAO_UNICA) return; window.SALINHA_SESSAO_UNICA = true;
+  const conta = () => (window.SALINHA_CONTA && window.SALINHA_CONTA.uid) || '';
+  let desde = 0, timer = null, saindo = false;
+  const anuncia = () => { const me = S.me && S.me(), c = conta(); if (!me || !c || saindo) return; try { S.send({ k: 'sessao', conta: c, desde, id: me.id }); } catch (e) {} };
+  function pausa() {
+    if (saindo) return; saindo = true; clearInterval(timer);
+    try { sessionStorage.setItem('salinha.pausado', '1'); } catch (e) {}
+    location.href = location.pathname;                                            // sai do prédio sem derrubar a outra janela
+  }
+  S.on('enter', () => { desde = Date.now(); clearInterval(timer); setTimeout(anuncia, 1500); timer = setInterval(anuncia, 20000); });
+  S.on('msg', (d) => {
+    if (!d || d.k !== 'sessao' || saindo) return; const me = S.me && S.me(), c = conta();
+    if (!me || !c || d.conta !== c || d.id === me.id) return;
+    if (d.desde > desde || (d.desde === desde && String(d.id) > String(me.id))) pausa();   // a outra é mais nova: ela fica
+    else anuncia();                                                                       // a outra é mais velha: avisa para ela sair
+  });
+  // na tela de entrada, explica por que a janela saiu
+  try {
+    if (sessionStorage.getItem('salinha.pausado')) {
+      sessionStorage.removeItem('salinha.pausado');
+      const mostra = () => {
+        if (!document.body) return setTimeout(mostra, 200);
+        const st = document.createElement('style');
+        st.textContent = '#sessaoAviso{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:90;max-width:min(520px,calc(100vw - 24px));display:flex;gap:12px;align-items:center;padding:12px 14px 12px 18px;border-radius:14px;background:#171a26;color:#f3f1ea;border:1.5px solid #f2b84b;box-shadow:0 14px 34px rgba(0,0,0,.45);font:700 14px/1.4 Nunito,system-ui,sans-serif}#sessaoAviso button{flex:none;border:0;border-radius:10px;padding:8px 12px;background:#f2b84b;color:#231a05;font:800 13px Nunito,system-ui,sans-serif;cursor:pointer}';
+        const b = document.createElement('div'), t = document.createElement('span'), x = document.createElement('button');
+        b.id = 'sessaoAviso'; b.setAttribute('role', 'status'); t.textContent = 'Você entrou na Salinha em outra janela ou aparelho, então esta saiu do prédio para não aparecer dois de você.'; x.type = 'button'; x.textContent = 'Entendi';
+        x.onclick = () => b.remove(); b.append(t, x); document.head.append(st); document.body.append(b); setTimeout(() => b.remove(), 15000);
+      };
+      mostra();
+    }
+  } catch (e) {}
 })();

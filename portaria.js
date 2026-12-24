@@ -70,7 +70,7 @@ const plim = () => { try { const AC = window.AudioContext || window.webkitAudioC
 
 // ---------- quem chega: pede para entrar ----------
 let liberado = false, info = null, ocupado = false;
-const infoP = pid() && servidor() ? rpc('salinha_info', { p_id: pid() }).then((d) => { info = d; }).catch(() => {}) : Promise.resolve();
+const infoP = pid() && servidor() ? (window.SALINHA_RPC_CONTA || rpc)('salinha_info', { p_id: pid() }).then((d) => { info = d; }).catch(() => {}) : Promise.resolve();
 document.addEventListener('click', (e) => {
   const b = e.target && e.target.closest ? e.target.closest('#enter') : null;
   if (!b || liberado || b.disabled || !pid() || !servidor()) return;
@@ -92,7 +92,7 @@ let porta = null;
 async function confere(b) {
   ocupado = true; porta = b;
   try {
-    await infoP; if (!info) { try { info = await rpc('salinha_info', { p_id: pid() }); } catch (e) {} }
+    await infoP; if (!info) { try { info = await (window.SALINHA_RPC_CONTA || rpc)('salinha_info', { p_id: pid() }); } catch (e) {} }
     if ((info && info.bloqueado) || /[?&]bloqueio=1/.test(location.search)) { ocupado = false; pausado(); return; }          // teste vencido e nenhum plano: ninguém entra
     if (info && info.excedente) { ocupado = false; pausado('excedente'); return; }                                            // a conta tem mais prédios do que o plano inclui
     // dono: confere se a chave deste aparelho ainda vale (chave velha fazia a página recarregar sem parar);
@@ -117,7 +117,7 @@ function botaoAtualiza(tela) {
   const b = el('button', 'vai', 'Já ativei, atualizar'); b.type = 'button';
   b.onclick = async () => {
     b.disabled = true; b.textContent = 'Conferindo…';
-    try { const d = await rpc('salinha_info', { p_id: pid() }); if (d) info = d; } catch (e) {}
+    try { const d = await (window.SALINHA_RPC_CONTA || rpc)('salinha_info', { p_id: pid() }); if (d) info = d; } catch (e) {}
     if (info && !info.bloqueado && !info.excedente) { tela.remove(); if (porta) segue(porta); return; }
     b.disabled = false; b.textContent = 'Já ativei, atualizar'; if (S.toast) S.toast('Ainda aparece como pausado. Tente de novo em alguns minutos.', 5000);
   };

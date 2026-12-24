@@ -14,14 +14,44 @@ function respira(L, t) { const e = estado(L); return Math.sin(t / 1000 * 6.283 *
 function piscando(L, t) { const e = estado(L), q = (t + e.desloc) % (e.pisca * 2); return (q % e.pisca) < 120 || (q > e.pisca && q < e.pisca + 300 && q % e.pisca > 190 && q % e.pisca < 300 && e.fase > 4.4); }
 window.SALINHA_ANIM = { estado };
 // ---------- personagens novos (folhas de 24 poses) ----------
-const P = { img: null, M: null, idx: {}, vem: null };
+// Cada personagem vem num arquivo só dele (pessoa-<id>.webp), baixado quando alguém usa esse personagem; a escolha
+// mostra a primeira pose de todos numa folha pequena (pessoas-mini.webp). Antes era um arquivo único de 4,8 MB.
+const P = { img: null, mini: null, M: null, idx: {}, vem: null, tiras: new Map() };
 function carregaPessoas() {
   if (!P.vem) P.vem = fetch('pessoas.json').then((r) => r.json()).then((j) => new Promise((res) => {
     const im = new Image();
-    im.onload = () => { P.M = j; j.ids.forEach((id, n) => { P.idx[id] = n; }); P.img = im; res(true); try { if (S.look && S.look()) S.look(S.look()); } catch (e) {} };
-    im.onerror = () => res(false); im.src = 'pessoas.webp';
+    im.onload = () => { P.M = j; j.ids.forEach((id, n) => { P.idx[id] = n; }); P.mini = im; P.img = true; res(true); try { if (S.look && S.look()) S.look(S.look()); } catch (e) {} };
+    im.onerror = () => res(false); im.src = 'pessoas-mini.webp';
   })).catch(() => false);
   return P.vem;
+}
+function tiraPessoa(id) {
+  let e = P.tiras.get(id); if (e) return e.img;
+  e = { img: null }; P.tiras.set(id, e);
+  const im = new Image(); im.onload = () => { e.img = im; try { if (S.look && S.look() && S.look().pre === id) S.look(S.look()); } catch (x) {} }; im.onerror = () => { P.tiras.delete(id); }; im.src = 'pessoa-' + id + '.webp';
+  return null;
+}
+// Onde fica o assento: no sofá e no banco a almofada é mais alta que a da cadeira, e nas pontas o boneco vai um pouco para
+// dentro, para não cobrir o braço do sofá. Devolve quanto subir e quanto ir para o lado.
+let _asM = null, _asN = -1, _as = null;
+function assento(x, y, dir) {
+  const r = { sobe: dir === 'up' ? 0 : 0.12, lado: 0, sofa: false };
+  try {
+    const m = S.map && S.map(); if (!m || !m.g) return r; const cx = Math.floor(x), cy = Math.round(y - 0.9);
+    if ((m.g[cy] || [])[cx] !== 6) return r;                              // 6 = sofá/banco
+    r.sofa = true; if (dir === 'down') r.sobe = 0.27;
+    const ex = (m.cena && m.cena.extra) || []; if (_asM !== m || _asN !== ex.length) {
+      _asM = m; _asN = ex.length; _as = new Map();
+      ex.forEach((o) => { if (o.prop || o.tt !== 6) return; const fw = o.fw || 1, x0 = Math.round(o.x - fw / 2); for (let i = 0; i < fw; i++) _as.set((x0 + i) + ',' + o.y, [x0, x0 + fw]); });
+    }
+    const q = _as.get(cx + ',' + cy); if (q && q[1] - q[0] > 1 && (dir === 'down' || dir === 'up')) { if (cx === q[0]) r.lado = 0.17; else if (cx === q[1] - 1) r.lado = -0.17; }
+  } catch (e) {}
+  return r;
+}
+// enquanto o arquivo do personagem chega: a primeira pose, parada
+function pessoaParada(c, x, y, id) {
+  const Mp = P.M, n = P.idx[id], k = TALL / Mp.body, w = Mp.cw * k, h = Mp.ch * k;
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(P.mini, n * Mp.cw, 0, Mp.cw, Mp.ch, x - w / 2, y + 0.03 - h, w, h);
 }
 // ---------- personagens exclusivos: só aparecem na escolha da conta dona (a conta é conferida por um resumo do id) ----------
 const EXCL = { pmuse: { arq: 'pessoa-muse.webp', nome: 'Muse', dono: 'b68934117de55926d04d5845', img: null, vem: null } };
@@ -29,6 +59,43 @@ const MX = { cw: 160, ch: 160, body: 147, pe: 158 };
 function exclImg(id) {
   const e = EXCL[id]; if (!e.vem) e.vem = new Promise((res) => { const i = new Image(); i.onload = () => { e.img = i; res(i); try { if (S.look && S.look() && S.look().pre === id) S.look(S.look()); } catch (x) {} }; i.onerror = () => { e.vem = null; res(null); }; i.src = e.arq; });
   return e;
+}
+// prova no servidor: só a conta dona consegue; quem não tiver prova conferida aparece para os outros com um boneco comum
+const CFGb = window.SALINHA_CONFIG || {}; let donoCache = {};
+async function rpcB(nome, args, comConta) {
+  if (!CFGb.supabaseUrl) return null; let t = null;
+  if (comConta) { try { const C = window.SALINHA_CONTA; t = C && C.token ? await C.token() : null; } catch (e) {} if (!t) return null; }
+  const r = await fetch(CFGb.supabaseUrl + '/rest/v1/rpc/' + nome, { method: 'POST', headers: { apikey: CFGb.supabaseKey, authorization: 'Bearer ' + (t || CFGb.supabaseKey), 'content-type': 'application/json' }, body: JSON.stringify(args) });
+  return r.ok ? r.json() : null;
+}
+const SUBST = new WeakMap(), exclConf = new Map(); let montavelVem = false; let exclPedindo = false, exclConferindo = false, minhaProva = '';
+setInterval(async () => {
+  try {
+    const me = S.me && S.me();
+    // eu: dono usando o exclusivo -> pede a prova para este boneco
+    if (me && me.look && EXCL[me.look.pre] && !exclPedindo) {
+      if (donoCache[me.look.pre] === undefined) donoCache[me.look.pre] = await souDono(me.look.pre);
+      const quero = me.id + ':' + me.look.pre;
+      if (donoCache[me.look.pre] && minhaProva.indexOf(quero + ':') !== 0) {
+        exclPedindo = true; const pv = await rpcB('salinha_exclusivo_prova', { p_pid: String(me.id).slice(0, 80), p_skin: me.look.pre }, true); exclPedindo = false;
+        if (typeof pv === 'string' && pv) { minhaProva = quero + ':' + pv; S.meta.excl = me.look.pre + ':' + pv; S.retrack(); }
+      }
+    }
+    // os outros: confere as provas de quem aparece com exclusivo
+    if (!S.peers || exclConferindo) return; const itens = [];
+    for (const p of S.peers.values()) {
+      const L = p.look; if (!L || !EXCL[L.pre]) continue; const m = String((p.meta && p.meta.excl) || ''), i = m.indexOf(':'), skin = m.slice(0, i), prova = m.slice(i + 1);
+      const k = p.id + ':' + L.pre + ':' + prova; if (exclConf.has(k)) { L.__exclOk = exclConf.get(k); continue; }
+      if (skin === L.pre && /^[0-9a-f]{40,80}$/.test(prova)) itens.push({ pid: String(p.id).slice(0, 80), skin, prova, k }); else L.__exclOk = false;
+    }
+    if (!itens.length) return; exclConferindo = true;
+    const ok = await rpcB('salinha_exclusivo_confere', { p_itens: itens.map((x) => ({ pid: x.pid, skin: x.skin, prova: x.prova })) }, false);
+    if (Array.isArray(ok)) { const bons = new Set(ok.map((x) => x.pid + ':' + x.skin)); itens.forEach((x) => exclConf.set(x.k, bons.has(x.pid + ':' + x.skin))); }
+  } catch (e) {} finally { exclConferindo = false; }
+}, 2500);
+function exclLiberado(L) {
+  const meu = (S.me && S.me() && S.me().look === L) || (S.look && S.look() === L);
+  return meu ? donoCache[L.pre] !== false : !!L.__exclOk;
 }
 async function souDono(id) {
   try {
@@ -39,11 +106,12 @@ async function souDono(id) {
 }
 // colunas: frente 0-5 (parado, piscando, 4 passos), lado 6-11, costas 12-17, sentado 18-20, acenando 21, olhando 22, olhos fechados 23
 function pessoa(c, x, y, L, dir, t, moving, sit, fonte, linha, Mf) {
-  const Mp = Mf || P.M, n = fonte ? linha : P.idx[L.pre], src = fonte || P.img, e = estado(L), k = TALL / Mp.body, w = Mp.cw * k, h = Mp.ch * k;
+  const Mp = Mf || P.M, n = fonte ? linha : 0, src = fonte || tiraPessoa(L.pre), e = estado(L), k = TALL / Mp.body, w = Mp.cw * k, h = Mp.ch * k;
+  if (!src) return pessoaParada(c, x, y, L.pre);
   const base = dir === 'up' ? 12 : dir === 'down' ? 0 : 6, espelha = dir === 'right';
   if (e.visto == null) e.visto = t;
   let col = base, r = 0, topo = y + 0.03 - h, larg = w, alt = h;
-  if (sit) { col = dir === 'up' ? 20 : dir === 'down' ? 18 : 19; topo += 0.14; }
+  if (sit) { col = dir === 'up' ? 20 : dir === 'down' ? 18 : 19; const as = assento(x, y, dir); topo -= as.sobe; x += as.lado; }      // sentado: sobe até o assento (antes descia e parecia sentado no chão)
   else if (moving) col = base + 2 + Math.floor(t / 130) % 4;
   else {
     const desde = t - e.visto, ciclo = (t + e.desloc) % 26000;
@@ -60,7 +128,7 @@ function pessoa(c, x, y, L, dir, t, moving, sit, fonte, linha, Mf) {
 function miniatura(id) {
   const cv = el('canvas'); cv.width = M ? M.cw : 144; cv.height = M ? M.ch : 186; const g = cv.getContext('2d');
   if (EXCL[id]) { const e = exclImg(id), pinta = () => g.drawImage(e.img, 0, 0, MX.cw, MX.ch, (cv.width - MX.cw) / 2, cv.height * (1 - 2 / 124) - MX.pe, MX.cw, MX.ch); if (e.img) pinta(); else e.vem.then((i) => { if (i) pinta(); }); }
-  else if (/^p/.test(id) && P.img) { const n = P.idx[id], Mp = P.M; g.drawImage(P.img, 0, n * Mp.ch, Mp.cw, Mp.ch, (cv.width - Mp.cw) / 2, cv.height * (1 - 2 / 124) - Mp.pe, Mp.cw, Mp.ch); }
+  else if (/^p/.test(id) && P.mini) { const n = P.idx[id], Mp = P.M; g.drawImage(P.mini, n * Mp.cw, 0, Mp.cw, Mp.ch, (cv.width - Mp.cw) / 2, cv.height * (1 - 2 / 124) - Mp.pe, Mp.cw, Mp.ch); }
   else if (img && idx[id] != null) g.drawImage(img, 0, idx[id] * M.ch, M.cw, M.ch, 0, 0, M.cw, M.ch);
   return cv;
 }
@@ -79,6 +147,7 @@ function install() {
   };
   AV.draw = (c, x, y, L, dir, t, moving, sit) => {
     // personagens novos (24 poses): andam com 4 passos, piscam, sentam e acenam com desenho próprio
+    if (L && EXCL[L.pre] && !exclLiberado(L)) { let sb2 = SUBST.get(L); if (!sb2) { sb2 = Object.assign({}, L, { pre: 'p07' }); SUBST.set(L, sb2); } L = sb2; }     // exclusivo sem prova: boneco comum
     if (L && EXCL[L.pre]) { const e = exclImg(L.pre); if (e.img) return pessoa(c, x, y, L, dir, t, moving, sit, e.img, 0, MX); }
     else if (L && typeof L.pre === 'string' && /^p/.test(L.pre)) {
       if (P.img && P.idx[L.pre] != null) return pessoa(c, x, y, L, dir, t, moving, sit);
@@ -90,6 +159,7 @@ function install() {
     }
     let i = img && L && L.pre != null ? idx[RESERVADO[L.pre] || L.pre] : undefined, fonte = img;
     // sem boneco pronto: o montável em pixel art (montavel.js), se já carregou
+    if (i === undefined && L && L.pre == null && typeof L.m2 !== 'string' && !window.SALINHA_MONTAVEL && !montavelVem) { montavelVem = true; const sm = document.createElement('script'); sm.src = 'montavel.js'; document.head.append(sm); }
     if (i === undefined && L && window.SALINHA_MONTAVEL) { const tr = window.SALINHA_MONTAVEL.tira(L); if (tr) { fonte = tr; i = 0; } }
     if (i === undefined || !M) return base(c, x, y, L, dir, t, moving, sit);
     const k = TALL / M.body, w = M.cw * k, h = M.ch * k, fr = moving ? [1, 0, 2, 0][Math.floor(t / 150) % 4] : 0;
@@ -97,9 +167,10 @@ function install() {
     c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
     if (sit) {
       // sentado: o tronco desce e as pernas aparecem dobradas (mais curtas e um pouco para a frente), sem cortar o boneco
-      const pe = M.ch * (1 - 2 / 124), hip = Math.round(pe - M.body * 0.3), legs = Math.round(pe) - hip, drop = 0.17, lado = dir === 'left' ? -0.07 : dir === 'right' ? 0.07 : 0;
+      const pe = M.ch * (1 - 2 / 124), hip = Math.round(pe - M.body * 0.3), legs = Math.round(pe) - hip, as = assento(x, y, dir), drop = as.sofa && dir === 'down' ? 0.03 : 0.17, lado = dir === 'left' ? -0.07 : dir === 'right' ? 0.07 : 0;
       // de lado só aparece a perna da frente (a de trás some atrás do corpo); de frente e de costas, as duas
       const a0 = dir === 'left' ? 0 : dir === 'right' ? 0.42 : 0, a1 = dir === 'left' ? 0.58 : 1, lw = Math.round(M.cw * (a1 - a0)), lx = Math.round(M.cw * a0);
+      x += as.lado;
       if (dir === 'up') {
         // de costas: as pernas ficam na frente do corpo (não aparecem) e o cabelo comprido continua inteiro pelas costas;
         // antes ele era espremido junto com as pernas e sumia atrás do encosto, deixando um corte reto
@@ -261,4 +332,6 @@ S.on('enter', () => { setTimeout(trocaReservado, 300); carregaPessoas();
 { const sj = document.createElement('script'); sj.src = 'jogos.js'; document.head.append(sj); }
 // montador novo (peça por peça, com cor para cada peça)
 { const sm = document.createElement('script'); sm.src = 'm2.js'; document.head.append(sm); }
+// presença no servidor e moderação da equipe
+{ const so = document.createElement('script'); so.src = 'moderacao.js'; document.head.append(so); }
 })();

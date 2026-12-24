@@ -45,6 +45,19 @@ css.textContent = `
 .tile.big.tam-p .tc .tams button{height:26px;padding:0 9px}.tile.big.tam-p .tc .volta{box-shadow:none}
 @media (max-width:760px){.tile.big .tc button{padding:0 11px;font-size:13px}.tile.big .tc .cheia span{display:none}.tile.big .tc .volta span{display:none}
   .tile.big.tam-m{inset:64px 8px auto 8px!important}.tile.big.tam-p{width:min(300px,62vw)!important;inset:auto 58px 96px auto!important}}
+/* computador: com até 5 pessoas os quadradinhos ficam maiores */
+#tiles:not(:has(.tile:nth-child(6))) .tile:not(.big){width:184px}
+/* celular: a faixa de vídeos rola de lado (com um pedaço do próximo aparecendo), sem botões em cima dos quadradinhos pequenos;
+   ampliado, os outros somem para não ficar um por cima do outro; e o selo de afiliado sai do caminho durante a chamada */
+@media (max-width:760px){
+  #tiles{pointer-events:auto;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:0 10px 4px;gap:6px;justify-content:flex-start;-webkit-overflow-scrolling:touch}
+  #tiles::-webkit-scrollbar{display:none}
+  #tiles .tile:not(.big){width:92px!important;scroll-snap-align:start}
+  #tiles .tile:not(.big) .tc{display:none!important}
+  #tiles:has(.tile.big:not(.tam-p)) .tile:not(.big){visibility:hidden}
+  .tile.big.tam-m{inset:10px 8px auto 8px!important}
+  body:has(#tiles .tile) #afilBtn{display:none!important}
+}
 `;
 document.head.append(css);
 const svg = (d) => "<svg viewBox='0 0 24 24' aria-hidden='true'>" + d + '</svg>';

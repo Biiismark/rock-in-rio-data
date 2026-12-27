@@ -16,7 +16,7 @@ window.SALINHA_ANIM = { estado };
 // ---------- personagens novos (folhas de 24 poses) ----------
 // Cada personagem vem num arquivo só dele (pessoa-<id>.webp), baixado quando alguém usa esse personagem; a escolha
 // mostra a primeira pose de todos numa folha pequena (pessoas-mini.webp). Antes era um arquivo único de 4,8 MB.
-const P = { img: null, mini: null, M: null, idx: {}, vem: null, tiras: new Map() };
+const P = { img: null, mini: null, M: null, idx: {}, vem: null, tiras: new Map() }; window.SALINHA_PESSOAS = P;
 function carregaPessoas() {
   if (!P.vem) P.vem = fetch('pessoas.json').then((r) => r.json()).then((j) => new Promise((res) => {
     const im = new Image();
@@ -238,7 +238,7 @@ S.on('lobby', () => setTimeout(async () => {
   // na época de Natal os personagens natalinos aparecem primeiro
   ordem().forEach(([id, n]) => {
     const t = el('button', 'pb'), cv = miniatura(id); t.type = 'button'; t.dataset.id = id; t.title = (P.M && P.M.nomes && P.idx[id] != null ? P.M.nomes[P.idx[id]] : 'Usar este boneco');
-    t.append(cv); t.onclick = () => { S.look(Object.assign({}, S.look(), { pre: id })); mark(); }; g.append(t);
+    t.append(cv); t.onclick = () => { const L = Object.assign({}, S.look(), { pre: id }); S.look(L); S.store.set('look', L); mark(); }; g.append(t);
   });
   // mexeu nas peças do boneco montável ou sorteou: sai do boneco pronto
   const off = (e) => { if (!g.contains(e.target) && S.look().pre != null) { delete S.look().pre; mark(); } };
@@ -249,7 +249,7 @@ S.on('lobby', () => setTimeout(async () => {
   Object.keys(EXCL).forEach((id) => souDono(id).then((ok) => {
     if (!ok || g.querySelector('.pb[data-id="' + id + '"]')) return;
     const t = el('button', 'pb'), cv = miniatura(id); t.type = 'button'; t.dataset.id = id; t.title = EXCL[id].nome + ' (só seu)';
-    t.append(cv); t.onclick = () => { S.look(Object.assign({}, S.look(), { pre: id })); mark(); }; g.firstElementChild.after(t);
+    t.append(cv); t.onclick = () => { const L = Object.assign({}, S.look(), { pre: id }); S.look(L); S.store.set('look', L); mark(); }; g.firstElementChild.after(t);
     if (!S.store.get('excl_' + id, 0)) { S.store.set('excl_' + id, 1); const L = Object.assign({}, S.look(), { pre: id }); S.look(L); S.store.set('look', L); }
     mark();
   }));

@@ -115,7 +115,9 @@ function carregaArte(k) {
 function cenaArte(g, W, H, k, t, gente, A) {
   const d = DEST[k], V = ARTE[d.veiculo], T = t * 9, p = t + 0.6 * Math.sin(2 * Math.PI * t) / (2 * Math.PI);
   const s = Math.max(W / A.f.width, H / A.f.height) * 1.07, dw = A.f.width * s, dh = A.f.height * s, y0 = H - dh;      // a paisagem cobre a tela, presa embaixo (a estrada nunca some) e desliza devagar
-  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(A.f, -(dw - W) * (0.1 + 0.8 * t), y0, dw, dh);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'medium';
+  if (!g.fundo) { const f = g.fundo = document.createElement('canvas'); f.width = Math.ceil(dw); f.height = Math.ceil(dh); const q = f.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(A.f, 0, 0, f.width, f.height); }      // a paisagem é ampliada uma vez só; nos quadros ela só desliza
+  g.drawImage(g.fundo, -(dw - W) * (0.1 + 0.8 * t), y0);
   const linha = k === 'restaurante' ? 1 : k === 'lanhouse' ? 2 : 0;
   const nuvem = (i, yy, alt, vel, fase) => { if (!A.n) return; const r = ARTE.nuvens.r[linha * 3 + i], h = H * alt, w = h * r[2] / r[3], x = W + w - ((T * W * vel + fase * W) % (W + 2 * w)); g.drawImage(A.n, r[0], r[1], r[2], r[3], x - w, H * yy, w, h); };
   g.globalAlpha = k === 'lanhouse' ? 0.78 : 0.94; nuvem(1, 0.05, 0.1, 0.05, 0.2); nuvem(2, 0.2, 0.07, 0.035, 0.75); nuvem(0, 0.1, 0.15, 0.07, 1.25); g.globalAlpha = 1;
@@ -160,18 +162,18 @@ function partida(k, quem) {
   const ft = el('div'); ft.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;color:#fff;font:800 clamp(22px,4.4vw,40px) Nunito,system-ui,sans-serif';
   const fs = el('div', null, nomeP); fs.style.cssText = 'font-size:.42em;font-weight:700;opacity:.85'; ft.append(el('div', null, chegando), fs); fim.append(ft);
   tela.append(cv, txt, fim); document.body.append(tela);
-  const g = cv.getContext('2d'), gente = passageiros(), dur = semMov() ? 900 : 3300; let acabou = false, W = 0, H = 0;
+  const g = cv.getContext('2d'), gente = passageiros(), dur = semMov() ? 900 : 2600; let acabou = false, W = 0, H = 0;
   const vai = () => {
     if (acabou) return; acabou = true;
     try { sessionStorage.setItem('salinha.viagem', JSON.stringify({ p: pid(), t: Date.now(), cor: d.cor, txt: chegando, sub: nomeP, k, s: window.__salinhaSenha || '' })); } catch (e) {}
     location.reload();
   };
   const roda = (A) => {
-    if (A) { const dpr = Math.min(2, window.devicePixelRatio || 1); W = cv.width = Math.round(innerWidth * dpr); H = cv.height = Math.round(innerHeight * dpr); cv.style.imageRendering = 'auto'; }
+    if (A) { const dpr = Math.min(1, 1500 / innerWidth); W = cv.width = Math.round(innerWidth * dpr); H = cv.height = Math.round(innerHeight * dpr); cv.style.imageRendering = 'auto'; g.fundo = null; }
     else { H = 180; W = Math.max(200, Math.min(520, Math.round(H * innerWidth / Math.max(1, innerHeight)))); cv.width = W; cv.height = H; g.imageSmoothingEnabled = false; }
     const pinta = (t) => { try { if (A) cenaArte(g, W, H, k, t, gente, A); else cena(g, W, H, k, t, gente); } catch (e) {} };
     const t0 = performance.now(), quadro = (agora) => { const t = Math.min(1, (agora - t0) / dur); pinta(t); if (t < 1) requestAnimationFrame(quadro); else { fim.classList.add('on'); setTimeout(vai, 700); } };
-    pinta(0); requestAnimationFrame(() => { tela.classList.add('on'); requestAnimationFrame(quadro); });
+    pinta(0); requestAnimationFrame(() => { tela.classList.add('on'); setTimeout(() => { window.SALINHA_PARTINDO = 2; }, 320); requestAnimationFrame(quadro); });
   };
   Promise.race([carregaArte(k), new Promise((r) => setTimeout(() => r(null), 1500))]).then(roda, () => roda(null));
   setTimeout(vai, dur + 4200);      // se a aba estiver em segundo plano (sem quadros de animação), vai assim mesmo
@@ -188,7 +190,7 @@ function chegada() {
   const iv = setInterval(() => {
     n++; const jogo = $('#game'), b = $('#enter');
     if (jogo && !jogo.hidden) { clearInterval(iv); return; }
-    if (!clicou && b && !b.disabled && n > 2) { const sp = $('#bpass'); if (sp && v.s) sp.value = v.s; clicou = true; b.click(); }
+    if (!clicou && b && !b.disabled && n > 2 && S.predio && S.predio()) { const sp = $('#bpass'); if (sp && v.s) sp.value = v.s; clicou = true; b.click(); }
     else if (clicou && b && !b.disabled && n > 20) { clearInterval(iv); desiste(); }      // a entrada falhou (senha trocada, portaria...): a pessoa entra pela tela normal
     if (n > 110) { clearInterval(iv); desiste(); }
   }, 150);
@@ -197,11 +199,12 @@ function chegada() {
     const nome = nomeMapa(S.map().id);      // o texto sai do mapa em que a pessoa caiu de verdade, não do bilhete
     if (capa.firstChild) capa.firstChild.textContent = (emViagem() ? 'Chegamos: ' : 'De volta: ') + nome;
     const abre = () => {
-      const R = Math.hypot(innerWidth, innerHeight) / 2 + 30, t0 = performance.now(), dur = semMov() ? 250 : 950;
-      const q = (agora) => { const t = Math.min(1, (agora - t0) / dur), e = 1 - Math.pow(1 - t, 3), r = Math.round(R * e), m = 'radial-gradient(circle at 50% 52%, transparent ' + r + 'px, #000 ' + (r + 2) + 'px)'; capa.style.webkitMaskImage = m; capa.style.maskImage = m; if (t < 1) requestAnimationFrame(q); else capa.remove(); };
-      requestAnimationFrame(q); setTimeout(() => { if (capa.isConnected) capa.remove(); }, dur + 1500);
+      // a cortina só desliza para fora (a placa de vídeo faz isso sozinha): antes a máscara redonda redesenhava a tela inteira a cada quadro
+      const dur = semMov() ? 1 : 620; capa.style.willChange = 'transform'; capa.style.transition = 'transform ' + dur + 'ms cubic-bezier(.7,0,.2,1)';
+      requestAnimationFrame(() => requestAnimationFrame(() => { capa.style.transform = 'translateX(-125%) skewX(-8deg)'; })); setTimeout(() => capa.remove(), dur + 250);
     };
-    setTimeout(abre, 900);
+    // espera o mapa novo ficar desenhado e o navegador folgar, para a cortina abrir lisa
+    const t0 = performance.now(); let bons = 0, ant = t0; const ve = (n) => { bons = n - ant < 40 ? bons + 1 : 0; ant = n; if ((bons > 8 && n - t0 > 350) || n - t0 > 2200) abre(); else requestAnimationFrame(ve); }; requestAnimationFrame(ve); setTimeout(() => { if (document.hidden) abre(); }, 2500);
   });
 }
 chegada();
@@ -225,7 +228,8 @@ async function leva(k) {
 }
 function miniatura(id) {
   const m = (S.MAPS || []).find((q) => q.id === id), c = el('canvas'); c.width = 86; c.height = 56;
-  try { const th = m && (m.thumb || S.renderMap(m, 6)), g = c.getContext('2d'); g.imageSmoothingEnabled = false; const e = Math.max(86 / th.width, 56 / th.height), w = th.width * e, h = th.height * e; g.drawImage(th, (86 - w) / 2, (56 - h) / 2, w, h); } catch (e) {}
+  const poe = (th) => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const e = Math.max(86 / th.width, 56 / th.height), w = th.width * e, h = th.height * e; g.drawImage(th, (86 - w) / 2, (56 - h) / 2, w, h); };
+  try { if (m && S.mini) S.mini(m, poe); else if (m) poe(m.thumb || S.renderMap(m, 6)); } catch (e) {}
   return c;
 }
 function botao() {

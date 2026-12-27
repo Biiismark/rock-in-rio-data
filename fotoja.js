@@ -62,7 +62,8 @@ async function meuPerfil() {
 }
 const temFoto = () => !!(perfil && typeof perfil.foto === 'string' && perfil.foto.indexOf(PREF) === 0);
 async function salva(foto, jwt) {
-  const p = perfil || {};
+  if (!perfil) await meuPerfil(); if (!perfil) return null;      // sem o perfil carregado, salvar apagaria o cargo, o recado e a bio
+  const p = perfil;
   return chama('salinha_perfil_salvar', { p_foto: foto, p_capa: p.capa || null, p_recado: String(p.recado || '').slice(0, 70), p_cargo: String(p.cargo || '').slice(0, 40), p_bio: String(p.bio || '').slice(0, 160) }, jwt);
 }
 const recarrega = () => { try { if (window.SALINHA_FOTO_RECARREGA) window.SALINHA_FOTO_RECARREGA(); } catch (e) {} };

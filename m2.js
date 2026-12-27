@@ -198,7 +198,7 @@ async function montaLobby() {
   const show = () => { [...tabs.children].forEach((q) => q.classList.toggle('on', q === b)); [...opts.children].forEach((q) => { q.hidden = q !== g; }); };
   b.onclick = show;
   const L0 = S.look() || {}; let txt = typeof L0.m2 === 'string' ? L0.m2 : padrao();
-  editor(g, txt, (t) => { txt = t; const L = Object.assign({}, S.look(), { m2: t }); delete L.pre; S.look(L); try { S.store.set('look', L); } catch (e) {} lob.querySelectorAll('.prontos .pb.on').forEach((q) => q.classList.remove('on')); });
+  editor(g, txt, (t) => { txt = t; const L = Object.assign({}, S.look(), { m2: t }); if (L.pre != null) S.store.set('preAntes', L.pre); delete L.pre; S.look(L); try { S.store.set('look', L); } catch (e) {} lob.querySelectorAll('.prontos .pb.on').forEach((q) => q.classList.remove('on')); });
   // aba Prontos fica primeiro; Montar logo depois
   tabs.append(b); opts.append(g);
   if (!(S.look() && (S.look().pre != null || typeof S.look().m2 === 'string'))) { const L = Object.assign({}, S.look() || {}, { m2: txt }); delete L.pre; S.look(L); }
@@ -212,6 +212,7 @@ css2.textContent = '#lobby.m2on .tabs>.tm2,#lobby.m2on .tabs>.tp{display:inline-
   + '.m2modal .fim button{padding:10px 16px;border-radius:12px;font:800 14px Nunito,sans-serif;cursor:pointer;border:0}.m2modal .fim .ok{background:#f2b84b;color:#231a05}.m2modal .fim .no{background:rgba(255,255,255,.08);color:inherit}';
 document.head.append(css2);
 
+const nomePre = (id) => { if (id === 'pmuse') return 'Muse'; const P = window.SALINHA_PESSOAS; return (P && P.M && P.M.nomes && P.idx && P.idx[id] != null && P.M.nomes[P.idx[id]]) || 'o anterior'; };
 // dentro do mapa: editar o boneco montado (abre pelo cartão do próprio boneco)
 function abreEditor() {
   const me = S.me && S.me(); if (!me) return;
@@ -228,7 +229,8 @@ function abreEditor() {
   editor(box, txt, (t) => { txt = t; });
   const fecha = () => { cancelAnimationFrame(anda); fundo.remove(); };
   no.onclick = fecha; fundo.onclick = (e) => { if (e.target === fundo) fecha(); };
-  ok.onclick = () => { const L = Object.assign({}, me.look, { m2: txt }); delete L.pre; me.look = L; if (S.look) S.look(L); S.store.set('look', L); S.retrack(); fecha(); };
+  const tinha = me.look.pre; if (tinha != null) { const n = el('p', null, 'Você está usando o personagem pronto ' + nomePre(tinha) + '. Se confirmar aqui, ele dá lugar ao boneco montado. Para voltar, clique no seu boneco e escolha "Voltar para ' + nomePre(tinha) + '".'); n.style.cssText = 'margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(242,184,75,.14);color:#ffe2a6;font:700 13.5px/1.4 Nunito,sans-serif'; box.before(n); ok.textContent = 'Trocar pelo montado'; no.textContent = 'Ficar com ' + nomePre(tinha); }
+  ok.onclick = () => { const L = Object.assign({}, me.look, { m2: txt }); if (L.pre != null) S.store.set('preAntes', L.pre); delete L.pre; me.look = L; if (S.look) S.look(L); S.store.set('look', L); S.retrack(); fecha(); };
 }
 S.on('person', (p) => {
   if (p !== S.me()) return;
@@ -237,6 +239,7 @@ S.on('person', (p) => {
     const b = el('button', 'ghost m2bt', 'Montar meu boneco peça por peça'); b.type = 'button'; b.style.margin = '4px 0 10px';
     b.onclick = () => { pop.remove(); carrega().then(abreEditor); };
     const swl = box.querySelector('.swl'); if (swl) swl.before(b); else box.append(b);
+    const pa = S.store.get('preAntes', null), eu = S.me(); if (pa != null && eu.look.pre == null) { const v = el('button', 'ghost', 'Voltar para ' + nomePre(pa)); v.type = 'button'; v.style.margin = '0 0 10px'; v.onclick = () => { const L = Object.assign({}, eu.look, { pre: pa }); eu.look = L; if (S.look) S.look(L); S.store.set('look', L); S.store.set('preAntes', null); S.retrack(); pop.remove(); S.toast('Pronto, você voltou para ' + nomePre(pa) + '.', 3500); }; b.after(v); }
   }, 30);
 });
 S.on('enter', () => { carrega(); });

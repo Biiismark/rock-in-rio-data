@@ -54,7 +54,7 @@ const sess = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
 let avisouPresenca = false;
 setInterval(() => {
   const me = S.me(), game = $('#game'); if (!me || !game || game.hidden || !P.online() || P.real() !== 'supremo' || document.hidden) return;
-  const z = S.zoneOf(me.x, me.y); P.rpc('salinha_presenca', { p_id: P.pid(), p_sess: sess, p_nome: me.name, p_sala: z ? z.name : 'Corredor' }).catch(() => {});
+  const z = (S.areaOf || S.zoneOf)(me.x, me.y); P.rpc('salinha_presenca', { p_id: P.pid(), p_sess: sess, p_nome: me.name, p_sala: z ? z.name : 'Corredor' }).catch(() => {});
   if (!avisouPresenca) { avisouPresenca = true; S.toast('Este prédio registra presença: o dono vê quem entrou, por quanto tempo e em quais salas.', 7000); }
 }, 60000);
 

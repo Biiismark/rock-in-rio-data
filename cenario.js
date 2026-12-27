@@ -545,6 +545,7 @@ const NOVOS = {
 };
 // na tela de escolher o mapa, as miniaturas são refeitas com a arte quando ela termina de carregar
 ready.then(() => {
+  if (S.mini) return;                                     // app novo: as miniaturas já esperam a arte e são desenhadas uma por vez
   try {
     document.querySelectorAll('#offices button[data-id]').forEach((b) => {
       const m = S.MAPS.find((q) => q.id === b.dataset.id), old = b.querySelector('canvas'); if (!m || !old || !S.renderMap) return;

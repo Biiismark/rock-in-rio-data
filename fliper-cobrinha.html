@@ -1,75 +1,57 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Cobrinha · Fliperama da Salinha</title>
-<!-- Cobrinha: feita para a Salinha. -->
-<style>
-body{margin:0;background:#0f1119;color:#cfd3e4;font-family:Nunito,Arial,sans-serif;overflow:hidden;user-select:none}
-.topo{display:flex;justify-content:space-between;max-width:min(96vw,calc(100vh - 150px));margin:8px auto 6px;font-weight:800}
-.topo b{color:#f2b84b}
-canvas{display:block;margin:0 auto;width:min(96vw,calc(100vh - 150px));aspect-ratio:1;border-radius:14px;background:#151a2a;box-shadow:0 0 0 2px #2a2f42;touch-action:none}
-.ctl{display:grid;grid-template-columns:repeat(3,58px);gap:6px;justify-content:center;padding:8px}
-.ctl button{height:44px;border:0;border-radius:12px;background:#2a2f42;color:#f3f1ea;font:800 16px Nunito,Arial,sans-serif;touch-action:none}
-.ctl button:active{background:#f2b84b;color:#231a05}.ctl .v{visibility:hidden}
-</style></head><body data-jogo="cobrinha">
-<div class="topo"><span>Pontos: <b id="pts">0</b></span><span>Recorde: <b id="rec">0</b></span></div>
-<canvas id="c" width="420" height="420"></canvas>
-<div class="ctl"><span class="v"></span><button data-d="0,-1">▲</button><span class="v"></span><button data-d="-1,0">◀</button><button data-d="0,1">▼</button><button data-d="1,0">▶</button></div>
+<!-- Cobrinha: feito para a Salinha (código e desenhos próprios). -->
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet"></head><body data-jogo="cobrinha">
+<script src="fliper-kit.js"></script>
 <script>
+// Cobrinha no jardim: o corpo desliza de verdade entre as casas, sem pular de quadrado em quadrado.
 (function () {
-  var N = 21, T = 20, cv = document.getElementById('c'), g = cv.getContext('2d');
-  var cobra, dir, prox, fruta, pontos, vivo, parado, passo, acc, ult, rec = 0;
-  try { rec = +localStorage.getItem('salinhaCobrinhaRecorde') || 0; } catch (e) {}
-  document.getElementById('rec').textContent = rec;
-  function avisa(fim) { try { parent.postMessage({ fliper: 'cobrinha', pontos: pontos, fim: !!fim }, '*'); } catch (e) {} }
-  function nova() {
-    cobra = [[10, 10], [9, 10], [8, 10]]; dir = [1, 0]; prox = [1, 0]; pontos = 0; vivo = true; parado = true; passo = 140; acc = 0;
-    poeFruta(); document.getElementById('pts').textContent = 0; desenha();
-  }
-  function poeFruta() {
-    do { fruta = [Math.floor(Math.random() * N), Math.floor(Math.random() * N)]; } while (cobra.some(function (p) { return p[0] === fruta[0] && p[1] === fruta[1]; }));
-  }
-  function vira(dx, dy) {
-    if (!vivo) { nova(); return; }
-    if (dx === -dir[0] && dy === -dir[1]) return;
-    prox = [dx, dy]; parado = false;
-  }
-  function anda() {
-    dir = prox; var c = cobra[0], n = [c[0] + dir[0], c[1] + dir[1]];
-    if (n[0] < 0 || n[1] < 0 || n[0] >= N || n[1] >= N || cobra.some(function (p, i) { return i < cobra.length - 1 && p[0] === n[0] && p[1] === n[1]; })) {
-      vivo = false;
-      if (pontos > rec) { rec = pontos; try { localStorage.setItem('salinhaCobrinhaRecorde', rec); } catch (e) {} document.getElementById('rec').textContent = rec; }
-      avisa(true); return;
+  var N = 17, T = 30, cobra, dir, fila, fruta, ouro, frac, vel, cauda, comeu, piscar = 0, engole = [];
+  var FR = [['#e5484d', '#ff8f8f'], ['#8e5bd6', '#c9a5f5'], ['#f08a24', '#ffc27a'], ['#e23d80', '#ff9cc4']];
+  function vaga() { var p; do { p = [Math.floor(Math.random() * N), Math.floor(Math.random() * N)]; } while (cobra.some(function (q) { return q[0] === p[0] && q[1] === p[1]; }) || (fruta && fruta[0] === p[0] && fruta[1] === p[1])); return p; }
+  function vira(n) { var d = { esq: [-1, 0], dir: [1, 0], cima: [0, -1], baixo: [0, 1] }[n]; if (!d) return; var u = fila.length ? fila[fila.length - 1] : dir; if ((d[0] === -u[0] && d[1] === -u[1]) || (d[0] === u[0] && d[1] === u[1])) return; if (fila.length < 2) fila.push(d); }
+  var chao = null, chaoE = 0;
+  function pintaChao(K) { chaoE = K.esc; chao = K.camada(N * T, N * T, function (q) {
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) { q.fillStyle = (x + y) % 2 ? '#8fcf5d' : '#9bd968'; q.fillRect(x * T, y * T, T, T); }
+    var s = 7; var r = function () { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    for (var i = 0; i < 120; i++) { var px = r() * N * T, py = r() * N * T; q.strokeStyle = 'rgba(58,122,44,.35)'; q.lineWidth = 1.6; q.lineCap = 'round'; q.beginPath(); q.moveTo(px, py); q.lineTo(px - 3, py - 6); q.moveTo(px, py); q.lineTo(px + 3, py - 7); q.stroke(); }
+    for (i = 0; i < 16; i++) { px = r() * N * T; py = r() * N * T; q.fillStyle = ['#fff', '#ffe27a', '#ffd0e4'][i % 3]; for (var k = 0; k < 5; k++) { q.beginPath(); q.arc(px + Math.cos(k * 1.257) * 3, py + Math.sin(k * 1.257) * 3, 2.1, 0, 7); q.fill(); } q.fillStyle = '#f2a23c'; q.beginPath(); q.arc(px, py, 1.7, 0, 7); q.fill(); }
+  }); }
+  function morre(K) { var h = cobra[0]; K.treme(12); K.solta(h[0] * T + 15, h[1] * T + 15, ['#ffd24a', '#fff'], 16, { v: 150 }); K.fim('Bateu!'); }
+  Fliper({ id: 'cobrinha', nome: 'Cobrinha', chave: 'salinhaCobrinhaRecorde', cor: '#ffd24a', fundo: ['#3f7d3a', '#1d4426'], w: N * T, h: N * T, hud: ['Tamanho'], ctl: 'cruz',
+    como: 'Coma as frutas do jardim com as setas. A dourada vale mais, mas some rápido.', comoToque: 'Deslize o dedo para virar e coma as frutas. A dourada vale mais, mas some rápido.',
+    espia: function () { return { c: cobra, d: dir, f: fruta, o: ouro, N: N }; },
+    novo: function (K) { cobra = [[6, 8], [5, 8], [4, 8]]; cauda = [3, 8]; dir = [1, 0]; fila = []; frac = 0; vel = 6.2; ouro = null; comeu = 0; engole = []; fruta = null; fruta = vaga().concat([0]); K.hud('Tamanho', 3); },
+    tecla: function (K, n, on) { if (on) vira(n); }, desliza: function (K, n) { vira(n); },
+    passo: function (K, dt) {
+      if (ouro) { ouro[2] -= dt; if (ouro[2] <= 0) ouro = null; }
+      engole.forEach(function (e) { e.i += dt * 14; }); engole = engole.filter(function (e) { return e.i < cobra.length; });
+      frac += vel * dt; if (frac < 1) return; frac -= 1;
+      if (fila.length) dir = fila.shift();
+      var h = cobra[0], n = [h[0] + dir[0], h[1] + dir[1]];
+      if (n[0] < 0 || n[1] < 0 || n[0] >= N || n[1] >= N || cobra.some(function (p, i) { return i < cobra.length - 1 && p[0] === n[0] && p[1] === n[1]; })) { frac = 0.35; fila = []; morre(K); return; }
+      cobra.unshift(n); var x = n[0] * T + 15, y = n[1] * T + 15, cresce = false;
+      if (n[0] === fruta[0] && n[1] === fruta[1]) { cresce = true; comeu++; K.pontos(10); K.solta(x, y, FR[fruta[2]], 12); K.som.ponto(comeu % 12); fruta = null; fruta = vaga().concat([comeu % FR.length]); vel = Math.min(12.5, vel + 0.16); K.avisa(false); if (comeu % 5 === 0) ouro = vaga().concat([6]); }
+      else if (ouro && n[0] === ouro[0] && n[1] === ouro[1]) { cresce = true; var v = 30 + Math.ceil(ouro[2]) * 5; K.pontos(v); K.texto(x, y - 14, '+' + v, '#ffd24a', 22); K.solta(x, y, ['#ffd24a', '#fff3c0'], 22, { v: 170 }); K.som.ganho(); ouro = null; }
+      if (cresce) { cauda = cobra[cobra.length - 1]; engole.push({ i: 0 }); K.hud('Tamanho', cobra.length); } else cauda = cobra.pop();
+    },
+    desenha: function (K, g, t) {
+      if (!chao || chaoE !== K.esc) pintaChao(K); g.drawImage(chao, 0, 0, N * T, N * T);
+      var C = function (p) { return [p[0] * T + T / 2, p[1] * T + T / 2]; };
+      if (fruta) { var f = C(fruta), b = Math.sin(t * 4) * 1.4, c = FR[fruta[2]]; g.fillStyle = 'rgba(30,70,25,.28)'; g.beginPath(); g.ellipse(f[0], f[1] + 11, 9, 3.6, 0, 0, 7); g.fill(); g.fillStyle = c[0]; g.beginPath(); g.arc(f[0] - 3.4, f[1] + b, 8.2, 0, 7); g.arc(f[0] + 3.4, f[1] + b, 8.2, 0, 7); g.fill(); g.fillStyle = c[1]; g.beginPath(); g.ellipse(f[0] - 5, f[1] - 3 + b, 2.6, 3.6, 0.6, 0, 7); g.fill(); g.strokeStyle = '#5b3a1e'; g.lineWidth = 2.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(f[0], f[1] - 6 + b); g.lineTo(f[0] + 1.5, f[1] - 12 + b); g.stroke(); g.fillStyle = '#3f8f3a'; g.beginPath(); g.ellipse(f[0] + 6, f[1] - 11 + b, 5, 2.4, -0.4, 0, 7); g.fill(); }
+      if (ouro && (ouro[2] > 1.6 || Math.floor(t * 9) % 2)) { var o = C(ouro), s = 1 + Math.sin(t * 8) * 0.08; g.save(); g.translate(o[0], o[1]); g.scale(s, s); g.fillStyle = 'rgba(255,226,122,.45)'; g.beginPath(); g.arc(0, 0, 17, 0, 7); g.fill(); g.fillStyle = '#ffc82e'; g.beginPath(); for (var i = 0; i < 10; i++) { var a = -1.571 + i * 0.6283, r = i % 2 ? 6 : 12.5; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#ffc82e'; g.stroke(); g.fill(); g.fillStyle = '#fff3c0'; g.beginPath(); g.arc(-3, -3, 2.4, 0, 7); g.fill(); g.restore(); }
+      // corpo: uma linha só, com a cabeça e o rabo andando um pouquinho a cada quadro
+      var k = Math.min(1, frac), h0 = cobra[0], h1 = cobra[1], m = cobra.length, hd = C([h1[0] + (h0[0] - h1[0]) * k, h1[1] + (h0[1] - h1[1]) * k]), fimC = cobra[m - 1], tl = C([cauda[0] + (fimC[0] - cauda[0]) * k, cauda[1] + (fimC[1] - cauda[1]) * k]);
+      var pts = [hd]; for (var j = 1; j < m; j++) pts.push(C(cobra[j])); pts.push(tl);
+      var tra = function (w, cor, dx, dy) { g.strokeStyle = cor; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(pts[0][0] + dx, pts[0][1] + dy); for (var i = 1; i < pts.length - 1; i++) { var a = pts[i], q = pts[i + 1]; g.quadraticCurveTo(a[0] + dx, a[1] + dy, (a[0] + q[0]) / 2 + dx, (a[1] + q[1]) / 2 + dy); } g.lineTo(tl[0] + dx, tl[1] + dy); g.stroke(); };
+      tra(20, 'rgba(30,70,25,.28)', 2, 5); tra(22, '#2b62c4', 0, 0); tra(17, '#4a86f0', 0, -1); tra(6, '#8fb8ff', -1, -4);
+      engole.forEach(function (e) { var p = pts[Math.min(pts.length - 1, Math.floor(e.i) + 1)]; g.fillStyle = '#4a86f0'; g.beginPath(); g.arc(p[0], p[1], 14, 0, 7); g.fill(); });
+      var d = [h0[0] - h1[0], h0[1] - h1[1]], ang = Math.atan2(d[1], d[0]), perto = fruta && Math.hypot(fruta[0] - h0[0], fruta[1] - h0[1]) < 2.6;
+      g.save(); g.translate(hd[0], hd[1]); g.rotate(ang);
+      if (Math.sin(t * 3.1) > 0.72) { g.strokeStyle = '#e5484d'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(13, 0); g.lineTo(21, 0); g.lineTo(25, -3); g.moveTo(21, 0); g.lineTo(25, 3); g.stroke(); }
+      g.fillStyle = '#2b62c4'; g.beginPath(); g.ellipse(2, 0, 15.5, 13.5, 0, 0, 7); g.fill(); g.fillStyle = '#4a86f0'; g.beginPath(); g.ellipse(2, -0.6, 13, 11, 0, 0, 7); g.fill();
+      if (perto) { g.fillStyle = '#1a2f63'; g.beginPath(); g.ellipse(13, 0, 4.4, 6.5, 0, 0, 7); g.fill(); }
+      [-1, 1].forEach(function (s) { g.fillStyle = '#fff'; g.beginPath(); g.arc(5, s * 6.6, 4.8, 0, 7); g.fill(); g.fillStyle = '#14203f'; if (K.est === 'acabando' || K.est === 'fim') { g.fillRect(2, s * 6.6 - 1, 6.5, 2); } else { g.beginPath(); g.arc(6.6, s * 6.4, Math.sin(t * 1.7) > 0.985 ? 0.6 : 2.5, 0, 7); g.fill(); } }); g.restore();
     }
-    cobra.unshift(n);
-    if (n[0] === fruta[0] && n[1] === fruta[1]) { pontos += 10; document.getElementById('pts').textContent = pontos; passo = Math.max(70, passo - 3); poeFruta(); avisa(false); }
-    else cobra.pop();
-  }
-  function quad(x, y, cor, r) { g.fillStyle = cor; g.beginPath(); if (g.roundRect) g.roundRect(x * T + 1, y * T + 1, T - 2, T - 2, r); else g.rect(x * T + 1, y * T + 1, T - 2, T - 2); g.fill(); }
-  function desenha() {
-    g.clearRect(0, 0, cv.width, cv.height);
-    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) if ((x + y) % 2) { g.fillStyle = '#182036'; g.fillRect(x * T, y * T, T, T); }
-    quad(fruta[0], fruta[1], '#ef5b5b', 9);
-    cobra.forEach(function (p, i) { quad(p[0], p[1], i ? '#4fae93' : '#7fe0bd', 6); });
-    var h = cobra[0]; g.fillStyle = '#0f1119'; g.fillRect(h[0] * T + 6 + dir[0] * 3, h[1] * T + 6 + dir[1] * 3, 3, 3); g.fillRect(h[0] * T + 11 + dir[0] * 3, h[1] * T + 11 + dir[1] * 3, 3, 3);
-    if (parado || !vivo) {
-      g.fillStyle = 'rgba(15,17,25,.72)'; g.fillRect(0, 160, cv.width, 100); g.fillStyle = '#f3f1ea'; g.textAlign = 'center'; g.font = 'bold 24px Nunito, Arial, sans-serif';
-      g.fillText(vivo ? 'Use as setas para começar' : 'Fim de jogo! ' + pontos + ' pontos', cv.width / 2, 205);
-      g.font = '15px Nunito, Arial, sans-serif'; g.fillStyle = '#9aa0b8'; g.fillText(vivo ? 'ou arraste o dedo / toque nos botões' : 'Aperte uma seta para jogar de novo', cv.width / 2, 235);
-    }
-  }
-  function loop(t) {
-    if (ult == null) ult = t; acc += t - ult; ult = t;
-    if (vivo && !parado) { while (acc >= passo) { acc -= passo; anda(); if (!vivo) break; } } else acc = 0;
-    desenha(); requestAnimationFrame(loop);
-  }
-  var K = { 37: [-1, 0], 38: [0, -1], 39: [1, 0], 40: [0, 1], 65: [-1, 0], 87: [0, -1], 68: [1, 0], 83: [0, 1] };
-  addEventListener('keydown', function (e) { var d = K[e.keyCode]; if (d) { e.preventDefault(); vira(d[0], d[1]); } });
-  document.querySelectorAll('[data-d]').forEach(function (b) { var d = b.dataset.d.split(',').map(Number); b.addEventListener('pointerdown', function (e) { e.preventDefault(); vira(d[0], d[1]); }); });
-  var t0 = null;
-  cv.addEventListener('touchstart', function (e) { t0 = [e.touches[0].clientX, e.touches[0].clientY]; e.preventDefault(); }, { passive: false });
-  cv.addEventListener('touchend', function (e) {
-    if (!t0) return; var t = e.changedTouches[0], dx = t.clientX - t0[0], dy = t.clientY - t0[1]; t0 = null;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
-    if (Math.abs(dx) > Math.abs(dy)) vira(dx > 0 ? 1 : -1, 0); else vira(0, dy > 0 ? 1 : -1);
   });
-  nova(); requestAnimationFrame(loop);
 })();
 </script></body></html>

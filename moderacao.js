@@ -48,7 +48,7 @@ const MOTIVO = {
 };
 function sai(tipo, r) {
   parado = true; clearInterval(laco);
-  try { sessionStorage.setItem('salinha.pausado', '1'); sessionStorage.setItem('salinha.removido', JSON.stringify({ tipo, motivo: r.motivo || null, ate: r.ate || null })); } catch (e) {}
+  try { sessionStorage.setItem('salinha.pausado', '1'); if (tipo === 'outra_janela') sessionStorage.setItem('salinha.deOnde', location.href); sessionStorage.setItem('salinha.removido', JSON.stringify({ tipo, motivo: r.motivo || null, ate: r.ate || null })); } catch (e) {}
   if (window.SALINHA_TROCA) window.SALINHA_TROCA(location.pathname, 'Saindo do prédio…', false); else location.href = location.pathname;
 }
 // ---------- microfone bloqueado por um tempo ----------
@@ -62,7 +62,7 @@ let laco = 0, parado = false, emCurso = false;
 async function ping() {
   const me = S.me && S.me(), p = pid(); if (!me || !p || parado || emCurso) return; emCurso = true;
   try {
-    const z = S.zoneOf ? S.zoneOf(me.x, me.y) : null;
+    const z = S.zoneOf ? (S.areaOf || S.zoneOf)(me.x, me.y) : null;
     const r = await rpc('salinha_online_ping', { p_id: p, p_sess: sessDe(me.id), p_disp: disp, p_nome: me.name, p_sala: z ? z.name : 'Corredor', p_invisivel: !!(S.ghost && S.ghost()) });
     if (!r || !r.ok) return;
     (r.acoes || []).forEach((a) => {
@@ -90,7 +90,7 @@ async function lobby() {
   let info = null; try { info = JSON.parse(sessionStorage.getItem('salinha.removido') || 'null'); sessionStorage.removeItem('salinha.removido'); } catch (e) {}
   const p = new URLSearchParams(location.search).get('p');
   if (!info && p) { try { const r = await rpc('salinha_mod_estado', { p_id: p, p_disp: disp }); if (r && !r.adm && r.banido) info = { tipo: 'banido', motivo: r.motivo, ate: r.ate }; else if (r && !r.adm && r.trancado) info = { tipo: 'trancado' }; } catch (e) {} }
-  if (!info || !MOTIVO[info.tipo]) return;
+  if (!info || !MOTIVO[info.tipo] || (info.tipo === 'outra_janela' && $('#sessaoAviso'))) return;
   const d = el('div', 'modRemovido'); d.append(el('b', null, info.tipo === 'outra_janela' ? 'Você já está na Salinha' : info.tipo === 'trancado' ? 'Prédio fechado' : 'Você saiu do prédio'), document.createTextNode(MOTIVO[info.tipo](info)));
   box.prepend(d);
 }

@@ -120,7 +120,7 @@ S.on('msg', (d, p) => {
 });
 
 // ---------- desenho no mapa: papéis presos na cortiça, com a cor do status ----------
-function salaDo(o) { const z = S.zoneOf(Math.floor(o.x), o.y + 1); return z ? z.name : ''; }
+function salaDo(o) { const z = (S.areaOf || S.zoneOf)(Math.floor(o.x), o.y + 1); return z ? z.name : ''; }
 function desenha(c, m, ox, oy, s) {
   const ws = m && m.cena && (m.cena.walls || m.cena.wall); if (!ws) return;
   const t = performance.now();

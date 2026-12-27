@@ -340,7 +340,7 @@ sb.auth.getSession().then(({ data }) => {
   const v = le(); try { sessionStorage.removeItem(K); } catch (e) {}
   if (!v || v.u !== location.href || document.getElementById('viagemCapa')) return;      // a viagem tem a própria chegada
   const idade = Date.now() - v.t; let tipo = ''; try { tipo = performance.getEntriesByType('navigation')[0].type; } catch (e) {}
-  if (v.fixo ? idade > 40000 : (idade > 15000 || tipo !== 'reload')) return;
+  if (v.fixo ? idade > 120000 : (idade > 120000 || tipo !== 'reload')) return;
   // trava: no máximo 4 voltas automáticas por minuto (nunca fica recarregando e entrando sem parar)
   try { let c = JSON.parse(sessionStorage.getItem('salinha.voltas') || 'null'); if (!c || Date.now() - c.t > 60000) c = { n: 0, t: Date.now() }; if (c.n >= 4) return; c.n++; sessionStorage.setItem('salinha.voltas', JSON.stringify(c)); } catch (e) {}
   const txt = String(v.txt || 'Voltando para o prédio…').slice(0, 60), A = window.SALINHA_ABRINDO; let tira;
@@ -352,7 +352,7 @@ sb.auth.getSession().then(({ data }) => {
     ov.id = 'voltando'; tx.textContent = txt; box.append(ic, tx); ov.append(box); document.head.append(st); document.body.append(ov);
     tira = () => { ov.style.opacity = '0'; setTimeout(() => ov.remove(), 260); };
   }
-  let clicou = 0, visto = 0; const t0 = Date.now(), fim = () => { clearInterval(iv); tira(); };
+  let clicou = 0, visto = 0, vezes = 0; const infoOk = () => { try { return !!(window.SALINHA && window.SALINHA.predio && window.SALINHA.predio()); } catch (e) { return false; } }; const t0 = Date.now(), fim = () => { clearInterval(iv); tira(); };
   const iv = setInterval(() => {
     if (dentro()) return fim();
     const b = document.getElementById('enter'), nm = document.getElementById('name'), agora = Date.now();
@@ -360,14 +360,16 @@ sb.auth.getSession().then(({ data }) => {
       if (!visto && document.querySelector('#lobby .wiz')) visto = agora;
       // só entra com o app inteiro carregado (quem entra antes dos módulos fica sem parte dos botões)
       const pronto = window.SALINHA_MODULOS_OK || (visto && agora - visto > 7000);
-      if (pronto && b && !b.disabled && nm && nm.value.trim()) {
+      // e com os dados do prédio na tela: apertar antes disso se perdia, e a pessoa ficava parada na porta
+      if (pronto && infoOk() && b && !b.disabled && nm && nm.value.trim()) {
         const sp = document.getElementById('bpass');
         if (sp && !sp.value) { if (v.s) sp.value = v.s; else return fim(); }      // prédio com senha: a pessoa digita na tela normal
-        clicou = agora; b.click();
+        clicou = agora; vezes++; b.click();
       }
+    } else if (b && !b.disabled && vezes < 3 && agora - clicou > 900 && !(document.getElementById('toast') || {}).textContent) { clicou = agora; vezes++; b.click();      // o toque se perdeu: tenta de novo
     } else if (b && !b.disabled && agora - clicou > 2500) return fim();      // a entrada falhou (senha trocada, portaria...): mostra a tela normal
     else if (document.getElementById('ptEspera')) return fim();             // portaria: a tela de "aguardando" aparece
-    if (agora - t0 > 22000) fim();
+    if (agora - t0 > 45000) fim();
   }, 100);
 })();
 
@@ -380,7 +382,7 @@ sb.auth.getSession().then(({ data }) => {
   const anuncia = () => { const me = S.me && S.me(), c = conta(); if (!me || !c || saindo) return; try { S.send({ k: 'sessao', conta: c, desde, id: me.id }); } catch (e) {} };
   function pausa() {
     if (saindo) return; saindo = true; clearInterval(timer);
-    try { sessionStorage.setItem('salinha.pausado', '1'); } catch (e) {}
+    try { sessionStorage.setItem('salinha.pausado', '1'); sessionStorage.setItem('salinha.deOnde', location.href); } catch (e) {}
     location.href = location.pathname;                                            // sai do prédio sem derrubar a outra janela
   }
   S.on('enter', () => { desde = Date.now(); clearInterval(timer); setTimeout(anuncia, 1500); timer = setInterval(anuncia, 20000); });
@@ -392,15 +394,19 @@ sb.auth.getSession().then(({ data }) => {
   });
   // na tela de entrada, explica por que a janela saiu
   try {
-    if (sessionStorage.getItem('salinha.pausado')) {
-      sessionStorage.removeItem('salinha.pausado');
+    let rem = null; try { rem = JSON.parse(sessionStorage.getItem('salinha.removido') || 'null'); } catch (e) {}
+    const pausada = sessionStorage.getItem('salinha.pausado'); if (pausada) sessionStorage.removeItem('salinha.pausado');
+    if (pausada && (!rem || rem.tipo === 'outra_janela')) {      // expulso, banido ou prédio fechado têm o próprio aviso (moderacao.js)
+      const deOnde = sessionStorage.getItem('salinha.deOnde'); sessionStorage.removeItem('salinha.deOnde'); if (rem) sessionStorage.removeItem('salinha.removido');
       const mostra = () => {
         if (!document.body) return setTimeout(mostra, 200);
         const st = document.createElement('style');
         st.textContent = '#sessaoAviso{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:90;max-width:min(520px,calc(100vw - 24px));display:flex;gap:12px;align-items:center;padding:12px 14px 12px 18px;border-radius:14px;background:#171a26;color:#f3f1ea;border:1.5px solid #f2b84b;box-shadow:0 14px 34px rgba(0,0,0,.45);font:700 14px/1.4 Nunito,system-ui,sans-serif}#sessaoAviso button{flex:none;border:0;border-radius:10px;padding:8px 12px;background:#f2b84b;color:#231a05;font:800 13px Nunito,system-ui,sans-serif;cursor:pointer}';
         const b = document.createElement('div'), t = document.createElement('span'), x = document.createElement('button');
-        b.id = 'sessaoAviso'; b.setAttribute('role', 'status'); t.textContent = 'Você entrou na Salinha em outra janela ou aparelho, então esta saiu do prédio para não aparecer dois de você.'; x.type = 'button'; x.textContent = 'Entendi';
-        x.onclick = () => b.remove(); b.append(t, x); document.head.append(st); document.body.append(b); setTimeout(() => b.remove(), 15000);
+        b.id = 'sessaoAviso'; b.setAttribute('role', 'status'); t.textContent = 'Você entrou na Salinha em outra janela ou aparelho, então esta saiu do prédio para não aparecer dois de você.'; x.type = 'button'; x.textContent = 'Fechar';
+        const titulo = document.title; document.title = '⏸ Pausada · Salinha'; x.onclick = () => { b.remove(); document.title = titulo; }; b.append(t);
+        if (deOnde && new URL(deOnde).origin === location.origin) { const aqui = document.createElement('button'); aqui.type = 'button'; aqui.textContent = 'Usar aqui'; aqui.onclick = () => { try { sessionStorage.setItem('salinha.voltar', JSON.stringify({ u: deOnde, t: Date.now(), fixo: 1, txt: 'Voltando para o prédio…' })); } catch (e) {} location.href = deOnde; }; b.append(aqui); x.style.background = 'rgba(255,255,255,.12)'; x.style.color = '#f3f1ea'; }
+        b.append(x); document.head.append(st); document.body.append(b);      // fica na tela até a pessoa voltar a esta janela e escolher
       };
       mostra();
     }

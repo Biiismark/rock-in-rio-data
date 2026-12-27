@@ -58,13 +58,15 @@ setInterval(confere, 2500);
 
 // minha foto e capa vêm da conta (se a pessoa entrou com uma)
 let meu = null;
+// a última foto conhecida entra na hora; a do servidor confirma depois (sem alternar entre a foto e a inicial)
+try { const C0 = JSON.parse(localStorage.getItem('salinha-conta') || 'null'), g = JSON.parse(localStorage.getItem('salinha.fotoVista') || 'null'); if (g && C0 && C0.user && g.u === C0.user.id && fotoOk(g.f)) S.meta.foto = g.f; } catch (e) {}
 async function carrega() {
   const C = window.SALINHA_CONTA; if (!C || !C.token || !CFG.supabaseUrl) return;
   try {
     const jwt = await C.token(); if (!jwt) return;
     const me = S.me && S.me(); const r = await fetch(CFG.supabaseUrl + '/rest/v1/rpc/salinha_perfil_meu', { method: 'POST', headers: { apikey: CFG.supabaseKey, authorization: 'Bearer ' + jwt, 'content-type': 'application/json' }, body: JSON.stringify({ p_pid: me && me.id ? String(me.id).slice(0, 80) : null }) });
     const d = r.ok ? await r.json() : null; if (!d || !d.ok) return; meu = d;
-    S.meta.foto = fotoOk(d.foto) ? d.foto : null; S.meta.capa = capaOk(d.capa); S.meta.recado = txt(d.recado, 70) || null;
+    S.meta.foto = fotoOk(d.foto) ? d.foto : null; try { localStorage.setItem('salinha.fotoVista', JSON.stringify({ u: C.uid, f: S.meta.foto })); } catch (e) {} S.meta.capa = capaOk(d.capa); S.meta.recado = txt(d.recado, 70) || null;
     meuAdm = !!d.adm && typeof d.prova === 'string'; meuVisual = d.visual === 'escuro' ? 'escuro' : 'claro'; provaAdm = meuAdm ? d.prova : null; S.meta.adm = meuAdm && PODER.get('coroa') ? provaAdm : null; S.meta.admCurto = meuAdm && !PODER.get('alcance') ? 1 : null; if (meuAdm) carregaAtlas(); window.SALINHA_EU_ADM = !!d.adm; try { document.dispatchEvent(new Event('salinha-adm')); } catch (e) {}
     const pf = S.meta.perfil; if (pf) { if (d.cargo) pf.cargo = txt(d.cargo, 40); if (d.bio) pf.bio = txt(d.bio, 160); }
     S.retrack();

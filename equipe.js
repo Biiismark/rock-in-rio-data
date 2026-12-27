@@ -420,8 +420,8 @@ TIPOS.equipe = {
         info.sort((a, b) => (b.d.n || 0) - (a.d.n || 0)).forEach(({ p, d }) => {
           const r = el('div', 'eq-pessoa'), tags = el('div', 'tags'), txt = (d.c ? d.c + ' · ' : '') + (d.t || '');
           if (d.f) tags.append(el('i', 'foco', '🔒 foco')); if (d.n) tags.append(el('i', d.n >= 8 ? 'pesado' : '', d.n + (d.n === 1 ? ' papel' : ' papéis'))); if (d.v) tags.append(el('i', 'volta', '↩ ' + d.v + ' do mural'));
-          const z = S.zoneOf(p.x, p.y);
-          cargosDe(contaDe(p)).forEach((c) => tags.prepend(el('i', null, c.emoji + ' ' + c.nome)));
+          const z = (S.areaOf || S.zoneOf)(p.x, p.y);
+          const cg = cargosDe(contaDe(p)), pf = p === eu() ? S.meta.perfil : p.meta && p.meta.perfil; cg.forEach((c) => tags.prepend(el('i', null, c.emoji + ' ' + c.nome))); if (!cg.length && pf && pf.cargo) tags.prepend(el('i', null, String(pf.cargo).slice(0, 40)));      // sem cargo do prédio, vale o que a pessoa escreveu no perfil
           r.append(el('b', null, p.name + (p === eu() ? ' (você)' : '')), tags, el('small', null, (txt ? txt + (d.d ? (dur(d.d) === 'agora' ? ' · começou agora' : ' · há ' + dur(d.d)) : '') : 'Sem placa') + ' · ' + (z ? z.name : 'corredor'))); lista.append(r);
         });
         pag.append(rs, lista, el('p', 'fraco', 'Atualiza sozinho. Cada pessoa preenche a própria placa e as tarefas no botão Equipe.'));

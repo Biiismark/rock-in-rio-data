@@ -24,6 +24,7 @@ css.textContent = `
 @keyframes jgEntra{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
 .jg>header{display:flex;align-items:center;gap:12px;padding:16px 18px 12px}
 .jg>header i{font-style:normal;flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:23px;background:linear-gradient(160deg,#ffd066,#f2a23c);box-shadow:0 4px 0 #b97f1c}
+.jg>header i.jg-pix,#jgPerto i.jg-pix{background:url(jogos-icones.png) 0 0/500% 100% no-repeat;image-rendering:pixelated;box-shadow:0 4px 0 #1a1423}.jg>header i.jg-pix{width:44px;height:44px;border-radius:10px}#jgPerto i.jg-pix{width:33px;height:33px;border-radius:8px;margin:-7px 0 -7px -4px;box-shadow:none}
 .jg>header b{display:block;font:900 20px/1.1 "Bricolage Grotesque",Nunito,system-ui,sans-serif;letter-spacing:-.01em}
 .jg>header small{display:block;color:#9aa0b8;font-weight:700;font-size:12.5px;margin-top:2px}
 .jg>header button.som{margin-left:auto}.jg>header button.som+button{margin-left:0}
@@ -120,6 +121,7 @@ css.textContent = `
 #rdChip button.v{flex:none;width:28px;height:28px;justify-content:center;padding:0;background:rgba(255,255,255,.1);font-size:17px;font-weight:900}#rdChip button.v:hover{background:rgba(242,184,75,.35)}
 #rdChip em{flex:none;min-width:36px;text-align:center;font-style:normal;color:#ffd066;font-variant-numeric:tabular-nums}
 #rdChip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rdChip i{font-style:normal;color:#ffd066}
+body:has(>#jogo) #fjDica{display:none!important}      /* o convite para pôr foto espera o jogo acabar */
 @media (prefers-reduced-motion:reduce){#jogo,.jg,#jgPerto,.rd-toca .eq s{animation:none}}
 `;
 document.head.append(css);
@@ -130,7 +132,14 @@ function mesa(id) {
   if (!m && TIPOS[k]) { m = { id, k, v: 0, de: '', st: TIPOS[k].novo() }; mesas.set(id, m); }
   return m;
 }
-function mudou(m) { const T = TIPOS[m.k]; if (T.chegou) T.chegou(m); if (aberto && aberto.m === m && aberto.ui.pinta) aberto.ui.pinta(); }
+// ---- a mesa fica como estava: quem sai e volta (ou recarrega) encontra a mesma partida, por até 24 horas ----
+const GUARDA = { chess: 1, pool: 1, foos: 1, arcade: 1, pcg_F: 1, flip2: 30 }, chaveMesas = () => 'mesas.' + ((S.predioId && S.predioId()) || 'demo') + '.' + (S.map() || {}).id; let guardaT = 0;
+function guardaMesas() { clearTimeout(guardaT); guardaT = setTimeout(() => { if (!eu()) return; const o = {}; mesas.forEach((m) => { if (GUARDA[m.k] && m.v > 0) o[m.id] = { v: m.v, st: m.st, eu: eu().id, t: Date.now() }; }); store.set(chaveMesas(), o); }, 500); }
+function devolveMesas() {
+  const o = store.get(chaveMesas(), {}) || {}; for (const id in o) { const g = o[id], m = g && g.st && Date.now() - g.t < 864e5 * (GUARDA[id.split('@')[0]] || 1) ? mesa(id) : null; if (!m || !GUARDA[m.k] || m.v > 0) continue; const st = g.st, estava = Array.isArray(st.j) && st.j.some((q) => q && q.id === g.eu);
+    if (Array.isArray(st.j)) st.j = st.j.map((q) => (q && q.id === g.eu && m.k !== 'foos' ? { id: eu().id, n: eu().name } : q && q.id === 'cpu' && estava && m.k !== 'foos' ? q : null)); m.st = Object.assign(TIPOS[m.k].novo(), st); m.v = g.v; publica(m); }
+}
+function mudou(m) { if (GUARDA[m.k]) guardaMesas(); const T = TIPOS[m.k]; if (T.chegou) T.chegou(m); if (aberto && aberto.m === m && aberto.ui.pinta) aberto.ui.pinta(); }
 function publica(m) { if (!eu()) return; m.v++; m.de = eu().id; S.send({ k: 'jg', m: m.id, t: 'st', v: m.v, st: m.st }); mudou(m); }
 function manda(m, d) { S.send(Object.assign({ k: 'jg', m: m.id }, d)); }
 S.on('msg', (d, p) => {
@@ -148,7 +157,7 @@ S.on('msg', (d, p) => {
 function pontos() {
   const mp = S.map(); if (!mp || !mp.cena || !mp.cena.extra) return [];
   const n = Object.keys(TIPOS).length + (mp.cena.walls ? 1000 : 0);
-  if (!mp._jg || mp._jgN !== n) { mp._jgN = n; mp._jg = mp.cena.extra.filter((o) => TIPOS[o.k]).map((o) => ({ k: o.k, id: o.k + '@' + o.x + ',' + o.y, x: o.x, y: o.y + 1 - (o.fh || 1) / 2, tx: Math.floor(o.x), ty: o.y }))
+  if (!mp._jg || mp._jgN !== n) { mp._jgN = n; mp._jg = mp.cena.extra.filter((o) => TIPOS[o.k]).map((o) => ({ k: o.k, id: o.k + '@' + o.x + ',' + o.y, x: o.x, y: o.y + 1 - (o.fh || 1) / 2, tx: Math.floor(o.x), ty: o.y, fw: o.fw || 1, fh: o.fh || 1 }))
     .concat((mp.cena.walls || mp.cena.wall || []).filter((o) => TIPOS[o.k]).map((o) => ({ k: o.k, id: o.k + '@' + o.x + ',' + o.y, x: o.x, y: o.y + 1.25, tx: Math.floor(o.x), ty: o.y }))); }   // e o que fica pendurado na parede (o mural de cortiça)
   const OB = window.SALINHA_OBJ; if (OB && OB.pontos) { try { return mp._jg.concat(OB.pontos(mp).filter((p) => TIPOS[p.k])); } catch (e) {} }   // objetos vivos (objetos.js)
   return mp._jg;
@@ -162,13 +171,15 @@ function ronda() {
     perto = best; if (botao) { botao.remove(); botao = null; }
     if (best) {
       const T = TIPOS[best.k]; botao = el('button'); botao.id = 'jgPerto'; botao.type = 'button';
-      botao.append(el('i', null, T.icone), T.acao, el('kbd', null, 'E')); botao.onclick = () => abrir(best); game.append(botao);
+      botao.append(icone(T), T.acao, el('kbd', null, 'E')); botao.onclick = () => abrir(best); game.append(botao);
     }
   }
   for (const k in TIPOS) if (TIPOS[k].ronda) TIPOS[k].ronda(me);
 }
 setInterval(ronda, 220);
 
+// desenho do jogo em pixel art (jogos-icones.png); o que não tem desenho próprio segue com o símbolo
+function icone(T) { const i = el('i', T.pix == null ? null : 'jg-pix', T.pix == null ? T.icone : null); if (T.pix != null) i.style.backgroundPositionX = T.pix * 25 + '%'; return i; }
 // ---------- janela do jogo ----------
 function fechar() { if (!aberto) return; const a = aberto; aberto = null; try { if (a.ui.fecha) a.ui.fecha(); } catch (e) {} a.box.remove(); }
 function abrir(p) {
@@ -176,7 +187,7 @@ function abrir(p) {
   const box = el('div'); box.id = 'jogo';
   const jan = el('div', 'jg'), head = el('header'), x = el('button', null, '✕'), tt = el('div'), corpo = el('div', 'jg-corpo');
   jan.style.setProperty('--jgw', (T.largura || 520) + 'px'); x.type = 'button'; x.title = 'Fechar (Esc)'; x.onclick = fechar;
-  tt.append(el('b', null, T.nome), el('small', null, T.sub || '')); head.append(el('i', null, T.icone), tt);
+  tt.append(el('b', null, T.nome), el('small', null, T.sub || '')); head.append(icone(T), tt);
   if (T.comSom) { const sb = el('button', 'som', mudo ? '🔇' : '🔊'); sb.type = 'button'; sb.title = 'Som do jogo'; sb.onclick = () => { mudo = !mudo; store.set('jogoMudo', mudo ? 1 : 0); sb.textContent = mudo ? '🔇' : '🔊'; if (!mudo) efeito('peca'); }; head.append(sb); }
   head.append(x); jan.append(head, corpo); box.append(jan);
   box.addEventListener('pointerdown', (e) => { if (e.target === box) fechar(); });
@@ -187,13 +198,14 @@ function abrir(p) {
 // enquanto um jogo está aberto, o teclado é dele (o boneco não anda nem pula)
 const tecla = (e) => {
   if (!aberto) { if (e.type === 'keydown' && e.code === 'KeyE' && perto && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { const a = document.activeElement; if (!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable))) { e.preventDefault(); e.stopPropagation(); abrir(perto); } } return; }
+  if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') return;      // Enter num campo da janela confirma o campo (Spotify, TV)
   e.stopPropagation();
   if (e.type === 'keydown' && e.code === 'Escape') { fechar(); return; }
   const a = document.activeElement; if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return;
   if (aberto.ui.tecla) aberto.ui.tecla(e);
 };
 addEventListener('keydown', tecla, true); addEventListener('keyup', tecla, true);
-S.on('enter', () => { fechar(); mesas.clear(); setTimeout(() => S.send({ k: 'jg', t: '?' }), 2200); setTimeout(() => { if (![...mesas.values()].some((m) => m.v > 0)) S.send({ k: 'jg', t: '?' }); }, 7000); });
+S.on('enter', () => { clearTimeout(guardaT); fechar(); mesas.clear(); setTimeout(() => { if (eu()) devolveMesas(); }, 5200); setTimeout(() => S.send({ k: 'jg', t: '?' }), 2200); setTimeout(() => { if (![...mesas.values()].some((m) => m.v > 0)) S.send({ k: 'jg', t: '?' }); }, 7000); });
 
 // ---------- peças comuns ----------
 function rosto(j) {
@@ -259,7 +271,7 @@ function final(box, info, comSom) {
   if (comSom) toca(info.venceu ? [[784, 0, 0.14], [988, 0.13, 0.14], [1175, 0.26, 0.14], [1568, 0.4, 0.6]] : info.perdeu ? [[523, 0, 0.2], [440, 0.18, 0.2], [349, 0.36, 0.5]] : [[660, 0, 0.18], [660, 0.22, 0.4]]);
 }
 
-window.SALINHA_JOGOS = { TIPOS, mesa, publica, manda, abrir, fechar, vivo, lugar, quem, faixa, bt, sentar, rosto, toca, efeito, vezTxt, anuncia, final, aberto: () => aberto };
+window.SALINHA_JOGOS = { TIPOS, mesa, publica, manda, abrir, fechar, vivo, lugar, quem, faixa, bt, sentar, rosto, toca, efeito, vezTxt, anuncia, final, pontos, guarda: guardaMesas, aberto: () => aberto };
 
 // =====================================================================================================
 // XADREZ — regras pela biblioteca chess.js (BSD), peças Chessnut (Apache 2.0), tabuleiro e adversário de computador feitos aqui
@@ -330,13 +342,13 @@ function cpuPensa(m) {
   }, 280);
 }
 TIPOS.chess = {
-  nome: 'Xadrez', icone: '♞', acao: 'Jogar xadrez', comSom: true, sub: 'Brancas começam. Toque na peça e depois na casa.', largura: 620,
+  nome: 'Xadrez', icone: '♞', pix: 2, acao: 'Jogar xadrez', comSom: true, sub: 'Brancas começam. Arraste a peça ou toque nela e depois na casa.', largura: 620,
   novo: () => ({ fen: INICIO, ult: null, n: 0, j: [null, null] }),
   chegou(m) { regras().then(() => cpuPensa(m)).catch(() => {}); },
   monta(corpo, m) {
     const topo = el('div'), palco = el('div', 'xq-palco'), tab = el('div', 'xq-tab'), base = el('div'), status = el('div', 'jg-status'), acoes = el('div', 'jg-acoes');
     palco.append(tab); corpo.append(topo, palco, base, status, acoes);
-    let sel = null, alvos = [], eraMinha = false, fimVisto = false, nAntes = null, pecasAntes = 0, agora = null, v3 = null, fechou = false, quer3d = !!store.get('xq3d', 1);
+    let sel = null, alvos = [], eraMinha = false, fimVisto = false, fimEm = 0, nAntes = null, pecasAntes = 0, agora = null, v3 = null, fechou = false, quer3d = !!store.get('xq3d', 1);
     regras().then(() => { pinta(); cpuPensa(m); }).catch(() => { status.textContent = 'Não consegui carregar as regras do xadrez. Feche e abra de novo.'; });
     // tabuleiro em 3D (carrega à parte; se o aparelho não tiver 3D, fica o de sempre)
     function liga3d() {
@@ -384,14 +396,16 @@ TIPOS.chess = {
       if (v3) {
         const lista = []; g.board().forEach((row) => row.forEach((c) => { if (c) lista.push({ sq: c.square, cor: c.color, tipo: c.type }); }));
         const pode = minhaVez ? lista.filter((p) => p.cor === g.turn()).map((p) => p.sq).concat(alvos) : [];
-        v3.atualiza({ pecas: lista, viro, sel, alvos, ult: st.ult, xeque: rei ? rei.square : null, pode, reinicio: !st.n });
+        v3.atualiza({ pecas: lista, viro, sel, alvos, ult: st.ult, xeque: rei ? rei.square : null, pode, reinicio: !st.n, mate: fim && g.isCheckmate() ? (g.board().flat().find((c) => c && c.type === 'k' && c.color === g.turn()) || {}).square : null, som: efeito });
       }
       const linha = (i) => { const cor = el('span', 'cor'); cor.style.background = i === 0 ? '#fffaf0' : '#20232e'; return faixa(j[i], !fim && vez === i && !!j[0] && !!j[1], i === 0 ? 'Brancas' : 'Pretas', [capturadas(g, i === 0 ? 'b' : 'w'), cor]); };
       topo.textContent = ''; base.textContent = ''; topo.append(linha(viro ? 0 : 1)); base.append(linha(viro ? 1 : 0));
       // fim de jogo: aviso grande por cima do tabuleiro
       if (fim) {
         const mate = g.isCheckmate(), ganhou = 1 - vez, nome = j[ganhou] ? j[ganhou].n : (ganhou ? 'Pretas' : 'Brancas'), euGanhei = mate && meu >= 0 && !solo && st.j[ganhou] && st.j[ganhou].id === eu().id, euPerdi = mate && meu >= 0 && !solo && !euGanhei;
-        final(palco, mate ? { titulo: euGanhei ? 'Você venceu!' : nome + ' venceu!', sub: 'Xeque-mate' + (euPerdi ? '. Peça a revanche!' : '.'), venceu: euGanhei, perdeu: euPerdi } : { titulo: 'Empate', sub: g.isStalemate() ? 'Rei afogado: ninguém pode mexer.' : 'A partida terminou empatada.', empate: true }, !fimVisto);
+        const mostraFim = (som) => final(palco, mate ? { titulo: euGanhei ? 'Você venceu!' : nome + ' venceu!', sub: 'Xeque-mate' + (euPerdi ? '. Peça a revanche!' : '.'), venceu: euGanhei, perdeu: euPerdi } : { titulo: 'Empate', sub: g.isStalemate() ? 'Rei afogado: ninguém pode mexer.' : 'A partida terminou empatada.', empate: true }, som);
+        if (mate && v3 && !fimVisto) { const n = st.n; setTimeout(() => { if (!fechou && m.st.n === n && m.st.fen === st.fen) mostraFim(true); }, 3000); } else if (!(mate && v3 && !palco.querySelector('.jg-fim') && performance.now() - fimEm < 3000)) mostraFim(!fimVisto);
+        if (!fimVisto) fimEm = performance.now();
         fimVisto = true; vezTxt(status, 'forte', mate ? 'Xeque-mate! ' + nome + ' venceu.' : 'Empate.');
       } else {
         final(palco, null); fimVisto = false;
@@ -431,13 +445,17 @@ const ESTILOS = [['Lo-fi', 'lofi', ''], ['MPB', 'mpb', 'BR'], ['Sertanejo', 'ser
 const SUGESTOES = [['Lo-fi para trabalhar', 'playlist/37i9dQZF1DWWQRwui0ExPn'], ['Top 50 Brasil', 'playlist/37i9dQZEVXbMXbN3EUUhlg'], ['Hits do momento', 'playlist/37i9dQZF1DXcBWIGoYBM5M'], ['Piano tranquilo', 'playlist/37i9dQZF1DX4sWSpwq3LiO']];
 const som = new Audio(); som.preload = 'none';
 let srvs = null, vol = Math.min(1, Math.max(0, Number(store.get('radioVol', 0.4)) || 0)), tocando = '', travado = false, chip = null, falhou = '', situacao = '', tentou = 0, vigia = 0, painelRd = null, spAtual = '', spFechado = '', doca = null, chamarDoca = false;
-const cacheRd = new Map();
+const cacheRd = new Map(); let filaRd = [], filaDe = null, alvoId = '';      // rádios seguintes da lista: se a escolhida não responde, tenta a próxima sozinho
 // liga uma rádio agora (chamado direto do clique, para o navegador liberar o som na hora)
 function liga(u, denovo) {
   tocando = u; travado = false; situacao = 'carregando'; if (!denovo) { falhou = ''; tentou = 0; }
   try { som.src = u; som.volume = vol; const p = som.play(); if (p && p.catch) p.catch((e) => { if (tocando === u && e && e.name === 'NotAllowedError') { travado = true; situacao = 'travado'; if (painelRd) painelRd(); } }); } catch (e) {}
-  clearTimeout(vigia); vigia = setTimeout(() => { if (tocando === u && situacao === 'carregando' && tentou < 1) { tentou++; liga(u, true); } }, 7000);
+  clearTimeout(vigia); vigia = setTimeout(() => { if (tocando === u && situacao === 'carregando') { if (tentou < 1) { tentou++; liga(u, true); } else rdFalhou(u); } }, 7000);
   if (painelRd) painelRd();
+}
+function rdFalhou(u) {
+  if (filaDe && filaDe.st.u === u && filaRd.length) { const r = filaRd.shift(); S.toast('Essa rádio não respondeu. Trocando para ' + r.n + '…', 4000); filaDe.st = { u: r.u, n: r.n, por: eu().name, sp: '' }; liga(r.u); publica(filaDe); return; }
+  situacao = 'erro'; if (falhou !== u) { falhou = u; S.toast('Essa rádio não respondeu. Escolha outra na jukebox.', 5000); } if (painelRd) painelRd();
 }
 function desliga() { tocando = ''; travado = false; situacao = ''; clearTimeout(vigia); try { som.pause(); som.removeAttribute('src'); som.load(); } catch (e) {} if (painelRd) painelRd(); }
 som.addEventListener('playing', () => { situacao = 'tocando'; travado = false; if (painelRd) painelRd(); });
@@ -445,7 +463,7 @@ som.addEventListener('waiting', () => { if (tocando && situacao !== 'travado') {
 som.addEventListener('error', () => {
   if (!tocando) return; const u = tocando;
   if (tentou < 1) { tentou++; setTimeout(() => { if (tocando === u) liga(u, true); }, 900); return; }
-  situacao = 'erro'; if (falhou !== u) { falhou = u; S.toast('Essa rádio não respondeu. Escolha outra na jukebox.', 5000); } if (painelRd) painelRd();
+  rdFalhou(u);
 });
 async function servidores() {
   if (srvs) return srvs;
@@ -485,15 +503,15 @@ TIPOS.juke = {
   chegou(m) { const marca = m.st.u || m.st.sp; if (marca && m.de !== (eu() && eu().id) && m.avisei !== marca) { m.avisei = marca; const p = pontos().find((q) => q.id === m.id); if (p && eu() && naSala(p, eu())) S.toast('♫ ' + (m.st.por || 'Alguém') + ' colocou ' + (m.st.sp ? 'uma seleção do Spotify' : m.st.n), 4500); } },
   // liga e desliga o som conforme a pessoa entra e sai da sala
   ronda(me) {
-    let alvo = null; for (const p of pontos()) if (p.k === 'juke') { const m = mesas.get(p.id); if (m && (m.st.sp || (m.st.u && /^https:\/\//.test(m.st.u))) && naSala(p, me)) alvo = m; }
-    const u = alvo && !alvo.st.sp ? alvo.st.u : '', sp = alvo && alvo.st.sp ? linkSpotify(alvo.st.sp) : '';
+    let alvo = null; for (const p of pontos()) if (p.k === 'juke' || p.k === 'jukebox2') { const m = mesas.get(p.id); if (m && (m.st.sp || (m.st.u && /^https:\/\//.test(m.st.u))) && naSala(p, me)) alvo = m; }
+    alvoId = alvo ? alvo.id : ''; const u = alvo && !alvo.st.sp ? alvo.st.u : '', sp = alvo && alvo.st.sp ? linkSpotify(alvo.st.sp) : '';
     if (u !== tocando) { if (u) liga(u); else desliga(); }
     if (u && som.volume !== vol) som.volume = vol;
     const game = $('#game');
     if (u && !chip && game) {
       chip = el('div'); chip.id = 'rdChip'; const nome = el('button'), menos = el('button', 'v', '−'), mais = el('button', 'v', '+'), nivel = el('em');
       nome.type = menos.type = mais.type = 'button'; nome.append(el('i', null, '♫'), el('span')); menos.title = 'Diminuir o volume'; mais.title = 'Aumentar o volume';
-      nome.onclick = () => { if (travado) { som.play().catch(() => {}); } else { const p = pontos().find((q) => q.k === 'juke'); if (p) abrir(p); } };
+      nome.onclick = () => { if (travado) { som.play().catch(() => {}); } else { const p = pontos().find((q) => alvoId === q.id); if (p) abrir(p); } };
       const muda = (d) => { vol = Math.max(0, Math.min(1, Math.round((vol + d) * 10) / 10)); store.set('radioVol', vol); som.volume = vol; if (painelRd) painelRd(); };
       menos.onclick = () => muda(-0.1); mais.onclick = () => muda(0.1); chip.append(nome, menos, nivel, mais); game.append(chip);
     }
@@ -544,7 +562,7 @@ TIPOS.juke = {
       lista.textContent = ''; if (!itens.length) { lista.append(el('div', 'rd-vazio', 'Nenhuma rádio encontrada. Tente outro estilo ou nome.')); return; }
       itens.forEach((r) => {
         const b = el('button', m.st.u === r.u ? 'on' : ''), t = el('div'); b.type = 'button'; t.append(el('b', null, r.n), el('span', null, r.d || 'Rádio online')); b.append(el('i', null, m.st.u === r.u ? '♫' : '▶'), t);
-        b.onclick = () => { m.st = { u: r.u, n: r.n, por: eu().name, sp: '' }; liga(r.u); publica(m); try { fetch('https://' + r.s + '/json/url/' + encodeURIComponent(r.id)).catch(() => {}); } catch (e) {} };
+        b.onclick = () => { filaDe = m; filaRd = itens.slice(itens.indexOf(r) + 1, itens.indexOf(r) + 5); m.st = { u: r.u, n: r.n, por: eu().name, sp: '' }; liga(r.u); publica(m); try { fetch('https://' + r.s + '/json/url/' + encodeURIComponent(r.id)).catch(() => {}); } catch (e) {} };
         lista.append(b);
       });
     }
@@ -568,5 +586,5 @@ TIPOS.juke = {
 };
 
 // sinuca e totó, o telão de vendas e as peças do xadrez ficam em outros arquivos, carregados depois deste
-['portaria.js', 'planos.js', 'xadrez-pecas.js', 'jogos2.js', 'telao.js', 'reuniao.js', 'supremo.js', 'tutorial.js', 'voz.js', 'arquivos.js', 'fliperama.js', 'mural.js', 'equipe.js', 'campanhas.js', 'escritorios.js', 'tarefas-voz.js', 'objetos.js', 'vivos.js', 'termometro.js', 'agenda.js', 'escaninho.js', 'foto.js', 'editor-mapa.js', 'invisivel.js', 'topo.js', 'viagem.js', 'chamada.js', 'convite.js', 'guia.js', 'fotoja.js'].forEach((f, i, l) => { const mais = document.createElement('script'); mais.src = f; mais.async = false; mais.onerror = () => {}; if (i === l.length - 1) mais.onload = mais.onerror = () => { window.SALINHA_MODULOS_OK = 1; }; document.head.append(mais); });
+['portaria.js', 'planos.js', 'xadrez-pecas.js', 'jogos2.js', 'telao.js', 'reuniao.js', 'supremo.js', 'tutorial.js', 'voz.js', 'arquivos.js', 'fliperama.js', 'mural.js', 'equipe.js', 'campanhas.js', 'escritorios.js', 'tarefas-voz.js', 'objetos.js', 'vivos.js', 'termometro.js', 'agenda.js', 'escaninho.js', 'foto.js', 'editor-mapa.js', 'invisivel.js', 'topo.js', 'viagem.js', 'chamada.js', 'convite.js', 'guia.js', 'fotoja.js', 'uso.js'].forEach((f, i, l) => { const mais = document.createElement('script'); mais.src = f; mais.async = false; mais.onerror = () => {}; if (i === l.length - 1) mais.onload = mais.onerror = () => { window.SALINHA_MODULOS_OK = 1; }; document.head.append(mais); });
 })();

@@ -146,7 +146,10 @@ function monta() {
     selo.textContent = emViagem ? 'Em viagem: ' + m.name : m.name; selo.classList.toggle('viagem', emViagem);
     // mapa: desenha de novo quando as imagens dos móveis terminam de chegar
     const pinta = () => { try { const t = S.renderMap(m, 10); mp.width = t.width; mp.height = t.height; mp.getContext('2d').drawImage(t, 0, 0); } catch (e) {} };
-    pinta(); [900, 2500, 5000].forEach((t) => setTimeout(pinta, t));
+    // voltando sozinho para o prédio (viagem, recarregar) esta tela nem aparece: não gasta tempo desenhando
+    const coberto = () => !!document.getElementById('viagemCapa') || !!document.getElementById('voltando') || $('#lobby').hidden;
+    if (S.mini) { if (!coberto()) S.mini(m, (t) => { if (coberto()) return; mp.width = t.width; mp.height = t.height; mp.getContext('2d').drawImage(t, 0, 0); }); }
+    else { pinta(); [900, 2500, 5000].forEach((t) => setTimeout(pinta, t)); }
     // ponto de chegada: com o mapa cortado para caber (cover), o alfinete acompanha o corte
     const sp = m.spawn || [2, 2];
     // o corte do mapa fica centrado no ponto de chegada (a recepção), e não no meio do prédio: assim o alfinete

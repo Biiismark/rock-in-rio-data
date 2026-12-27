@@ -220,7 +220,7 @@ async function gravar() {
   if (gv) { pararGravacao(); return; }
   if (!noPlano('O gravador de tela')) return;
   const md = navigator.mediaDevices; if (!md || !md.getDisplayMedia || !window.MediaRecorder) { S.toast('Este aparelho não grava a tela pelo navegador. Use Chrome ou Edge no computador.', 6000); return; }
-  let tela; try { tela = await md.getDisplayMedia({ video: { frameRate: 30 }, audio: true, preferCurrentTab: true, selfBrowserSurface: 'include', systemAudio: 'include' }); } catch (e) { return; }
+  let tela; try { tela = await md.getDisplayMedia({ video: { frameRate: 30 }, audio: true, preferCurrentTab: true, selfBrowserSurface: 'include', systemAudio: 'include' }); } catch (e) { S.toast(e && e.name === 'NotAllowedError' ? 'A gravação não começou: nenhuma tela foi escolhida ou o navegador bloqueou. Toque no botão de gravar para tentar de novo.' : 'Não consegui gravar a tela neste navegador. No computador, use o Chrome ou o Edge.', 6500); return; }
   const g = { ini: Date.now(), tela, partes: [], fontes: new Map(), mic: null, tm: 0 };
   try {
     const A = window.AudioContext || window.webkitAudioContext, ac = g.ac = new A(), dest = ac.createMediaStreamDestination(), somTela = tela.getAudioTracks().length > 0;

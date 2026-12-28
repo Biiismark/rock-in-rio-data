@@ -189,7 +189,7 @@ function fotoNoQuadro(t, foto) {
 }
 function fotosNaChamada() {
   const tiles = document.querySelectorAll('#tiles .tile'); if (!tiles.length) return;
-  tiles.forEach((t) => { const nm = t.querySelector('.nm'); if (nm && nm.textContent.trim() === 'Você') fotoNoQuadro(t, S.meta && S.meta.foto); });
+  tiles.forEach((t) => { const nm = t.querySelector('.nm'); if (nm && (nm.textContent.trim() === 'Você' || nm.textContent.trim() === SALINHA_T('Você'))) fotoNoQuadro(t, S.meta && S.meta.foto); });
   for (const p of S.peers.values()) if (p.tile && p.tile.t) fotoNoQuadro(p.tile.t, p.meta && p.meta.foto);
 }
 setInterval(fotosNaChamada, 1500);

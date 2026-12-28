@@ -91,7 +91,7 @@ function ciclo() {
   else if (!aviso || aviso.dataset.k !== chave) {
     if (aviso) aviso.remove(); aviso = el('div'); aviso.id = 'ruAviso'; aviso.dataset.k = chave;
     if (quemTx.length) { const d = el('div'), b = el('button', fora ? 'fora' : '', fora ? 'Voltar a transcrever minha fala' : 'Não transcrever minha fala'); b.type = 'button'; b.onclick = () => { fora = !fora; ciclo(); }; d.append(el('i'), el('span', null, quemTx.map(([, o]) => o.n).join(' e ') + (quemTx.length > 1 ? ' estão' : ' está') + ' transcrevendo esta conversa'), b); aviso.append(d); }
-    if (quemRec.length) { const d = el('div'); d.append(el('i'), el('span', null, quemRec.map(([, o]) => o.n).join(' e ') + (quemRec.length > 1 ? ' estão' : ' está') + ' gravando a tela com o som da conversa')); aviso.append(d); }
+    if (quemRec.length) { const d = el('div'); d.append(el('i'), el('span', null, quemRec.map(([, o]) => o.n).join({ en: ' and ', es: ' y ' }[window.SALINHA_IDIOMA] || ' e ') + (quemRec.length > 1 ? ' estão' : ' está') + ' gravando a tela com o som da conversa')); aviso.append(d); }
     game.append(aviso);
   }
   // a minha voz é transcrita se eu liguei a transcrição ou se estou na conversa de quem ligou (e não pedi para ficar de fora)
@@ -199,7 +199,7 @@ async function resumir() {
   if (!CFG.supabaseUrl || !pid()) { S.toast('O resumo por IA funciona nos prédios criados online.'); return; }
   tx.pedindo = true; pintaAcoes();
   try {
-    const r = await fetch(CFG.supabaseUrl + '/functions/v1/salinha-resumo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ predio: pid(), titulo: new Date(tx.ini).toLocaleString('pt-BR'), texto: texto() }) }), d = await r.json();
+    const r = await fetch(CFG.supabaseUrl + '/functions/v1/salinha-resumo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idioma: window.SALINHA_IDIOMA, predio: pid(), titulo: new Date(tx.ini).toLocaleString('pt-BR'), texto: texto() }) }), d = await r.json();
     if (d && d.ok && d.resumo) { tx.resumo = String(d.resumo); tx.tarefas = Array.isArray(d.tarefas) ? d.tarefas.slice(0, 20) : []; tx.mandadas = false; if (typeof d.restam === 'number') store.set('resumosHoje', { dia: hoje(), p: pid(), n: d.restam }); guarda(); pintaResumo(); }
     else S.toast({ sem_chave: 'O resumo por IA ainda não foi ligado neste servidor. A transcrição você já pode baixar.', limite: 'O limite de resumos de hoje deste prédio foi atingido. Tente amanhã.', curto: 'Ainda tem pouca conversa para resumir.' }[d && d.erro] || 'Não consegui gerar o resumo agora. Tente de novo em instantes.', 6500);
   } catch (e) { S.toast('Não consegui falar com o servidor do resumo. Tente de novo.', 5000); }

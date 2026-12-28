@@ -923,6 +923,8 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
   sb.auth.getSession().then(function (r) {
     var u = r.data && r.data.session && r.data.session.user;
     if (!u) { location.replace('/conta?entrar=1'); return; }
+    // os e-mails da conta saem no idioma do painel
+    var idi = document.documentElement.lang.slice(0, 2), tinha = (u.user_metadata || {}).idioma; if (idi !== (tinha || 'pt') && sb.auth.updateUser) sb.auth.updateUser({ data: { idioma: idi } }).catch(function () {});
     entra(u);
   });
   $('#btSair').onclick = function () { sb.auth.signOut().then(function () { location.replace('/conta?entrar=1'); }); };

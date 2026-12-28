@@ -133,7 +133,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
       <div class="pe">
         <p id="pTroca">Don't have an account yet? <button class="lnk" id="lnkTroca" type="button">Sign up</button></p>
         <p id="pEsqueci"><button class="lnk" id="lnkEsqueci" type="button">Forgot my password</button></p>
-        <p class="legal">By using Salinha, you agree to the <a href="/termos" target="_blank" rel="noopener">Terms of use (in Portuguese)</a> and the <a href="/privacidade" target="_blank" rel="noopener">Privacy policy (in Portuguese)</a>.</p>
+        <p class="legal">By using Salinha, you agree to the <a href="/termos-en" target="_blank" rel="noopener">Terms of use</a> and the <a href="/privacidade-en" target="_blank" rel="noopener">Privacy policy</a>.</p>
       </div>
     </section>
     <!-- nova senha (veio do e-mail de recuperação) -->
@@ -245,11 +245,11 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
     try {
       var m = (user && user.user_metadata) || {};
       if (!user || m.origem || Date.now() - new Date(user.created_at).getTime() > 864e5) return Promise.resolve();
-      var d = convite ? { origem: 'convite', convite: String(convite).replace(/[^a-z0-9]/gi, '').slice(0, 32) } : { origem: 'site' };
+      var d = convite ? { origem: 'convite', convite: String(convite).replace(/[^a-z0-9]/gi, '').slice(0, 32) } : { origem: 'site' }; d.idioma = document.documentElement.lang.slice(0, 2);
       return Promise.race([Promise.resolve(sb.auth.updateUser({ data: d })).catch(function () {}), new Promise(function (ok) { setTimeout(ok, 2500); })]);
     } catch (e) { return Promise.resolve(); }
   }
-  function comIndicacao(d) { try { var g = JSON.parse(localStorage.getItem('salinha.indicacao') || 'null'); if (g && g.c && Date.now() - g.t < 30 * 864e5) d.indicacao = String(g.c).replace(/[^a-z0-9]/g, '').slice(0, 20); } catch (e) {} return d; }
+  function comIndicacao(d) { d.idioma = document.documentElement.lang.slice(0, 2); try { var g = JSON.parse(localStorage.getItem('salinha.indicacao') || 'null'); if (g && g.c && Date.now() - g.t < 30 * 864e5) d.indicacao = String(g.c).replace(/[^a-z0-9]/g, '').slice(0, 20); } catch (e) {} return d; }
   var aqui = location.origin + '/conta' + (voltar ? '?voltar=' + encodeURIComponent(voltar) : '');
   // veio do link de confirmação do e-mail: mostra a tela de entrar, com o e-mail já preenchido
   var confirmou = /[?&]confirmado=1/.test(location.search), saiuDaConfirmacao = false;

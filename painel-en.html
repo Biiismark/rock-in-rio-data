@@ -434,11 +434,11 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
         </div>
         <p class="ckAviso" id="ckAviso" role="alert"></p>
         <button class="bt" type="submit">Continuar para o pagamento</button>
-        <p class="ckSeg">Você escolhe Pix ou cartão no próximo passo. Ao continuar, você concorda com os <a href="/termos" target="_blank" rel="noopener">Terms of use (in Portuguese)</a>, incluindo a renovação automática até você cancelar.</p>
+        <p class="ckSeg">Você escolhe Pix ou cartão no próximo passo. Ao continuar, você concorda com os <a href="/termos-en" target="_blank" rel="noopener">Terms of use</a>, incluindo a renovação automática até você cancelar.</p>
       </form>
       <div id="ckPag" hidden>
         <div class="ckFrame" id="ckFrame"><p class="ckCarrega">Carregando o pagamento seguro…</p></div>
-        <p class="ckSeg">Pagamento processado pela AZIRT; a Salinha não vê nem guarda os dados do seu cartão. Ao pagar, você concorda com os <a href="/termos" target="_blank" rel="noopener">Terms of use (in Portuguese)</a>, incluindo a renovação automática até você cancelar.</p>
+        <p class="ckSeg">Pagamento processado pela AZIRT; a Salinha não vê nem guarda os dados do seu cartão. Ao pagar, você concorda com os <a href="/termos-en" target="_blank" rel="noopener">Terms of use</a>, incluindo a renovação automática até você cancelar.</p>
         <button class="lnk" id="ckVoltar" type="button" hidden>Corrigir meus dados</button>
       </div>
       <div id="ckFim" class="ckFim" hidden>
@@ -923,6 +923,8 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
   sb.auth.getSession().then(function (r) {
     var u = r.data && r.data.session && r.data.session.user;
     if (!u) { location.replace('/conta-en?entrar=1'); return; }
+    // os e-mails da conta saem no idioma do painel
+    var idi = document.documentElement.lang.slice(0, 2), tinha = (u.user_metadata || {}).idioma; if (idi !== (tinha || 'pt') && sb.auth.updateUser) sb.auth.updateUser({ data: { idioma: idi } }).catch(function () {});
     entra(u);
   });
   $('#btSair').onclick = function () { sb.auth.signOut().then(function () { location.replace('/conta-en?entrar=1'); }); };

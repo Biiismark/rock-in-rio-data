@@ -114,7 +114,7 @@ TIPOS.supremo = {
         pag.append(el('p', null, 'Os resumos por IA que o time guardou. Só o dono do prédio consegue ler esta lista.'), campo('', busca), lista); carrega();
       }
     };
-    function abre(nome) { pag.textContent = ''; [...abas.children].forEach((b) => b.classList.toggle('on', b.textContent === nome)); if (!P.online()) { pag.append(el('div', 'sp-vazio', 'O painel funciona nos prédios criados online.')); return; } telas[nome](); }
+    function abre(nome) { pag.textContent = ''; [...abas.children].forEach((b) => b.classList.toggle('on', b.textContent === nome || b.textContent === SALINHA_T(nome))); if (!P.online()) { pag.append(el('div', 'sp-vazio', 'O painel funciona nos prédios criados online.')); return; } telas[nome](); }
     Object.keys(telas).forEach((n) => { const b = el('button', null, n); b.type = 'button'; b.onclick = () => abre(n); abas.append(b); });
     abre('Marca');
     return {};

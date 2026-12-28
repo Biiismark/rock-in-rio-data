@@ -55,7 +55,7 @@ function simples(txt) {
 async function organiza(texto) {
   if (URL0 && pid()) {
     try {
-      const r = await fetch(URL0 + '/functions/v1/salinha-resumo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ predio: pid(), modo: 'tarefas', texto }) });
+      const r = await fetch(URL0 + '/functions/v1/salinha-resumo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idioma: window.SALINHA_IDIOMA, predio: pid(), modo: 'tarefas', texto }) });
       const d = await r.json();
       if (d && d.ok && Array.isArray(d.tarefas)) return { itens: d.tarefas, ia: true };
       return { itens: simples(texto), ia: false, motivo: d && d.erro };

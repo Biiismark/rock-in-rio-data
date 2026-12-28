@@ -476,9 +476,9 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
   var MAPAS = { sede: 'Sede', praia: 'Praia', restaurante: 'Restaurante', lanhouse: 'Lan house', escritorio: 'Escritório', estudio: 'Estúdio', cafe: 'Café' };
   var NOME = { essencial: 'Essencial', time: 'Time', supremo: 'Supremo' };
   var PLANOS = [
-    { id: 'essencial', mes: '49,90', anoMes: '39,90', ano: '478,80', pts: ['1 prédio', 'Até 5 pessoas ao mesmo tempo', 'Voz, câmera, chat e tela', 'Salas básicas da sede'] },
-    { id: 'time', mes: '97,90', anoMes: '77,90', ano: '934,80', rec: true, pts: ['Até 3 prédios', 'Até 15 pessoas em cada', 'Sede completa e todos os mapas', 'Transcrição com resumo por IA e gravador', 'Jogos, música e todos os personagens'] },
-    { id: 'supremo', mes: '197,90', anoMes: '157,90', ano: '1.894,80', pts: ['Prédios ilimitados', 'Pessoas ilimitadas em cada', 'Tudo do plano Time', 'Marca da empresa e salas com senha', 'Presença, histórico de reuniões e telão com metas'] }
+    { id: 'essencial', mes: '49,90', anoMes: '39,90', ano: '478,80', nMes: '69', nAno: '55', pts: ['1 prédio', 'Até 5 pessoas ao mesmo tempo', 'Voz, câmera, chat e tela', 'Salas básicas da sede'] },
+    { id: 'time', mes: '97,90', anoMes: '77,90', ano: '934,80', nMes: '149', nAno: '119', rec: true, pts: ['Até 3 prédios', 'Até 15 pessoas em cada', 'Sede completa e todos os mapas', 'Transcrição com resumo por IA e gravador', 'Jogos, música e todos os personagens'] },
+    { id: 'supremo', mes: '197,90', anoMes: '157,90', ano: '1.894,80', nMes: '349', nAno: '279', pts: ['Prédios ilimitados', 'Até 50 pessoas em cada', 'Tudo do plano Time', 'Marca da empresa e salas com senha', 'Presença, histórico de reuniões e telão com metas'] }
   ];
   var dia = function (d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
   var donos = function () { try { return JSON.parse(localStorage.getItem('salinha.donos') || '{}') || {}; } catch (e) { return {}; } };
@@ -719,7 +719,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
       var b = el('button', 'plano'), nome = el('span', 'nome', NOME[p.id]), preco = el('span', 'preco', 'R$ ' + (ciclo === 'ano' ? p.anoMes : p.mes)), ul = el('ul');
       b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', escolhido === p.id);
       if (a && a.vale === p.id) nome.append(el('em', 'meu', 'seu plano hoje')); else if (p.rec) nome.append(el('em', null, 'recomendado'));
-      preco.append(el('small', null, ciclo === 'ano' ? 'por mês, R$ ' + p.ano + ' cobrados uma vez por ano' : 'por mês')); p.pts.forEach(function (t) { ul.append(el('li', null, t)); });
+      preco.append(el('small', null, ciclo === 'ano' ? 'por mês, R$ ' + p.ano + ' cobrados uma vez por ano' : 'por mês'), el('small', null, 'Preço de fundador. Normal: R$ ' + (ciclo === 'ano' ? p.nAno : p.nMes) + ' por mês')); p.pts.forEach(function (t) { ul.append(el('li', null, t)); });
       b.append(nome, preco, ul); b.onclick = function () { escolhido = p.id; pintaPlanos(); }; lista.append(b);
     });
     var p = PLANOS.filter(function (x) { return x.id === escolhido; })[0], atual = a && a.vale === escolhido && a.status === 'ativa' && (a.ciclo || 'mes') === ciclo;
@@ -733,7 +733,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
     }
     var bt = el('button', 'bt', 'Assinar o ' + NOME[p.id] + ' por R$ ' + (ciclo === 'ano' ? p.ano + ' por ano' : p.mes + ' por mês')); bt.type = 'button';
     bt.onclick = function () { abrePagamento(p, bt); };
-    pagar.append(bt, el('p', null, esperando ? 'Aguardando o pagamento. Assim que ele entrar, o plano aparece aqui sozinho.' : 'Pix ou cartão, numa janela aqui mesmo. Dá para cancelar quando quiser.'));
+    pagar.append(bt, el('p', null, esperando ? 'Aguardando o pagamento. Assim que ele entrar, o plano aparece aqui sozinho.' : 'Preço de fundador, para os 30 primeiros clientes: o valor fica o mesmo enquanto a assinatura estiver ativa. Pix ou cartão, numa janela aqui mesmo. Dá para cancelar quando quiser.'));
   }
   // assinatura paga pela AZIRT e ainda ativa: trocar ou cancelar acontece na página "Minhas assinaturas" da AZIRT
   var AZ_ASSINATURAS = 'https://app.azirt.io/assinaturas';

@@ -252,6 +252,8 @@ header.noite{position:relative}
 .vermais.vazio{visibility:hidden}
 .plano .valor{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:46px;line-height:1;margin-top:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .plano .valor small{display:block;font-family:Nunito,sans-serif;font-weight:700;font-size:16px;letter-spacing:0;margin-top:6px}
+.plano .normal{font-size:15px;font-weight:700;margin-top:8px;opacity:.85}
+.fundador{margin-top:22px;max-width:36em;padding:14px 18px;border-radius:12px;background:var(--papel);border:3px solid var(--tinta)}
 .plano .obs{font-size:15px;opacity:.75;margin-top:6px;min-height:1.6em}
 .plano ul{list-style:none;margin:20px 0 26px;padding:0}
 .plano li{padding:7px 0 7px 26px;position:relative;border-top:1px solid rgba(128,128,128,.28)}
@@ -704,7 +706,8 @@ html.modo-app #filme{display:none!important}
 <section class="sala" id="planos">
   <div class="miolo">
     <h2>O preço não sobe a cada pessoa que entra.</h2>
-    <p class="abre">Você paga pelo prédio, não por pessoa. No plano Time, 15 pessoas ao mesmo tempo saem por cerca de R$ 6,50 por pessoa no mês. No Supremo, não tem limite de pessoas. Quem você convida entra com uma conta grátis.</p>
+    <p class="abre">Você paga pelo prédio, não por pessoa. No plano Time, 15 pessoas ao mesmo tempo saem por cerca de R$ 6,50 por pessoa no mês. Quem você convida entra com uma conta grátis.</p>
+    <p class="fundador"><b>Preço de fundador para os 30 primeiros clientes.</b> Quem assina agora mantém esse valor enquanto a assinatura estiver ativa. Depois do 30º cliente, vale o preço normal.</p>
     <div class="troca" role="group" aria-label="Forma de pagamento">
       <button type="button" id="pMes" aria-pressed="true">Mensal</button>
       <button type="button" id="pAno" aria-pressed="false">Anual, 20% a menos</button>
@@ -714,6 +717,7 @@ html.modo-app #filme{display:none!important}
         <h3>Essencial</h3>
         <p class="para">Para a turma pequena ou o time que está começando.</p>
         <p class="valor">R$ <span data-mes="49,90" data-ano="39,90">49,90</span> <small>por mês</small></p>
+        <p class="normal">Preço normal: R$ <span data-mes="69" data-ano="55">69</span> por mês</p>
         <p class="obs" data-mes="" data-ano="R$ 478,80 cobrados uma vez por ano"></p>
         <ul>
           <li>1 prédio</li>
@@ -732,6 +736,7 @@ html.modo-app #filme{display:none!important}
         <h3>Time</h3>
         <p class="para">O prédio completo, com tudo o que o time usa no dia a dia.</p>
         <p class="valor">R$ <span data-mes="97,90" data-ano="77,90">97,90</span> <small>por mês</small></p>
+        <p class="normal">Preço normal: R$ <span data-mes="149" data-ano="119">149</span> por mês</p>
         <p class="obs" data-mes="" data-ano="R$ 934,80 cobrados uma vez por ano"></p>
         <ul class="corta fechada">
           <li>Até 3 prédios</li>
@@ -755,10 +760,11 @@ html.modo-app #filme{display:none!important}
         <h3>Supremo</h3>
         <p class="para">Para a empresa que quer um prédio com a própria cara e a operação inteira na mão.</p>
         <p class="valor">R$ <span data-mes="197,90" data-ano="157,90">197,90</span> <small>por mês</small></p>
+        <p class="normal">Preço normal: R$ <span data-mes="349" data-ano="279">349</span> por mês</p>
         <p class="obs" data-mes="" data-ano="R$ 1.894,80 cobrados uma vez por ano"></p>
         <ul class="corta fechada">
           <li>Prédios ilimitados</li>
-          <li>Pessoas ilimitadas em cada prédio</li>
+          <li>Até 50 pessoas ao mesmo tempo em cada um</li>
           <li>Tudo do plano Time, com tela, cargos e status</li>
           <li>Telão de vendas ao vivo no auditório (Shopify e Stripe), com metas e ranking de vendedores</li>
           <li>Logo e cores da sua empresa no prédio: placa na recepção, portas e telão</li>

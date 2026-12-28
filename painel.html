@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><!--idioma--><script>(function(){try{var l=localStorage.getItem('salinha.idioma'),n=(navigator.language||'').slice(0,2),z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}if(!l)l=/^America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Maceio|Belem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Araguaina|Santarem|Noronha|Eirunepe)$/.test(z)||(n!=='en'&&n!=='es')?'pt':n;if(l!=='pt'&&/^(pt|en|es)$/.test(l))location.replace('/painel'+(l==='pt'?'':'-'+l)+location.search+location.hash)}catch(e){}})();function salinhaIdioma(l,a){try{localStorage.setItem('salinha.idioma',l)}catch(e){}document.cookie='salinha_idioma='+l+';path=/;max-age=31536000;samesite=lax';location.href=a.getAttribute('href')+location.search+location.hash;return false}</script><style>.linguas{display:inline-flex;gap:2px;white-space:nowrap}.linguas a{padding:6px 7px;border-radius:8px;font-size:14px;font-weight:700;text-decoration:none;opacity:.7;color:inherit}.linguas a:hover{opacity:1}.linguas a[aria-current]{opacity:1;background:rgba(128,128,128,.28)}@media(max-width:1180px){html .topo{position:relative;gap:14px;margin-bottom:14px}html .topo nav{gap:12px}html .topo .insta-topo{flex:none}html .topo nav a,html .topo .entrar{font-size:15px;white-space:nowrap}html .topo .bt.pequeno{white-space:nowrap;font-size:15px;padding:10px 13px}html .topo .linguas{position:absolute;right:0;top:calc(100% - 12px)}}@media(max-width:400px){html .topo{gap:10px}html .topo .marca{gap:7px;font-size:21px}}</style><!--/idioma-->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Seu painel · Salinha</title>
 <meta name="robots" content="noindex">
@@ -294,7 +294,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
       <button type="button" data-ir="/afiliados" class="afil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.2A6.5 6.5 0 0 1 21.5 20"/></svg>Afiliados</button>
       <button type="button" data-tela="conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Conta</button>
     </nav>
-    <div class="pe"><span id="quem"></span><button class="lnk" id="btSair" type="button">Sair</button></div>
+    <div class="pe"><!--idioma--><span class="linguas" role="group" aria-label="Idioma"><a href="/painel" hreflang="pt" lang="pt" title="Português" aria-current="true" onclick="return salinhaIdioma('pt',this)">PT</a><a href="/painel-en" hreflang="en" lang="en" title="English" onclick="return salinhaIdioma('en',this)">EN</a><a href="/painel-es" hreflang="es" lang="es" title="Español" onclick="return salinhaIdioma('es',this)">ES</a></span><!--/idioma--><span id="quem"></span><button class="lnk" id="btSair" type="button">Sair</button></div>
   </aside>
 
   <main>

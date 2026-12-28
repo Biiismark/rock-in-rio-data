@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><!--idioma--><script>(function(){try{var l=localStorage.getItem('salinha.idioma'),n=(navigator.language||'').slice(0,2),z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}if(!l)l=/^America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Maceio|Belem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Araguaina|Santarem|Noronha|Eirunepe)$/.test(z)||(n!=='en'&&n!=='es')?'pt':n;if(l!=='es'&&/^(pt|en|es)$/.test(l))location.replace('/painel'+(l==='pt'?'':'-'+l)+location.search+location.hash)}catch(e){}})();function salinhaIdioma(l,a){try{localStorage.setItem('salinha.idioma',l)}catch(e){}document.cookie='salinha_idioma='+l+';path=/;max-age=31536000;samesite=lax';location.href=a.getAttribute('href')+location.search+location.hash;return false}</script><style>.linguas{display:inline-flex;gap:2px;white-space:nowrap}.linguas a{padding:6px 7px;border-radius:8px;font-size:14px;font-weight:700;text-decoration:none;opacity:.7;color:inherit}.linguas a:hover{opacity:1}.linguas a[aria-current]{opacity:1;background:rgba(128,128,128,.28)}@media(max-width:1180px){html .topo{position:relative;gap:14px;margin-bottom:14px}html .topo nav{gap:12px}html .topo .insta-topo{flex:none}html .topo nav a,html .topo .entrar{font-size:15px;white-space:nowrap}html .topo .bt.pequeno{white-space:nowrap;font-size:15px;padding:10px 13px}html .topo .linguas{position:absolute;right:0;top:calc(100% - 12px)}}@media(max-width:400px){html .topo{gap:10px}html .topo .marca{gap:7px;font-size:21px}}</style><!--/idioma-->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tu panel · Salinha</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14161f">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icone-192.png">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--noite:#14161f;--lado:#191c29;--painel:#1e2231;--linha:#2f3550;--creme:#f3f1ea;--fraco:#9aa0b8;--ambar:#f2b84b;--ambar-fundo:#b97f1c;--ruim:#ef7b7b;--bom:#5fd39c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--noite);color:var(--creme);font-family:Nunito,system-ui,sans-serif;font-weight:500;font-size:17px;line-height:1.5;min-height:100vh;min-height:100dvh;overflow-x:hidden}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ambar);outline-offset:3px;border-radius:8px}
+[hidden]{display:none!important}
+
+/* estrutura: menu à esquerda, conteúdo à direita */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;min-height:100dvh}
+.lado{position:sticky;top:0;align-self:start;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:6px;padding:22px 16px 18px;background:var(--lado);border-right:1px solid var(--linha)}
+.marca{display:flex;align-items:center;gap:10px;padding:0 8px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px;text-decoration:none}
+.marca img{width:34px;height:34px;border-radius:10px}
+.ola{margin:22px 8px 10px;font-weight:900;font-size:15px;color:var(--fraco)}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 12px;border-radius:13px;background:none;color:#cfd3e4;font-weight:900;font-size:16px;transition:background .15s,color .15s}
+.nav button:hover{background:rgba(255,255,255,.05)}
+.nav button[aria-current=page]{background:rgba(242,184,75,.14);color:var(--ambar)}
+.nav svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lado .pe{margin-top:auto;padding:14px 8px 0;border-top:1px solid var(--linha)}
+.lado .pe span{display:block;color:var(--fraco);font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lnk{background:none;color:var(--ambar);font-weight:900;padding:6px 0;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+main{padding:38px clamp(18px,4vw,52px) 80px;min-width:0}
+.tela{max-width:980px;margin:0 auto}
+.topoTela{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 20px;margin-bottom:22px}
+h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(30px,4.4vw,42px);letter-spacing:-.02em;line-height:1.05;margin:0}
+.topoTela p{margin:8px 0 0;color:var(--fraco);max-width:58ch;font-size:16px}
+h2{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:22px;letter-spacing:-.01em;line-height:1.15;margin:34px 0 14px}
+
+.bt{display:inline-block;text-align:center;text-decoration:none;font-weight:900;font-size:16px;border-radius:13px;padding:12px 18px;background:var(--ambar);color:#231a05;box-shadow:0 4px 0 var(--ambar-fundo);transition:transform .1s,box-shadow .1s,filter .15s;white-space:nowrap}
+.bt:hover{filter:brightness(1.06)}
+.bt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ambar-fundo)}
+.bt:disabled{opacity:.55;cursor:default}
+.bt.calmo{background:transparent;color:var(--creme);box-shadow:inset 0 0 0 2px var(--linha)}
+.bt.calmo:hover{box-shadow:inset 0 0 0 2px var(--ambar)}
+.bt.calmo:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px var(--ambar)}
+
+/* faixa com a situação da conta */
+.faixa{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:13px 16px;border-radius:14px;background:rgba(242,184,75,.1);box-shadow:inset 0 0 0 1px rgba(242,184,75,.35);font-weight:700;font-size:15.5px;margin-bottom:22px}
+.faixa.bom{background:rgba(95,211,156,.1);box-shadow:inset 0 0 0 1px rgba(95,211,156,.4)}
+.faixa.ruim{background:rgba(239,123,123,.1);box-shadow:inset 0 0 0 1px rgba(239,123,123,.45)}
+.faixa b{font-weight:900}
+.faixa .lnk{margin-left:auto;padding:0}
+
+/* prédios */
+.predios{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
+.predio{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--painel);border:1px solid var(--linha);transition:transform .15s,border-color .15s}
+.predio:hover{transform:translateY(-3px);border-color:#4a5280}
+.capa{position:relative;aspect-ratio:16/9;background:#262b40;overflow:hidden}
+.capa img{display:block;width:100%;height:100%;object-fit:cover}
+.capa::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,22,31,0) 55%,rgba(20,22,31,.55))}
+.selo{position:absolute;z-index:1;left:12px;top:12px;padding:4px 11px;border-radius:999px;background:rgba(20,22,31,.82);backdrop-filter:blur(6px);font-weight:900;font-size:13px;color:var(--ambar)}
+.selo.ruim{color:var(--ruim)}
+.predio .corpo{display:flex;flex-direction:column;flex:1;padding:16px 16px 18px}
+.predio h3{margin:0;font:900 20px/1.2 Nunito,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.predio .mapa{margin:3px 0 0;color:var(--fraco);font-size:14.5px;font-weight:700}
+.marcas{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:12px 0 0;padding:0;min-height:27px}
+.marcas li{padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.07);font-size:13px;font-weight:700;color:#cfd3e4}
+.predio .acoes{display:flex;gap:8px;margin-top:auto;padding-top:16px}
+.predio .acoes .bt{flex:1;padding:11px 8px;font-size:15px}
+.predio .apaga{align-self:flex-start;margin-top:12px;padding:4px 2px;background:none;border:0;color:#e88b8b;font:800 13.5px Nunito,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.predio .apaga:hover{color:#ff9f9f}
+#dApagar{border-top-color:#e05a5a}
+#dApagar h2{margin:0;font:800 22px/1.2 "Bricolage Grotesque",sans-serif;overflow-wrap:anywhere}
+#dApagar p{margin:10px 0 0;color:var(--fraco);font-size:15px;line-height:1.5}
+#dApagar .apPlano{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(242,184,75,.12);border:1px solid rgba(242,184,75,.4);color:#ffd88a;font-weight:800}
+#lixeira{margin-top:26px;padding:16px;border-radius:18px;border:1px dashed var(--linha)}#lixeira h2{margin:0 0 4px;font:800 17px/1.2 "Bricolage Grotesque",sans-serif}#lixeira>p{margin:0 0 10px;color:var(--fraco);font-size:14px}
+#lixeira .li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--linha)}#lixeira .li div{flex:1;min-width:0}#lixeira .li b{display:block;overflow-wrap:anywhere}#lixeira .li span{color:var(--fraco);font-size:13px}
+
+#dApagar label{display:block;margin-top:16px;font-weight:800;font-size:14.5px;overflow-wrap:anywhere}
+#dApagar input{width:100%;margin-top:8px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--linha);background:rgba(255,255,255,.04);color:var(--creme);font:700 16px Nunito,sans-serif}
+#dApagar input:focus{outline:none;border-color:#e05a5a}
+#dApagar .erroA{margin:10px 0 0;color:#ff9f9f;font-weight:800;font-size:14px}
+#dApagar .dAcoes{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+#dApagar .bt.perigo{background:#d94c4c;color:#fff;box-shadow:0 4px 0 #8f2b2b}
+#dApagar .bt.perigo:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 4px 0 #8f2b2b}
+.vazio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:20px;overflow:hidden;background:var(--painel);border:1px solid var(--linha)}
+.vazio img{display:block;width:100%;height:100%;min-height:220px;object-fit:cover}
+.vazio div{padding:28px 26px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px}
+.vazio strong{font:800 24px/1.15 "Bricolage Grotesque",sans-serif}
+.vazio p{margin:0;color:var(--fraco)}
+.aguarde{color:var(--fraco)}
+
+/* assinatura */
+.estado{border-radius:18px;padding:20px 22px;background:var(--painel);border:1px solid var(--linha);border-left:6px solid var(--ambar)}
+.estado.bom{border-left-color:var(--bom)}
+.estado.ruim{border-left-color:var(--ruim)}
+.estado strong{display:block;font:800 23px/1.15 "Bricolage Grotesque",sans-serif}
+.estado p{margin:8px 0 0;color:#cfd3e4;font-size:16px}
+.escolha{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:34px 0 14px}
+.escolha h2{margin:0}
+.ciclo{display:inline-flex;padding:4px;border-radius:14px;background:rgba(0,0,0,.3);gap:4px}
+.ciclo button{border-radius:11px;padding:8px 14px;background:none;color:var(--fraco);font-weight:900;font-size:14.5px}
+.ciclo button[aria-pressed=true]{background:var(--ambar);color:#231a05}
+.planos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.plano{display:flex;flex-direction:column;text-align:left;padding:20px 18px;border-radius:18px;background:var(--painel);color:var(--creme);box-shadow:inset 0 0 0 1px var(--linha);transition:box-shadow .15s,background .15s}
+.plano:hover{box-shadow:inset 0 0 0 2px #4a5280}
+.plano[aria-checked=true]{box-shadow:inset 0 0 0 2px var(--ambar);background:#262738}
+.plano .nome{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:900;font-size:19px}
+.plano .nome em{font-style:normal;font-size:12px;font-weight:900;background:var(--ambar);color:#231a05;border-radius:999px;padding:2px 9px}
+.plano .nome em.meu{background:var(--bom)}
+.plano .preco{margin-top:12px;font:800 30px/1 "Bricolage Grotesque",sans-serif;color:var(--ambar)}
+.plano .preco small{display:block;margin-top:6px;font:700 13px/1.3 Nunito,sans-serif;color:var(--fraco)}
+.plano ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14.5px;font-weight:700;color:#cfd3e4;line-height:1.35}
+.plano li{display:grid;grid-template-columns:18px 1fr;gap:8px}
+.plano li::before{content:"";width:16px;height:16px;margin-top:2px;border-radius:50%;background:var(--bom) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.2 8.3l2.5 2.4 5-5.3' fill='none' stroke='%2306281a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain}
+.pagar{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:16px 18px;border-radius:16px;background:rgba(242,184,75,.08);box-shadow:inset 0 0 0 1px rgba(242,184,75,.3)}
+.pagar p{margin:0;color:#cfd3e4;font-size:15px;flex:1 1 220px}
+.pagar .lnk{font-size:14px;color:var(--fraco)}
+
+/* conta */
+.conta{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.conta form,.conta .cartao{border-radius:18px;padding:20px;background:var(--painel);border:1px solid var(--linha)}
+.conta .cartao b{display:block;font-weight:900}
+.conta .cartao span{color:var(--fraco);overflow-wrap:anywhere}
+label{display:block;font-weight:900;font-size:15px}
+input{display:block;width:100%;margin-top:6px;padding:12px 13px;border-radius:12px;border:2px solid var(--linha);background:var(--noite);color:var(--creme);font-weight:700}
+input:focus{outline:0;border-color:var(--ambar)}
+.conta .bt{margin-top:14px}
+.conta form.perigo{border-color:rgba(239,91,91,.45)}.conta form.perigo b{display:block;font-weight:900;color:#ff8d8d}.conta form.perigo p{margin:6px 0 12px;color:var(--fraco);font-size:14px;line-height:1.45}
+.bt.perigo{background:#d94848;color:#fff;box-shadow:0 4px 0 #8f2a2a}
+
+#aviso{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:50;max-width:calc(100vw - 28px);padding:12px 18px;border-radius:14px;background:#262c4a;border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 40px rgba(0,0,0,.5);font-weight:900;font-size:15.5px}
+#aviso.ruim{border-color:var(--ruim)}
+dialog{width:min(480px,calc(100vw - 24px));border:1px solid rgba(255,255,255,.12);border-top:6px solid var(--ambar);border-radius:20px;padding:24px 22px 20px;background:var(--painel);color:var(--creme);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(8,9,14,.72);backdrop-filter:blur(4px)}
+.vazio .lnk2{color:var(--fraco);font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.vazio .lnk2:hover{color:var(--creme)}
+dialog.guia h2{font:800 25px/1.15 "Bricolage Grotesque",sans-serif}
+dialog.guia .gSub{margin:8px 0 0;color:var(--fraco);font-size:15.5px}
+dialog.guia ol{list-style:none;padding:0;counter-reset:g;gap:12px}
+dialog.guia li{counter-increment:g;display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
+dialog.guia li::before{content:counter(g);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(242,184,75,.14);box-shadow:inset 0 0 0 2px rgba(242,184,75,.5);color:var(--ambar);font-weight:900;font-size:16px}
+dialog.guia li span{display:block;color:var(--fraco);font-size:14.5px;margin-top:2px}
+dialog.guia #gDepois{margin-top:10px}
+dialog h2{margin:0}
+dialog .resumoPlano{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;align-items:baseline;margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(242,184,75,.1);box-shadow:inset 0 0 0 2px rgba(242,184,75,.4)}
+dialog .resumoPlano strong{font:800 21px/1.1 "Bricolage Grotesque",sans-serif}
+dialog .resumoPlano span{font-weight:900;color:var(--ambar)}
+dialog ol{margin:16px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:15.5px;line-height:1.45;color:#cfd3e4}
+dialog ol b{color:var(--creme);font-weight:900;overflow-wrap:anywhere}
+dialog .bt{display:block;width:100%;margin-top:18px}
+dialog .bt[aria-disabled=true]{opacity:.6;pointer-events:none}
+dialog .bt.calmo{margin-top:10px}
+dialog .nota{margin:10px 0 0;min-height:1.2em;text-align:center;color:var(--fraco);font-size:14px;font-weight:700}
+
+/* checkout da Salinha */
+dialog.ck{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--linha);border-top:0;border-radius:22px;overflow:hidden;background:var(--noite)}
+.ckX{position:absolute;z-index:3;top:12px;right:12px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);color:var(--creme);font-size:16px;font-weight:900}
+.ckX:hover{background:rgba(255,255,255,.16)}
+.ckGrade{display:grid;grid-template-columns:320px minmax(0,1fr);max-height:calc(100dvh - 26px)}
+.ckResumo{padding:28px 26px;background:linear-gradient(170deg,#262c4a,#191c29 70%);border-right:1px solid var(--linha);overflow-y:auto}
+.ckMarca{display:flex;align-items:center;gap:8px;font:800 18px "Bricolage Grotesque",sans-serif}
+.ckMarca img{width:26px;height:26px;border-radius:8px}
+.ckResumo h2{margin:26px 0 0;font:800 30px/1.05 "Bricolage Grotesque",sans-serif}
+.ckCiclo{margin:6px 0 0;color:var(--fraco);font-weight:700;font-size:15px}
+.ckPreco{margin:18px 0 0;display:flex;flex-direction:column;gap:2px}
+.ckPreco b{font:800 38px/1 "Bricolage Grotesque",sans-serif;color:var(--ambar)}
+.ckPreco span{color:var(--fraco);font-weight:700;font-size:14px}
+.ckResumo ul{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:14.5px;font-weight:700;color:#cfd3e4;line-height:1.35}
+.ckResumo li{display:grid;grid-template-columns:18px 1fr;gap:8px}
+.ckResumo li::before{content:"";width:16px;height:16px;margin-top:2px;border-radius:50%;background:var(--bom) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.2 8.3l2.5 2.4 5-5.3' fill='none' stroke='%2306281a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain}
+.ckNota{margin:22px 0 0;padding-top:16px;border-top:1px solid var(--linha);color:var(--fraco);font-size:13.5px;font-weight:700}
+.ckCorpo{padding:26px 28px 24px;overflow-y:auto;min-width:0}
+.ckPassos[hidden]{display:none}
+.ckPassos{display:flex;flex-direction:row;gap:10px;list-style:none;margin:0 50px 22px 0;padding:0;counter-reset:passo;font-size:14px}
+.ckPassos li{flex:1;counter-increment:passo;padding-top:10px;border-top:3px solid var(--linha);color:var(--fraco);font-weight:900;font-size:14px}
+.ckPassos li::before{content:counter(passo) ". "}
+.ckPassos li.on{border-color:var(--ambar);color:var(--creme)}
+.ckPassos li.feito{border-color:var(--bom);color:#cfd3e4}
+#ckDados{display:flex;flex-direction:column;gap:14px}
+.ckDupla{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ckAviso{margin:0;min-height:1.3em;color:var(--ruim);font-weight:800;font-size:14.5px}
+#ckDados .bt{width:100%;padding:15px;font-size:17px}
+.ckSeg{margin:10px 0 0;text-align:center;color:var(--fraco);font-size:13.5px;font-weight:700}
+.ckSeg a{color:var(--fraco)}
+.estado .gerir{margin-top:8px;font-size:14.5px;color:var(--fraco)}
+.estado .gerir a{color:var(--ambar);font-weight:800}
+.ckFrame{position:relative;min-height:520px;border-radius:16px;overflow:hidden;background:#0d0f17}
+.ckFrame iframe{display:block;width:100%;height:min(700px,calc(100dvh - 150px));min-height:520px;border:0;background:transparent}
+.ckCarrega{position:absolute;inset:0;margin:0;display:none;place-items:center;color:var(--fraco);font-weight:800}
+.ckFrame.carregando .ckCarrega{display:grid}
+.ckFrame.carregando iframe{opacity:0}
+#ckPag .lnk{display:block;margin:6px auto 0;color:var(--fraco);font-size:14px}
+@media (min-width:761px){#ckPag{padding-top:40px}}
+.ckFim{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:50px 10px}
+.ckFim h3{margin:0;font:800 26px/1.15 "Bricolage Grotesque",sans-serif}
+.ckFim p{margin:0;color:#cfd3e4;max-width:40ch}
+.ckFim .bt{margin-top:12px}
+.ckIcone{width:64px;height:64px;border-radius:50%;border:5px solid rgba(242,184,75,.25);border-top-color:var(--ambar);animation:ckGira 1s linear infinite}
+.ckFim.ok .ckIcone{animation:none;border:0;background:var(--bom) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.2 8.3l2.5 2.4 5-5.3' fill='none' stroke='%2306281a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat}
+@keyframes ckGira{to{transform:rotate(360deg)}}
+@media (max-width:760px){
+  dialog.ck{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;border:0}
+  .ckGrade{grid-template-columns:1fr;max-height:100dvh;height:100dvh;overflow-y:auto}
+  .ckResumo{padding:18px 18px 16px;border-right:0;border-bottom:1px solid var(--linha);overflow:visible}
+  .ckResumo h2{margin-top:14px;font-size:24px}
+  .ckPreco{flex-direction:row;align-items:baseline;gap:8px;margin-top:8px}
+  .ckPreco b{font-size:28px}
+  .ckResumo ul,.ckNota{display:none}
+  .ckCorpo{padding:18px 16px 28px;overflow:visible}
+  .ckDupla{grid-template-columns:1fr}
+  .ckFrame iframe{height:600px}
+}
+@media (prefers-reduced-motion:reduce){.ckIcone{animation-duration:3s}}
+
+/* celular: marca no topo e o menu vira barra embaixo */
+/* perfil: cartão como as pessoas te veem + edição */
+.perfil{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:22px;align-items:start}
+.pfCard{position:relative;border-radius:20px;overflow:hidden;background:#1b1f2e;border:1px solid var(--linha);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.pfCapa{height:104px;background:linear-gradient(160deg,#3b4366,#2a3047)}
+.pfFotoBox{position:absolute;left:18px;top:52px;width:104px;height:104px;border-radius:50%;border:6px solid #1b1f2e;background:#2a3047;display:grid;place-items:center;overflow:visible}
+.pfFotoBox img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.pfFotoBox span{font:900 40px Nunito,system-ui,sans-serif;color:var(--fraco)}
+.pfPonto{position:absolute;right:-2px;bottom:4px;width:24px;height:24px;border-radius:50%;background:var(--bom);border:5px solid #1b1f2e}
+.pfRecado{position:absolute;left:132px;top:112px;right:12px;max-width:max-content;padding:8px 13px;border-radius:16px;background:#2a3047;font-weight:800;font-size:13.5px;color:#e8eaf4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.pfRecado::before{content:"";position:absolute;left:-6px;bottom:10px;width:12px;height:12px;border-radius:50%;background:#2a3047}
+.pfCorpo{padding:64px 20px 20px}
+.pfCorpo strong{display:block;font:900 24px Nunito,system-ui,sans-serif}
+.pfCorpo span{display:block;color:var(--fraco);font-weight:800;font-size:15px}
+.pfCorpo p{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);font-size:15px;line-height:1.45;color:#dfe2ee}
+.pfCorpo p:empty{display:none}
+.pfEdita{display:flex;flex-direction:column;gap:16px;border-radius:18px;padding:20px;background:var(--painel);border:1px solid var(--linha)}
+.pfEdita textarea{display:block;width:100%;margin-top:6px;padding:12px 13px;border-radius:12px;border:2px solid var(--linha);background:var(--noite);color:var(--creme);font:700 16px Nunito,system-ui,sans-serif;resize:vertical}
+.pfFotoAcoes{display:flex;gap:10px;flex-wrap:wrap}
+.rot{display:block;font-weight:900;font-size:15px;margin-bottom:8px}
+.pfCores{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pfCores button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.pfCores button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.pfCores label{position:relative;width:34px;height:34px;border-radius:50%;background:conic-gradient(#ef5b5b,#f2b84b,#5fd39c,#4ea3ff,#b06bff,#ef5b5b);cursor:pointer}
+.pfCores label input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0;padding:0;border:0}
+.pfConta{color:var(--fraco);font-size:14px;margin:-6px 0 0}
+#dFoto{border-top-color:#5fd39c}
+#dFoto h2{margin:0 0 4px;font:900 22px Nunito,system-ui,sans-serif}#dFoto p{margin:0 0 14px;color:var(--fraco);font-size:14.5px}
+.corte{position:relative;width:min(300px,calc(100vw - 80px));aspect-ratio:1;margin:0 auto;border-radius:18px;overflow:hidden;background:#0c0e15;touch-action:none;cursor:grab}
+.corte canvas{display:block;width:100%;height:100%}
+.corte::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at center,transparent 49.5%,rgba(8,9,14,.62) 50%)}
+.zoom{display:flex;align-items:center;gap:10px;margin:14px 4px 4px;font-weight:900;color:var(--fraco)}
+.zoom input{margin:0;padding:0;border:0;background:none;accent-color:#5fd39c}
+.dAcoes{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+@media (max-width:760px){.perfil{grid-template-columns:1fr}}
+@media (max-width:860px){
+  .app{display:block}
+  .lado{position:static;height:auto;flex-direction:row;align-items:center;padding:12px 16px;border-right:0;border-bottom:1px solid var(--linha)}
+  .ola{display:none}
+  .lado .pe{margin:0 0 0 auto;padding:0;border:0}
+  .lado .pe span{display:none}
+  .nav{position:fixed;z-index:20;left:0;right:0;bottom:0;flex-direction:row;gap:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(25,28,41,.96);backdrop-filter:blur(10px);border-top:1px solid var(--linha)}
+  .nav button{flex:1;flex-direction:column;gap:3px;justify-content:center;text-align:center;padding:8px 4px;font-size:12.5px;border-radius:12px}
+  main{padding:22px 16px 110px}
+  .planos{grid-template-columns:1fr}
+  .vazio{grid-template-columns:1fr}
+  .vazio img{min-height:0;aspect-ratio:16/9}
+  #aviso{bottom:86px}
+  .topoTela .bt{width:100%}
+}
+@media (max-width:420px){.predio .acoes{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){.predio{transition:none}}
+</style>
+<script>
+// Modo app: dentro do app das lojas (ou instalado na tela inicial) não aparece nada de compra nem de planos.
+(function(){try{var q=/[?&]origem=app\b/.test(location.search);if(q)sessionStorage.setItem('salinha.app','1');
+var ua=navigator.userAgent,mov=/Android|iPhone|iPad|iPod/i.test(ua)||!!(navigator.userAgentData&&navigator.userAgentData.mobile)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);var s=(((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true)&&mov)||/SalinhaApp/i.test(ua)||document.referrer.indexOf('android-app://')===0;/* no computador (Windows, Microsoft Store, Mac) o app instalado mostra tudo; a restrição vale só para celular e tablet */
+if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('salinha.app','1');document.documentElement.classList.add('modo-app');}}catch(e){}})();
+</script>
+<style>html.modo-app [data-tela="planos"],html.modo-app #tPlanos,html.modo-app .venda,html.modo-app a[href*="planos"],html.modo-app a[href*="azirt"],html.modo-app #dPagar,html.modo-app #dCheckout,html.modo-app .nav .afil{display:none!important}</style>
+</head>
+<body>
+<div class="app">
+  <aside class="lado">
+    <a class="marca" href="/es"><img src="/icone-192.png" alt="">Salinha</a>
+    <p class="ola" id="ola">Tu panel</p>
+    <nav class="nav" aria-label="Secciones del panel">
+      <button type="button" data-tela="predios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 10h4a1 1 0 0 1 1 1v10M2 21h20M8 8h3M8 12h3M8 16h3"/></svg>Edificios</button>
+      <button type="button" data-tela="perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="10.5" r="3"/><path d="M7 17.5a5.5 5.5 0 0 1 10 0"/></svg>Perfil</button>
+      <button type="button" data-tela="planos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Suscripción</button>
+      <button type="button" data-ir="/afiliados" class="afil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.2A6.5 6.5 0 0 1 21.5 20"/></svg>Afiliados</button>
+      <button type="button" data-tela="conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Cuenta</button>
+    </nav>
+    <div class="pe"><!--idioma--><span class="linguas" role="group" aria-label="Idioma"><a href="/painel" hreflang="pt" lang="pt" title="Português" onclick="return salinhaIdioma('pt',this)">PT</a><a href="/painel-en" hreflang="en" lang="en" title="English" onclick="return salinhaIdioma('en',this)">EN</a><a href="/painel-es" hreflang="es" lang="es" title="Español" aria-current="true" onclick="return salinhaIdioma('es',this)">ES</a></span><!--/idioma--><span id="quem"></span><button class="lnk" id="btSair" type="button">Salir</button></div>
+  </aside>
+
+  <main>
+    <section class="tela" id="tPredios" aria-labelledby="hPredios">
+      <div class="topoTela">
+        <div><h1 id="hPredios">Tus edificios</h1><p>Cada edificio es una oficina con su propio enlace de invitación. Si entras por aquí, eres el dueño en cualquier dispositivo.</p></div>
+        <a class="bt" href="/app?novo=1" id="btNovo">Nuevo edificio</a>
+      </div>
+      <div class="faixa" id="faixa" hidden></div>
+      <div id="rua"><p class="aguarde">Buscando tus edificios…</p></div>
+      <div id="lixeira" hidden></div>
+    </section>
+
+    <section class="tela" id="tPerfil" aria-labelledby="hPerfil" hidden>
+      <div class="topoTela"><div><h1 id="hPerfil">Tu perfil</h1><p>Así te ven las personas cuando hacen clic en ti dentro de los edificios. Puedes cambiarlo cuando quieras.</p></div></div>
+      <div class="perfil">
+        <div class="pfCard" aria-label="Vista previa de tu perfil">
+          <div class="pfCapa" id="pfCapa"></div>
+          <div class="pfFotoBox"><img id="pfFoto" alt="Tu foto de perfil" hidden><span id="pfInicial" aria-hidden="true"></span><i class="pfPonto"></i></div>
+          <div class="pfRecado" id="pfRecadoVer" hidden></div>
+          <div class="pfCorpo"><strong id="pfNome">Tú</strong><span id="pfCargoVer"></span><p id="pfBioVer"></p></div>
+        </div>
+        <form class="pfEdita" id="fPerfil" novalidate>
+          <div>
+            <b class="rot">Foto de perfil</b>
+            <div class="pfFotoAcoes"><button class="bt" type="button" id="btFoto">Elegir foto</button><button class="bt calmo" type="button" id="btTiraFoto" hidden>Quitar foto</button></div>
+            <input type="file" id="arqFoto" accept="image/png,image/jpeg,image/webp,image/gif,image/heic,image/heif" hidden>
+          </div>
+          <div><b class="rot">Portada</b><div class="pfCores" id="pfCores" role="group" aria-label="Color de la portada"></div>
+            <div class="pfFotoAcoes" style="margin-top:8px"><button class="bt calmo" type="button" id="btCapaImg">Usar una imagen</button><button class="bt calmo" type="button" id="btTiraCapa" hidden>Quitar la imagen</button></div>
+            <input type="file" id="arqCapa" accept="image/png,image/jpeg,image/webp" hidden>
+          </div>
+          <label>Mensaje<input id="pfRecado" maxlength="70" placeholder="Hoy aprendí…" autocomplete="off"></label>
+          <label>Cargo o función<input id="pfCargo" maxlength="40" placeholder="Ej.: Diseñador, Ventas, CEO" autocomplete="off"></label>
+          <label>Sobre ti<textarea id="pfBio" maxlength="160" rows="3" placeholder="Una frase sobre ti"></textarea></label>
+          <p class="pfConta">El nombre que aparece es el de tu cuenta (cámbialo en Cuenta).</p>
+          <button class="bt" type="submit" id="btPerfil">Guardar perfil</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="tela" id="tPlanos" aria-labelledby="hPlanos" hidden>
+      <div class="topoTela"><div><h1 id="hPlanos">Suscripción</h1><p>El plan vale para la cuenta: todos tus edificios usan lo que incluye.</p></div></div>
+      <div class="estado" id="estado"><strong>Cargando…</strong></div>
+      <div class="escolha">
+        <h2>Elige el plan</h2>
+        <div class="ciclo" role="group" aria-label="Forma de cobro">
+          <button type="button" id="cMes" aria-pressed="true">Mensual</button>
+          <button type="button" id="cAno" aria-pressed="false">Anual, 20% menos</button>
+        </div>
+      </div>
+      <div class="planos" id="listaPlanos" role="radiogroup" aria-label="Plan"></div>
+      <div class="pagar" id="pagar"></div>
+    </section>
+
+    <section class="tela" id="tConta" aria-labelledby="hConta" hidden>
+      <div class="topoTela"><div><h1 id="hConta">Tu cuenta</h1><p>Tus datos de acceso a Salinha.</p></div></div>
+      <div class="conta">
+        <div class="cartao"><b>E-mail de acceso</b><span id="mail"></span></div>
+        <form id="fNome" novalidate>
+          <label>Tu nombre<input id="iNome" maxlength="40" autocomplete="name"></label>
+          <button class="bt calmo" type="submit">Guardar nombre</button>
+        </form>
+        <form id="fSenha" novalidate>
+          <label>Nueva contraseña<input id="iSenha" type="password" minlength="6" autocomplete="new-password" placeholder="Al menos 6 caracteres"></label>
+          <button class="bt calmo" type="submit">Cambiar la contraseña</button>
+        </form>
+        <form id="fApagar" class="perigo" novalidate>
+          <b>Borrar mi cuenta</b>
+          <p>Borra tu cuenta, todos tus edificios y lo que quedó guardado en ellos: historial de reuniones, presencia y archivos del chat. No se puede deshacer. Si tienes una suscripción activa, cancélala antes.</p>
+          <label>Para confirmar, escribe BORRAR<input id="iApagar" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+          <button class="bt perigo" type="submit">Borrar mi cuenta para siempre</button>
+        </form>
+      </div>
+    </section>
+  </main>
+</div>
+<dialog id="dApagar" aria-labelledby="dApTit">
+  <h2 id="dApTit">¿Eliminar el edificio?</h2>
+  <p>El edificio sale del aire con todo lo que tiene adentro: oficinas, mural, agenda, recados, cargos, ventas y campañas registradas y la lista de quienes tenían acceso. Quien tenga el enlace ya no entra.</p>
+  <p>Queda 30 días en la papelera, aquí en Tus edificios, y se puede restaurar con todo de vuelta. Después se borra definitivamente.</p>
+  <p class="apPlano" id="apPlano" hidden></p>
+  <label for="apNome">Para confirmar, escribe el nombre del edificio: <span id="apNomeVer"></span></label>
+  <input id="apNome" type="text" autocomplete="off" spellcheck="false">
+  <p class="erroA" id="apErro" hidden></p>
+  <div class="dAcoes"><button class="bt calmo" type="button" id="apNao">Cancelar</button><button class="bt perigo" type="button" id="apSim" disabled>Eliminar edificio</button></div>
+</dialog>
+<dialog id="dFoto" aria-labelledby="dFotoTit">
+  <h2 id="dFotoTit">Ajustar la foto</h2>
+  <p>Arrastra para ubicarla y usa el control para acercar.</p>
+  <div class="corte" id="corte"><canvas id="cvCorte" width="600" height="600"></canvas></div>
+  <label class="zoom">−<input type="range" id="zFoto" min="1" max="4" step="0.01" value="1" aria-label="Acercar">+</label>
+  <div class="dAcoes"><button class="bt calmo" type="button" id="btCorteNao">Cancelar</button><button class="bt" type="button" id="btCorteSim">Usar esta foto</button></div>
+</dialog>
+<dialog id="dGuia" class="guia" aria-labelledby="gTit">
+  <h2 id="gTit">Tu oficina queda lista en 3 pasos</h2>
+  <p class="gSub">Toma unos dos minutos. Puedes parar cuando quieras.</p>
+  <ol>
+    <li><div><b>Crea tu edificio</b><span>Ponle un nombre y elige el mapa.</span></div></li>
+    <li><div><b>Entra con tu personaje</b><span>Camina por las salas y mira cómo funciona la conversación.</span></div></li>
+    <li><div><b>Llama a tu equipo</b><span>Envía el enlace por WhatsApp o cópialo y pégalo donde prefieras.</span></div></li>
+  </ol>
+  <a class="bt" id="gIr" href="/app?guia=1">Crear mi edificio</a>
+  <button class="bt calmo" id="gDepois" type="button">Ahora no</button>
+</dialog>
+<dialog id="dPagar" aria-labelledby="dTitulo">
+  <h2 id="dTitulo">Confirme a assinatura</h2>
+  <div class="resumoPlano"><strong id="dPlano"></strong><span id="dPreco"></span></div>
+  <ol>
+    <li>Você vai para a página de pagamento da <b>AZIRT</b>, a empresa que processa os pagamentos da Salinha. Lá você escolhe Pix ou cartão.</li>
+    <li>O produto aparece como <b id="dProduto"></b>. Use o e-mail <b id="dEmail"></b>.</li>
+    <li>Depois de pagar, volte para <b>usesalinha.com/painel</b>. O plano libera sozinho, em instantes.</li>
+  </ol>
+  <a class="bt" id="dIr" aria-disabled="true">Preparando el pago…</a>
+  <p class="nota" id="dNota"></p>
+  <button class="bt calmo" id="dFechar" type="button">Volver</button>
+</dialog>
+<dialog id="dCheckout" class="ck" aria-labelledby="ckTitulo">
+  <button class="ckX" id="ckFechar" type="button" aria-label="Cerrar">✕</button>
+  <div class="ckGrade">
+    <aside class="ckResumo">
+      <span class="ckMarca"><img src="/icone-192.png" alt="">Salinha</span>
+      <h2 id="ckTitulo">Plan</h2>
+      <p class="ckCiclo" id="ckCiclo"></p>
+      <p class="ckPreco"><b id="ckPreco"></b><span id="ckPer"></span></p>
+      <ul id="ckItens"></ul>
+      <p class="ckNota">El plan vale para todos tus edificios. Puedes cancelar cuando quieras.</p>
+    </aside>
+    <section class="ckCorpo">
+      <ol class="ckPassos" hidden><li id="ckP1" class="on">Seus dados</li><li id="ckP2">Pagamento</li></ol>
+      <form id="ckDados" novalidate>
+        <label>Nome completo ou razão social<input name="iNome" maxlength="150" autocomplete="name"></label>
+        <label>E-mail<input name="iMail" type="email" maxlength="254" autocomplete="email"></label>
+        <div class="ckDupla">
+          <label>CPF ou CNPJ<input name="iDoc" inputmode="numeric" maxlength="18" autocomplete="off" placeholder="000.000.000-00"></label>
+          <label>Celular com DDD<input name="iTel" type="tel" inputmode="numeric" maxlength="15" autocomplete="tel-national" placeholder="(21) 99999-9999"></label>
+        </div>
+        <p class="ckAviso" id="ckAviso" role="alert"></p>
+        <button class="bt" type="submit">Continuar para o pagamento</button>
+        <p class="ckSeg">Você escolhe Pix ou cartão no próximo passo. Ao continuar, você concorda com os <a href="/termos" target="_blank" rel="noopener">Términos de uso (en portugués)</a>, incluindo a renovação automática até você cancelar.</p>
+      </form>
+      <div id="ckPag" hidden>
+        <div class="ckFrame" id="ckFrame"><p class="ckCarrega">Carregando o pagamento seguro…</p></div>
+        <p class="ckSeg">Pagamento processado pela AZIRT; a Salinha não vê nem guarda os dados do seu cartão. Ao pagar, você concorda com os <a href="/termos" target="_blank" rel="noopener">Términos de uso (en portugués)</a>, incluindo a renovação automática até você cancelar.</p>
+        <button class="lnk" id="ckVoltar" type="button" hidden>Corrigir meus dados</button>
+      </div>
+      <div id="ckFim" class="ckFim" hidden>
+        <div class="ckIcone" aria-hidden="true"></div>
+        <h3 id="ckFimTit"></h3>
+        <p id="ckFimTxt"></p>
+        <button class="bt" id="ckPronto" type="button">Volver al panel</button>
+      </div>
+      <div id="ckErro" class="ckFim" hidden>
+        <h3>Não deu para abrir o pagamento</h3>
+        <p id="ckErroTxt"></p>
+        <button class="bt" id="ckDeNovo" type="button">Probar de nuevo</button>
+      </div>
+    </section>
+  </div>
+</dialog>
+<div id="aviso" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
+<script src="/aparelho.js"></script>
+<script>
+// Painel da conta: prédios, assinatura e dados de quem entrou.
+(function () {
+  'use strict';
+  // a janela de pagamento só abre no endereço oficial (é o único domínio autorizado na AZIRT)
+  if (/\.vercel\.app$/i.test(location.hostname)) { location.replace('https://usesalinha.com' + location.pathname + location.search + location.hash); return; }
+  var $ = function (s) { return document.querySelector(s); };
+  var el = function (t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  var CFG = window.SALINHA_CONFIG || {}, avisoEl = $('#aviso'), tAviso = 0;
+  function aviso(t, ruim) { avisoEl.textContent = t; avisoEl.classList.toggle('ruim', !!ruim); avisoEl.hidden = false; clearTimeout(tAviso); tAviso = setTimeout(function () { avisoEl.hidden = true; }, 5200); }
+  if (!window.supabase || !CFG.supabaseUrl) { $('#rua').textContent = 'No pudimos conectar con el servidor de cuentas. Revisa tu internet y recarga la página.'; return; }
+  var sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { storageKey: 'salinha-conta', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+
+  var MAPAS = { sede: 'Sede', praia: 'Playa', restaurante: 'Restaurante', lanhouse: 'Cibercafé', escritorio: 'Oficina', estudio: 'Estudio', cafe: 'Cafetería' };
+  var NOME = { essencial: 'Esencial', time: 'Equipo', supremo: 'Supremo' };
+  var PLANOS = [
+    { id: 'essencial', mes: '19', anoMes: '15', ano: '180', pts: ['1 edificio', 'Hasta 5 personas a la vez', 'Voz, cámara, chat y pantalla', 'Salas básicas de la sede'] },
+    { id: 'time', mes: '39', anoMes: '31', ano: '372', rec: true, pts: ['Hasta 3 edificios', 'Hasta 15 personas en cada uno', 'Sede completa y todos los mapas', 'Transcripción con resumen por IA y grabador', 'Juegos, música y todos los personajes'] },
+    { id: 'supremo', mes: '89', anoMes: '71', ano: '852', pts: ['Edificios ilimitados', 'Hasta 50 personas en cada uno', 'Todo lo del plan Equipo', 'Marca de la empresa y salas con contraseña', 'Presencia, historial de reuniones y pantalla con metas'] }
+  ];
+  var dia = function (d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
+  var donos = function () { try { return JSON.parse(localStorage.getItem('salinha.donos') || '{}') || {}; } catch (e) { return {}; } };
+  var guardaDono = function (id, tok) { try { var d = donos(); d[id] = tok; localStorage.setItem('salinha.donos', JSON.stringify(d)); } catch (e) {} };
+
+  var user = null, dados = null, ciclo = 'mes', escolhido = 'time', esperando = 0;
+  // pagamento: ligado para todo mundo pelo config.js; enquanto estiver em teste, só com ?pagar=teste no endereço
+  var GW = '';   // dólar: ligar quando houver cobrança internacional
+  function gateway(acao, extra) {
+    return sb.auth.getSession().then(function (s) {
+      var tk = s.data && s.data.session && s.data.session.access_token, corpo = { acao: acao }; for (var k in (extra || {})) corpo[k] = extra[k];
+      return fetch(CFG.supabaseUrl + '/functions/v1/' + GW, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tk }, body: JSON.stringify(corpo) });
+    }).then(function (r) { return r.json(); });
+  }
+  // checkout incorporado da AZIRT: a janela de pagamento abre por cima do painel
+  // Checkout da Salinha: a janela, o resumo e os dados são nossos; só o quadro do Pix/cartão vem da AZIRT,
+  // já com os dados preenchidos e aberto direto no pagamento.
+  var AZ_ORIGEM = 'https://pay.azirt.io', ck = { p: null, slug: '', sck: '', src: 'painel', frame: null, req: '', canal: '', vivo: false, t: 0 };
+  var soNum = function (v) { return String(v || '').replace(/\D/g, ''); };
+  function docValido(v) {
+    var c = soNum(v), i, t, sm;
+    if (c.length === 11) { if (/^(\d)\1{10}$/.test(c)) return false; for (t = 9; t < 11; t++) { sm = 0; for (i = 0; i < t; i++) sm += +c[i] * (t + 1 - i); if (((sm * 10) % 11) % 10 !== +c[t]) return false; } return true; }
+    if (c.length === 14) { if (/^(\d)\1{13}$/.test(c)) return false; var dv = function (n) { var s2 = 0, q = n - 7; for (var k = 0; k < n; k++) { s2 += +c[k] * q--; if (q < 2) q = 9; } var r = s2 % 11; return r < 2 ? 0 : 11 - r; }; return dv(12) === +c[12] && dv(13) === +c[13]; }
+    return false;
+  }
+  function mascaraDoc(v) { var c = soNum(v).slice(0, 14); if (c.length <= 11) return c.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2'); return c.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2'); }
+  function mascaraTel(v) { var c = soNum(v).slice(0, 11); if (c.length < 3) return c; if (c.length <= 6) return '(' + c.slice(0, 2) + ') ' + c.slice(2); if (c.length <= 10) return '(' + c.slice(0, 2) + ') ' + c.slice(2, 6) + '-' + c.slice(6); return '(' + c.slice(0, 2) + ') ' + c.slice(2, 7) + '-' + c.slice(7); }
+  function ckEtapa(qual) {
+    ['ckDados', 'ckPag', 'ckFim', 'ckErro'].forEach(function (id) { $('#' + id).hidden = id !== qual; });
+    $('#ckP1').className = qual === 'ckDados' ? 'on' : 'feito'; $('#ckP2').className = qual === 'ckDados' ? '' : qual === 'ckFim' ? 'feito' : 'on';
+  }
+  function ckLimpa() { clearTimeout(ck.t); ck.vivo = false; ck.canal = ''; if (ck.frame && ck.frame.parentNode) ck.frame.parentNode.removeChild(ck.frame); ck.frame = null; }
+  function ckFecha() { ckLimpa(); var d = $('#dCheckout'); if (d.close) d.close(); else d.removeAttribute('open'); }
+  function ckErro(msg) { ckLimpa(); $('#ckErroTxt').textContent = msg; ckEtapa('ckErro'); }
+  function abrePagamento(p, bt) {
+    bt.disabled = true;
+    gateway('assinar', { plano: p.id, ciclo: ciclo, teste: !!p.teste }).then(function (r) {
+      bt.disabled = false;
+      if (!r || !r.ok || !r.slug) { aviso('Não consegui abrir o pagamento agora. Tente de novo em instantes.', true); return; }
+      ck.p = p; ck.slug = r.slug; ck.sck = r.sck || ''; ck.src = r.src || 'painel'; ck.ciclo = ciclo;
+      var anual = ciclo === 'ano', itens = $('#ckItens');
+      $('#ckTitulo').textContent = p.teste ? 'Compra de teste' : 'Plan ' + NOME[p.id]; $('#ckCiclo').textContent = anual ? 'Cobrança anual' : 'Cobrança mensal';
+      $('#ckPreco').textContent = 'US$ ' + (anual ? p.ano : p.mes); $('#ckPer').textContent = anual ? 'por ano (R$ ' + p.anoMes + ' por mês)' : 'al mes';
+      itens.textContent = ''; p.pts.forEach(function (t) { itens.append(el('li', null, t)); });
+      var f = $('#ckDados'); if (!f.iNome.value) f.iNome.value = r.nome || (user && user.user_metadata && user.user_metadata.nome) || ''; if (!f.iMail.value) f.iMail.value = r.email || (user && user.email) || '';
+      var d = $('#dCheckout'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+      abreQuadro();
+      try { localStorage.removeItem('salinha.querAssinar'); } catch (e) {}
+    }).catch(function () { bt.disabled = false; aviso('Não consegui abrir o pagamento agora. Tente de novo em instantes.', true); });
+  }
+  function ckPagamento() {
+    var f = $('#ckDados'), nome = f.iNome.value.trim().replace(/\s+/g, ' '), mail = f.iMail.value.trim(), doc = soNum(f.iDoc.value), tel = soNum(f.iTel.value), erro = '';
+    if (nome.split(' ').length < 2) erro = 'Escreva o nome completo ou a razão social.'; else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) erro = 'Confira o e-mail.'; else if (!docValido(doc)) erro = 'CPF ou CNPJ inválido. Confira os números.'; else if (tel.length < 10) erro = 'Confira o celular com DDD.';
+    $('#ckAviso').textContent = erro; if (erro) return;
+    ckLimpa(); ckEtapa('ckPag'); var caixa = $('#ckFrame'); caixa.classList.add('carregando');
+    var u = new URL('/embed/' + encodeURIComponent(ck.slug), AZ_ORIGEM);
+    u.searchParams.set('view', 'form'); u.searchParams.set('src', ck.src); if (ck.sck) u.searchParams.set('sck', ck.sck);
+    u.searchParams.set('azirt_parent', location.origin); u.searchParams.set('azirt_loader', '1');
+    var fr = document.createElement('iframe'); fr.src = u.toString(); fr.title = 'Pagamento seguro'; fr.setAttribute('allow', 'payment; clipboard-write');
+    ck.req = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+    ck.dados = { customer: { name: nome.slice(0, 150), email: mail.slice(0, 254), phone: tel, document: doc }, startAt: 'payment' };
+    fr.addEventListener('load', function () { setTimeout(function () { caixa.classList.remove('carregando'); }, 400); });
+    caixa.append(fr); ck.frame = fr;
+    ck.t = setTimeout(function () { if (!ck.vivo) ckErro('O pagamento não carregou. Confira se você está em usesalinha.com e se algum bloqueador de anúncios está ligado, e tente de novo.'); }, 20000);
+    if (!esperando) espera(); pintaPlanos();
+  }
+  // a AZIRT não pula a etapa de dados dela mesmo com tudo preenchido; então os dados são digitados uma vez só, lá
+  function abreQuadro() {
+    var f = $('#ckDados'), nome = f.iNome.value.trim().replace(/\s+/g, ' '), mail = f.iMail.value.trim(), c = {};
+    if (nome) c.name = nome.slice(0, 150); if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) c.email = mail.slice(0, 254);
+    ckLimpa(); ckEtapa('ckPag'); var caixa = $('#ckFrame'); caixa.classList.add('carregando');
+    var u = new URL('/embed/' + encodeURIComponent(ck.slug), AZ_ORIGEM);
+    u.searchParams.set('view', 'form'); u.searchParams.set('src', ck.src); if (ck.sck) u.searchParams.set('sck', ck.sck);
+    u.searchParams.set('azirt_parent', location.origin); u.searchParams.set('azirt_loader', '1');
+    var fr = document.createElement('iframe'); fr.src = u.toString(); fr.title = 'Pagamento seguro'; fr.setAttribute('allow', 'payment; clipboard-write');
+    ck.req = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+    ck.dados = { customer: c, startAt: 'customer' };
+    fr.addEventListener('load', function () { setTimeout(function () { caixa.classList.remove('carregando'); }, 400); });
+    caixa.append(fr); ck.frame = fr;
+    ck.t = setTimeout(function () { if (!ck.vivo) ckErro('O pagamento não carregou. Confira se você está em usesalinha.com e se algum bloqueador de anúncios está ligado, e tente de novo.'); }, 20000);
+    if (!esperando) espera(); pintaPlanos();
+  }
+  addEventListener('message', function (e) {
+    if (e.origin !== AZ_ORIGEM || !ck.frame || e.source !== ck.frame.contentWindow) return;
+    var d = e.data; if (!d || d.source !== 'azirt-checkout' || d.version !== 1 || typeof d.type !== 'string') return;
+    var pl = d.payload && typeof d.payload === 'object' ? d.payload : {};
+    ck.vivo = true; clearTimeout(ck.t); $('#ckFrame').classList.remove('carregando');
+    if (d.type === 'ready' && pl.prefill_version === 1 && typeof pl.channel_id === 'string' && /^[a-zA-Z0-9_-]{16,80}$/.test(pl.channel_id) && pl.channel_id !== ck.canal) {
+      ck.canal = pl.channel_id;
+      try { ck.frame.contentWindow.postMessage({ source: 'azirt-checkout-parent', version: 1, type: 'prefill', channelId: ck.canal, requestId: ck.req, payload: ck.dados }, AZ_ORIGEM); } catch (x) {}
+    } else if (d.type === 'close_requested') ckFecha();
+    else if (d.type === 'redirect') ckConcluido();          // a AZIRT terminou o pagamento: em vez de sair do painel, mostramos a confirmação
+  });
+  function ckConcluido() { ckLimpa(); $('#ckFimTit').textContent = 'Pagamento recebido!'; $('#ckFimTxt').textContent = 'Estamos liberando o seu plano. Isso leva poucos segundos.'; $('#ckFim').classList.remove('ok'); ckEtapa('ckFim'); if (!esperando) espera(); }
+  function ckLiberado(plano) { var d = $('#dCheckout'); if (!d.open) return; ckLimpa(); $('#ckFimTit').textContent = 'Plan ' + NOME[plano] + ' liberado!'; $('#ckFimTxt').textContent = 'Todo listo. Todos tus edificios ya tienen el nuevo plan.'; $('#ckFim').classList.add('ok'); ckEtapa('ckFim'); }
+  $('#ckDados').addEventListener('submit', function (e) { e.preventDefault(); ckPagamento(); });
+  $('#ckDados').iDoc.addEventListener('input', function (e) { e.target.value = mascaraDoc(e.target.value); });
+  $('#ckDados').iTel.addEventListener('input', function (e) { e.target.value = mascaraTel(e.target.value); });
+  $('#ckFechar').onclick = ckFecha; $('#ckVoltar').onclick = function () { ckLimpa(); ckEtapa('ckDados'); };
+  $('#ckDeNovo').onclick = abreQuadro; $('#ckPronto').onclick = ckFecha;
+  $('#dCheckout').addEventListener('close', ckLimpa);
+  function recarrega() { carregaLixeira(); return Promise.resolve(sb.rpc('salinha_painel')).then(function (r) { if (r.data && r.data.ok) { var antes = dados && dados.assinatura && dados.assinatura.vale; dados = r.data; pintaRua(); pintaEstado(); pintaPlanos(); var agora = dados.assinatura && dados.assinatura.vale; if (agora && agora !== antes && esperando) { esperando = 0; ckLiberado(agora); aviso('¡Pago confirmado! Plan ' + NOME[agora] + ' liberado.'); pintaPlanos(); } } }); }
+  // depois de abrir o pagamento: confere de 5 em 5 segundos se o plano já entrou (por até 6 minutos)
+  function espera() {
+    esperando = Date.now(); var n = 0;
+    var t = setInterval(function () { n++; if (!esperando || n > 72) { clearInterval(t); esperando = 0; pintaPlanos(); return; } if (n % 6 === 0) gateway('sincronizar', { forcar: true }).catch(function () {}).then(recarrega); else recarrega(); }, 5000);
+  }
+  try { var q = JSON.parse(localStorage.getItem('salinha.querAssinar') || 'null'); if (q && q.plano && NOME[q.plano] && Date.now() - (q.em || 0) < 3 * 36e5) { escolhido = q.plano; ciclo = q.ciclo === 'ano' ? 'ano' : 'mes'; } } catch (e) {}
+
+  // passo a passo de quem criou a conta pelo site e ainda não tem prédio: abre sozinho uma vez por visita
+  function abreGuia() {
+    try { if (sessionStorage.getItem('salinha.guiaVisto')) return; var dp = +localStorage.getItem('salinha.guiaDepois') || 0; if (Date.now() - dp < 864e5) return; sessionStorage.setItem('salinha.guiaVisto', '1'); } catch (e) {}
+    var g = $('#dGuia'), m = (user && user.user_metadata) || {}, n = (m.nome || m.full_name || m.name || '').split(' ')[0];
+    $('#gTit').textContent = (n ? n + ', tu' : 'Tu') + ' oficina queda lista en 3 pasos';
+    if (g.showModal) g.showModal(); else g.setAttribute('open', '');
+    $('#gIr').focus();
+  }
+  $('#gDepois').onclick = function () { try { localStorage.setItem('salinha.guiaDepois', String(Date.now())); } catch (e) {} var g = $('#dGuia'); if (g.close) g.close(); else g.removeAttribute('open'); };
+  // excluir prédio: confirma digitando o nome; o servidor confere de novo e só deixa o dono apagar
+  var apAlvo = null;
+  function apFecha() { var d = $('#dApagar'); if (d.close) d.close(); else d.removeAttribute('open'); apAlvo = null; }
+  function apIgual() { return apAlvo && $('#apNome').value.trim().toLowerCase() === String(apAlvo.nome || '').trim().toLowerCase(); }
+  function abreApagar(p) {
+    apAlvo = p; var d = $('#dApagar');
+    $('#dApTit').textContent = 'Eliminar el edificio ' + (p.nome || '') + '?'; $('#apNomeVer').textContent = p.nome || '';
+    $('#apNome').value = ''; $('#apErro').hidden = true; $('#apSim').disabled = true; $('#apSim').textContent = 'Eliminar edificio';
+    var vale = dados && dados.assinatura && dados.assinatura.vale, ultimo = (dados.predios || []).length <= 1, pl = $('#apPlano');
+    pl.hidden = !(vale && ultimo); if (vale && ultimo) pl.textContent = 'Atención: tu plan ' + (NOME[vale] || vale) + ' sigue activo y se sigue cobrando aunque no haya edificios. Para dejar de pagar, cancélalo en Suscripción.';
+    if (d.showModal) d.showModal(); else d.setAttribute('open', ''); setTimeout(function () { $('#apNome').focus(); }, 30);
+  }
+  $('#apNome').oninput = function () { $('#apSim').disabled = !apIgual(); $('#apErro').hidden = true; };
+  $('#apNome').onkeydown = function (e) { if (e.key === 'Enter' && apIgual()) $('#apSim').click(); };
+  $('#apNao').onclick = apFecha;
+  $('#apSim').onclick = function () {
+    if (!apIgual()) return; var p = apAlvo, bt = $('#apSim'), erro = $('#apErro');
+    bt.disabled = true; bt.textContent = 'Eliminando…';
+    var falha = function (t) { erro.textContent = t; erro.hidden = false; bt.disabled = !apIgual(); bt.textContent = 'Eliminar edificio'; };
+    Promise.resolve(sb.rpc('salinha_predio_apagar', { p_id: p.id, p_nome: $('#apNome').value })).then(function (r) {
+      var j = r && r.data;
+      if (!j || !j.ok) {
+        var e = (j && j.erro) || '';
+        return falha(e === 'nome' ? 'El nombre no coincide. Escríbelo exactamente como aparece arriba.' : e === 'dono' ? 'Solo quien creó el edificio puede eliminarlo.' : e === 'sessao' ? 'Tu sesión venció. Entra de nuevo e inténtalo otra vez.' : 'No se pudo eliminar ahora. Prueba de nuevo en un momento.');
+      }
+      dados.predios = (dados.predios || []).filter(function (x) { return x.id !== p.id; });
+      try { var d = donos(); delete d[p.id]; localStorage.setItem('salinha.donos', JSON.stringify(d)); } catch (e2) {}
+      apFecha(); pintaRua(); carregaLixeira();
+      aviso(j.plano && !j.restam ? 'Edificio ' + (p.nome || '') + ' fue a la papelera. Tu plan ' + (NOME[j.plano] || j.plano) + ' sigue activo: cancélalo en Suscripción si ya no quieres pagar.' : 'Edificio ' + (p.nome || '') + ' fue a la papelera. Puedes restaurarlo durante 30 días.');
+    }).catch(function () { falha('No se pudo eliminar ahora. Revisa tu internet y prueba de nuevo.'); });
+  };
+
+  // lixeira: prédios excluídos nos últimos 30 dias, com restaurar
+  function carregaLixeira() {
+    return Promise.resolve(sb.rpc('salinha_lixeira')).then(function (r) {
+      var L = (r && Array.isArray(r.data)) ? r.data : [], box = $('#lixeira'); box.textContent = ''; box.hidden = !L.length; if (!L.length) return;
+      box.append(el('h2', null, 'Papelera'), el('p', null, 'Los edificios eliminados quedan aquí 30 días. Al restaurar vuelve todo: oficinas, mural, agenda, cargos y quienes tenían acceso.'));
+      L.forEach(function (x) {
+        var li = el('div', 'li'), tx = el('div'), dias = Math.max(0, Math.ceil((new Date(x.expira) - Date.now()) / 864e5)), b = el('button', 'bt calmo', 'Restaurar'); b.type = 'button';
+        tx.append(el('b', null, x.nome || 'Edificio'), el('span', null, 'Se borra definitivamente en ' + dias + (dias === 1 ? ' día' : ' días')));
+        b.onclick = function () {
+          b.disabled = true; b.textContent = 'Restaurando…';
+          Promise.resolve(sb.rpc('salinha_predio_restaurar', { p_id: x.id })).then(function (rr) {
+            var j = rr && rr.data;
+            if (j && j.ok) { aviso('Edificio ' + (x.nome || '') + ' restaurado.'); recarrega(); carregaLixeira(); return; }
+            b.disabled = false; b.textContent = 'Restaurar';
+            aviso(j && j.erro === 'limite' ? 'Tu plan permite hasta ' + j.limite + ' edificios. Elimina otro o cambia de plan para restaurar este.' : 'No se pudo restaurar ahora. Prueba de nuevo.', true);
+          }).catch(function () { b.disabled = false; b.textContent = 'Restaurar'; aviso('No se pudo restaurar ahora. Revisa tu internet.', true); });
+        };
+        li.append(tx, b); box.append(li);
+      });
+    }).catch(function () {});
+  }
+  function pintaRua() {
+    var rua = $('#rua'), lista = dados.predios || []; rua.textContent = ''; rua.className = '';
+    if (!lista.length) {
+      var meta = (user && user.user_metadata) || {}, cv = /^[a-z0-9]{1,32}$/i.test(meta.convite || '') ? meta.convite : '';
+      // conta que nasceu de um convite: o caminho é voltar para o prédio de quem chamou, não criar um prédio
+      if (meta.origem === 'convite' && cv) {
+        var v2 = el('div', 'vazio'), img2 = el('img'), d2 = el('div'), ir = el('a', 'bt', 'Volver al edificio'), tit = el('strong', null, 'Entraste por una invitación'), meu = el('a', 'lnk2', 'Quiero crear mi propio edificio');
+        img2.src = '/painel-sede.webp'; img2.alt = ''; ir.href = '/app?p=' + encodeURIComponent(cv); meu.href = '/app?guia=1';
+        d2.append(tit, el('p', null, 'Tu cuenta ya está lista. Solo vuelve al edificio de quien te invitó y entra.'), ir, meu); v2.append(img2, d2); rua.append(v2);
+        Promise.resolve(sb.rpc('salinha_info', { p_id: cv })).then(function (r) { if (r && r.data && r.data.nome) { tit.textContent = 'Te invitaron al edificio ' + r.data.nome; ir.textContent = 'Entrar al edificio'; } }).catch(function () {});
+        return;
+      }
+      var v = el('div', 'vazio'), img = el('img'), d = el('div'), a = el('a', 'bt', 'Crear mi primer edificio'); img.src = '/painel-sede.webp'; img.alt = ''; a.href = '/app?guia=1';
+      d.append(el('strong', null, 'Tu oficina empieza aquí'), el('p', null, 'Elige el mapa, ponle nombre al edificio y envía el enlace al equipo. Toma un minuto.'), a); v.append(img, d); rua.append(v);
+      if (meta.origem === 'site') abreGuia();
+      return;
+    }
+    rua.className = 'predios';
+    lista.forEach(function (p) {
+      var c = el('article', 'predio'), capa = el('div', 'capa'), img = el('img'), corpo = el('div', 'corpo'), marcas = el('ul', 'marcas'), ac = el('div', 'acoes'), entrar = el('button', 'bt', 'Entrar'), conv = el('button', 'bt calmo', 'Copiar invitación');
+      entrar.type = conv.type = 'button'; img.src = '/painel-' + (MAPAS[p.mapa] ? p.mapa : 'sede') + '.webp'; img.alt = ''; img.loading = 'lazy'; img.width = 640; img.height = 360;
+      capa.append(img, el('span', 'selo' + (p.bloqueado || p.excedente ? ' ruim' : ''), p.bloqueado ? 'En pausa' : p.excedente ? 'Fuera del plan' : 'Plan ' + (NOME[p.plano] || 'Equipo')));
+      if (p.excedente && !p.bloqueado) marcas.append(el('li', null, 'Cerrado: el plan de la cuenta incluye ' + (dados.limite_predios === 1 ? '1 edificio' : 'hasta ' + dados.limite_predios + ' edificios')));
+      if (p.portaria) marcas.append(el('li', null, 'Entrada con aprobación')); if (p.senha) marcas.append(el('li', null, 'Con contraseña')); if (p.liberados) marcas.append(el('li', null, p.liberados + (p.liberados === 1 ? ' persona autorizada' : ' personas autorizadas')));
+      var apaga = el('button', 'apaga', 'Eliminar edificio'); apaga.type = 'button'; apaga.onclick = function () { abreApagar(p); };
+      ac.append(entrar, conv); corpo.append(el('h3', null, p.nome || 'Edificio'), el('p', 'mapa', 'Mapa ' + (MAPAS[p.mapa] || 'Sede')), marcas, ac, apaga); c.append(capa, corpo); rua.append(c);
+      entrar.onclick = function () {
+        if (donos()[p.id]) { location.href = '/app?p=' + encodeURIComponent(p.id); return; }
+        entrar.disabled = true; entrar.textContent = 'Abriendo…';
+        Promise.resolve(sb.rpc('salinha_predio_chave', { p_id: p.id })).then(function (r) { if (r.data && r.data.ok && r.data.token) guardaDono(p.id, r.data.token); location.href = '/app?p=' + encodeURIComponent(p.id); }).catch(function () { location.href = '/app?p=' + encodeURIComponent(p.id); });
+      };
+      conv.onclick = function () {
+        var link = location.origin + '/app?p=' + encodeURIComponent(p.id);
+        var ok = function () { aviso('Invitación copiada. Solo envíala al equipo.'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(ok, function () { prompt('Copia la invitación:', link); }); else prompt('Copia la invitación:', link);
+      };
+    });
+  }
+  function teste() { var fim = dados && dados.teste_fim ? new Date(dados.teste_fim) : new Date(new Date(user.created_at).getTime() + 7 * 864e5), dias = Math.ceil((fim - Date.now()) / 864e5); return { fim: fim.toLocaleDateString('es'), dias: dias }; }
+  function pintaEstado() {
+    var a = dados.assinatura, e = $('#estado'), f = $('#faixa'), t = teste(), ver = el('button', 'lnk venda', 'Ver planes'), frase = el('span'); ver.type = 'button'; ver.onclick = function () { mostra('planos'); };
+    e.className = 'estado'; e.textContent = ''; f.className = 'faixa'; f.textContent = ''; f.hidden = false; f.append(frase, ver);
+    if (a && a.vale) {
+      var st = a.status === 'ativa' ? 'Suscripción activa' : a.status === 'atrasada' ? 'Pago atrasado' : 'Suscripción cancelada', quando = a.ate ? (a.status === 'ativa' ? ', pagada hasta el ' : ', válida hasta el ') + dia(a.ate) : '';
+      var cls = a.status === 'ativa' ? 'bom' : a.status === 'atrasada' ? 'ruim' : '';
+      if (cls) { e.classList.add(cls); f.classList.add(cls); }
+      e.append(el('strong', null, 'Plan ' + NOME[a.vale] + (a.ciclo === 'ano' ? ' anual' : ' mensual')), el('p', null, st + quando + '.'));
+      if (a.gateway === 'azirt') { var g = el('a', 'lnk', a.status === 'ativa' ? 'Administrar o cancelar la suscripción' : 'Ver mis suscripciones'); g.href = AZ_ASSINATURAS; g.target = '_blank'; g.rel = 'noopener'; var pg = el('p', 'gerir'); pg.append(g, ' (en AZIRT, con el e-mail usado en la compra)'); e.append(pg); }
+      frase.append('Tu cuenta está en el plan ', el('b', null, NOME[a.vale]), a.status === 'ativa' ? '.' : ' (' + st.toLowerCase() + quando + ').'); ver.textContent = 'Ver suscripción';
+    } else if (t.dias > 0) {
+      e.append(el('strong', null, 'Prueba gratis'), el('p', null, 'Va hasta el ' + t.fim + ' (' + t.dias + (t.dias === 1 ? ' día' : ' días') + '). Durante la prueba tus edificios tienen todo lo del plan Equipo, también para quienes invites.'));
+      frase.append('Prueba gratis hasta el ', el('b', null, t.fim), ' (' + t.dias + (t.dias === 1 ? ' día' : ' días') + ').');
+      if (t.dias <= 3 && !document.documentElement.classList.contains('modo-app')) {        // reta final do teste: deixa claro o que acontece depois
+        e.classList.add('ruim'); f.classList.add('ruim'); ver.textContent = 'Elegir un plan';
+        e.append(el('p', null, 'Cuando termine la prueba, tus edificios quedan en pausa y el equipo no puede entrar. Todo lo que armaste sigue guardado: solo elige un plan para continuar.'));
+      }
+    } else {
+      if (dados && dados.teste_negado) { e.classList.add('ruim'); f.classList.add('ruim'); e.append(el('strong', null, 'Prueba gratis ya usada'), el('p', null, 'La prueba de 7 días vale una vez por persona, y este dispositivo o e-mail ya usó la suya. Elige un plan para crear y abrir edificios.')); frase.append('La prueba gratis ya se usó en este dispositivo.'); ver.textContent = 'Elegir un plan'; return; }
+      e.classList.add('ruim'); f.classList.add('ruim'); e.append(el('strong', null, 'Prueba gratis terminada'), el('p', null, 'Terminó el ' + t.fim + (document.documentElement.classList.contains('modo-app') ? '. Te enviamos por e-mail cómo continuar.' : '. Elige un plan para la cuenta.')));
+      frase.append('Tu prueba gratis terminó el ', el('b', null, t.fim), '.'); ver.textContent = 'Elegir un plan';
+    }
+  }
+  function pintaPlanos() {
+    var lista = $('#listaPlanos'), pagar = $('#pagar'), a = dados && dados.assinatura; lista.textContent = ''; pagar.textContent = '';
+    $('#cMes').setAttribute('aria-pressed', ciclo === 'mes'); $('#cAno').setAttribute('aria-pressed', ciclo === 'ano');
+    PLANOS.forEach(function (p) {
+      var b = el('button', 'plano'), nome = el('span', 'nome', NOME[p.id]), preco = el('span', 'preco', 'US$ ' + (ciclo === 'ano' ? p.anoMes : p.mes)), ul = el('ul');
+      b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', escolhido === p.id);
+      if (a && a.vale === p.id) nome.append(el('em', 'meu', 'tu plan actual')); else if (p.rec) nome.append(el('em', null, 'recomendado'));
+      preco.append(el('small', null, ciclo === 'ano' ? 'al mes, US$ ' + p.ano + ' cobrados una vez al año' : 'al mes')); p.pts.forEach(function (t) { ul.append(el('li', null, t)); });
+      b.append(nome, preco, ul); b.onclick = function () { escolhido = p.id; pintaPlanos(); }; lista.append(b);
+    });
+    var p = PLANOS.filter(function (x) { return x.id === escolhido; })[0], atual = a && a.vale === escolhido && a.status === 'ativa' && (a.ciclo || 'mes') === ciclo;
+    if (atual) { pagar.append(el('p', null, 'Este ya es el plan de tu cuenta.')); return; }
+    if (!GW) { pagar.append(el('p', null, 'El pago en dólares aún no está abierto. Por ahora tu prueba gratis sigue y no se cobra nada. ¿Estás en Brasil? Cambia el idioma a portugués para pagar en reales.')); return; }
+    if (pagaAzirt()) {
+      var bm = el('button', 'bt', 'Cambiar a ' + NOME[p.id] + (ciclo === 'ano' ? ' anual' : ' mensual')); bm.type = 'button';
+      bm.onclick = function () { mudaPlano(p, bm); };
+      pagar.append(bm, el('p', null, 'A troca é feita na página de assinaturas da AZIRT, que desconta o tempo que falta do seu plano atual. Entre lá com o e-mail usado na compra.'));
+      return;
+    }
+    var bt = el('button', 'bt', 'Assinar o ' + NOME[p.id] + ' por R$ ' + (ciclo === 'ano' ? p.ano + ' por ano' : p.mes + ' al mes')); bt.type = 'button';
+    bt.onclick = function () { abrePagamento(p, bt); };
+    pagar.append(bt, el('p', null, esperando ? 'Aguardando o pagamento. Assim que ele entrar, o plano aparece aqui sozinho.' : 'Preço de fundador, para os 30 primeiros clientes: o valor fica o mesmo enquanto a assinatura estiver ativa. Pix ou cartão, numa janela aqui mesmo. Dá para cancelar quando quiser.'));
+  }
+  // assinatura paga pela AZIRT e ainda ativa: trocar ou cancelar acontece na página "Minhas assinaturas" da AZIRT
+  var AZ_ASSINATURAS = 'https://app.azirt.io/assinaturas';
+  function pagaAzirt() { var a = dados && dados.assinatura; return !!(a && a.gateway === 'azirt' && a.vale && a.status === 'ativa'); }
+  function mudaPlano(p, bt) {
+    var janela = window.open('about:blank', '_blank'); bt.disabled = true;
+    gateway('assinar', { plano: p.id, ciclo: ciclo }).then(function (r) {
+      bt.disabled = false;
+      if (!r || !r.ok || !r.produto) { if (janela) janela.close(); aviso('Não consegui abrir a troca de plano agora. Tente de novo em instantes.', true); return; }
+      var u = AZ_ASSINATURAS + '?produto=' + encodeURIComponent(r.produto) + '&upgrade=1';
+      if (janela) janela.location.href = u; else location.href = u;
+      if (!esperando) espera(); pintaPlanos();
+    }).catch(function () { bt.disabled = false; if (janela) janela.close(); aviso('Não consegui abrir a troca de plano agora. Tente de novo em instantes.', true); });
+  }
+  // nossa tela antes do pagamento: mostra o que a pessoa está assinando e para onde ela vai
+  function confirma(p) {
+    var d = $('#dPagar'), ir = $('#dIr'), nota = $('#dNota'), anual = ciclo === 'ano';
+    $('#dPlano').textContent = 'Plan ' + NOME[p.id] + (anual ? ' anual' : ' mensual');
+    $('#dPreco').textContent = 'US$ ' + (anual ? p.ano + ' por ano' : p.mes + ' al mes');
+    $('#dEmail').textContent = (user && user.email) || 'o e-mail da sua conta';
+    $('#dProduto').textContent = 'Salinha ' + NOME[p.id] + (anual ? ' anual' : ' mensual');
+    ir.removeAttribute('href'); ir.setAttribute('aria-disabled', 'true'); ir.textContent = 'Preparando el pago…'; nota.textContent = '';
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    gateway('assinar', { plano: p.id, ciclo: ciclo }).then(function (r) {
+      if (!r || !r.ok || !r.url) { ir.textContent = 'Não consegui preparar o pagamento'; nota.textContent = 'Feche e tente de novo em instantes.'; return; }
+      ir.href = r.url; ir.removeAttribute('aria-disabled'); ir.textContent = 'Ir para o pagamento seguro';
+      if (r.modo === 'test') nota.textContent = 'Modo de teste: nada é cobrado de verdade.';
+      ir.onclick = function () { try { localStorage.removeItem('salinha.querAssinar'); localStorage.setItem('salinha.pagando', JSON.stringify({ em: Date.now(), plano: p.id })); } catch (e) {} };
+    }).catch(function () { ir.textContent = 'Não consegui preparar o pagamento'; nota.textContent = 'Feche e tente de novo em instantes.'; });
+  }
+  $('#dFechar').onclick = function () { var d = $('#dPagar'); if (d.close) d.close(); else d.removeAttribute('open'); };
+  var TELAS = { predios: 'tPredios', perfil: 'tPerfil', planos: 'tPlanos', conta: 'tConta' };
+  function mostra(qual, semHash) {
+    if (qual === 'planos' && document.documentElement.classList.contains('modo-app')) qual = 'predios';
+    if (!TELAS[qual]) qual = 'predios';
+    Object.keys(TELAS).forEach(function (k) { $('#' + TELAS[k]).hidden = k !== qual; });
+    document.querySelectorAll('.nav button').forEach(function (b) { if (b.getAttribute('data-tela') === qual) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    if (!semHash) { try { history.replaceState(null, '', location.pathname + location.search + (qual === 'predios' ? '' : '#' + qual)); } catch (e) {} window.scrollTo(0, 0); }
+  }
+  document.querySelectorAll('.nav button').forEach(function (b) { b.onclick = function () { if (b.getAttribute('data-ir')) { location.href = b.getAttribute('data-ir'); return; } mostra(b.getAttribute('data-tela')); }; });
+  addEventListener('hashchange', function () { mostra(location.hash.slice(1), true); });
+  mostra(location.hash.slice(1) || (/[?&]pago=1/.test(location.search) ? 'planos' : 'predios'), true);
+  $('#cMes').onclick = function () { ciclo = 'mes'; pintaPlanos(); }; $('#cAno').onclick = function () { ciclo = 'ano'; pintaPlanos(); };
+
+  function carrega() {
+    // prédios criados neste aparelho antes da conta: ficam ligados a ela
+    var d = donos(), ids = Object.keys(d).slice(0, 30);
+    return Promise.all(ids.map(function (id) { return Promise.resolve(sb.rpc('salinha_predio_vincular', { p_id: id, p_token: d[id] })).catch(function () {}); }))
+      .then(function () { return window.salinhaAparelho ? window.salinhaAparelho(sb) : null; })
+      .then(function () { return sb.rpc('salinha_painel'); })
+      .then(function (r) {
+        if (!r.data || !r.data.ok) { $('#rua').textContent = ''; $('#rua').append(el('p', 'aguarde', 'No se pudieron cargar tus edificios ahora. Recarga la página.')); $('#estado').textContent = ''; return; }
+        dados = r.data; pintaRua(); pintaEstado(); pintaPlanos(); carregaLixeira();
+        var pg = null; try { pg = JSON.parse(localStorage.getItem('salinha.pagando') || 'null'); localStorage.removeItem('salinha.pagando'); } catch (e) {}
+        if (GW && pg && Date.now() - pg.em < 40 * 60000 && !(dados.assinatura && dados.assinatura.vale === pg.plano && dados.assinatura.status === 'ativa')) { espera(); pintaPlanos(); }
+        if (GW) gateway('sincronizar', { forcar: !!pg || /[?&]pago=1/.test(location.search) }).then(function (x) { if (x && x.achou) recarrega(); }).catch(function () {});
+      });
+  }
+  // ---------- perfil: foto, capa, recado ----------
+  var PREF_FOTO = CFG.supabaseUrl + '/storage/v1/object/public/salinha-fotos/', CORES = ['#5865f2', '#3b82f6', '#06b6d4', '#10b981', '#84cc16', '#f2b84b', '#f97316', '#ef4444', '#ec4899', '#a855f7', '#475569'];
+  var perfil = { foto: null, capa: null, recado: '', cargo: '', bio: '' }, salvandoPerfil = false;
+  function nomeConta() { var m = (user && user.user_metadata) || {}; return m.nome || m.full_name || m.name || (user && user.email ? user.email.split('@')[0] : 'Tú'); }
+  // a capa pode ser uma cor (#rrggbb) ou uma imagem enviada pela própria conta
+  function capaImg(c) { return typeof c === 'string' && !!user && c.indexOf(PREF_FOTO + user.id + '/capa') === 0 && c.length < 320 && !/["'<>\s\\]/.test(c); }
+  function pintaPerfil() {
+    var capa = perfil.capa || '#3b4366', temImg = capaImg(perfil.capa);
+    $('#pfCapa').style.background = temImg ? '#23263a url("' + perfil.capa + '") center / cover no-repeat' : 'linear-gradient(160deg,' + capa + ',' + capa + 'bb)';
+    $('#btTiraCapa').hidden = !temImg; $('#btCapaImg').textContent = temImg ? 'Cambiar la imagen' : 'Usar una imagen';
+    var f = $('#pfFoto'); if (perfil.foto) { f.src = perfil.foto; f.hidden = false; $('#pfInicial').textContent = ''; } else { f.hidden = true; f.removeAttribute('src'); $('#pfInicial').textContent = (nomeConta()[0] || '?').toUpperCase(); }
+    $('#btTiraFoto').hidden = !perfil.foto; $('#btFoto').textContent = perfil.foto ? 'Cambiar foto' : 'Elegir foto';
+    $('#pfNome').textContent = nomeConta();
+    var rv = $('#pfRecado').value.trim(); $('#pfRecadoVer').textContent = rv; $('#pfRecadoVer').hidden = !rv;
+    $('#pfCargoVer').textContent = $('#pfCargo').value.trim(); $('#pfBioVer').textContent = $('#pfBio').value.trim();
+    document.querySelectorAll('#pfCores button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-cor') === perfil.capa)); });
+  }
+  CORES.forEach(function (c) { var b = el('button'); b.type = 'button'; b.style.background = c; b.setAttribute('data-cor', c); b.setAttribute('aria-label', 'Portada ' + c); b.onclick = function () { perfil.capa = c; pintaPerfil(); }; $('#pfCores').append(b); });
+  (function () { var l = el('label'), i = el('input'); i.type = 'color'; i.value = '#5865f2'; i.setAttribute('aria-label', 'Otro color'); i.oninput = function () { perfil.capa = i.value.toLowerCase(); pintaPerfil(); }; l.title = 'Otro color'; l.append(i); $('#pfCores').append(l); })();
+  ['#pfRecado', '#pfCargo', '#pfBio'].forEach(function (q) { $(q).addEventListener('input', pintaPerfil); });
+  function carregaPerfil() {
+    return sb.rpc('salinha_perfil_meu').then(function (r) {
+      var d = r && r.data; if (!d || !d.ok) return;
+      perfil.foto = d.foto && d.foto.indexOf(PREF_FOTO) === 0 ? d.foto : null; perfil.capa = /^#[0-9a-f]{6}$/i.test(d.capa || '') ? d.capa.toLowerCase() : capaImg(d.capa) ? d.capa : null;
+      $('#pfRecado').value = d.recado || ''; $('#pfCargo').value = d.cargo || ''; $('#pfBio').value = d.bio || ''; pintaPerfil();
+    }).catch(function () {});
+  }
+  function salvaPerfil(msg) {
+    if (salvandoPerfil) return Promise.resolve(false); salvandoPerfil = true;
+    return sb.rpc('salinha_perfil_salvar', { p_foto: perfil.foto, p_capa: perfil.capa, p_recado: $('#pfRecado').value.trim().slice(0, 70), p_cargo: $('#pfCargo').value.trim().slice(0, 40), p_bio: $('#pfBio').value.trim().slice(0, 160) })
+      .then(function (r) { salvandoPerfil = false; if (r.error || !r.data || !r.data.ok) { aviso('No se pudo guardar el perfil ahora.', true); return false; } if (msg) aviso(msg); return true; })
+      .catch(function () { salvandoPerfil = false; aviso('No se pudo guardar el perfil ahora.', true); return false; });
+  }
+  $('#fPerfil').onsubmit = function (e) { e.preventDefault(); salvaPerfil('Perfil guardado. Quien esté en el edificio verá el cambio apenas vuelvas a entrar.'); };
+  // imagem de capa: corta no formato da capa (3 por 1), reduz para 960 x 320 e envia
+  $('#btCapaImg').onclick = function () { $('#arqCapa').value = ''; $('#arqCapa').click(); };
+  $('#arqCapa').onchange = function () {
+    var f = this.files && this.files[0]; if (!f || !user) return;
+    if (f.size > 15 * 1024 * 1024) { aviso('Esa imagen es demasiado grande. Elige una de menos de 15 MB.', true); return; }
+    var url = URL.createObjectURL(f), i = new Image(), bt = $('#btCapaImg'), fim = function () { bt.disabled = false; pintaPerfil(); };
+    i.onerror = function () { URL.revokeObjectURL(url); aviso('No se pudo abrir esa imagen. Prueba con una en JPG o PNG.', true); };
+    i.onload = function () {
+      var W = 960, H = 320, out = document.createElement('canvas'), o = out.getContext('2d'), k = Math.max(W / i.width, H / i.height), w = i.width * k, h = i.height * k;
+      out.width = W; out.height = H; o.imageSmoothingQuality = 'high'; o.drawImage(i, (W - w) / 2, (H - h) * 0.4, w, h); URL.revokeObjectURL(url);
+      bt.disabled = true; bt.textContent = 'Enviando…';
+      out.toBlob(function (b) {
+        if (!b) { fim(); aviso('No se pudo preparar esa imagen.', true); return; }
+        sb.storage.from('salinha-fotos').upload(user.id + '/capa', b, { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' }).then(function (r) {
+          if (r.error) { fim(); aviso('No se pudo enviar la imagen ahora. Prueba de nuevo.', true); return; }
+          var antes = perfil.capa; perfil.capa = PREF_FOTO + user.id + '/capa?v=' + Date.now(); pintaPerfil();
+          salvaPerfil('¡Portada actualizada!').then(function (ok) { if (!ok) perfil.capa = antes; fim(); });
+        }).catch(function () { fim(); aviso('No se pudo enviar la imagen ahora. Prueba de nuevo.', true); });
+      }, 'image/jpeg', 0.86);
+    };
+    i.src = url;
+  };
+  $('#btTiraCapa').onclick = function () {
+    var antes = perfil.capa; perfil.capa = null; pintaPerfil();
+    salvaPerfil('Imagen de la portada quitada.').then(function (ok) { if (!ok) { perfil.capa = antes; pintaPerfil(); return; } sb.storage.from('salinha-fotos').remove([user.id + '/capa']).catch(function () {}); });
+  };
+  $('#btTiraFoto').onclick = function () {
+    if (!window.confirm('¿Quitar tu foto de perfil?')) return;
+    var antes = perfil.foto; perfil.foto = null; pintaPerfil();
+    salvaPerfil('Foto quitada.').then(function (ok) { if (!ok) { perfil.foto = antes; pintaPerfil(); return; } sb.storage.from('salinha-fotos').remove([user.id + '/foto']).catch(function () {}); });
+  };
+  // corte da foto: arrastar e aproximar, sai quadrada (512 x 512) e leve
+  var img = null, zoom = 1, px = 0, py = 0, cv = $('#cvCorte'), cx = cv.getContext('2d');
+  function desenhaCorte() {
+    if (!img) return; var W = cv.width, base = Math.max(W / img.width, W / img.height), k = base * zoom, w = img.width * k, h = img.height * k;
+    px = Math.min(0, Math.max(W - w, px)); py = Math.min(0, Math.max(W - h, py));
+    cx.fillStyle = '#0c0e15'; cx.fillRect(0, 0, W, W); cx.drawImage(img, px, py, w, h);
+  }
+  function centraliza() { var W = cv.width, base = Math.max(W / img.width, W / img.height), k = base * zoom; px = (W - img.width * k) / 2; py = (W - img.height * k) / 2; }
+  $('#btFoto').onclick = function () { $('#arqFoto').value = ''; $('#arqFoto').click(); };
+  $('#arqFoto').onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    if (f.size > 15 * 1024 * 1024) { aviso('Esa imagen es demasiado grande. Elige una de menos de 15 MB.', true); return; }
+    var url = URL.createObjectURL(f), i = new Image();
+    i.onload = function () { img = i; zoom = 1; $('#zFoto').value = '1'; centraliza(); desenhaCorte(); $('#dFoto').showModal(); };
+    i.onerror = function () { URL.revokeObjectURL(url); aviso('No se pudo abrir esa imagen. Prueba con una foto en JPG o PNG.', true); };
+    i.src = url;
+  };
+  $('#zFoto').oninput = function () { var W = cv.width, velho = zoom; zoom = parseFloat(this.value) || 1; var c = W / 2; px = c - (c - px) * zoom / velho; py = c - (c - py) * zoom / velho; desenhaCorte(); };
+  (function () {
+    var arr = null, box = $('#corte');
+    box.addEventListener('pointerdown', function (e) { arr = { x: e.clientX, y: e.clientY, px: px, py: py }; box.setPointerCapture(e.pointerId); box.style.cursor = 'grabbing'; });
+    box.addEventListener('pointermove', function (e) { if (!arr) return; var k = cv.width / box.clientWidth; px = arr.px + (e.clientX - arr.x) * k; py = arr.py + (e.clientY - arr.y) * k; desenhaCorte(); });
+    var solta = function () { arr = null; box.style.cursor = ''; }; box.addEventListener('pointerup', solta); box.addEventListener('pointercancel', solta);
+    box.addEventListener('wheel', function (e) { e.preventDefault(); var z = Math.min(4, Math.max(1, zoom * (e.deltaY < 0 ? 1.08 : 0.93))); $('#zFoto').value = String(z); $('#zFoto').oninput.call($('#zFoto')); }, { passive: false });
+  })();
+  $('#btCorteNao').onclick = function () { $('#dFoto').close(); };
+  $('#btCorteSim').onclick = function () {
+    var bt = this, out = document.createElement('canvas'); out.width = out.height = 512; var o = out.getContext('2d');
+    o.imageSmoothingQuality = 'high'; o.drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, 512, 512);
+    bt.disabled = true; bt.textContent = 'Enviando…';
+    var fim = function () { bt.disabled = false; bt.textContent = 'Usar esta foto'; };
+    out.toBlob(function (b) {
+      var tipo = b && b.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+      var envia = function (blob) {
+        sb.storage.from('salinha-fotos').upload(user.id + '/foto', blob, { upsert: true, contentType: tipo, cacheControl: '3600' }).then(function (r) {
+          if (r.error) { fim(); aviso('No se pudo enviar la foto ahora. Prueba de nuevo.', true); return; }
+          perfil.foto = PREF_FOTO + user.id + '/foto?v=' + Date.now(); pintaPerfil();
+          salvaPerfil('¡Foto de perfil actualizada!').then(function () { fim(); $('#dFoto').close(); });
+        }).catch(function () { fim(); aviso('No se pudo enviar la foto ahora. Prueba de nuevo.', true); });
+      };
+      if (b && b.type === 'image/webp') envia(b); else out.toBlob(function (j) { envia(j); }, 'image/jpeg', 0.88);
+    }, 'image/webp', 0.86);
+  };
+
+  function indica(user) {
+    // conta nova que chegou pelo link de afiliado (usesalinha.com/r/CODIGO): fica ligada a quem indicou
+    try {
+      if (!user) return Promise.resolve();
+      var g = null; try { g = JSON.parse(localStorage.getItem('salinha.indicacao') || 'null'); } catch (e) {}
+      var cod = g && g.c && Date.now() - g.t < 30 * 864e5 ? g.c : '', meta = (user.user_metadata || {}).indicacao || '';
+      if (!cod && !meta) return Promise.resolve();
+      if (Date.now() - new Date(user.created_at).getTime() > 30 * 864e5) { try { localStorage.removeItem('salinha.indicacao'); } catch (e) {} return Promise.resolve(); }
+      return Promise.resolve(sb.rpc('salinha_afiliado_vincular', { p_codigo: cod || meta })).then(function (r) {
+        var d = r && r.data; if (d && (d.ok || /^(ja|proprio|antiga|ja_pagou|codigo)$/.test(d.erro || ''))) { try { localStorage.removeItem('salinha.indicacao'); } catch (e) {} }
+      }).catch(function () {});
+    } catch (e) { return Promise.resolve(); }
+  }
+  function entra(u) {
+    indica(u);
+    user = u; var m = u.user_metadata || {}, nome = m.nome || m.full_name || m.name || '';
+    $('#ola').textContent = nome ? 'Hola, ' + nome.split(' ')[0] : 'Tu panel'; $('#quem').textContent = u.email || ''; $('#mail').textContent = u.email || ''; $('#iNome').value = nome;
+    dados = { predios: [], assinatura: null }; pintaPlanos(); pintaPerfil(); carregaPerfil(); carrega().catch(function () { $('#rua').textContent = ''; $('#rua').append(el('p', 'aguarde', 'No se pudo cargar tu cuenta ahora. Recarga la página.')); });
+  }
+  sb.auth.getSession().then(function (r) {
+    var u = r.data && r.data.session && r.data.session.user;
+    if (!u) { location.replace('/conta-es?entrar=1'); return; }
+    entra(u);
+  });
+  $('#btSair').onclick = function () { sb.auth.signOut().then(function () { location.replace('/conta-es?entrar=1'); }); };
+  $('#fNome').onsubmit = function (e) {
+    e.preventDefault(); var n = $('#iNome').value.trim().slice(0, 40); if (n.length < 2) { aviso('Escribe tu nombre.', true); return; }
+    sb.auth.updateUser({ data: { nome: n } }).then(function (r) { if (r.error) { aviso('No se pudo guardar el nombre.', true); return; } if (r.data && r.data.user) { user = r.data.user; pintaPerfil(); } $('#ola').textContent = 'Hola, ' + n.split(' ')[0]; aviso('Nombre guardado.'); });
+  };
+  $('#fSenha').onsubmit = function (e) {
+    e.preventDefault(); var s = $('#iSenha').value; if (s.length < 6) { aviso('La contraseña debe tener al menos 6 caracteres.', true); return; }
+    sb.auth.updateUser({ password: s }).then(function (r) { if (r.error) { aviso('No se pudo cambiar la contraseña: ' + (r.error.message || ''), true); return; } $('#iSenha').value = ''; aviso('Contraseña cambiada.'); });
+  };
+  // apagar a conta (pedido das lojas de aplicativo): confirma duas vezes e chama a função do servidor
+  var apagando = false;
+  $('#fApagar').onsubmit = function (e) {
+    e.preventDefault(); if (apagando) return;
+    if ($('#iApagar').value.trim().toUpperCase() !== 'BORRAR') { aviso('Escribe BORRAR para confirmar.', true); $('#iApagar').focus(); return; }
+    if (!window.confirm('¿Borrar tu cuenta y todos tus edificios para siempre?')) return;
+    apagando = true; var bt = $('#fApagar .bt'); bt.textContent = 'Borrando…';
+    if (user) sb.storage.from('salinha-fotos').remove([user.id + '/foto', user.id + '/capa']).catch(function () {});   // a foto de perfil vai junto
+    sb.auth.getSession().then(function (r) {
+      var tk = r && r.data && r.data.session && r.data.session.access_token; if (!tk) throw new Error('sessao');
+      return fetch(CFG.supabaseUrl + '/functions/v1/salinha-apagar-conta', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tk, apikey: CFG.supabaseKey }, body: JSON.stringify({ confirmo: 'APAGAR' }) });
+    }).then(function (x) { return x.json().then(function (j) { return { st: x.status, j: j }; }); }).then(function (r) {
+      if (r.j && r.j.ok) {
+        try { localStorage.removeItem('salinha-conta'); } catch (x) {}
+        sb.auth.signOut({ scope: 'local' }).catch(function () {}).then(function () { aviso('Cuenta borrada. Gracias por usar Salinha.'); setTimeout(function () { location.replace('/'); }, 2200); });
+        return;
+      }
+      apagando = false; bt.textContent = 'Borrar mi cuenta para siempre';
+      aviso((r.j && r.j.erro) || 'No se pudo borrar ahora.', true);
+      if (r.j && r.j.assinatura && !document.documentElement.classList.contains('modo-app')) mostra('planos');
+    }).catch(function () { apagando = false; bt.textContent = 'Borrar mi cuenta para siempre'; aviso('No se pudo borrar ahora. Entra de nuevo e inténtalo otra vez.', true); });
+  };
+})();
+</script>
+</body>
+</html>

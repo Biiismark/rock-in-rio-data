@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><!--idioma--><script>(function(){try{var l=localStorage.getItem('salinha.idioma'),n=(navigator.language||'').slice(0,2),z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}if(!l)l=/^America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Maceio|Belem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Araguaina|Santarem|Noronha|Eirunepe)$/.test(z)||(n!=='en'&&n!=='es')?'pt':n;if(l!=='es'&&/^(pt|en|es)$/.test(l))location.replace('/conta'+(l==='pt'?'':'-'+l)+location.search+location.hash)}catch(e){}})();function salinhaIdioma(l,a){try{localStorage.setItem('salinha.idioma',l)}catch(e){}document.cookie='salinha_idioma='+l+';path=/;max-age=31536000;samesite=lax';location.href=a.getAttribute('href')+location.search+location.hash;return false}</script><style>.linguas{display:inline-flex;gap:2px;white-space:nowrap}.linguas a{padding:6px 7px;border-radius:8px;font-size:14px;font-weight:700;text-decoration:none;opacity:.7;color:inherit}.linguas a:hover{opacity:1}.linguas a[aria-current]{opacity:1;background:rgba(128,128,128,.28)}@media(max-width:1180px){html .topo{position:relative;gap:14px;margin-bottom:14px}html .topo nav{gap:12px}html .topo .insta-topo{flex:none}html .topo nav a,html .topo .entrar{font-size:15px;white-space:nowrap}html .topo .bt.pequeno{white-space:nowrap;font-size:15px;padding:10px 13px}html .topo .linguas{position:absolute;right:0;top:calc(100% - 12px)}}@media(max-width:400px){html .topo{gap:10px}html .topo .marca{gap:7px;font-size:21px}}</style><!--/idioma-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tu cuenta en Salinha</title>
+<meta name="theme-color" content="#14161f">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icone-192.png">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('anima');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--noite:#14161f;--painel:#1e2231;--linha:#343a55;--creme:#f3f1ea;--fraco:#9aa0b8;--ambar:#f2b84b;--ambar-fundo:#b97f1c;--ruim:#ef7b7b;--bom:#5fd39c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--noite);color:var(--creme);font-family:Nunito,system-ui,sans-serif;font-weight:500;font-size:17px;line-height:1.5;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}
+/* tudo no centro da tela, no computador e no celular */
+.centro{flex:1;display:grid;place-items:center;padding:28px 16px 10px;position:relative;z-index:1}
+main{width:100%;max-width:420px}
+.marca{display:flex;align-items:center;justify-content:center;gap:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:26px;text-decoration:none;color:inherit;margin-bottom:22px}
+/* fundo: luzes que flutuam, piso que desliza, janelas que piscam e gente passando */
+.fundo{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.fundo::before,.fundo::after{content:"";position:absolute;width:56vmax;height:56vmax;border-radius:50%;filter:blur(90px);opacity:.22}
+.fundo::before{background:#f2b84b;left:-22vmax;top:-26vmax}
+.fundo::after{background:#5b6ee8;right:-22vmax;bottom:-28vmax}
+.grade{position:absolute;inset:-64px;background-image:linear-gradient(rgba(243,241,234,.05) 2px,transparent 2px),linear-gradient(90deg,rgba(243,241,234,.05) 2px,transparent 2px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 0,transparent 80%);mask-image:radial-gradient(ellipse at 50% 45%,#000 0,transparent 80%)}
+.luz{position:absolute;width:5px;height:5px;border-radius:1px;background:var(--creme);opacity:0}
+.anima .fundo::before,.anima .fundo::after{animation:flutua 16s ease-in-out infinite alternate}
+.anima .fundo::after{animation-delay:-8s}
+.anima .grade{animation:desliza 10s linear infinite}
+.anima .luz{animation:brilha 5s ease-in-out infinite}
+@keyframes flutua{to{transform:translate(7vmax,5vmax) scale(1.15)}}
+@keyframes desliza{to{transform:translate(64px,64px)}}
+@keyframes brilha{0%,100%{opacity:0}50%{opacity:.75}}
+@keyframes sobe{from{opacity:0;translate:0 24px}}
+.anima .marca{animation:sobe .6s cubic-bezier(.2,.7,.2,1) both}
+.anima .cartao{animation:sobe .7s .1s cubic-bezier(.2,.7,.2,1) both}
+.calcada{position:relative;z-index:1;height:114px;overflow:hidden;flex:none}
+.passa{position:absolute;left:0;bottom:12px;width:60px;height:78px;background:url(/site-gente.webp) 0 0/1980px 78px no-repeat;image-rendering:pixelated;cursor:pointer;will-change:transform}
+.passa::before{content:attr(data-n);position:absolute;top:-17px;left:50%;transform:translateX(-50%);background:rgba(243,241,234,.14);color:var(--creme);font-size:11px;font-weight:700;line-height:1;padding:3px 7px;border-radius:7px;white-space:nowrap;transition:background .25s,color .25s}
+.passa::after{content:"";position:absolute;left:8px;right:8px;bottom:-3px;height:12px;border-radius:50%;border:3px solid transparent;transition:border-color .25s}
+.passa.junta::after{border-color:#3fbf8a}
+.passa.junta::before{background:#2e9a6e}
+.passa.oi::before{content:"Oi!";background:var(--ambar);color:#231a05;font-size:13px;font-weight:900}
+@media (max-width:600px){.calcada{height:96px}.passa{width:48px;height:62px;background-size:1584px 62px}}
+.marca img{width:36px;height:36px;border-radius:10px}
+.cartao{background:rgba(30,34,49,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.09);border-top:6px solid #454d7a;border-radius:20px;padding:28px 26px;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:32px;letter-spacing:-.02em;line-height:1.1;margin:0}
+.sub{color:var(--fraco);margin:6px 0 20px}
+label{display:block;font-weight:700;font-size:14px;color:var(--fraco);margin-top:14px}
+input{display:block;width:100%;margin-top:6px;padding:13px 14px;border-radius:12px;border:1px solid var(--linha);background:var(--noite);color:var(--creme);font:inherit;font-size:17px;font-weight:700;outline:0}
+input:focus{border-color:var(--ambar);box-shadow:0 0 0 4px rgba(242,184,75,.16)}
+button,.bt{font:inherit;cursor:pointer;border:0}
+.bt{display:block;width:100%;text-align:center;text-decoration:none;font-weight:900;font-size:18px;border-radius:14px;padding:14px 20px;background:var(--ambar);color:#231a05;box-shadow:0 5px 0 var(--ambar-fundo);margin-top:20px;transition:transform .1s,box-shadow .1s,filter .15s;position:relative;overflow:hidden}
+.bt:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--ambar-fundo);filter:brightness(1.05)}
+.bt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ambar-fundo)}
+.bt:disabled{opacity:.6;cursor:wait}
+/* brilho que atravessa o botão: sozinho no principal, e em qualquer um quando o mouse passa */
+.bt::before{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);pointer-events:none}
+.anima .bt:hover::before{left:130%;transition:left .55s ease}
+.anima #btIr::before{animation:brilho 4.5s ease-in-out infinite}
+@keyframes brilho{0%,70%{left:-70%}100%{left:130%}}
+.onda{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:onda .55s ease-out forwards;pointer-events:none}
+@keyframes onda{to{transform:scale(1);opacity:0}}
+.bt.branco{background:#fff;color:#1f1f1f;box-shadow:0 5px 0 #b9bcc8;margin-top:0}
+.bt.branco:hover{box-shadow:0 7px 0 #b9bcc8}
+.bt.branco:active{box-shadow:0 1px 0 #b9bcc8}
+.bt.preto{background:#000;color:#fff;box-shadow:0 5px 0 #3a3d4a;margin-top:10px}
+.bt.preto:hover{box-shadow:0 7px 0 #3a3d4a}
+.bt.preto:active{box-shadow:0 1px 0 #3a3d4a}
+.bt.branco,.bt.preto{display:flex;align-items:center;justify-content:center;gap:10px}
+.bt .marca{width:20px;height:20px;flex:none;object-fit:contain}
+.bt .marca[hidden]{display:none}
+.bt.calmo{background:transparent;color:var(--creme);box-shadow:inset 0 0 0 2px var(--linha);margin-top:14px}
+.bt.calmo:hover{box-shadow:inset 0 0 0 2px var(--ambar);background:rgba(242,184,75,.08)}
+.bt.calmo:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px var(--ambar)}
+.campo{position:relative;display:block}
+.campo input{padding-right:92px}
+.olho{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin-top:3px;background:transparent;color:var(--fraco);font-weight:700;font-size:13px;padding:8px 10px;border-radius:8px}
+.olho:hover{color:var(--creme);background:rgba(255,255,255,.06)}
+.ou{display:flex;align-items:center;gap:12px;color:var(--fraco);font-size:14px;margin:18px 0 0}
+.ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--linha)}
+.lnk{background:none;color:var(--ambar);font-weight:700;padding:0;text-decoration:underline;text-underline-offset:3px}
+.pe{margin-top:18px;color:var(--fraco);font-size:15px}
+.pe p{margin:6px 0 0}
+.pe .legal{margin-top:14px;font-size:13px;line-height:1.45}
+.pe .legal a{color:var(--fraco)}
+#msg{margin-top:16px;padding:12px 14px;border-radius:12px;font-weight:700;font-size:15px;background:rgba(239,123,123,.12);color:var(--ruim)}
+#msg.bom{background:rgba(95,211,156,.12);color:var(--bom)}
+:focus-visible{outline:3px solid var(--ambar);outline-offset:3px}
+input:focus-visible{outline:0}
+[hidden]{display:none!important}
+</style>
+<script>
+// Modo app: dentro do app das lojas (ou instalado na tela inicial) não aparece nada de compra nem de planos.
+(function(){try{var q=/[?&]origem=app\b/.test(location.search);if(q)sessionStorage.setItem('salinha.app','1');
+var ua=navigator.userAgent,mov=/Android|iPhone|iPad|iPod/i.test(ua)||!!(navigator.userAgentData&&navigator.userAgentData.mobile)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);var s=(((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true)&&mov)||/SalinhaApp/i.test(ua)||document.referrer.indexOf('android-app://')===0;/* no computador (Windows, Microsoft Store, Mac) o app instalado mostra tudo; a restrição vale só para celular e tablet */
+if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('salinha.app','1');document.documentElement.classList.add('modo-app');}}catch(e){}})();
+</script>
+<style>html.modo-app [data-tela="planos"],html.modo-app #tPlanos,html.modo-app .venda,html.modo-app a[href*="planos"],html.modo-app a[href*="azirt"],html.modo-app #dPagar,html.modo-app #dCheckout{display:none!important}</style>
+</head>
+<body>
+<div class="fundo" id="fundo" aria-hidden="true"><div class="grade"></div></div>
+<div class="centro">
+<main>
+  <a class="marca" href="/es"><img src="/icone-192.png" alt="" width="36" height="36">Salinha</a>
+  <div class="cartao">
+    <!-- entrar ou criar -->
+    <section id="vForm">
+      <h1 id="titulo">Entrar</h1>
+      <p class="sub" id="subt">Entra para abrir tus edificios.</p>
+      <div id="blocoGoogle" hidden>
+        <!-- ícones oficiais, servidos pelo próprio Google (os mesmos do login oficial do Firebase) -->
+        <button class="bt branco" id="btGoogle" type="button" hidden>
+          <img class="marca" src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" hidden onload="this.hidden=false">
+          <span id="txtGoogle">Entrar con Google</span>
+        </button>
+        <button class="bt preto" id="btApple" type="button" hidden>
+          <img class="marca" src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/apple.png" alt="" hidden onload="this.hidden=false">
+          <span id="txtApple">Entrar con Apple</span>
+        </button>
+        <div class="ou">o con e-mail</div>
+      </div>
+      <form id="form" novalidate>
+        <label id="lNome" hidden>Tu nombre<input id="nome" maxlength="40" autocomplete="name"></label>
+        <label>E-mail<input id="email" type="email" autocomplete="email" inputmode="email" required></label>
+        <label id="lSenha">Contraseña<span class="campo"><input id="senha" type="password" autocomplete="current-password" minlength="6" required><button class="olho" id="olho" type="button" aria-label="Mostrar la contraseña">Mostrar</button></span></label>
+        <button class="bt" id="btIr" type="submit">Entrar</button>
+      </form>
+      <div class="pe">
+        <p id="pTroca">¿Aún no tienes cuenta? <button class="lnk" id="lnkTroca" type="button">Crear cuenta</button></p>
+        <p id="pEsqueci"><button class="lnk" id="lnkEsqueci" type="button">Olvidé mi contraseña</button></p>
+        <p class="legal">Al usar Salinha, aceptas los <a href="/termos" target="_blank" rel="noopener">Términos de uso (en portugués)</a> y la <a href="/privacidade" target="_blank" rel="noopener">Política de privacidad (en portugués)</a>.</p>
+      </div>
+    </section>
+    <!-- nova senha (veio do e-mail de recuperação) -->
+    <section id="vNova" hidden>
+      <h1>Nueva contraseña</h1>
+      <p class="sub">Elige la contraseña que usarás de ahora en adelante.</p>
+      <form id="formNova" novalidate>
+        <label>Nueva contraseña<input id="senhaNova" type="password" autocomplete="new-password" minlength="6" required></label>
+        <button class="bt" type="submit">Guardar contraseña</button>
+      </form>
+    </section>
+    <!-- já está dentro -->
+    <section id="vDentro" hidden>
+      <h1 id="ola">Hola</h1>
+      <p class="sub" id="quem"></p>
+      <p id="teste"></p>
+      <a class="bt" href="/painel-es">Abrir mi panel</a>
+      <a class="bt calmo" href="/es#planos">Ver planes</a>
+      <p class="pe" style="text-align:center"><button class="lnk" id="btSair" type="button">Cerrar sesión</button></p>
+    </section>
+    <div id="msg" role="status" hidden></div>
+  </div>
+<!--idioma--><p style="text-align:center;margin:18px 0 0"><span class="linguas" role="group" aria-label="Idioma"><a href="/conta" hreflang="pt" lang="pt" title="Português" onclick="return salinhaIdioma('pt',this)">PT</a><a href="/conta-en" hreflang="en" lang="en" title="English" onclick="return salinhaIdioma('en',this)">EN</a><a href="/conta-es" hreflang="es" lang="es" title="Español" aria-current="true" onclick="return salinhaIdioma('es',this)">ES</a></span></p><!--/idioma--></main>
+</div>
+<div class="calcada" id="calcada" aria-hidden="true"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
+<script src="/aparelho.js"></script>
+<script>
+// cenário da página: janelas piscando, gente passando e os efeitos dos botões
+(function () {
+  var calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, fundo = document.getElementById('fundo'), faixa = document.getElementById('calcada'), i;
+  for (i = 0; i < (innerWidth < 600 ? 12 : 26); i++) { var l = document.createElement('i'); l.className = 'luz'; l.style.cssText = 'left:' + (Math.random() * 100) + '%;top:' + (Math.random() * 90) + '%;animation-delay:' + (-Math.random() * 5) + 's;animation-duration:' + (3.5 + Math.random() * 4) + 's'; fundo.append(l); }
+  var G = [[0, 1, 'Beto', 46], [9, -1, 'Kai', 52], [3, 1, 'Duda', 64], [12, -1, 'Tonho', 34], [6, 1, 'Léo', 38], [15, -1, 'Rafa', 58]];
+  var L = faixa.clientWidth, W = L <= 600 ? 48 : 60; if (L <= 600) G.length = 4;
+  var gente = G.map(function (g, k) {
+    var e = document.createElement('div'); e.className = 'passa'; e.dataset.n = g[2]; faixa.append(e);
+    var o = { e: e, c: g[0], d: g[1], v: g[3], x: (k + .5) / G.length * L + (Math.random() - .5) * 60, para: 0 };
+    e.addEventListener('pointerenter', function () { o.para = performance.now() + 1700; e.classList.add('oi'); });
+    return o;
+  });
+  function desenha(now) {
+    gente.forEach(function (o, k) {
+      var parado = now < o.para, f = parado ? 0 : Math.floor(now / 170 + k) % 3;
+      if (!parado) o.e.classList.remove('oi');
+      o.e.style.backgroundPosition = -(o.c + f) * W + 'px 0'; o.e.style.transform = 'translateX(' + o.x + 'px)'; o.junto = false;
+    });
+    for (var a = 0; a < gente.length; a++) for (var b = a + 1; b < gente.length; b++) if (Math.abs(gente[a].x - gente[b].x) < 84) gente[a].junto = gente[b].junto = true;
+    gente.forEach(function (o) { o.e.classList.toggle('junta', o.junto); });
+  }
+  if (calmo) desenha(0);
+  else {
+    var antes = performance.now();
+    addEventListener('resize', function () { L = faixa.clientWidth; });
+    (function passo(now) {
+      requestAnimationFrame(passo); var dt = Math.min(.05, (now - antes) / 1000); antes = now; if (document.hidden) return;
+      gente.forEach(function (o) { if (now >= o.para) o.x += o.d * o.v * dt; if (o.d > 0 && o.x > L + 30) o.x = -90; else if (o.d < 0 && o.x < -90) o.x = L + 30; });
+      desenha(now);
+    })(antes);
+    document.addEventListener('pointerdown', function (e) {
+      var b = e.target.closest && e.target.closest('.bt'); if (!b) return;
+      var r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, o = document.createElement('span');
+      o.className = 'onda'; o.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px'; b.append(o); setTimeout(function () { o.remove(); }, 600);
+    });
+  }
+  var olho = document.getElementById('olho'), senha = document.getElementById('senha');
+  olho.onclick = function () { var ver = senha.type === 'password'; senha.type = ver ? 'text' : 'password'; olho.textContent = ver ? 'Ocultar' : 'Mostrar'; olho.setAttribute('aria-label', ver ? 'Ocultar la contraseña' : 'Mostrar la contraseña'); senha.focus(); };
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var CFG = window.SALINHA_CONFIG || {}, msgEl = $('#msg');
+  function msg(t, bom) { msgEl.hidden = !t; msgEl.textContent = t || ''; msgEl.classList.toggle('bom', !!bom); }
+  function ver(id) { ['vForm', 'vNova', 'vDentro'].forEach(function (v) { $('#' + v).hidden = v !== id; }); }
+
+  if (!window.supabase || !CFG.supabaseUrl) { msg('No pudimos conectar con el servidor de cuentas. Revisa tu internet y recarga la página.'); return; }
+  var sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { storageKey: 'salinha-conta', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  // de onde a pessoa veio (um convite, por exemplo): depois de entrar ela volta para lá. Só aceita endereços do próprio app.
+  var voltar = '';
+  try {
+    var q = /[?&]voltar=([^&#]+)/.exec(location.search), v = q ? decodeURIComponent(q[1]) : '';
+    if (!v) { var g = JSON.parse(localStorage.getItem('salinha-voltar') || 'null'); if (g && Date.now() - g.t < 36e5) v = g.u; }
+    if (/^\/app(\?[\w=&%.-]*)?$/.test(v)) { voltar = v; localStorage.setItem('salinha-voltar', JSON.stringify({ u: v, t: Date.now() })); }
+  } catch (e) {}
+  function seguir() { try { localStorage.removeItem('salinha-voltar'); } catch (e) {} location.replace(voltar || '/painel'); }
+  var convite = (/[?&]p=([^&#]+)/.exec(voltar) || [])[1] || '', predio = '';
+  // de onde a conta veio: pelo convite de um prédio ou pelo próprio site. Fica gravado uma vez, só nas contas novas, para o
+  // painel saber se mostra o passo a passo de criar o prédio (quem veio por convite vai direto para o prédio de quem chamou)
+  function indica(user) {
+    // conta nova que chegou pelo link de afiliado (usesalinha.com/r/CODIGO): fica ligada a quem indicou
+    try {
+      if (!user) return Promise.resolve();
+      var g = null; try { g = JSON.parse(localStorage.getItem('salinha.indicacao') || 'null'); } catch (e) {}
+      var cod = g && g.c && Date.now() - g.t < 30 * 864e5 ? g.c : '', meta = (user.user_metadata || {}).indicacao || '';
+      if (!cod && !meta) return Promise.resolve();
+      if (Date.now() - new Date(user.created_at).getTime() > 30 * 864e5) { try { localStorage.removeItem('salinha.indicacao'); } catch (e) {} return Promise.resolve(); }
+      return Promise.resolve(sb.rpc('salinha_afiliado_vincular', { p_codigo: cod || meta })).then(function (r) {
+        var d = r && r.data; if (d && (d.ok || /^(ja|proprio|antiga|ja_pagou|codigo)$/.test(d.erro || ''))) { try { localStorage.removeItem('salinha.indicacao'); } catch (e) {} }
+      }).catch(function () {});
+    } catch (e) { return Promise.resolve(); }
+  }
+  function origem(user) {
+    var ind = indica(user);
+    return Promise.all([ind, origem1(user)]);
+  }
+  function origem1(user) {
+    try {
+      var m = (user && user.user_metadata) || {};
+      if (!user || m.origem || Date.now() - new Date(user.created_at).getTime() > 864e5) return Promise.resolve();
+      var d = convite ? { origem: 'convite', convite: String(convite).replace(/[^a-z0-9]/gi, '').slice(0, 32) } : { origem: 'site' };
+      return Promise.race([Promise.resolve(sb.auth.updateUser({ data: d })).catch(function () {}), new Promise(function (ok) { setTimeout(ok, 2500); })]);
+    } catch (e) { return Promise.resolve(); }
+  }
+  function comIndicacao(d) { try { var g = JSON.parse(localStorage.getItem('salinha.indicacao') || 'null'); if (g && g.c && Date.now() - g.t < 30 * 864e5) d.indicacao = String(g.c).replace(/[^a-z0-9]/g, '').slice(0, 20); } catch (e) {} return d; }
+  var aqui = location.origin + '/conta' + (voltar ? '?voltar=' + encodeURIComponent(voltar) : '');
+  // veio do link de confirmação do e-mail: mostra a tela de entrar, com o e-mail já preenchido
+  var confirmou = /[?&]confirmado=1/.test(location.search), saiuDaConfirmacao = false;
+  var voltou = !confirmou && /access_token=|[?&]code=|type=signup|type=magiclink/.test(location.hash + location.search);
+  var erroUrl = /error_description=([^&]+)/.exec(location.hash + location.search);
+  var criar = !confirmou && (/[?&]criar=1/.test(location.search) || (!!convite && !/[?&]entrar=1/.test(location.search))), esqueci = false, recuperando = false;
+
+  var ERROS = [
+    [/invalid login credentials/i, 'E-mail o contraseña incorrectos.'],
+    [/already registered|already been registered/i, 'Este e-mail ya tiene una cuenta. Entra con él.'],
+    [/email not confirmed/i, 'Abre el enlace de confirmación que enviamos a tu e-mail antes de entrar.'],
+    [/password should be at least|weak password/i, 'La contraseña debe tener al menos 6 caracteres.'],
+    [/rate limit|too many|security purposes/i, 'Demasiados intentos por ahora. Espera unos minutos y prueba de nuevo.'],
+    [/unable to validate email|invalid.*email/i, 'Revisa el e-mail: parece incompleto.'],
+    [/signups? not allowed|signup is disabled/i, 'La creación de cuentas está cerrada por el momento.'],
+    [/provider is not enabled|unsupported provider/i, 'La entrada con Google aún no está activada.'],
+    [/expired|invalid.*link|otp/i, 'Este enlace ya venció. Pide uno nuevo.'],
+    [/not authorized|error sending/i, 'No pudimos enviar el e-mail de confirmación ahora. Usa el botón de Google o prueba más tarde.'],
+    [/failed to fetch|network/i, 'Sin conexión con el servidor de cuentas. Revisa tu internet.']
+  ];
+  function traduz(e) { var m = (e && (e.message || e.error_description)) || String(e || ''); for (var i = 0; i < ERROS.length; i++) if (ERROS[i][0].test(m)) return ERROS[i][1]; return 'No funcionó: ' + m; }
+
+  function pinta() {
+    $('#titulo').textContent = esqueci ? 'Recuperar contraseña' : criar ? 'Crear cuenta' : 'Entrar';
+    var onde = predio ? 'el edificio ' + predio : 'un edificio';
+    $('#subt').textContent = esqueci ? 'Te enviamos un enlace para elegir otra contraseña.' : convite ? (criar ? 'Te invitaron a ' + onde + '. La cuenta es gratis y con ella también puedes crear tu propio edificio.' : 'Entra para ir a ' + onde + '.') : criar ? (document.documentElement.classList.contains('modo-app') ? 'Crea tu edificio e invita al equipo.' : 'Gratis por 7 días, sin tarjeta. Crea tu edificio e invita al equipo.') : 'Entra para abrir tus edificios.';
+    $('#lNome').hidden = !criar || esqueci; $('#lSenha').hidden = esqueci;
+    $('#senha').autocomplete = criar ? 'new-password' : 'current-password';
+    $('#btIr').textContent = esqueci ? 'Enviar enlace' : criar ? 'Crear cuenta' : 'Entrar';
+    $('#txtGoogle').textContent = criar ? 'Crear cuenta con Google' : 'Entrar con Google';
+    $('#txtApple').textContent = criar ? 'Crear cuenta con Apple' : 'Entrar con Apple';
+    $('#pTroca').firstChild.textContent = criar ? '¿Ya tienes cuenta? ' : '¿Aún no tienes cuenta? ';
+    $('#lnkTroca').textContent = criar ? 'Entrar' : 'Crear cuenta';
+    $('#lnkEsqueci').textContent = esqueci ? 'Volver' : 'Olvidé mi contraseña';
+    $('#pTroca').hidden = esqueci; $('#pEsqueci').hidden = criar && !esqueci;
+  }
+  $('#lnkTroca').onclick = function () { criar = !criar; msg(''); pinta(); };
+  $('#lnkEsqueci').onclick = function () { esqueci = !esqueci; if (esqueci) criar = false; msg(''); pinta(); };
+  pinta();
+  if (convite) Promise.resolve(sb.rpc('salinha_info', { p_id: convite })).then(function (r) { if (r.data && r.data.nome) { predio = r.data.nome; pinta(); } }).catch(function () {});
+  if (erroUrl) msg(traduz(decodeURIComponent(erroUrl[1].replace(/\+/g, ' '))));
+  else if (confirmou) {
+    msg('¡E-mail confirmado! Entrando…', true);
+    // se o link não abriu a sessão neste aparelho, pede a senha depois de um instante
+    setTimeout(function () { if (!saiuDaConfirmacao) msg('¡E-mail confirmado! Ahora entra con tu e-mail y tu contraseña.', true); }, 4000);
+  }
+  if (confirmou) { try { history.replaceState(null, '', location.pathname + (voltar ? '?voltar=' + encodeURIComponent(voltar) : '')); } catch (e) {} }
+
+  // os botões do Google e da Apple só aparecem quando cada entrada estiver ligada no servidor
+  fetch(CFG.supabaseUrl + '/auth/v1/settings', { headers: { apikey: CFG.supabaseKey } })
+    .then(function (r) { return r.json(); })
+    .then(function (s) {
+      var ex = (s && s.external) || {}, g = !!ex.google && !/SalinhaApp/i.test(navigator.userAgent), a = !!ex.apple; /* no app do iPhone o Google não deixa entrar por dentro do app; a Apple deixa */
+      $('#btGoogle').hidden = !g; $('#btApple').hidden = !a; if (!g) $('#btApple').style.marginTop = '0';
+      if (g || a) $('#blocoGoogle').hidden = false;
+    })
+    .catch(function () {});
+  $('#btApple').onclick = function () {
+    msg('');
+    sb.auth.signInWithOAuth({ provider: 'apple', options: { redirectTo: aqui } }).then(function (r) { if (r.error) msg(traduz(r.error)); });
+  };
+  $('#btGoogle').onclick = function () {
+    msg('');
+    sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: aqui } }).then(function (r) { if (r.error) msg(traduz(r.error)); });
+  };
+
+  function dentro(user) {
+    var meta = user.user_metadata || {}, nome = meta.nome || meta.full_name || meta.name || '';
+    var fim = new Date(new Date(user.created_at).getTime() + 7 * 864e5), dias = Math.ceil((fim - Date.now()) / 864e5);
+    $('#ola').textContent = nome ? 'Hola, ' + nome.split(' ')[0] : 'Hola';
+    if (window.salinhaAparelho) window.salinhaAparelho(sb);
+    $('#quem').textContent = 'Entraste como ' + user.email + '.';
+    $('#teste').textContent = dias > 0 ? 'Tu prueba gratis va hasta el ' + fim.toLocaleDateString('es') + ' (' + dias + (dias === 1 ? ' día).' : ' días).') : 'Tu prueba gratis terminó el ' + fim.toLocaleDateString('es') + '.';
+    ver('vDentro');
+    if (!voltar && !recuperando) origem(user).then(function () { location.replace('/painel'); });          // quem já está dentro vai direto para o painel
+  }
+
+  sb.auth.onAuthStateChange(function (ev, sessao) {
+    if (ev === 'PASSWORD_RECOVERY') { recuperando = true; msg(''); ver('vNova'); return; }
+    if (recuperando) return;
+    // o link de confirmação já abre a sessão: a pessoa segue direto (para o prédio do convite ou para o painel),
+    // sem pedir a senha de novo (antes a sessão era fechada aqui e parecia que o site tinha "deslogado")
+    if (confirmou && sessao && sessao.user) { saiuDaConfirmacao = true; origem(sessao.user).then(function () { if (voltar) seguir(); else location.replace('/painel'); }); return; }
+    if (sessao && sessao.user) {
+      if (voltou || voltar) { origem(sessao.user).then(seguir); return; }
+      dentro(sessao.user);
+    } else if (ev === 'SIGNED_OUT') { ver('vForm'); }
+  });
+
+  $('#form').onsubmit = function (e) {
+    e.preventDefault(); msg('');
+    var email = $('#email').value.trim(), senha = $('#senha').value, nome = $('#nome').value.trim(), bt = $('#btIr');
+    if (!email) { msg('Escribe tu e-mail.'); $('#email').focus(); return; }
+    if (!esqueci && senha.length < 6) { msg('La contraseña debe tener al menos 6 caracteres.'); $('#senha').focus(); return; }
+    bt.disabled = true;
+    var fim = function () { bt.disabled = false; };
+    if (esqueci) {
+      sb.auth.resetPasswordForEmail(email, { redirectTo: aqui }).then(function (r) {
+        fim(); if (r.error) return msg(traduz(r.error));
+        msg('Enviamos un enlace a ' + email + '. Abre el e-mail para elegir otra contraseña.', true);
+      });
+    } else if (criar) {
+      var depoisDeConfirmar = location.origin + '/conta-es?confirmado=1' + (voltar ? '&voltar=' + encodeURIComponent(voltar) : '');
+      sb.auth.signUp({ email: email, password: senha, options: { data: comIndicacao(convite ? { nome: nome, origem: 'convite', convite: String(convite).replace(/[^a-z0-9]/gi, '').slice(0, 32) } : { nome: nome, origem: 'site' }), emailRedirectTo: depoisDeConfirmar } }).then(function (r) {
+        fim(); if (r.error) return msg(traduz(r.error));
+        var u = r.data && r.data.user;
+        if (r.data && r.data.session) { seguir(); return; }
+        if (u && u.identities && u.identities.length === 0) { criar = false; pinta(); return msg('Este e-mail ya tiene una cuenta. Entra con él.'); }
+        msg('Enviamos un enlace de confirmación a ' + email + '. Abre el e-mail para activar la cuenta.', true);
+      });
+    } else {
+      sb.auth.signInWithPassword({ email: email, password: senha }).then(function (r) {
+        fim(); if (r.error) return msg(traduz(r.error));
+        seguir();
+      });
+    }
+  };
+
+  $('#formNova').onsubmit = function (e) {
+    e.preventDefault(); msg('');
+    var s = $('#senhaNova').value;
+    if (s.length < 6) { msg('La contraseña debe tener al menos 6 caracteres.'); return; }
+    sb.auth.updateUser({ password: s }).then(function (r) {
+      if (r.error) return msg(traduz(r.error));
+      recuperando = false; msg('Contraseña guardada.', true);
+      sb.auth.getUser().then(function (g) { if (g.data && g.data.user) dentro(g.data.user); });
+    });
+  };
+
+  $('#btSair').onclick = function () { sb.auth.signOut().then(function () { msg(''); ver('vForm'); }); };
+})();
+</script>
+</body>
+</html>

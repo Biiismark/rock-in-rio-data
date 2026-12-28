@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><!--idioma--><script>try{localStorage.setItem('salinha.idioma','en')}catch(e){}function salinhaIdioma(l,a){try{localStorage.setItem('salinha.idioma',l)}catch(e){}document.cookie='salinha_idioma='+l+';path=/;max-age=31536000;samesite=lax';location.href=a.getAttribute('href')+location.search+location.hash;return false}</script><style>.linguas{display:inline-flex;gap:2px;white-space:nowrap}.linguas a{padding:6px 7px;border-radius:8px;font-size:14px;font-weight:700;text-decoration:none;opacity:.7;color:inherit}.linguas a:hover{opacity:1}.linguas a[aria-current]{opacity:1;background:rgba(128,128,128,.28)}@media(max-width:1180px){html .topo{position:relative;gap:14px;margin-bottom:14px}html .topo nav{gap:12px}html .topo .insta-topo{flex:none}html .topo nav a,html .topo .entrar{font-size:15px;white-space:nowrap}html .topo .bt.pequeno{white-space:nowrap;font-size:15px;padding:10px 13px}html .topo .linguas{position:absolute;right:0;top:calc(100% - 12px)}}@media(max-width:400px){html .topo{gap:10px}html .topo .marca{gap:7px;font-size:21px}}</style>
+<link rel="alternate" hreflang="pt-BR" href="https://usesalinha.com/">
+<link rel="alternate" hreflang="en" href="https://usesalinha.com/en">
+<link rel="alternate" hreflang="es" href="https://usesalinha.com/es">
+<link rel="alternate" hreflang="x-default" href="https://usesalinha.com/en">
+<!--/idioma-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salinha: your remote team in one office, from everyone's home</title>
+<meta name="description" content="A virtual office that opens in your browser. Everyone walks around the building as a character, and voice turns on when you get close. Share your screen, record the conversation and get the meeting transcribed and summarized by AI.">
+<meta property="og:title" content="Salinha: your remote team in one office, from everyone's home">
+<meta property="og:description" content="Walk up to someone and voice turns on. Share your screen, record the conversation and leave with an AI summary of the meeting.">
+<meta property="og:image" content="https://usesalinha.com/og-salinha.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://usesalinha.com/en">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://usesalinha.com/en">
+<meta name="theme-color" content="#14161f">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icone-192.png">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<script>if(/[?&]p=/.test(location.search))location.replace('/app'+location.search);(function(){try{var m=/^\/r\/([A-Za-z0-9]{4,20})\/?$/.exec(location.pathname)||/[?&]r=([A-Za-z0-9]{4,20})(&|$)/.exec(location.search);if(!m)return;var c=m[1].toLowerCase();localStorage.setItem('salinha.indicacao',JSON.stringify({c:c,t:Date.now()}));history.replaceState(null,'','/en'+location.hash);var k='salinha.clique.'+c,d=new Date().toISOString().slice(0,10);if(localStorage.getItem(k)===d)return;localStorage.setItem(k,d);fetch('https://zatezrueqipewbipepet.supabase.co/rest/v1/rpc/salinha_afiliado_clique',{method:'POST',keepalive:true,headers:{apikey:'sb_publishable_ZtXoNfuaEd5v9Guhksel0A_qKZAtYjV','content-type':'application/json'},body:JSON.stringify({p_codigo:c})}).catch(function(){});}catch(e){}})();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('anima');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --noite:#14161f;--parede:#2c3252;--parede-topo:#454d7a;--papel:#fbf7ee;--tinta:#14161f;--creme:#f3f1ea;
+  --ambar:#f2b84b;--ambar-fundo:#b97f1c;--verde-voz:#3fbf8a;
+  --azul:#b6c6e8;--verde:#bcdcb9;--lilas:#cdc2ee;--areia:#ecdcbb;--cinza:#d3d8df;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--noite);color:var(--tinta);font-family:Nunito,system-ui,sans-serif;font-weight:500;font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:"Bricolage Grotesque",Nunito,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,5vw,62px);text-wrap:balance}
+h2{font-size:clamp(30px,4.2vw,50px)}
+h3{font-size:22px;letter-spacing:-.01em;line-height:1.2}
+p{margin:0}
+.miolo{max-width:1120px;margin:0 auto;padding:0 22px}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px;border-radius:6px}
+.noite :focus-visible{outline-color:var(--ambar)}
+
+/* botão com "altura", como tecla de jogo */
+.bt{display:inline-block;font:inherit;font-weight:900;font-size:18px;text-decoration:none;text-align:center;cursor:pointer;border:0;border-radius:14px;padding:15px 24px;background:var(--ambar);color:#231a05;box-shadow:0 5px 0 var(--ambar-fundo);transition:transform .1s,box-shadow .1s,filter .15s}
+.bt{position:relative;overflow:hidden}
+.bt:hover{filter:brightness(1.05);transform:translateY(-2px);box-shadow:0 7px 0 var(--ambar-fundo)}
+.bt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ambar-fundo)}
+/* brilho que atravessa qualquer botão quando o mouse passa, e a onda do clique */
+.bt::before{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);pointer-events:none}
+.anima .bt:hover::before{left:130%;transition:left .55s ease}
+.onda{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:onda-bt .55s ease-out forwards;pointer-events:none}
+@keyframes onda-bt{to{transform:scale(1);opacity:0}}
+.bt.calmo{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.bt.calmo:hover{box-shadow:inset 0 0 0 2px currentColor;background:rgba(128,128,128,.18)}
+.bt.calmo:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px currentColor}
+.bt.pequeno{font-size:16px;padding:10px 16px;border-radius:12px;box-shadow:0 4px 0 var(--ambar-fundo)}
+.bt.pequeno:hover{box-shadow:0 6px 0 var(--ambar-fundo)}
+
+/* ---------- lado de fora do prédio (noite) ---------- */
+.noite{background:var(--noite);color:var(--creme);overflow-x:clip}
+header.noite{position:relative}
+.noite>.miolo{position:relative;z-index:1}
+/* fundo da capa: luzes que flutuam, piso que desliza e janelas que piscam */
+.fundo{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.fundo::before,.fundo::after{content:"";position:absolute;width:52vmax;height:52vmax;border-radius:50%;filter:blur(90px);opacity:.2}
+.fundo::before{background:#f2b84b;left:-20vmax;top:-28vmax}
+.fundo::after{background:#5b6ee8;right:-18vmax;bottom:-26vmax}
+.grade{position:absolute;inset:-64px;background-image:linear-gradient(rgba(243,241,234,.05) 2px,transparent 2px),linear-gradient(90deg,rgba(243,241,234,.05) 2px,transparent 2px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse at 35% 45%,#000 0,transparent 78%);mask-image:radial-gradient(ellipse at 35% 45%,#000 0,transparent 78%)}
+.luz{position:absolute;width:5px;height:5px;border-radius:1px;background:var(--creme);opacity:0}
+.anima .fundo::before,.anima .fundo::after{animation:flutua 16s ease-in-out infinite alternate}
+.anima .fundo::after{animation-delay:-8s}
+.anima .grade{animation:desliza 10s linear infinite}
+.anima .luz{animation:brilha 5s ease-in-out infinite}
+@keyframes flutua{to{transform:translate(7vmax,5vmax) scale(1.15)}}
+@keyframes desliza{to{transform:translate(64px,64px)}}
+@keyframes brilha{0%,100%{opacity:0}50%{opacity:.75}}
+/* a capa entra em sequência quando a página abre */
+@keyframes sobe{from{opacity:0;translate:0 26px}}
+@keyframes chega{from{opacity:0;translate:70px 0}}
+.anima .capa h1{animation:sobe .7s cubic-bezier(.2,.7,.2,1) both}
+.anima .capa .sub{animation:sobe .7s .12s cubic-bezier(.2,.7,.2,1) both}
+.anima .capa .acoes{animation:sobe .7s .24s cubic-bezier(.2,.7,.2,1) both}
+.anima .capa .fatos{animation:sobe .7s .36s cubic-bezier(.2,.7,.2,1) both}
+.anima .planta{animation:chega .9s .15s cubic-bezier(.2,.7,.2,1) both}
+/* brilho que passa pelo botão principal */
+.brilho{position:relative;overflow:hidden}
+.anima .brilho::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);animation:brilho 4.5s ease-in-out infinite}
+@keyframes brilho{0%,70%{left:-60%}100%{left:130%}}
+/* gente passando na calçada, embaixo da capa */
+.calcada{position:relative;z-index:1;height:126px;overflow:hidden}
+/* duas faixas: quem vai para a direita passa na frente, quem volta passa atrás, um pouco mais alto (não se embolam ao cruzar) */
+.passa.volta{bottom:26px;z-index:0;filter:brightness(.92)}.passa.vai{z-index:1}
+.passa{position:absolute;left:0;bottom:12px;width:60px;height:78px;background:url(/site-gente.webp) 0 0/1980px 78px no-repeat;image-rendering:pixelated;cursor:pointer;will-change:transform}
+.passa::before{content:attr(data-n);position:absolute;top:-17px;left:50%;transform:translateX(-50%);background:rgba(243,241,234,.14);color:var(--creme);font-size:11px;font-weight:700;line-height:1;padding:3px 7px;border-radius:7px;white-space:nowrap;transition:background .25s,color .25s}
+.passa::after{content:"";position:absolute;left:8px;right:8px;bottom:-3px;height:12px;border-radius:50%;border:3px solid transparent;transition:border-color .25s}
+.passa.junta::after{border-color:var(--verde-voz)}
+.passa.junta::before{background:#2e9a6e}
+.passa.oi::before{content:"Oi!";background:var(--ambar);color:#231a05;font-size:13px;font-weight:900}
+.topo{display:flex;align-items:center;gap:22px;padding:18px 0}
+.marca{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px;text-decoration:none;margin-right:auto}
+.marca img{width:36px;height:36px;border-radius:10px}
+.topo nav{display:flex;gap:22px}
+.topo nav a{text-decoration:none;font-weight:700;font-size:16px;opacity:.82}
+.topo nav a:hover{opacity:1}
+.topo .entrar{text-decoration:none;font-weight:700;font-size:16px}
+.capa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;padding:34px 0 36px}
+.capa p.sub{font-size:20px;line-height:1.5;margin:20px 0 26px;max-width:30em;color:#c9cbd8}
+.acoes{display:flex;flex-wrap:wrap;gap:14px}
+.fatos{list-style:none;margin:30px 0 0;padding:0;font-size:16px;color:#c9cbd8}
+.fatos li{padding-left:28px;position:relative;margin-bottom:6px}
+.fatos li::before{content:"";position:absolute;left:2px;top:.42em;width:14px;height:8px;border-left:3px solid var(--verde-voz);border-bottom:3px solid var(--verde-voz);transform:rotate(-45deg)}
+.planta{border:10px solid var(--parede);border-top-color:var(--parede-topo);border-radius:18px;background:var(--parede);box-shadow:0 30px 70px rgba(0,0,0,.5);margin-right:-120px}
+.planta img{border-radius:8px;width:100%}
+.planta{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out}
+.mapa{position:relative}
+.comodo{position:absolute;border:0;padding:0;background:transparent;border-radius:6px;cursor:pointer;transition:background .15s,box-shadow .15s}
+.comodo:hover,.comodo:focus-visible,.comodo.on{background:rgba(242,184,75,.24);box-shadow:inset 0 0 0 3px var(--ambar);outline:0}
+.legenda{padding:11px 6px 3px;font-size:15px;font-weight:700;color:#c9cbd8;min-height:2.7em}
+.legenda b{color:var(--creme);font-weight:900}
+
+/* ---------- salas ---------- */
+.sala{position:relative;padding:92px 0 96px;background-color:var(--piso);
+  background-image:linear-gradient(rgba(20,22,31,.045) 2px,transparent 2px),linear-gradient(90deg,rgba(20,22,31,.045) 2px,transparent 2px);background-size:56px 56px}
+/* parede de cima, com o vão da porta */
+.sala::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;
+  background:linear-gradient(90deg,var(--parede) 0,var(--parede) calc(var(--porta) - 70px),transparent calc(var(--porta) - 70px),transparent calc(var(--porta) + 70px),var(--parede) calc(var(--porta) + 70px));
+  border-top:6px solid var(--parede-topo);border-image:linear-gradient(90deg,var(--parede-topo) 0,var(--parede-topo) calc(var(--porta) - 70px),transparent calc(var(--porta) - 70px),transparent calc(var(--porta) + 70px),var(--parede-topo) calc(var(--porta) + 70px)) 1}
+/* capacho na porta */
+.sala::after{content:"";position:absolute;top:30px;left:calc(var(--porta) - 46px);width:92px;height:26px;border-radius:5px;background:repeating-linear-gradient(90deg,#8a5a2b 0 6px,#9c6a35 6px 12px);box-shadow:0 2px 0 rgba(20,22,31,.2)}
+.chega{position:absolute;top:4px;left:calc(var(--porta) - 30px);width:60px;height:78px;z-index:1;background:url(/site-gente.webp) 0 0/1980px 78px no-repeat;image-rendering:pixelated;pointer-events:none}
+.anima .chega{opacity:0}
+.sala h2{max-width:16em}
+.sala .abre{font-size:20px;max-width:34em;margin-top:16px}
+#como{--piso:var(--azul);--porta:22%}
+#recursos{--piso:var(--verde);--porta:74%}
+#bonecos{--piso:var(--lilas);--porta:30%}
+#planos{--piso:var(--areia);--porta:68%}
+#duvidas{--piso:var(--cinza);--porta:24%}
+
+/* demonstração: chegar perto liga a voz */
+.perto{position:relative;height:190px;margin:44px 0 10px;border-radius:16px;overflow:hidden;background:#d9b98a;
+  background-image:linear-gradient(rgba(90,60,30,.16) 2px,transparent 2px),linear-gradient(90deg,rgba(90,60,30,.16) 2px,transparent 2px);background-size:40px 20px;border:6px solid var(--parede)}
+.bon{position:absolute;bottom:26px;width:72px;height:93px;background:url(/site-duo.webp) 0 0/648px 93px no-repeat;image-rendering:pixelated}
+.bon::after{content:"";position:absolute;left:8px;right:8px;bottom:-4px;height:14px;border-radius:50%;border:3px solid transparent;transition:border-color .3s}
+.bon::before{content:attr(data-n);position:absolute;top:-20px;left:50%;transform:translateX(-50%);background:rgba(20,22,31,.86);color:#fff;font-size:12px;font-weight:700;line-height:1;padding:4px 8px;border-radius:8px;white-space:nowrap;transition:background .3s}
+.perto.junto .bon::before{background:#2e9a6e}
+.perto{touch-action:pan-y;cursor:ew-resize;outline:0}
+.perto:focus-visible{box-shadow:0 0 0 4px var(--tinta)}
+.toque{position:absolute;right:16px;top:14px;background:var(--ambar);color:#231a05;border-radius:12px;padding:8px 14px;font-weight:900;font-size:15px;box-shadow:0 3px 0 var(--ambar-fundo);animation:pisca 1.6s ease-in-out infinite}
+@keyframes pisca{50%{transform:translateY(-4px)}}
+#bonB{right:22%;background-position:-504px 0}
+#bonA{left:0}
+.perto.junto .bon::after{border-color:var(--verde-voz)}
+.raio{position:absolute;right:calc(22% - 104px);bottom:-74px;width:280px;height:280px;border-radius:50%;border:3px dashed rgba(255,255,255,.75)}
+.fala{position:absolute;left:16px;top:14px;display:flex;align-items:center;gap:10px;background:rgba(20,22,31,.9);color:var(--creme);border-radius:12px;padding:8px 14px;font-weight:700;font-size:15px}
+.fala i{display:flex;gap:3px;align-items:flex-end;height:16px}
+.fala i b{width:4px;border-radius:2px;background:#6b7087;height:4px}
+.perto.junto .fala i b{background:var(--verde-voz);animation:onda .7s ease-in-out infinite alternate}
+.perto.junto .fala i b:nth-child(2){animation-delay:.15s}.perto.junto .fala i b:nth-child(3){animation-delay:.3s}.perto.junto .fala i b:nth-child(4){animation-delay:.45s}
+@keyframes onda{to{height:16px}}
+.passos{list-style:none;counter-reset:p;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin:44px 0 0;padding:0}
+.passos li{counter-increment:p;position:relative;padding-top:58px}
+.passos li::before{content:counter(p);position:absolute;top:0;left:0;width:44px;height:44px;border-radius:12px;background:var(--tinta);color:var(--azul);display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px}
+.passos p{margin-top:8px}
+@keyframes pula{0%{scale:.3}60%{scale:1.18}100%{scale:1}}
+.anima .passos li.vis::before{animation:pula .5s .2s both}
+
+/* recursos */
+.destaque{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:44px;align-items:center;background:var(--tinta);color:var(--creme);border-radius:20px;padding:38px;margin-top:44px;box-shadow:8px 8px 0 rgba(20,22,31,.22)}
+.destaque h3{font-size:clamp(24px,2.6vw,32px);line-height:1.1}
+.destaque p{margin-top:12px;color:#c9cbd8}
+.destaque .mini{font-size:15px;color:#9aa0b8;margin-top:16px}
+.usos{list-style:none;margin:16px 0 0;padding:0}
+.usos li{position:relative;padding:5px 0 5px 28px}
+.usos li::before{content:"";position:absolute;left:2px;top:.75em;width:14px;height:8px;border-left:3px solid var(--verde-voz);border-bottom:3px solid var(--verde-voz);transform:rotate(-45deg)}
+.destaque.ata{grid-template-columns:minmax(0,5fr) minmax(0,6fr);margin-top:26px}
+.atinha{background:#272c40;border:1px solid #454d7a;border-radius:14px;padding:16px;font-size:14.5px;line-height:1.4}
+.atinha .topo{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--creme);margin-bottom:12px}
+.atinha .topo i{width:10px;height:10px;border-radius:50%;background:#ff5d62}.atinha .topo span{margin-left:auto;color:#9aa0b8;font-weight:700;font-variant-numeric:tabular-nums}
+.destaque .atinha p{margin:0 0 9px;color:#e6e7ee}.atinha p small{color:#7d839c;font-weight:700;font-size:12px;margin-right:7px}.atinha p b{color:var(--ambar)}
+.atinha .resumo{margin-top:14px;background:var(--papel);color:var(--tinta);border-radius:10px;padding:12px 14px}
+.atinha .resumo strong{display:block;font-family:"Bricolage Grotesque",Nunito,sans-serif;font-weight:800}.atinha .resumo ul{margin:6px 0 0;padding-left:18px}
+.anima .atinha .topo i{animation:brilha 1.4s ease-in-out infinite}
+.anima .destaque.ata.vis .atinha p{animation:sobe .5s both}.anima .destaque.ata.vis .atinha p:nth-of-type(2){animation-delay:.35s}.anima .destaque.ata.vis .atinha p:nth-of-type(3){animation-delay:.7s}.anima .destaque.ata.vis .atinha .resumo{animation:sobe .6s 1.15s both}
+.telinha{position:relative;background:#272c40;border:1px solid #454d7a;border-radius:14px;padding:12px}
+.telinha .barra{display:flex;gap:6px;margin-bottom:10px}
+.telinha .barra i{width:10px;height:10px;border-radius:50%;background:#454d7a}
+.telinha .conteudo{background:var(--papel);border-radius:8px;padding:56px 18px 0;height:230px;display:flex;align-items:flex-end;gap:12px}
+.telinha .conteudo b{flex:1;height:var(--h);background:var(--c);border-radius:6px 6px 0 0;transform-origin:bottom}
+.telinha .quem,.telinha .vendo{position:absolute;left:24px;display:flex;align-items:center;gap:8px;background:rgba(20,22,31,.92);color:var(--creme);border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700}
+.telinha .quem{top:46px}
+.telinha .quem::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--verde-voz)}
+.telinha .vendo{left:auto;right:24px;bottom:22px;background:var(--ambar);color:#231a05}
+.telinha .seta{position:absolute;left:38%;top:52%;width:0;height:0;border-left:13px solid var(--tinta);border-top:8px solid transparent;border-bottom:8px solid transparent;transform:rotate(-135deg);filter:drop-shadow(0 0 2px #fff)}
+.anima .telinha .conteudo b{animation:cresce 2.8s ease-in-out infinite alternate}
+.anima .telinha .conteudo b:nth-child(2){animation-delay:-.6s}.anima .telinha .conteudo b:nth-child(3){animation-delay:-1.3s}.anima .telinha .conteudo b:nth-child(4){animation-delay:-.3s}.anima .telinha .conteudo b:nth-child(5){animation-delay:-1.9s}
+.anima .telinha .seta{animation:aponta 6s ease-in-out infinite}
+.anima .telinha .quem::before{animation:brilha 1.6s ease-in-out infinite reverse}
+@keyframes cresce{from{transform:scaleY(.72)}to{transform:scaleY(1)}}
+@keyframes aponta{0%,100%{left:22%;top:62%}30%{left:44%;top:40%}60%{left:66%;top:30%}80%{left:50%;top:66%}}
+.dupla{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:48px;align-items:start;margin-top:44px}
+.tela{border:8px solid var(--parede);border-radius:16px;background:var(--parede);box-shadow:0 18px 0 -8px rgba(20,22,31,.18)}
+.tela img{border-radius:8px;width:100%}
+.lista{margin:0}
+.lista div{padding:16px 0;border-top:2px solid rgba(20,22,31,.16)}
+.lista div:first-child{border-top:0;padding-top:0}
+.lista dt{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:21px}
+.lista dd{margin:4px 0 0}
+.lista div{transition:padding-left .15s,box-shadow .15s}
+.lista div:hover{padding-left:14px;box-shadow:inset 5px 0 0 var(--tinta)}
+
+/* bonecos e celular */
+.trio{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,5fr) minmax(0,3fr);gap:36px;align-items:start;margin-top:44px}
+.trio .cel{border-radius:26px;border-width:8px}
+.trio .cel img{border-radius:18px}
+.trio h3{margin-bottom:8px}
+.trio .txt p+h3{margin-top:26px}
+
+/* planos */
+.troca{display:inline-flex;gap:4px;margin-top:30px;padding:5px;border-radius:14px;background:rgba(20,22,31,.12)}
+.troca button{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:10px;padding:9px 16px;background:transparent;color:var(--tinta);cursor:pointer}
+.troca button[aria-pressed=true]{background:var(--tinta);color:var(--areia)}
+.precos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:38px}
+.plano{position:relative;background:var(--papel);border:3px solid var(--tinta);border-radius:18px;padding:28px 24px;box-shadow:8px 8px 0 var(--tinta);display:flex;flex-direction:column}
+.plano.cheio{background:var(--tinta);color:var(--creme);box-shadow:8px 8px 0 var(--ambar-fundo)}
+.plano{transition:transform .12s,box-shadow .12s}
+.plano:hover{transform:translate(-4px,-4px);box-shadow:12px 12px 0 var(--tinta)}
+.plano.cheio:hover{box-shadow:12px 12px 0 var(--ambar-fundo)}
+.plano.ouro{background:var(--ambar)}
+.plano.ouro li{border-top-color:rgba(20,22,31,.22)}
+.plano.ouro li::before{border-color:var(--tinta)}
+.plano.ouro .bt{background:var(--tinta);color:var(--creme);box-shadow:0 5px 0 #000}
+.plano.ouro .bt:hover{box-shadow:0 7px 0 #000}
+.plano.ouro .bt:active{box-shadow:0 1px 0 #000}
+.selo{position:absolute;top:-16px;left:22px;background:var(--ambar);color:#231a05;font-weight:900;font-size:14px;line-height:1;padding:7px 13px;border-radius:999px;border:3px solid var(--tinta)}
+/* entrada dos blocos ao rolar a página (só com movimento permitido) */
+.anima .rev{opacity:0;translate:0 20px;transition:opacity .5s ease,translate .5s ease,transform .12s,box-shadow .12s}
+.anima .rev.vis{opacity:1;translate:0 0}
+.plano .para{margin-top:6px;min-height:4.8em}
+/* listas do Time e do Supremo começam do tamanho da do Essencial; "Ver tudo" abre as três juntas */
+.plano ul.corta{overflow:hidden;transition:max-height .4s ease}
+.plano ul.corta.fechada{-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+.vermais{align-self:flex-start;background:none;border:0;padding:0;margin:-14px 0 24px;font:inherit;font-weight:900;font-size:16px;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.vermais:hover{opacity:.8}
+.dois-bt{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+.dois-bt .bt{display:block;width:100%}
+.bt.escuro{background:var(--creme);color:var(--tinta);box-shadow:0 5px 0 #8f8a7c}
+.vermais.vazio{visibility:hidden}
+.plano .valor{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:46px;line-height:1;margin-top:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.plano .valor small{display:block;font-family:Nunito,sans-serif;font-weight:700;font-size:16px;letter-spacing:0;margin-top:6px}
+.plano .normal{font-size:15px;font-weight:700;margin-top:8px;opacity:.85}
+.fundador{margin-top:22px;max-width:36em;padding:14px 18px;border-radius:12px;background:var(--papel);border:3px solid var(--tinta)}
+.plano .obs{font-size:15px;opacity:.75;margin-top:6px;min-height:1.6em}
+.plano ul{list-style:none;margin:20px 0 26px;padding:0}
+.plano li{padding:7px 0 7px 26px;position:relative;border-top:1px solid rgba(128,128,128,.28)}
+.plano li::before{content:"";position:absolute;left:2px;top:1em;width:12px;height:7px;border-left:3px solid var(--verde-voz);border-bottom:3px solid var(--verde-voz);transform:rotate(-45deg)}
+.plano .bt{margin-top:auto}
+.nota{margin-top:30px;max-width:40em}
+
+/* dúvidas */
+.faq{max-width:780px;margin-top:36px}
+.faq details{border-top:2px solid rgba(20,22,31,.2)}
+.faq details:last-child{border-bottom:2px solid rgba(20,22,31,.2)}
+.faq summary{cursor:pointer;list-style:none;padding:18px 40px 18px 0;position:relative;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:21px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:6px;top:12px;font-size:30px;font-weight:600;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 0 20px;max-width:38em}
+.anima .faq details[open] p{animation:sobe .3s both}
+
+/* rodapé */
+.saida{position:relative;padding:96px 0 40px}
+.saida::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:var(--parede);border-top:6px solid var(--parede-topo)}
+.saida h2{max-width:14em}
+.saida .acoes{margin-top:30px}
+.saida .dica{margin-top:16px;font-size:15px;color:#9aa0b8;max-width:36em}
+.fim{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:70px;padding-top:22px;border-top:1px solid #2c3252;font-size:15px;color:#9aa0b8}
+.fim a{text-decoration:none}
+.fim a:hover{color:var(--creme)}
+.fim span{margin-right:auto}
+/* Instagram */
+.insta-topo{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;border:1px solid rgba(243,241,234,.28);color:var(--creme);transition:border-color .15s,transform .15s}
+.insta-topo:hover{border-color:var(--ambar);transform:translateY(-2px)}
+.insta-topo svg,.siga svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9}
+.insta-topo svg .pt,.siga svg .pt{fill:currentColor;stroke:none}
+.siga{margin-top:18px}
+.siga a{display:inline-flex;align-items:center;gap:12px;padding:10px 18px 10px 14px;border-radius:12px;background:#0b0c12;color:var(--creme);text-decoration:none;border:1px solid rgba(243,241,234,.28);transition:border-color .15s,transform .15s}
+.siga a:hover{border-color:var(--ambar);transform:translateY(-2px)}
+.siga a span{display:flex;flex-direction:column;line-height:1.15;font-weight:900;font-size:17px}
+.siga small{font-weight:700;font-size:11px;opacity:.7}
+.mais-duvida{margin-top:28px;font-size:18px}
+.mais-duvida a{font-weight:800}
+@media (max-width:560px){.insta-topo{display:none}}
+
+@media (max-width:900px){
+  body{font-size:17px}
+  .topo nav{display:none}
+  .capa{grid-template-columns:minmax(0,1fr);padding:18px 0 60px;gap:34px}
+  .planta{margin-right:0;border-width:7px}
+  .sala{padding:76px 0 70px}
+  .passos,.dupla,.precos,.destaque{grid-template-columns:minmax(0,1fr)}
+  .destaque{padding:24px 20px;gap:26px}.telinha .conteudo{height:180px}.destaque.ata{grid-template-columns:minmax(0,1fr)}.destaque.ata .atinha{order:2}
+  .precos{gap:34px;max-width:440px}
+  .plano .para{min-height:0}.vermais.vazio{display:none}
+  .calcada{height:108px;margin-top:6px}.passa{width:48px;height:62px;background-size:1584px 62px}.passa.volta{bottom:24px}
+  .chega{width:48px;height:62px;background-size:1584px 62px;left:calc(var(--porta) - 24px)}
+  .trio{grid-template-columns:minmax(0,1fr);gap:28px}
+  .trio .cel{max-width:230px}
+  .perto{height:170px}
+  #bonB{right:14%}.raio{right:calc(14% - 104px)}
+  .toque{top:auto;bottom:10px;right:10px;font-size:13px;padding:6px 10px}
+  .legenda{font-size:14px}
+  .plano{box-shadow:6px 6px 0 var(--tinta)}.plano.cheio{box-shadow:6px 6px 0 var(--ambar-fundo)}
+}
+
+/* dor: antes e depois */
+#dor{--piso:#e7dfd0;--porta:40%}
+#paraquem{--piso:#f3d58f;--porta:62%}
+.versus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:36px}
+.lado{border-radius:18px;padding:28px 26px;border:3px solid var(--tinta)}
+.lado h3{font-size:24px}
+.lado ul{list-style:none;margin:16px 0 0;padding:0}
+.lado li{position:relative;padding:9px 0 9px 32px;border-top:1px solid rgba(128,128,128,.25)}
+.lado.sem{background:#f1ede4;color:#5b5f6e;box-shadow:6px 6px 0 rgba(20,22,31,.25)}
+.lado.sem li::before,.lado.sem li::after{content:"";position:absolute;left:4px;top:1.05em;width:15px;height:3px;border-radius:2px;background:#d0524f;transform:rotate(45deg)}
+.lado.sem li::after{transform:rotate(-45deg)}
+.lado.com{background:var(--tinta);color:var(--creme);box-shadow:6px 6px 0 var(--ambar-fundo)}
+.lado.com li::before{content:"";position:absolute;left:4px;top:.9em;width:14px;height:8px;border-left:3px solid var(--verde-voz);border-bottom:3px solid var(--verde-voz);transform:rotate(-45deg)}
+.publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:36px}
+.publico{background:var(--papel);border:3px solid var(--tinta);border-radius:18px;padding:26px 22px;box-shadow:6px 6px 0 var(--tinta);display:flex;flex-direction:column}
+.publico:nth-child(2){background:var(--tinta);color:var(--creme);box-shadow:6px 6px 0 var(--ambar-fundo)}
+.publico .tag{align-self:flex-start;font-size:13px;font-weight:900;padding:5px 11px;border-radius:999px;background:var(--ambar);color:#231a05;border:2px solid var(--tinta)}
+.publico h3{font-size:23px;margin-top:14px}
+.publico ul{list-style:none;margin:16px 0 18px;padding:0}
+.publico li{position:relative;padding:6px 0 6px 26px}
+.publico li::before{content:"";position:absolute;left:2px;top:.85em;width:12px;height:7px;border-left:3px solid var(--verde-voz);border-bottom:3px solid var(--verde-voz);transform:rotate(-45deg)}
+.publico .ind{margin-top:auto;font-size:15px;font-weight:800;opacity:.7}
+.nota b{font-weight:900}
+.barra-cta{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;display:none;transform:translateY(140%);transition:transform .3s ease}
+.barra-cta.on{transform:none}
+.barra-cta .bt{display:block;width:100%;box-shadow:0 5px 0 var(--ambar-fundo),0 10px 30px rgba(0,0,0,.35)}
+@media (max-width:900px){.versus,.publicos{grid-template-columns:minmax(0,1fr)}.barra-cta{display:block}}
+@media (prefers-reduced-motion:reduce){.barra-cta{transition:none}}
+/* novidades para quem cuida do time */
+#novidades{--piso:#ecc9c1;--porta:58%}
+#baixar{--piso:#c5e2d8;--porta:36%}
+.portinha{position:relative;background:#272c40;border:1px solid #454d7a;border-radius:14px;padding:18px;min-height:250px;display:grid;gap:12px;align-content:start}
+.portinha .placa{justify-self:center;background:#8a5a2b;color:#fff3dc;font-weight:900;font-size:17px;padding:8px 18px;border-radius:8px;box-shadow:0 3px 0 #5c3a19;display:flex;gap:8px;align-items:center}
+.portinha .placa i{font-style:normal;color:var(--ambar)}
+.portinha .parede{display:grid;grid-template-columns:1fr 1.2fr;gap:12px;align-items:center}
+.portinha .cartaz{background:var(--papel);color:var(--tinta);border-radius:6px;padding:10px 12px;transform:rotate(-2deg);box-shadow:0 6px 0 rgba(0,0,0,.25);font-size:13px;line-height:1.3}
+.portinha .cartaz b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:17px}
+.portinha .time{display:flex;flex-wrap:wrap;gap:6px}
+.portinha .time span{background:#3a4160;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;color:var(--creme)}
+.portinha .tranca{justify-self:start;border:2px solid var(--verde-voz);color:#8ff0c5;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+.novos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:34px}
+.novo{background:var(--papel);border:3px solid var(--tinta);border-radius:16px;padding:22px 20px;box-shadow:6px 6px 0 var(--tinta)}
+.novo h3{font-size:22px}
+.novo p{margin-top:8px}
+.novo .uso{font-size:15px;opacity:.72;margin-top:10px;font-style:italic}
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:38px}
+.app{position:relative;background:var(--papel);border:3px solid var(--tinta);border-radius:18px;padding:26px 22px;box-shadow:6px 6px 0 var(--tinta);display:flex;flex-direction:column}
+.app.seu{background:var(--tinta);color:var(--creme);box-shadow:6px 6px 0 var(--ambar-fundo)}
+.app .selo{display:none}.app.seu .selo{display:block}
+.app .onde{font-size:15px;opacity:.75;margin-top:4px}
+.app ol{margin:16px 0 20px;padding-left:22px}
+.app ol li{padding:4px 0}
+.app .bt{margin-top:auto}
+.app .loja{font-size:14px;font-weight:800;margin-top:14px;opacity:.7}
+.plats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.plats span{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:800;padding:4px 10px 4px 7px;border-radius:999px;background:rgba(20,22,31,.08)}
+.app.seu .plats span{background:rgba(243,241,234,.12)}
+.plats svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.plats .via{background:none!important;font-weight:700;opacity:.65;padding-left:2px}
+.baixe{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:40px;padding-top:28px;border-top:1px solid rgba(243,241,234,.14)}
+.baixe .t{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:20px;margin-right:8px}
+.baixe a{display:inline-flex;align-items:center;gap:10px;padding:9px 16px 9px 12px;border-radius:12px;background:#0b0c12;color:var(--creme);text-decoration:none;border:1px solid rgba(243,241,234,.28);transition:border-color .15s,transform .15s}
+.baixe a:hover{border-color:var(--ambar);transform:translateY(-2px)}
+.baixe svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.baixe a span{display:flex;flex-direction:column;line-height:1.1;font-weight:900;font-size:16px}
+.baixe small{font-weight:700;font-size:11px;opacity:.7;text-transform:none}
+.app .pronto{font-weight:900;color:var(--verde-voz);margin-top:auto}
+.app .vitrine{height:190px;display:grid;place-items:end center;margin:-4px 0 18px;border-radius:12px;background:radial-gradient(ellipse at 50% 100%,rgba(242,184,75,.35),transparent 70%)}
+.app.seu .vitrine{background:radial-gradient(ellipse at 50% 100%,rgba(242,184,75,.45),transparent 70%)}
+.app .cab{display:flex;align-items:center;gap:10px}
+.app .cab svg{width:30px;height:30px;flex:none}
+.monitor{width:232px}
+.monitor .tela-m{border:7px solid #1c1f2b;border-bottom-width:16px;border-radius:10px;overflow:hidden;background:#1c1f2b;box-shadow:0 10px 24px rgba(20,22,31,.28)}
+.monitor img{display:block;width:100%;aspect-ratio:1280/760;object-fit:cover}
+.monitor .pe{width:52px;height:20px;margin:0 auto;background:linear-gradient(#2a2e3d,#1c1f2b);clip-path:polygon(22% 0,78% 0,100% 100%,0 100%)}
+.monitor .base{width:110px;height:7px;margin:0 auto;border-radius:6px 6px 2px 2px;background:#1c1f2b}
+.fone{position:relative;width:92px;height:184px;border-radius:20px;padding:6px;background:#1c1f2b;box-shadow:0 10px 24px rgba(20,22,31,.3);transform:rotate(-4deg)}
+.fone img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:14px}
+.fone::after{content:"";position:absolute;top:10px;left:50%;width:26px;height:7px;margin-left:-13px;border-radius:6px;background:#1c1f2b}
+.fone.andr{border-radius:14px;transform:rotate(4deg);background:#2b3a33}
+.fone.andr img{border-radius:9px}
+.fone.andr::after{width:8px;height:8px;margin-left:-4px;border-radius:50%}
+.novo .ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;margin-bottom:14px;border:2px solid var(--tinta);box-shadow:3px 3px 0 var(--tinta)}
+.novo .ico svg{width:26px;height:26px;fill:none;stroke:var(--tinta);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.novo:nth-child(1) .ico{background:var(--azul)}.novo:nth-child(2) .ico{background:#f4b9a8}.novo:nth-child(3) .ico{background:var(--lilas)}
+.novo:nth-child(4) .ico{background:var(--areia)}.novo:nth-child(5) .ico{background:var(--ambar)}.novo:nth-child(6) .ico{background:var(--verde)}.novo:nth-child(7) .ico{background:var(--cinza)}.novo:nth-child(8) .ico{background:#f4b9a8}.novo:nth-child(9) .ico{background:var(--azul)}
+@media (max-width:900px){.app.seu{order:-1}.novos,.apps{grid-template-columns:minmax(0,1fr)}.apps{gap:34px;max-width:440px}.portinha{min-height:0}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.perto.junto .fala i b{animation:none;height:12px}.toque{animation:none}.planta{transition:none}}
+</style>
+<script>
+// Modo app: dentro do app das lojas (ou instalado na tela inicial) não aparece nada de compra nem de planos.
+(function(){try{var q=/[?&]origem=app\b/.test(location.search);if(q)sessionStorage.setItem('salinha.app','1');
+var ua=navigator.userAgent,mov=/Android|iPhone|iPad|iPod/i.test(ua)||!!(navigator.userAgentData&&navigator.userAgentData.mobile)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);var s=(((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true)&&mov)||/SalinhaApp/i.test(ua)||document.referrer.indexOf('android-app://')===0;/* no computador (Windows, Microsoft Store, Mac) o app instalado mostra tudo; a restrição vale só para celular e tablet */
+if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('salinha.app','1');document.documentElement.classList.add('modo-app');}}catch(e){}})();
+</script>
+<style>html.modo-app [data-tela="planos"],html.modo-app #tPlanos,html.modo-app .venda,html.modo-app a[href*="planos"],html.modo-app a[href*="azirt"],html.modo-app #dPagar,html.modo-app #dCheckout{display:none!important}</style>
+<style>html.modo-app #planos,html.modo-app a[data-plano],html.modo-app a[href="#planos"]{display:none!important}</style>
+<style>
+/* vídeo de apresentação, logo abaixo da capa */
+.filme{max-width:980px;margin:64px auto 0;text-align:center}
+.filme h2{font-size:clamp(24px,3vw,34px);margin-bottom:20px}
+.filme .tela{position:relative;aspect-ratio:1/1;max-width:min(640px,100%);margin:0 auto;border:10px solid var(--parede);border-top-color:var(--parede-topo);border-radius:18px;background:#0e1018;box-shadow:0 30px 70px rgba(0,0,0,.5);overflow:hidden}
+.filme video,.filme .capa-filme{position:absolute;inset:0;width:100%;height:100%;display:block}
+.filme video{object-fit:contain;background:#0e1018}
+.filme .capa-filme{border:0;padding:0;margin:0;cursor:pointer;background:#0e1018 url(/salinha-apresentacao-capa.webp) center/cover no-repeat;font:inherit;color:var(--creme)}
+.filme .capa-filme::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,rgba(14,16,24,0) 30%,rgba(14,16,24,.45) 100%)}
+.filme .play{position:absolute;left:50%;top:50%;z-index:1;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:var(--ambar);box-shadow:0 6px 0 var(--ambar-fundo),0 18px 40px rgba(0,0,0,.45);transition:transform .15s}
+.filme .play::before{content:"";position:absolute;left:36px;top:28px;border-style:solid;border-width:18px 0 18px 28px;border-color:transparent transparent transparent #231a05}
+.filme .dur{position:absolute;right:14px;bottom:12px;z-index:1;font-weight:900;font-size:15px;padding:4px 10px;border-radius:8px;background:rgba(14,16,24,.78)}
+.filme .capa-filme:hover .play,.filme .capa-filme:focus-visible .play{transform:scale(1.07)}
+.filme .capa-filme:focus-visible{outline:3px solid var(--ambar);outline-offset:-3px}
+@media (max-width:900px){.filme{margin-top:44px}.filme .tela{border-width:7px}.filme .play{width:72px;height:72px;margin:-36px 0 0 -36px}.filme .play::before{left:28px;top:22px;border-width:14px 0 14px 22px}}
+@media (prefers-reduced-motion:reduce){.filme .play{transition:none}}
+html.modo-app #filme{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="noite">
+  <div class="fundo" id="fundo" aria-hidden="true"><div class="grade"></div></div>
+  <div class="miolo">
+    <div class="topo">
+      <a class="marca" href="/"><img src="/icone-192.png" alt="" width="36" height="36">Salinha</a>
+      <nav aria-label="Sections">
+        <a href="#como">How it works</a>
+        <a href="#paraquem">Who it's for</a>
+        <a href="#recursos">Features</a>
+        <a href="#novidades">What's new</a>
+        <a href="#planos">Pricing</a>
+        <a href="#baixar">Download</a>
+      </nav>
+      <a class="insta-topo" href="https://www.instagram.com/use.salinha/" target="_blank" rel="noopener" aria-label="Salinha on Instagram (@use.salinha)" title="@use.salinha no Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1" class="pt"/></svg></a>
+      <!--idioma--><span class="linguas" role="group" aria-label="Language"><a href="/" hreflang="pt" lang="pt" title="Português" onclick="return salinhaIdioma('pt',this)">PT</a><a href="/en" hreflang="en" lang="en" title="English" aria-current="true" onclick="return salinhaIdioma('en',this)">EN</a><a href="/es" hreflang="es" lang="es" title="Español" onclick="return salinhaIdioma('es',this)">ES</a></span><!--/idioma--><a class="entrar" id="lnkEntrar" href="/conta-en">Log in</a>
+      <a class="bt pequeno brilho" id="lnkCriar" href="/conta-en?criar=1">Sign up</a>
+    </div>
+    <div class="capa">
+      <div>
+        <h1>Your team in one office. Everyone at home.</h1>
+        <p class="sub">Salinha is a virtual building where your team actually works together. Everyone gets a character: walk up to someone and voice turns on right away. No meetings to book, no links to hunt down, and working from home stops feeling lonely.</p>
+        <div class="acoes">
+          <a class="bt brilho" href="/conta-en?criar=1">Create my free office</a>
+          <a class="bt calmo" href="#como">How it works</a>
+        </div>
+        <ul class="fatos">
+          <li>7 days free, no card needed</li>
+          <li>Ready in 2 minutes, on desktop and mobile</li>
+          <li>The people you invite join for free</li>
+        </ul>
+      </div>
+      <div class="planta" id="planta"><div class="mapa" id="mapa"><img src="/site-predio.webp" width="1452" height="968" alt="Salinha's building seen from above: offices, reception, game room, meeting rooms, auditorium, coffee bar, lounge, restrooms and a garden in the middle, with people's names above each character."></div><p class="legenda" id="legenda" hidden></p></div>
+    </div>
+    <div class="filme" id="filme">
+      <h2>See how it works in two minutes</h2>
+      <div class="tela">
+        <video id="filmeV" controls preload="none" playsinline poster="/salinha-apresentacao-capa.webp" aria-label="Salinha intro video (in Portuguese)">
+          <source src="/salinha-apresentacao.mp4" type="video/mp4">
+        </video>
+        <button type="button" class="capa-filme" id="filmeBt" aria-label="Watch the Salinha video, 2 minutes 14 seconds, in Portuguese"><span class="play"></span><span class="dur">2:14</span></button>
+      </div>
+    </div>
+    <script>
+    (function(){
+      var bt=document.getElementById('filmeBt'),v=document.getElementById('filmeV');
+      if(!bt||!v)return;
+      bt.addEventListener('click',function(){
+        bt.remove();
+        try{var p=v.play();if(p&&p.catch)p.catch(function(){});}catch(e){}
+        v.focus();
+      });
+    })();
+    </script>
+  </div>
+  <div class="calcada" id="calcada" aria-hidden="true"></div>
+</header>
+
+<main>
+<section class="sala" id="dor">
+  <div class="miolo">
+    <h2>Working from home got rid of the commute. It took the hallway with it.</h2>
+    <p class="abre">The quick chat over coffee, the question answered at the next desk, the "got a minute?". Without them, remote teams got slower, quieter and lonelier.</p>
+    <div class="versus">
+      <div class="lado sem">
+        <h3>A day without Salinha</h3>
+        <ul>
+          <li>A 2-minute question becomes a 30-minute meeting, with a link, an invite and a wait</li>
+          <li>The message in the group chat sits unanswered until late afternoon</li>
+          <li>Nobody knows who is working, who is busy and who has left</li>
+          <li>What you agreed on the call is forgotten by the next day</li>
+          <li>Everyone alone at a screen all day, never seeing the team</li>
+        </ul>
+      </div>
+      <div class="lado com">
+        <h3>A day with Salinha</h3>
+        <ul>
+          <li>You walk over, ask, and head back to your desk</li>
+          <li>Whoever is nearby hears you right away, like in an office</li>
+          <li>The map shows who is in each room, and their status tells you if it's a good time</li>
+          <li>Meetings end with a summary and a to-do list for each person, written by AI</li>
+          <li>Coffee, pool and small talk are back</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sala" id="como">
+  <div class="miolo">
+    <h2>To talk to someone, just walk over.</h2>
+    <p class="abre">Try it right here: take Ana over to Carla. Voice works like this in the whole building.</p>
+    <div class="perto" id="perto" tabindex="0" role="group" aria-label="Demo: take Ana over to Carla to turn voice on. Drag the character or use the arrow keys.">
+      <div class="raio"></div>
+      <div class="bon" id="bonA" data-n="Ana"></div>
+      <div class="bon" id="bonB" data-n="Carla"></div>
+      <div class="fala"><i><b></b><b></b><b></b><b></b></i><span id="falaTxt">Too far away to hear</span></div>
+      <div class="toque" id="toque" hidden></div>
+    </div>
+    <ol class="passos">
+      <li><h3>Create your building</h3><p>Pick a map, give it a name and add a door password if you want one. It takes two minutes.</p></li>
+      <li><h3>Send the link to your group</h3><p>Whoever gets it creates a free account, picks a character and joins from a browser or phone.</p></li>
+      <li><h3>Walk and talk</h3><p>Get close and voice turns on. Move away and it turns off. In a room, only the people inside can hear.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sala" id="paraquem">
+  <div class="miolo">
+    <h2>One building for every way of getting people together.</h2>
+    <p class="abre">From a big team to five friends: same building, different things going on inside.</p>
+    <div class="publicos">
+      <div class="publico">
+        <span class="tag">Remote companies and teams</span>
+        <h3>To run the business without losing sight of anyone</h3>
+        <ul>
+          <li>Each team in its own office, with its name on the door</li>
+          <li>Meeting-free daily check-in and a weekly report</li>
+          <li>Tasks dictated out loud, organized by AI</li>
+          <li>Who's in, where they are and if they're free, at a glance</li>
+        </ul>
+        <p class="ind">Best fit: Team and Supreme plans</p>
+      </div>
+      <div class="publico">
+        <span class="tag">Agencies and sales teams</span>
+        <h3>For people who live by targets, campaigns and approvals</h3>
+        <ul>
+          <li>Every sale shows up live on the auditorium's big screen</li>
+          <li>A thermometer for the monthly goal, with celebrations</li>
+          <li>An alert when a client's campaign goes over its cost target</li>
+          <li>A board for approving designs without chasing versions</li>
+        </ul>
+        <p class="ind">Best fit: Supreme plan</p>
+      </div>
+      <div class="publico">
+        <span class="tag">Friends, communities and study groups</span>
+        <h3>For people who just want to be together, even far apart</h3>
+        <ul>
+          <li>Pool, foosball, 3D chess and arcade games to play together</li>
+          <li>A jukebox with radio stations and Spotify in the lounge</li>
+          <li>A focus timer for studying together</li>
+          <li>Everyone gets their own character, and guests don't pay</li>
+        </ul>
+        <p class="ind">Best fit: Team plan, which opens the game room and the lounge</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sala" id="recursos">
+  <div class="miolo">
+    <h2>Everything an office has, minus the commute.</h2>
+    <div class="destaque">
+      <div>
+        <h3>Show your screen without leaving the conversation</h3>
+        <p>One click on the Screen button and the people with you see what you see. Nobody opens another app, nobody asks for the link.</p>
+        <ul class="usos">
+          <li>Go over a layout or a campaign with your client</li>
+          <li>Open the spreadsheet and close the numbers on the spot</li>
+          <li>Pair up on code or get past a bug</li>
+          <li>Train a new hire by showing the way</li>
+        </ul>
+        <p class="mini">Viewers go full screen with one tap. Sharing starts from a computer; on a phone you can watch.</p>
+      </div>
+      <div class="telinha" aria-hidden="true">
+        <div class="barra"><i></i><i></i><i></i></div>
+        <div class="conteudo"><b style="--h:42%;--c:#8fa8d6"></b><b style="--h:66%;--c:#9cc79a"></b><b style="--h:52%;--c:#b5a6e0"></b><b style="--h:88%;--c:#e0a94b"></b><b style="--h:72%;--c:#e3a9b4"></b></div>
+        <div class="quem">Ana is sharing her screen</div>
+        <div class="vendo">Bruno and Carla are watching</div>
+        <div class="seta"></div>
+      </div>
+    </div>
+    <div class="destaque ata">
+      <div class="atinha" aria-hidden="true">
+        <div class="topo"><i></i>Transcribing <span>12:48</span></div>
+        <p><small>10:02</small><b>Ana:</b> Are we set to launch on Friday?</p>
+        <p><small>10:02</small><b>Bruno:</b> All set. I'll get the ads up on Thursday.</p>
+        <p><small>10:03</small><b>Carla:</b> I'll send the revised page by tomorrow.</p>
+        <div class="resumo"><strong>AI summary</strong><ul><li>Launch on Friday</li><li>Bruno: ads on Thursday</li><li>Carla: revised page tomorrow</li></ul></div>
+      </div>
+      <div>
+        <h3>The meeting ends and the summary is ready</h3>
+        <p>Turn on transcription and Salinha writes down who said what. At the end, AI gives you a detailed summary with the topics, the decisions, each person's tasks and the next steps.</p>
+        <ul class="usos">
+          <li>Nobody has to stop taking part to take notes</li>
+          <li>Anyone who missed it reads the summary in two minutes</li>
+          <li>Record the screen with the conversation's audio to review it or train the team</li>
+          <li>Text and video download straight to your computer</li>
+        </ul>
+        <p class="mini">Everyone in the conversation sees the transcription or recording notice and can opt out. Transcription and recording work in Chrome and Edge, on a computer.</p>
+      </div>
+    </div>
+    <div class="dupla">
+      <div class="tela"><img src="/site-jogo.webp" width="1280" height="760" loading="lazy" alt="Salinha's screen: three characters talking in the lobby, with everyone's video at the top and the bar with microphone, camera, screen, chat and map at the bottom."></div>
+      <dl class="lista">
+        <div><dt>Proximity voice</dt><dd>You hear the people near you, like in a real office. Walk away and the sound fades.</dd></div>
+        <div><dt>Rooms with doors</dt><dd>Meeting rooms, auditorium, coffee bar, game room and even a restroom, each with a door that opens as you arrive. What's said inside is only heard inside.</dd></div>
+        <div><dt>Camera when you want it</dt><dd>Turn it on to see who's talking, or stick to voice.</dd></div>
+        <div><dt>Everyone's role and status</dt><dd>Tap someone to see their role, a line about them and whether they're available, focused, in a meeting or back soon. One button takes you there.</dd></div>
+        <div><dt>Game room and lounge music</dt><dd>3D pool, foosball and chess to play with the team or against the computer at three levels, plus a jukebox with radio stations and Spotify for the break.</dd></div>
+        <div><dt>Live sales screen in the auditorium</dt><dd>Connect Shopify or Stripe and every sale shows up live for the team to celebrate together.</dd></div>
+        <div><dt>Room chat</dt><dd>To drop a link or say you'll be right back.</dd></div>
+        <div><dt>Building map</dt><dd>See who is in each room and get there with one tap.</dd></div>
+        <div><dt>Door password</dt><dd>Leave the building open to anyone with the link, or lock it with a password.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="sala" id="novidades">
+  <div class="miolo">
+    <h2>What's new for people who run a team.</h2>
+    <p class="abre">The building now helps organize the company: each team in its own corner, tasks that write themselves, the week's numbers on one screen and the monthly goal where everyone can see it.</p>
+    <div class="destaque">
+      <div>
+        <h3>Each team in its own office</h3>
+        <p>Name each room and add the people on that team. The name goes on the door sign, and a poster on the wall shows the team's color, symbol and motto.</p>
+        <ul class="usos">
+          <li>Sales, ads, design and support, each with its own room</li>
+          <li>Choose whether a room is open or team-only</li>
+          <li>A CEO room of your own, with a crown on the sign</li>
+          <li>New hires know where to sit on day one</li>
+        </ul>
+      </div>
+      <div class="portinha" aria-hidden="true">
+        <div class="placa"><i>&#9733;</i> Sales Team</div>
+        <div class="parede">
+          <div class="cartaz"><b>Sales</b>Hit $100K this month and answer every customer within 1 hour.</div>
+          <div class="time"><span>Ana</span><span>Caio</span><span>Bia</span><span>Rafa</span><span>Lu</span></div>
+        </div>
+        <span class="tranca">Team only</span>
+      </div>
+    </div>
+    <div class="novos">
+      <div class="novo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></span><h3>Tasks by voice</h3><p>Say the list however it comes to mind. AI splits it into tasks with an owner and a due date, and puts each one on that person's sign.</p><p class="uso">End of the meeting: say who does what and you're done.</p></div>
+      <div class="novo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span><h3>Weekly report</h3><p>Each person's hours in, tasks done, designs sent and sales on a single screen, with sales compared to the week before.</p><p class="uso">Monday's conversation starts with the numbers.</p></div>
+      <div class="novo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg></span><h3>Campaign alert</h3><p>Connect Meta Ads and a client's room turns red on the map when cost per result goes over target. The account manager hears an alarm.</p><p class="uso">For agencies: nobody finds out about the loss at the end of the month.</p></div>
+      <div class="novo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span><h3>Daily check-in without the meeting</h3><p>On arrival, everyone answers what they did yesterday, what they're doing today and if something is blocking them. You get a notice the moment someone is stuck.</p><p class="uso">Fifteen fewer minutes of meetings, every day.</p></div>
+      <div class="novo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 14l3-3 3 3 2-2 3 3M15 8h.01"/></svg></span><h3>Approval board</h3><p>The designer pins the work on the room's board, and you approve it or send it back with a comment stuck to the exact spot on the image. Every version is kept.</p><p class="uso">No more "which one is the final version?".</p></div>
+      <div class="novo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v8"/></svg></span><h3>The monthly goal on a thermometer</h3><p>On the auditorium stage, a thermometer fills up as sales come in. At 50%, 75% and 100% the whole building celebrates.</p><p class="uso">Works together with the live sales screen.</p></div>
+      <div class="novo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15h2"/></svg></span><h3>A schedule on the meeting room door</h3><p>Every meeting room has a tablet on the door. Book the time, invite people, and Salinha reminds everyone 5 minutes before and at the start.</p><p class="uso">No more "is this room taken?".</p></div>
+      <div class="novo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2h4"/></svg></span><h3>Focus timer</h3><p>Start a focus sprint in the team's office, with the option to keep the room silent until it ends. When it's over, Salinha calls everyone for a coffee break.</p><p class="uso">Fewer interruptions in the hours that matter.</p></div>
+      <div class="novo"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10l8-6 8 6v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 10l8 5 8-5"/></svg></span><h3>A note on the desk</h3><p>Every desk has a mail slot. Leave a note for someone who's out, and they get it when they arrive.</p><p class="uso">For the message that doesn't need a meeting.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sala" id="bonecos">
+  <div class="miolo">
+    <h2>Everyone shows up as themselves.</h2>
+    <div class="trio">
+      <div class="tela"><img src="/site-bonecos.webp" width="724" height="604" loading="lazy" alt="Character screen, with a grid of ready-made characters and tabs to choose skin, hair, clothes and accessories."></div>
+      <div class="txt">
+        <h3>Ready-made or built piece by piece</h3>
+        <p>Grab a ready-made character or choose the skin, hair, clothes and accessories. Your name floats above it so everyone knows who's who.</p>
+        <h3>Run, jump and sit</h3>
+        <p>Shift to run, Space to jump, and stop on a chair to sit. Zoom the map and drag the screen to look around.</p>
+        <h3>On your phone too</h3>
+        <p>An on-screen control moves your character. Microphone, camera, chat and map sit in the bottom bar, within reach of your thumb.</p>
+        <h3>The building follows the calendar</h3>
+        <p>In December it wakes up with a tree, string lights and snow in the garden.</p>
+      </div>
+      <div class="tela cel"><img src="/site-cel.webp" width="520" height="1013" loading="lazy" alt="Salinha open on a phone, with the round control for walking and the button bar at the bottom."></div>
+    </div>
+  </div>
+</section>
+
+<section class="sala" id="planos">
+  <div class="miolo">
+    <h2>The price doesn't go up with every person who joins.</h2>
+    <p class="abre">You pay for the building, not per person. On the Team plan, 15 people at once works out to about $2.60 per person a month. The people you invite join with a free account.</p>
+    <div class="troca" role="group" aria-label="Billing">
+      <button type="button" id="pMes" aria-pressed="true">Monthly</button>
+      <button type="button" id="pAno" aria-pressed="false">Yearly, 20% off</button>
+    </div>
+    <div class="precos">
+      <div class="plano">
+        <h3>Essential</h3>
+        <p class="para">For a small group or a team that's just starting.</p>
+        <p class="valor">$<span data-mes="19" data-ano="15">19</span> <small>per month</small></p>
+        <p class="obs" data-mes="" data-ano="$180 billed once a year"></p>
+        <ul>
+          <li>1 building</li>
+          <li>Up to 5 people at once</li>
+          <li>Voice, camera and chat</li>
+          <li>Screen sharing</li>
+          <li>Headquarters with the basic rooms: 2 offices, reception, 1 meeting room and coffee bar</li>
+          <li>Basic characters, built piece by piece</li>
+          <li>Door password</li>
+        </ul>
+        <button type="button" class="vermais vazio" tabindex="-1" aria-hidden="true">See everything in this plan</button>
+        <a class="bt brilho" data-plano="essencial" href="/conta-en?criar=1">Start 7 days free</a>
+      </div>
+      <div class="plano cheio">
+        <span class="selo">Recommended</span>
+        <h3>Team</h3>
+        <p class="para">The full building, with everything a team uses day to day.</p>
+        <p class="valor">$<span data-mes="39" data-ano="31">39</span> <small>per month</small></p>
+        <p class="obs" data-mes="" data-ano="$372 billed once a year"></p>
+        <ul class="corta fechada">
+          <li>Up to 3 buildings</li>
+          <li>Up to 15 people at once in each</li>
+          <li>Voice, camera and chat</li>
+          <li>Screen sharing</li>
+          <li>Full headquarters with every door open: auditorium, lounge, game room and all offices</li>
+          <li>All the other maps</li>
+          <li>All ready-made and seasonal characters</li>
+          <li>Character interactions, like the fist bump</li>
+          <li>Meeting transcription with an AI summary</li>
+          <li>Screen recorder with the conversation's audio</li>
+          <li>Game room: pool, foosball and chess</li>
+          <li>Lounge music, picked by the team</li>
+          <li>Door password</li>
+        </ul>
+        <button type="button" class="vermais" aria-expanded="false">See everything in this plan</button>
+        <a class="bt brilho" data-plano="time" href="/conta-en?criar=1">Start 7 days free</a>
+      </div>
+      <div class="plano ouro">
+        <h3>Supreme</h3>
+        <p class="para">For the company that wants a building with its own look and the whole operation at hand.</p>
+        <p class="valor">$<span data-mes="89" data-ano="71">89</span> <small>per month</small></p>
+        <p class="obs" data-mes="" data-ano="$852 billed once a year"></p>
+        <ul class="corta fechada">
+          <li>Unlimited buildings</li>
+          <li>Up to 50 people at once in each</li>
+          <li>Everything in Team, with screen, roles and status</li>
+          <li>Live sales screen in the auditorium (Shopify and Stripe), with goals and a seller ranking</li>
+          <li>Your company's logo and colors in the building: reception sign, doors and big screen</li>
+          <li>Rooms with their own password, like management and finance</li>
+          <li>Meeting history: AI summaries saved and searchable</li>
+          <li>Attendance report: who came in, for how long and in which rooms</li>
+          <li>On the yearly plan, a map made to order for your company</li>
+          <li>Priority support</li>
+          <li>New features before everyone else</li>
+        </ul>
+        <button type="button" class="vermais" aria-expanded="false">See everything in this plan</button>
+        <a class="bt brilho" data-plano="supremo" href="/conta-en?criar=1">Start 7 days free</a>
+      </div>
+    </div>
+    <p class="nota"><b>Try it with no risk.</b> You get 7 days with everything in the Team plan, no card needed (Supreme unlocks when you subscribe). If you like it, pick a plan. If you don't, just don't subscribe. After subscribing, you can cancel whenever you want.</p>
+  </div>
+</section>
+
+<section class="sala" id="baixar">
+  <div class="miolo">
+    <h2>Take Salinha on your computer and phone.</h2>
+    <p class="abre">Install it as an app: its own icon, its own window and the building one tap away. On Windows, it's already in the Microsoft Store. App Store and Google Play are on the way.</p>
+    <div class="apps">
+      <div class="app" data-app="pc">
+        <span class="selo">Your device</span>
+        <div class="vitrine" aria-hidden="true"><div class="monitor"><div class="tela-m"><img src="/site-jogo.webp" width="1280" height="760" loading="lazy" alt=""></div><div class="pe"></div><div class="base"></div></div></div>
+        <h3>Computer</h3>
+        <p class="plats"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>Windows</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>Mac</span></p>
+        <ol>
+          <li>Click "Download installer" and open the downloaded file.</li>
+          <li>If Windows shows a blue warning, click "More info" and then "Run anyway".</li>
+          <li>Done: Salinha opens and stays in the Start menu and on your desktop.</li>
+        </ol>
+        <div class="dois-bt">
+          <a class="bt brilho" href="/Salinha-Instalador.exe" download="Salinha-Instalador.exe">Download installer (.exe)</a>
+          <a class="bt escuro" href="https://apps.microsoft.com/detail/9MWHXNP493NG" target="_blank" rel="noopener">Get it from the Microsoft Store</a>
+        </div>
+        <p class="loja">For Windows 10 and 11. On a Mac: open usesalinha.com in Safari, then File and "Add to Dock".</p>
+      </div>
+      <div class="app" data-app="ios">
+        <span class="selo">Your device</span>
+        <div class="vitrine" aria-hidden="true"><div class="fone"><img src="/site-cel.webp" width="520" height="1013" loading="lazy" alt=""></div></div>
+        <h3>iPhone and iPad</h3>
+        <p class="plats"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>iPhone</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>iPad</span><span class="via">through Safari</span></p>
+        <ol>
+          <li>Open usesalinha.com in Safari.</li>
+          <li>Tap Share, the square with the arrow pointing up.</li>
+          <li>Choose "Add to Home Screen" and then "Add".</li>
+        </ol>
+        <p class="loja">App Store: coming soon</p>
+      </div>
+      <div class="app" data-app="android">
+        <span class="selo">Your device</span>
+        <div class="vitrine" aria-hidden="true"><div class="fone andr"><img src="/site-cel.webp" width="520" height="1013" loading="lazy" alt=""></div></div>
+        <h3>Android</h3>
+        <p class="plats"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Phone</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Tablet</span><span class="via">through Chrome</span></p>
+        <ol>
+          <li>Open usesalinha.com in Chrome.</li>
+          <li>Tap the three-dot menu.</li>
+          <li>Choose "Install app" and confirm.</li>
+        </ol>
+        <button class="bt brilho" type="button" data-instala hidden>Install on my phone</button>
+        <p class="loja">Google Play: coming soon</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sala" id="duvidas">
+  <div class="miolo">
+    <h2>Before you ask.</h2>
+    <div class="faq">
+      <details><summary>Do I need to install anything?</summary><p>No. Salinha opens in the browser on your computer or phone. If you prefer, install it as an app from Chrome or Edge and it gets its own icon and window.</p></details>
+      <details><summary>Do my guests need an account?</summary><p>Yes, and it's free: it takes a minute, with email or Google. Guests pay nothing; only whoever creates the building picks a plan. With the same account, they can create their own building any time.</p></details>
+      <details><summary>Can I share my screen?</summary><p>Yes. On a computer, one click on the Screen button shows your screen to the people in the conversation, and they can go full screen. Phone browsers don't allow sharing, but you can watch.</p></details>
+      <details><summary>How does the transcription with an AI summary work?</summary><p>You turn transcription on with a button and everyone in the conversation sees the notice. Each line comes with the speaker's name, using the browser's speech recognition (Chrome or Edge, on a computer). At the end, one click creates the AI summary, and you download it all as text.</p></details>
+      <details><summary>Where are the transcript and recording kept?</summary><p>With you. The screen recording saves straight to your computer's downloads folder, and the transcript stays in the browser of whoever turned it on. To write the summary, the text is sent to the AI and isn't kept on our servers. On the Supreme plan, you can choose to save the summary in the building's history, which only the owner can read.</p></details>
+      <details><summary>What is the attendance report?</summary><p>On the Supreme plan, the building's owner sees who came in, for how long and in which rooms, and can download it as a spreadsheet. Everyone is told on arrival that the building records attendance.</p></details>
+      <details><summary>Is there an app to download?</summary><p>Yes. On a computer, iPhone or Android you can install Salinha as an app right now, straight from the browser: see the steps in <a href="#baixar">Download</a>. On Windows, you can download the <a href="/Salinha-Instalador.exe" download>installer (.exe)</a> or get it from the <a href="https://apps.microsoft.com/detail/9MWHXNP493NG" target="_blank" rel="noopener">Microsoft Store</a>. The App Store and Google Play versions are on the way.</p></details>
+      <details><summary>Does it work on a phone?</summary><p>Yes. An on-screen control lets you walk, and voice, camera and chat work the same way.</p></details>
+      <details><summary>How many people fit in a building?</summary><p>Up to 5 at once on Essential, 15 on Team and 50 on Supreme. Since voice works by proximity and by room, each conversation is only between the people who are together.</p></details>
+      <details><summary>Can I keep the building closed?</summary><p>Yes. Set a door password and only people who know it get in. Without one, anyone with the link can enter.</p></details>
+      <details><summary>What if my team doesn't get used to it?</summary><p>Within minutes everyone is walking and talking: you move the character and speak. And you have 7 days with everything in the Team plan to see your team really use it before paying anything.</p></details>
+      <details><summary>Who can get into my building?</summary><p>Only people with the link and an account. You can add a door password, and on the Supreme plan rooms can have their own, like management and finance. Inside a room, only the people in it hear the conversation.</p></details>
+      <details><summary>Can I cancel whenever I want?</summary><p>Yes. The plan is billed monthly or yearly, whichever you choose, and you can cancel any time.</p></details>
+      <details><summary>How does the free trial work?</summary><p>You get 7 days with everything in the Team plan, no card needed, for you and the people you invite. The trial is once per person and per device. Supreme features unlock when you subscribe. At the end, pick a plan to continue or simply stop using it.</p></details>
+    </div>
+    <p class="mais-duvida">Still have a question? Message us on Instagram: <a href="https://www.instagram.com/use.salinha/" target="_blank" rel="noopener">@use.salinha</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="noite saida">
+  <div class="miolo">
+    <h2>Your building is ready in two minutes.</h2>
+    <p class="dica" style="font-size:19px;color:#c9cbd8">Create it now, send the link to your group and watch the team arrive. No card, nothing to install.</p>
+    <div class="acoes">
+      <a class="bt brilho" href="/conta-en?criar=1">Create my free office</a>
+      <a class="bt calmo" href="#baixar">Download the app</a>
+    </div>
+    <div class="baixe" aria-label="Download Salinha">
+      <span class="t">Download Salinha</span>
+      <a href="/Salinha-Instalador.exe" download="Salinha-Instalador.exe"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg><span><small>installer for</small>Windows</span></a>
+      <a href="#baixar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg><span><small>for</small>Mac</span></a>
+      <a href="#baixar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span><small>for</small>iPhone and iPad</span></a>
+      <a href="#baixar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span><small>for</small>Android</span></a>
+    </div>
+    <div class="siga"><a href="https://www.instagram.com/use.salinha/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1" class="pt"/></svg><span><small>follow Salinha on Instagram</small>@use.salinha</span></a></div>
+    <div class="fim">
+      <span>© 2026 Salinha</span><!--idioma--><span class="linguas" role="group" aria-label="Language"><a href="/" hreflang="pt" lang="pt" title="Português" onclick="return salinhaIdioma('pt',this)">PT</a><a href="/en" hreflang="en" lang="en" title="English" aria-current="true" onclick="return salinhaIdioma('en',this)">EN</a><a href="/es" hreflang="es" lang="es" title="Español" onclick="return salinhaIdioma('es',this)">ES</a></span><!--/idioma-->
+      <a href="#planos">Pricing</a>
+      <a href="#duvidas">FAQ</a>
+      <a href="/conta-en">Log in</a>
+      <a href="/app">Open Salinha</a>
+      <a href="/termos">Terms of use (in Portuguese)</a>
+      <a href="/privacidade">Privacy (in Portuguese)</a>
+      <a href="/afiliados">Become an affiliate</a>
+      <a href="https://www.instagram.com/use.salinha/" target="_blank" rel="noopener">Instagram</a>
+      <a href="mailto:sup.salinha@gmail.com">Contact</a>
+    </div>
+  </div>
+</footer>
+<div class="barra-cta" id="barraCta"><a class="bt brilho" href="/conta-en?criar=1">Create my free office</a></div>
+
+<script>
+(function () {
+  // quem já tem sessão vê "Abrir a Salinha" no lugar de "Entrar"
+  try {
+    if (localStorage.getItem('salinha-conta')) {
+      var e = document.getElementById('lnkEntrar'), c = document.getElementById('lnkCriar');
+      e.textContent = 'My account'; c.textContent = 'Open Salinha'; c.href = '/app';
+    }
+  } catch (err) {}
+
+  var calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, dedo = matchMedia('(pointer: coarse)').matches;
+
+  // planos: mensal ou anual, com o preço contando até o novo valor
+  var mes = document.getElementById('pMes'), ano = document.getElementById('pAno');
+  function num(t) { return parseFloat(String(t).replace(',', '.')); }
+  function escreve(v) { return v.toFixed(2).replace('.', ','); }
+  function conta(n, para) {
+    var de = num(n.textContent), ini = performance.now();
+    if (calmo || isNaN(de) || de === para) { n.textContent = escreve(para); return; }
+    (function p(now) { var k = Math.min(1, (now - ini) / 360); n.textContent = escreve(de + (para - de) * k); if (k < 1) requestAnimationFrame(p); })(ini);
+  }
+  function modo(m) {
+    mes.setAttribute('aria-pressed', m === 'mes'); ano.setAttribute('aria-pressed', m === 'ano');
+    document.querySelectorAll('[data-mes]').forEach(function (n) {
+      var v = n.getAttribute('data-' + m);
+      if (/^\d+,\d\d$/.test(v)) conta(n, num(v)); else n.textContent = v;
+    });
+  }
+  mes.onclick = function () { modo('mes'); }; ano.onclick = function () { modo('ano'); };
+  // guarda o plano escolhido: depois de criar o prédio, a Salinha já abre a assinatura nele
+  document.querySelectorAll('a[data-plano]').forEach(function (a) { a.addEventListener('click', function () { try { localStorage.setItem('salinha.querAssinar', JSON.stringify({ plano: a.getAttribute('data-plano'), ciclo: ano.getAttribute('aria-pressed') === 'true' ? 'ano' : 'mes', em: Date.now() })); } catch (e) {} }); });
+
+  // planta do prédio: cada sala responde ao mouse ou ao toque
+  (function () {
+    var mapa = document.getElementById('mapa'), leg = document.getElementById('legenda'), planta = document.getElementById('planta');
+    var ESC = 'Each team has its own room and talks among themselves.', REU = 'Close the door and the conversation stays with the people inside.';
+    var Z = [['Lobby', 13, 13, 33, 19, 'Open area. Here voice turns on when characters get close.'],
+      ['Office', 1, 1, 15, 10, ESC], ['Office', 17, 1, 15, 10, ESC], ['Small office', 58, 1, 7, 10, 'Four desks for a small team to work without noise around.'], ['Office', 44, 34, 11, 9, ESC],
+      ['Game room', 33, 1, 16, 10, 'Pool, foosball, chess and arcade games for the break.'],
+      ['Reception', 50, 1, 7, 10, 'Visitors are welcomed here, with a front desk and a waiting area.'],
+      ['Meeting room', 1, 17, 11, 5, REU], ['Meeting room', 1, 23, 11, 6, REU],
+      ['Auditorium', 47, 17, 18, 12, 'To talk to the whole team at once.'],
+      ['Coffee bar', 1, 34, 20, 9, 'For conversations that aren\'t about work.'],
+      ['Lounge', 22, 34, 21, 9, 'Sofas, music and TV to clear your head.'],
+      ['Restroom', 56, 34, 4, 9, 'There\'s even a restroom. Leave your character there and everyone knows you\'ll be right back.'], ['Restroom', 61, 34, 4, 9, 'There\'s even a restroom. Leave your character there and everyone knows you\'ll be right back.']];
+    leg.hidden = false; leg.textContent = dedo ? 'Tap a room to see what it\'s for.' : 'Hover over the rooms in the building.';
+    Z.forEach(function (z) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'comodo';
+      b.style.cssText = 'left:' + (z[1] / 66 * 100) + '%;top:' + (z[2] / 44 * 100) + '%;width:' + (z[3] / 66 * 100) + '%;height:' + (z[4] / 44 * 100) + '%';
+      b.setAttribute('aria-label', z[0] + '. ' + z[5]);
+      var mostra = function () {
+        mapa.querySelectorAll('.comodo.on').forEach(function (o) { o.classList.remove('on'); }); b.classList.add('on');
+        leg.textContent = ''; var n = document.createElement('b'); n.textContent = z[0] + '. '; leg.append(n, z[5]);
+      };
+      b.onmouseenter = b.onfocus = b.onclick = mostra; mapa.append(b);
+    });
+    // a planta inclina de leve acompanhando o mouse
+    if (!calmo && !dedo) {
+      var capa = planta.parentElement;
+      capa.addEventListener('pointermove', function (e) {
+        var r = planta.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+        planta.style.setProperty('--ry', Math.max(-1, Math.min(1, px)) * 5 + 'deg'); planta.style.setProperty('--rx', Math.max(-1, Math.min(1, py)) * -4 + 'deg');
+      });
+      capa.addEventListener('pointerleave', function () { planta.style.setProperty('--ry', '0deg'); planta.style.setProperty('--rx', '0deg'); });
+    }
+  })();
+
+  // demonstração: sozinha, a Ana anda até a Carla e volta; com o mouse, o dedo ou as setas, quem leva é o visitante
+  (function () {
+    var box = document.getElementById('perto'), a = document.getElementById('bonA'), b = document.getElementById('bonB'), txt = document.getElementById('falaTxt'), toque = document.getElementById('toque');
+    var W = 72, INI = 10, ax = INI, dir = 1, andando = false, frente = true, manual = false, alvo = INI, ultimo = 0, t0 = performance.now(), antes = t0, visivel = true, preso = false;
+    function lim(x) { return Math.max(4, Math.min(box.clientWidth - W - 4, x)); }
+    function pinta(now) {
+      var f = andando ? Math.floor(now / 150) % 3 : 0, bx = b.offsetLeft, perto = Math.abs(ax - bx) < 150;
+      a.style.backgroundPosition = -(frente && !andando ? 6 : dir > 0 ? f : 3 + f) * W + 'px 0';
+      a.style.left = ax + 'px';
+      b.style.backgroundPosition = -(perto && ax < bx ? 8 : 7) * W + 'px 0';
+      if (box.classList.contains('junto') !== perto) { box.classList.toggle('junto', perto); txt.textContent = perto ? 'Ana and Carla are talking' : 'Too far away to hear'; }
+    }
+    function pega(x) { var bx = b.offsetLeft, folga = W - 8; if (Math.abs(x - bx) < folga) x = bx + (x < bx ? -folga : folga);   // não fica em cima da Carla
+      manual = true; frente = false; alvo = lim(x); ultimo = performance.now(); toque.hidden = true; if (calmo) { ax = alvo; pinta(ultimo); } }
+    function doEvento(e) { return e.clientX - box.getBoundingClientRect().left - W / 2; }
+    box.addEventListener('pointerdown', function (e) { preso = true; pega(doEvento(e)); });
+    box.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' || preso) pega(doEvento(e)); });
+    addEventListener('pointerup', function () { preso = false; }); addEventListener('pointercancel', function () { preso = false; });
+    box.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault(); pega((manual ? alvo : ax) + (e.key === 'ArrowRight' ? 44 : -44));
+    });
+    toque.textContent = dedo ? 'Drag Ana over to Carla' : 'Move Ana over to Carla with your mouse'; toque.hidden = false;
+    if (calmo) { ax = lim(b.offsetLeft - W - 14); frente = false; pinta(t0); return; }
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visivel = es[0].isIntersecting; }).observe(box);
+    (function passo(now) {
+      requestAnimationFrame(passo); var dt = Math.min(.05, (now - antes) / 1000); antes = now; if (!visivel) return;
+      if (manual) {
+        if (now - ultimo > 6000) alvo = INI;                       // ninguém mexeu: volta para o começo e retoma sozinha
+        var d = alvo - ax, p = Math.min(Math.abs(d), 430 * dt);
+        andando = Math.abs(d) > 1.5; if (andando) { dir = d > 0 ? 1 : -1; ax += dir * p; }
+        if (now - ultimo > 6000 && !andando) { manual = false; frente = true; t0 = now - 12000; }
+      } else {
+        var t = ((now - t0) / 1000) % 13, fim = lim(b.offsetLeft - W - 14);
+        frente = false;
+        if (t < 3.5) { ax = INI + (fim - INI) * (t / 3.5); dir = 1; andando = true; }
+        else if (t < 8.5) { ax = fim; dir = 1; andando = false; }
+        else if (t < 12) { ax = fim - (fim - INI) * ((t - 8.5) / 3.5); dir = -1; andando = true; }
+        else { ax = INI; andando = false; frente = true; }
+      }
+      pinta(now);
+    })(t0);
+  })();
+
+  // fundo da capa: janelinhas que piscam e gente passando na calçada
+  (function () {
+    var fundo = document.getElementById('fundo'), faixa = document.getElementById('calcada'), i;
+    for (i = 0; i < (innerWidth < 600 ? 12 : 26); i++) { var l = document.createElement('i'); l.className = 'luz'; l.style.cssText = 'left:' + (Math.random() * 100) + '%;top:' + (Math.random() * 86) + '%;animation-delay:' + (-Math.random() * 5) + 's;animation-duration:' + (3.5 + Math.random() * 4) + 's'; fundo.append(l); }
+    var G = [[0, 1, 'Beto', 46], [9, -1, 'Kai', 52], [3, 1, 'Duda', 64], [12, -1, 'Tonho', 34], [6, 1, 'Léo', 38], [15, -1, 'Rafa', 58]];
+    var L = faixa.clientWidth, W = 60; if (L < 600) G.length = 4;
+    var gente = G.map(function (g, k) {
+      var e = document.createElement('div'); e.className = 'passa ' + (g[1] > 0 ? 'vai' : 'volta'); e.dataset.n = g[2]; faixa.append(e);
+      if (!k) W = e.offsetWidth || W;            // largura do quadro vem do CSS (48 no celular e no tablet, 60 no computador): antes vinha da largura da tela e mostrava pedaço de dois bonecos
+      var o = { e: e, c: g[0], d: g[1], v: g[3], x: (k + .5) / G.length * L + (Math.random() - .5) * 60, para: 0 };
+      e.addEventListener('pointerenter', function () { o.para = performance.now() + 1700; e.classList.add('oi'); });
+      return o;
+    });
+    function desenha(now) {
+      gente.forEach(function (o, k) {
+        var parado = now < o.para, f = parado ? 0 : Math.floor(now / 170 + k) % 3;
+        if (!parado) o.e.classList.remove('oi');
+        o.e.style.backgroundPosition = -(o.c + f) * W + 'px 0'; o.e.style.transform = 'translateX(' + o.x + 'px)';
+        o.junto = false;
+      });
+      for (var a = 0; a < gente.length; a++) for (var b = a + 1; b < gente.length; b++) if (Math.abs(gente[a].x - gente[b].x) < 84) gente[a].junto = gente[b].junto = true;
+      gente.forEach(function (o) { o.e.classList.toggle('junta', o.junto); });
+    }
+    if (calmo) { desenha(0); return; }
+    var antes = performance.now(), visivel = true;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visivel = es[0].isIntersecting; }).observe(faixa);
+    addEventListener('resize', function () { L = faixa.clientWidth; W = gente[0].e.offsetWidth || W; });
+    (function passo(now) {
+      requestAnimationFrame(passo); var dt = Math.min(.05, (now - antes) / 1000); antes = now; if (!visivel) return;
+      gente.forEach(function (o) {
+        if (now >= o.para) o.x += o.d * o.v * dt;
+        if (o.d > 0 && o.x > L + 30) o.x = -90; else if (o.d < 0 && o.x < -90) o.x = L + 30;
+      });
+      desenha(now);
+    })(antes);
+  })();
+
+  // em cada sala, alguém entra pela porta quando ela aparece na tela
+  (function () {
+    var salas = document.querySelectorAll('.sala');
+    salas.forEach(function (sala, k) {
+      var e = document.createElement('div'); e.className = 'chega'; e.setAttribute('aria-hidden', 'true'); sala.prepend(e);
+      var W = e.offsetWidth || 60, c = 18 + (k % 5) * 3;
+      e.style.backgroundPosition = -c * W + 'px 0';
+      if (calmo || !('IntersectionObserver' in window)) return;
+      var o = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) return; o.disconnect();
+        var ini = performance.now();
+        (function p(now) {
+          var t = Math.min(1, (now - ini) / 950);
+          e.style.opacity = Math.min(1, t * 4); e.style.transform = 'translateY(' + (-64 * (1 - t)) + 'px)';
+          e.style.backgroundPosition = -(c + (t < 1 ? Math.floor(now / 150) % 3 : 0)) * W + 'px 0';
+          if (t < 1) requestAnimationFrame(p);
+        })(ini);
+      }, { rootMargin: '0px 0px -30% 0px' });
+      o.observe(e);
+    });
+  })();
+
+  // os blocos de cada sala entram conforme a página rola
+  if (!calmo && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('anima');
+    var obs = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var n = e.target; n.classList.add('vis'); obs.unobserve(n); setTimeout(function () { n.style.transitionDelay = ''; }, 1000); } }); }, { threshold: .12 });
+    ['.sala h2', '.sala .abre', '.destaque', '.perto', '.passos li', '.tela', '.lista div', '.trio .txt', '.troca', '.plano', '.novo', '.app', '.lado', '.publico', '.nota', '.faq details', '.saida h2'].forEach(function (sel) {
+      document.querySelectorAll(sel).forEach(function (n, i) { n.classList.add('rev'); if (/li|div|plano|details/.test(sel)) n.style.transitionDelay = (i % 6) * 70 + 'ms'; obs.observe(n); });
+    });
+  }
+
+  // onda no ponto do clique, em qualquer botão
+  if (!calmo) document.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest && e.target.closest('.bt'); if (!b) return;
+    var r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, o = document.createElement('span');
+    o.className = 'onda'; o.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px'; b.append(o); setTimeout(function () { o.remove(); }, 600);
+  });
+
+  // instalar como aplicativo
+  // no celular, um botão fixo aparece depois da capa e some perto do fim da página
+  (function () {
+    var b = document.getElementById('barraCta'), capa = document.querySelector('header.noite'), fim = document.querySelector('footer');
+    if (!b || !('IntersectionObserver' in window)) return; var passou = false, noFim = false;
+    var pinta = function () { b.classList.toggle('on', passou && !noFim); };
+    new IntersectionObserver(function (es) { passou = !es[0].isIntersecting; pinta(); }).observe(capa);
+    new IntersectionObserver(function (es) { noFim = es[0].isIntersecting; pinta(); }).observe(fim);
+  })();
+  // marca o cartão do aparelho de quem está vendo e liga o botão de instalar quando o navegador deixa
+  var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), andr = /Android/.test(ua);
+  var meu = document.querySelector('.app[data-app="' + (ios ? 'ios' : andr ? 'android' : 'pc') + '"]');
+  if (meu) meu.classList.add('seu');
+  var jaApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (jaApp && meu) { var ok = document.createElement('p'); ok.className = 'pronto'; ok.textContent = 'Already installed on this device.'; meu.insertBefore(ok, meu.querySelector('.loja')); }
+  var pedido = null, bts = [].slice.call(document.querySelectorAll('[data-instala]'));
+  window.addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); pedido = ev; var b = meu && meu.querySelector('[data-instala]'); if (b) b.hidden = false; });
+  window.addEventListener('appinstalled', function () { bts.forEach(function (b) { b.hidden = true; }); });
+  bts.forEach(function (b) { b.onclick = function () { if (pedido) { pedido.prompt(); pedido = null; b.hidden = true; } }; });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
+})();
+</script>
+<script>
+(function () {
+  var precos = document.querySelector('.precos'); if (!precos) return;
+  var base = precos.querySelector('.plano ul:not(.corta)'), cortes = [].slice.call(precos.querySelectorAll('ul.corta')), bts = [].slice.call(precos.querySelectorAll('.vermais:not(.vazio)')), aberto = false;
+  function ajusta() {
+    var h = base.offsetHeight;
+    cortes.forEach(function (u) { u.style.maxHeight = (aberto ? u.scrollHeight : h) + 'px'; u.classList.toggle('fechada', !aberto); });
+  }
+  bts.forEach(function (b) {
+    b.addEventListener('click', function () {
+      aberto = !aberto; ajusta();
+      bts.forEach(function (x) { x.textContent = aberto ? 'See less' : 'See everything in this plan'; x.setAttribute('aria-expanded', aberto ? 'true' : 'false'); });
+    });
+  });
+  ajusta(); addEventListener('resize', ajusta); addEventListener('load', ajusta); if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajusta);
+})();
+</script>
+</body>
+</html>

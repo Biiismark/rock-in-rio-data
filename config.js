@@ -143,3 +143,12 @@ window.SALINHA_CONFIG = {
     }
   }]
 };
+// Chegada de viagem: este arquivo é o primeiro a rodar, então é ele que troca a capa lisa pela imagem do mapa de destino.
+(function () {
+  try {
+    var c = document.getElementById("viagemCapa"), v = c && JSON.parse(sessionStorage.getItem("salinha.viagem") || "null");
+    if (!v || !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v.im || "")) return;
+    c.style.background = '#14163a url("' + v.im + '") center / cover no-repeat';
+    [].forEach.call(c.children, function (q) { if (!q.textContent) return; q.style.padding = "8px 20px"; q.style.borderRadius = "14px"; q.style.background = "rgba(18,15,44,.82)"; q.style.opacity = "1"; });
+  } catch (e) {}
+})();

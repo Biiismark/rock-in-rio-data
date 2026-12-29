@@ -56,7 +56,7 @@ function gentes() {      // quem vai junto (você na frente), no máximo 11
 }
 function cenario(W, H, U) {      // o que não muda: céu com a cidade, gramado e caminho
   const C = window.SALINHA_CENA.edicao, G = H * 0.77, o = { G };
-  try { o.ceu = C.cidade(Math.max(9, Math.ceil(W * 1.12 / (G - U * 0.9) * 7)), 7, 16); } catch (e) { console.warn('viagem ceu', e); }
+  try { o.ceu = C.cidade(Math.max(20, Math.ceil(W * 1.12 / (G - U * 0.9) * 7)), 7, 16); } catch (e) { console.warn('viagem ceu', e); }
   try {
     const AT = C.AT(), im = C.img(), faixa = document.createElement('canvas'), T = Math.round(U); faixa.width = T * (Math.ceil(W / T / 2) * 2 + 4); faixa.height = Math.ceil(H - G + U * 1.4); const g = faixa.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     const enche = (k, y0, y1, l) => { const r = AT[k]; for (let y = y0; y < y1; y += l) for (let x = 0; x < faixa.width; x += l) { const h = Math.min(l, y1 - y); g.drawImage(im, r[0] + 1, r[1] + 1, r[2] - 2, (r[3] - 2) * h / l, x, y, l + 0.5, h + 0.5); } };

@@ -14,6 +14,8 @@ const css = el('style'); css.textContent = `
 #usTv>.tb{display:flex;gap:5px;align-items:center;height:42px;box-sizing:border-box;padding:0 5px 0 8px;color:#f3f1ea;font:800 13px Nunito,system-ui,sans-serif;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}#usTv.leva>.tb{cursor:grabbing}#usTv>.tb:focus-visible{outline:2px solid #f2b84b;outline-offset:-2px}
 #usTv>.tb>svg{flex:none;width:12px;height:18px;fill:#8b91aa}#usTv>.tb span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#usTv button{flex:none;display:grid;place-items:center;border:0;border-radius:9px;width:34px;height:34px;padding:0;background:rgba(255,255,255,.1);color:#f3f1ea;font:900 13px Nunito,system-ui,sans-serif;cursor:pointer}#usTv button:hover{background:rgba(255,255,255,.2)}#usTv button:focus-visible{outline:2px solid #f2b84b}#usTv button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #usTv .vd{overflow:hidden}#usTv.leva .vd{pointer-events:none}#usTv iframe{display:block;border:0}#usTv.min .tam{display:none}@media (prefers-reduced-motion:reduce){#usTv.solta{transition:none}}
+#usTv .amp,#usTv .nt[hidden]{display:none}#usTv.natv{z-index:2;border:0;border-radius:3px;box-shadow:none;background:#000;overflow:visible;transition:none}#usTv.natv>.tb{display:none}#usTv.natv .vd{width:100%;height:100%;border-radius:3px}#usTv.natv iframe{transform-origin:0 0}#usTv.natv .amp{display:grid;position:absolute;right:0;top:calc(100% + 3px);width:28px;height:28px;background:rgba(15,17,26,.88)}
+.us-ac{display:flex;flex-wrap:wrap;gap:8px}.us-ac:empty{display:none}.us-ac button:disabled{opacity:.4;cursor:default}.us-fila:empty{display:none}.us-it{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:12px;background:rgba(255,255,255,.05)}.us-it>div{flex:1;min-width:0}.us-it button{flex:none;width:34px;height:34px;border:0;border-radius:9px;background:rgba(255,255,255,.08);color:#cfd3e4;cursor:pointer}
 .us-lk{display:flex;gap:8px;flex-wrap:wrap}.us-lk input{flex:1;min-width:200px;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:11px 13px;background:rgba(0,0,0,.3);color:#f3f1ea;font:700 15px Nunito,system-ui,sans-serif}.us-nota{margin:10px 0 0;color:#aab0c8;font:700 13px/1.45 Nunito,system-ui,sans-serif}`;
 document.head.append(css);
 const nome = (n) => { try { return (window.SALINHA_NOME_SALA && window.SALINHA_NOME_SALA(n)) || n; } catch (e) { return n; } };
@@ -69,7 +71,7 @@ TIPOS.flip2 = {
 
 // ---------- TV ----------
 const ytId = (t) => { const s = String(t || '').trim(), a = s.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/); return a ? a[1] : ''; };
-let tv = null, tvDe = '', tvFora = '';
+let tv = null;
 // Janela da TV: pequena, média ou grande, minimizada (o som continua) e em qualquer lugar da tela. A escolha fica neste aparelho.
 // O lugar escolhido é guardado; se um botão, um quadradinho ou o mapa estiver ali, a janela vai para o ponto livre mais perto.
 const NTAM = { p: 'pequeno', m: 'médio', g: 'grande' }, sv = (d) => "<svg viewBox='0 0 24 24' aria-hidden='true'>" + d + '</svg>';
@@ -84,7 +86,7 @@ function tvMede() {
   return { W, H, x0: 8, x1: W - 8, y0: t, y1: b - 8, obst };
 }
 function tvPoe() {
-  if (!tv || tvLeva) return; const c = tvCfg(), a = tvMede(), cel = a.W < 761 || a.H < 501, util = a.x1 - a.x0, L = cel ? { p: 200, m: 280, g: 900 } : { p: 260, m: 380, g: 640 };
+  if (!tv || tvLeva || tv.classList.contains('natv')) return; const c = tvCfg(), a = tvMede(), cel = a.W < 761 || a.H < 501, util = a.x1 - a.x0, L = cel ? { p: 200, m: 280, g: 900 } : { p: 260, m: 380, g: 640 };
   const ls = (n, m) => { const l = []; for (let i = n; i < m; i += 8) l.push(i); l.push(Math.max(n, m)); return l; };
   // se não couber no tamanho pedido sem tapar nada, encolhe um pouco até caber
   let w = Math.round(Math.min(L[c.t], util, Math.max(170, (a.y1 - a.y0 - 46) * 16 / 9))), lw, lh, vh, mx, my, bd;
@@ -117,25 +119,119 @@ function tvBarra(nome, some) {
   return b;
 }
 addEventListener('resize', () => setTimeout(tvPoe, 60)); setInterval(() => { if (tv) tvPoe(); }, 800);
-const salaTv = (id) => { const q = /@([\d.]+),(\d+)/.exec(id); return q ? S.areaOf(Math.floor(+q[1]), +q[2]) : null; };
-TIPOS.tv_F = {
-  nome: 'TV da sala', icone: '📺', acao: 'Ligar a TV', sub: 'Cole um link do YouTube: quem estiver na sala assiste junto.', largura: 500, novo: () => ({ v: '', t: 0, por: '' }),
-  ronda(me) {
-    const z = S.areaOf(me.x, me.y); let m = null; if (z) (S.map().cena.extra || []).forEach((o) => { if (o.k !== 'tv_F') return; const id = 'tv_F@' + o.x + ',' + o.y; if (salaTv(id) !== z) return; const q = J.mesa(id); if (q && /^[A-Za-z0-9_-]{11}$/.test(q.st.v || '')) m = q; });
-    const k = m ? m.id + m.st.v + m.st.t : ''; if (k === tvDe) return; tvDe = k; if (tv) { tv.remove(); tv = null; } if (!m || tvFora === k) return;
-    tvLeva = null; tv = el('div', 'solta'); tv.id = 'usTv'; const vd = el('div', 'vd'), f = document.createElement('iframe'), s = Math.max(0, Math.min(86400, Math.floor((Date.now() - Number(m.st.t || 0)) / 1000)));
-    const topo = tvBarra('TV' + (m.st.por ? ', por ' + String(m.st.por).slice(0, 18) : ''), () => { tvFora = k; tvLeva = null; tv.remove(); tv = null; S.toast('Para ver de novo, abra a TV da sala.', 4000); });
-    f.src = 'https://www.youtube-nocookie.com/embed/' + m.st.v + '?autoplay=1&playsinline=1&rel=0' + (s > 4 ? '&start=' + s : ''); f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.title = 'TV da sala';
-    vd.append(f); tv.append(topo, vd); $('#game').append(tv); tvPoe();
-  },
-  monta(corpo, m) {
-    const i = el('input'), l = el('div', 'us-lk'), ac = el('div', 'jg-acoes'), nota = el('p', 'us-nota'); i.placeholder = 'Link do YouTube'; i.setAttribute('aria-label', 'Link do YouTube'); i.maxLength = 200;
-    const poe = () => { const v = ytId(i.value); if (!v) { S.toast('Este link não é de um vídeo do YouTube. Abra o vídeo, toque em Compartilhar e copie o link.', 5500); return; } tvFora = ''; m.st = { v, t: Date.now(), por: S.me().name }; publica(m); J.fechar(); S.toast('📺 Vídeo na TV. Se não começar sozinho, toque no ▶ dele.', 5000); };
-    i.addEventListener('keydown', (e) => { if (e.key === 'Enter') poe(); }); l.append(i, bt('Colocar na TV', 'ouro', poe)); corpo.append(l, nota, ac);
-    const pinta = () => { ac.textContent = ''; nota.textContent = m.st.v ? 'Ligada por ' + (m.st.por || 'alguém') + '. Quem entra na sala pega o vídeo no ponto em que ele está.' : 'A TV está desligada.'; if (m.st.v) { ac.append(bt('Mostrar de novo para mim', '', () => { tvFora = ''; tvDe = ''; J.fechar(); }), bt('Desligar a TV', 'verm', () => { m.st = { v: '', t: 0, por: '' }; publica(m); })); } };
-    pinta(); return { pinta };
-  }
-};
+// ---------- YouTube em grupo: TVs, telões e a cabine do DJ ----------
+// Quem está na mesma área ouve e vê a mesma coisa no mesmo segundo: o estado guarda a fila e a hora (do servidor) em que o vídeo
+// começou, e cada aparelho se acerta por ela. O vídeo aparece na própria tela da TV do mapa; dá para abrir maior numa janela.
+const TELAS = { tv_F: [0.155, 0.055, 0.69, 0.44], tv_rodinhas_F: [0.059, 0.055, 0.888, 0.398], tv_rack2_F: [0.115, 0.057, 0.774, 0.435], telao_tripe_F: [0.074, 0.12, 0.852, 0.5], jogo_videogame_F: [0.139, 0.023, 0.722, 0.507] };
+const COSTAS = ['tv_rodinhas_B', 'tv_rodinhas_L', 'tv_rodinhas_R', 'tv_rack2_B', 'tv_rack2_L', 'tv_rack2_R', 'telao_tripe_B', 'telao_tripe_L', 'telao_tripe_R'];
+const ehFonte = (k) => k === 'n_dj' || !!TELAS[k] || COSTAS.includes(k), VID = /^[A-Za-z0-9_-]{11}$/, FILA = 40;
+const vazio = () => ({ l: [], t: 0, p: null, r: 1, sp: '', por: '' });
+const lista = (m) => (m && m.st && Array.isArray(m.st.l) ? m.st.l : []).filter((q) => q && VID.test(q.v) && typeof q.i === 'string');
+const areaDe = (p) => S.areaOf(p.tx, p.ty) || S.areaOf(p.tx, p.ty + 1);
+const perto7 = (p, q) => Math.hypot(p.x - (q.rx == null ? q.x : q.rx) - 0.5, p.y - (q.ry == null ? q.y : q.ry) - 0.5) < 8;
+const ouve = (p, q) => { const z = areaDe(p), mz = S.areaOf(q.x, q.y); return z ? z === mz : !S.zoneOf(q.x, q.y) && perto7(p, q); };
+const fontes = () => J.pontos().filter((p) => ehFonte(p.k));
+const daCabine = (p) => { if (p.k === 'n_dj') return p; const z = areaDe(p); return (z && fontes().find((q) => q.k === 'n_dj' && areaDe(q) === z)) || p; };      // telão na área do DJ mostra o que o DJ toca
+// relógio: a hora de cada computador pode estar errada; todos usam a do servidor
+let dif = 0, difOk = 0; const agora = () => Date.now() + dif;
+async function acertaHora() {
+  const C = window.SALINHA_CONFIG || {}; if (!C.supabaseUrl || !S.online) return; let melhor = 1e9;
+  for (let i = 0; i < 4; i++) { const a = Date.now(); try { const r = await fetch(C.supabaseUrl + '/rest/v1/rpc/salinha_hora', { method: 'POST', headers: { apikey: C.supabaseKey, authorization: 'Bearer ' + C.supabaseKey, 'content-type': 'application/json' }, body: '{}' }), v = Number(await r.json()), b = Date.now(); if (r.ok && v > 1.6e12 && b - a < melhor) { melhor = b - a; dif = Math.round(v - (a + b) / 2); difOk = b; } } catch (e) {} }
+}
+S.on('enter', () => setTimeout(acertaHora, 1500));
+// nome do vídeo
+const tit = new Map(); async function buscaTit(v) { if (tit.has(v)) return; tit.set(v, ''); try { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + v)); if (r.ok) { const j = await r.json(); if (j && j.title) { tit.set(v, String(j.title).slice(0, 90)); repinta(); } } } catch (e) {} }
+const nomeV = (q) => tit.get(q.v) || (q.n ? String(q.n).slice(0, 90) : 'Vídeo de ' + (String(q.por || '').slice(0, 18) || 'alguém'));
+let painel = null; const repinta = () => { if (painel) painel(); };
+// peça do YouTube que deixa controlar o tocador
+let apiP = null; const api = () => apiP || (apiP = new Promise((ok, no) => { if (window.YT && window.YT.Player) return ok(window.YT); const ant = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { if (ant) ant(); ok(window.YT); }; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { apiP = null; no(new Error('youtube')); }; document.head.append(s); }));
+let vol = Math.max(0, Math.min(100, Number(S.store.get('tvVol', 40)))), at = null, fora = '', janela = !!S.store.get('tvJanela', 0), alvoTela = null, camAt = null;
+const poeVol = (v) => { vol = Math.max(0, Math.min(100, Math.round(v))); S.store.set('tvVol', vol); if (at && at.pl && at.ok) { try { at.pl.setVolume(vol); if (vol) at.pl.unMute(); else at.pl.mute(); } catch (e) {} } };
+function some() { if (at) { at.fim = 1; clearInterval(at.tm); try { if (at.pl && at.pl.destroy) at.pl.destroy(); } catch (e) {} at = null; } if (tv) { tv.remove(); tv = null; } tvLeva = null; alvoTela = null; }
+const muda = (m, st) => { m.st = Object.assign(vazio(), m.st, st); publica(m); repinta(); if (TIPOS.n_dj.ronda && S.me()) TIPOS.n_dj.ronda(S.me()); };
+function proxima(m, id, tira) {      // a de agora acabou (ou foi pulada): sobe a seguinte; repetindo, ela volta para o fim
+  const l = lista(m); if (!l.length || (id && l[0].i !== id)) return; const a = l.shift(); if (m.st.r && !tira) l.push(Object.assign({}, a, { i: novoId() })); muda(m, { l, t: agora(), p: null });
+}
+function acabou(quem, tira) {      // um só troca por todos (o de menor número); se ele sumir, outro troca logo depois
+  const id = quem.id, m = quem.m; if (quem.trocando === id) return; quem.trocando = id; const eu = S.me().id, meu = [...S.peers.values()].filter((p) => p.known && !p.ghost && ouve(quem.p, p)).every((p) => String(p.id) > String(eu));
+  setTimeout(() => { if (at === quem && quem.id === id && quem.trocando === id) { quem.trocando = ''; proxima(m, id, tira); } }, meu ? 250 : 3000 + Math.random() * 2500);
+}
+function acerta(a) {      // confere se este aparelho está no mesmo ponto dos outros
+  if (at !== a || !a.ok) return; const st = a.m.st; let e, c, d, ao = false; try { e = a.pl.getPlayerState(); c = a.pl.getCurrentTime() || 0; d = a.pl.getDuration() || 0; const q = a.pl.getVideoData && a.pl.getVideoData(); ao = !!(q && q.isLive); if (q && q.title && q.video_id === a.v && tit.get(a.v) !== q.title) { tit.set(a.v, String(q.title).slice(0, 90)); repinta(); } } catch (x) { return; }
+  if (st.p != null) { a.eu = Date.now(); if (e === 1 || e === 3) a.pl.pauseVideo(); if (Math.abs(c - st.p) > 1.5) a.pl.seekTo(st.p, true); return; }
+  const alvo = (agora() - st.t) / 1000; if (!ao && d > 1 && alvo > d + 1) return acabou(a); if (a.so) return;
+  if (e === 2 || e === 5 || e === -1) { a.eu = Date.now(); a.pl.playVideo(); a.tenta = (a.tenta || 0) + 1; if (a.tenta === 3) S.toast('Toque no vídeo para ouvir: o navegador segurou o som.', 6000); }
+  if (e !== 1 || ao) return; a.tenta = 0; const f = c - alvo; if (Math.abs(f) > 0.6 && Date.now() - (a.pulo || 0) > 5000) { a.adianta = Math.max(0, Math.min(2.5, (a.adianta || 0) - (a.pulo && Math.abs(f) < 4 ? f : 0))); a.pulo = Date.now(); a.pl.seekTo(Math.max(0, alvo + a.adianta), true); }
+}
+function toca(p, m) {
+  some(); const q = lista(m)[0], a = at = { p, m, id: q.i, v: q.v, t: m.st.t }, s = Math.max(0, Math.floor(m.st.p != null ? m.st.p : (agora() - m.st.t) / 1000));
+  tv = el('div', 'solta'); tv.id = 'usTv'; const vd = el('div', 'vd'), f = document.createElement('iframe'), amp = el('button', 'amp'); amp.type = 'button'; amp.title = 'Abrir maior'; amp.setAttribute('aria-label', 'Abrir maior'); amp.innerHTML = sv("<path d='M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'/>"); amp.onclick = () => { janela = true; S.store.set('tvJanela', 1); lugar(true); };
+  const topo = tvBarra(nomeV(q), () => { fora = m.id; some(); S.toast('Parou só para você. Para voltar, abra a TV ou a cabine do DJ.', 4500); }), nt = el('button', 'nt'); nt.type = 'button'; nt.title = 'Ver na TV do mapa'; nt.setAttribute('aria-label', nt.title); nt.innerHTML = sv("<rect x='3' y='5' width='18' height='12' rx='2'/><path d='M9 21h6M12 17v4'/>"); nt.onclick = () => { janela = false; S.store.set('tvJanela', 0); lugar(true); }; topo.insertBefore(nt, topo.querySelector('.tam'));
+  f.src = 'https://www.youtube-nocookie.com/embed/' + q.v + '?enablejsapi=1&origin=' + encodeURIComponent(location.origin) + '&autoplay=' + (m.st.p != null ? 0 : 1) + '&playsinline=1&rel=0&start=' + s; f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.title = 'Vídeo do YouTube';
+  vd.append(f); tv.append(topo, vd, amp); $('#game').append(tv); lugar(true); buscaTit(q.v);
+  api().then((Y) => { if (at !== a) return; a.pl = new Y.Player(f, { host: 'https://www.youtube-nocookie.com', events: {
+    onReady: () => { if (at !== a) return; a.ok = 1; poeVol(vol); acerta(a); },
+    onStateChange: (e) => { if (at !== a) return; if (e.data === 0) return acabou(a); if (e.data === 1) { a.so = 0; setTimeout(() => acerta(a), 400); } if (e.data === 2 && a.m.st.p == null && Date.now() - (a.eu || 0) > 1500) setTimeout(() => { try { if (at === a && a.pl.getPlayerState() === 2) a.so = 1; } catch (x) {} }, 500); },
+    onError: (e) => { if (at !== a || ![2, 5, 100, 101, 150].includes(e.data)) return; S.toast('O dono desse vídeo não deixa tocar fora do YouTube. Pulando.', 4500); acabou(a, true); }
+  } }); }).catch(() => {});
+  a.tm = setInterval(() => acerta(a), 1500);
+}
+// onde o vídeo aparece: na tela da TV do mapa (se ela está à vista) ou na janelinha
+function telaDe(p) { const c = window.SALINHA_CENA && window.SALINHA_CENA.edicao; if (!c || !c.onde || !S.map().cena) return null; const z = areaDe(p), l = (S.map().cena.extra || []).filter((o) => TELAS[o.k]).map((o) => ({ o, x: o.x, y: o.y, id: o.k + '@' + o.x + ',' + o.y })); let b = l.find((q) => q.id === p.id);
+  if (!b && p.k === 'n_dj') b = l.filter((q) => S.areaOf(Math.floor(q.x), q.y) === z).sort((q, w) => Math.hypot(q.x - p.x, q.y - p.y) - Math.hypot(w.x - p.x, w.y - p.y))[0] || l.filter((q) => !S.zoneOf(Math.floor(q.x), q.y) && Math.hypot(q.x - p.x, q.y - p.y) < 16).sort((q, w) => Math.hypot(q.x - p.x, q.y - p.y) - Math.hypot(w.x - p.x, w.y - p.y))[0];
+  if (!b) return null; const r = c.onde(b.o), t = TELAS[b.o.k]; return r && { l: r.l + t[0] * r.w, t: r.t + t[1] * r.h, w: t[2] * r.w, h: t[3] * r.h }; }
+function lugar(forca) {
+  if (!tv || !at) return; alvoTela = janela ? null : telaDe(at.p); const c = camAt; let na = false;
+  if (alvoTela && c) { const w = alvoTela.w * c.S / c.k, h = alvoTela.h * c.S / c.k, l = (c.ox + alvoTela.l * c.S) / c.k, t = (c.oy + alvoTela.t * c.S) / c.k, vw = Math.min(l + w, innerWidth) - Math.max(l, 0), vh = Math.min(t + h, innerHeight - 70) - Math.max(t, 0), v = Math.max(0, vw) * Math.max(0, vh) / (w * h); na = w > 64 && v > (tv.classList.contains('natv') ? 0.35 : 0.8); }
+  if (na !== tv.classList.contains('natv') || forca) { tv.classList.toggle('natv', na); const f = tv.querySelector('iframe'), vd = tv.querySelector('.vd'); if (na) { tv.classList.remove('min'); const W = 480; f.style.width = W + 'px'; f.style.height = Math.round(W * alvoTela.h / alvoTela.w) + 'px'; vd.style.height = '100%'; tv.style.left = tv.style.top = '0'; } else { f.style.transform = tv.style.transform = tv.style.height = f.style.width = ''; tv.dataset.k = ''; const nt = tv.querySelector('.nt'); nt.hidden = !telaDe(at.p); tvPoe(); } gruda(); }
+}
+function gruda() {
+  if (!tv || !camAt || !alvoTela || !tv.classList.contains('natv')) return; const c = camAt, k = c.S / c.k, w = alvoTela.w * k, h = alvoTela.h * k;
+  tv.style.transform = 'translate(' + ((c.ox + alvoTela.l * c.S) / c.k).toFixed(1) + 'px,' + ((c.oy + alvoTela.t * c.S) / c.k).toFixed(1) + 'px)'; const lw = w.toFixed(1) + 'px', lh = h.toFixed(1) + 'px'; if (tv.style.width !== lw || tv.style.height !== lh) { tv.style.width = lw; tv.style.height = lh; tv.querySelector('iframe').style.transform = 'scale(' + (w / 480).toFixed(4) + ')'; }
+}
+S.naCamera = (ox, oy, s, k) => { camAt = { ox, oy, S: s, k }; gruda(); }; setInterval(() => { if (tv) lugar(); }, 300);
+S.on('enter', some);
+function rondaTv(me) {
+  const g = $('#game'); if (!g || g.hidden) { if (tv) some(); return; }
+  let p = null, m = null; for (const q of fontes()) { const d = daCabine(q); if (d !== q || !ouve(q, me)) continue; const n = J.mesa(q.id); if (n && lista(n).length && !n.st.sp && (!p || Math.hypot(q.x - me.rx, q.y - me.ry) < Math.hypot(p.x - me.rx, p.y - me.ry))) { p = q; m = n; } }
+  if (fora && !(fontes().some((q) => q.id === fora && ouve(q, me)))) fora = '';
+  if (!m || fora === m.id) { if (tv) some(); return; }
+  if (!difOk && S.online && !rondaTv.h) { rondaTv.h = 1; acertaHora(); }
+  if (at && at.m === m && at.id === lista(m)[0].i) { if (at.t !== m.st.t || at.pp !== m.st.p) { at.t = m.st.t; at.pp = m.st.p; at.pulo = 0; at.so = 0; acerta(at); } return; } toca(p, m); at.pp = m.st.p;
+}
+const souChefe = () => (S.dono && S.dono()) || (S.ehAdm && S.ehAdm(S.me()));
+function montaTv(corpo, m0) {
+  const p0 = J.pontos().find((q) => q.id === m0.id), p = p0 ? daCabine(p0) : null, m = p ? J.mesa(p.id) : m0, dj = m.k === 'n_dj'; if (fora === m.id) fora = '';
+  const ag = el('div', 'rd-toca'), abas = el('div', 'rd-abas'), yt = el('div', 'rd-pag'), sp = el('div', 'rd-pag'), i = el('input', 'rd-busca'), l = el('div', 'rd-linha'), fila = el('div', 'rd-lista us-fila'), ac = el('div', 'us-ac'), vl = el('label', 'rd-vol', 'Volume'), rg = el('input'), nota = el('p', 'rd-nota');
+  i.placeholder = 'Cole o link do YouTube'; i.setAttribute('aria-label', 'Link do YouTube'); i.maxLength = 1500; i.autocomplete = 'off';
+  const pega = () => { const v = [...new Set(i.value.split(/[\s,]+/).map(ytId).filter(Boolean))]; if (!v.length) { S.toast('Este link não é de um vídeo do YouTube. Abra o vídeo, toque em Compartilhar e copie o link.', 5500); return null; } i.value = ''; return v.map((x) => ({ i: novoId() + Math.random().toString(36).slice(2, 5), v: x, por: S.me().name })); };
+  const poe = () => { const n = pega(); if (!n) return; fora = ''; const a = lista(m), novo = a.concat(n).slice(0, FILA); if (a.length + n.length > FILA) S.toast('A fila tem lugar para ' + FILA + ' vídeos.', 4000); muda(m, a.length ? { l: novo, sp: '' } : { l: novo, t: agora() + 600, p: null, sp: '' }); S.toast(a.length ? 'Entrou na fila.' : 'Tocando para todo mundo daqui.', 3500); };
+  i.addEventListener('keydown', (e) => { if (e.key === 'Enter') poe(); }); const add = bt('Tocar', 'ouro', poe); l.append(i, add); yt.append(l, fila, nota);
+  nota.textContent = 'Quem está nesta área ouve a mesma parte ao mesmo tempo. Quem sai para de ouvir, e quem chega pega do ponto em que está. Dá para colar vários links de uma vez.';
+  rg.type = 'range'; rg.min = 0; rg.max = 100; rg.value = vol; rg.oninput = () => { poeVol(+rg.value); vl.firstChild.textContent = 'Volume só para você · ' + vol + '%'; }; vl.append(rg); vl.firstChild.textContent = 'Volume só para você · ' + vol + '%';
+  corpo.append(ag, ac, vl); if (dj) corpo.append(abas); corpo.append(yt, sp); let aba = dj && m.st.sp ? 'sp' : 'yt';
+  if (dj) {
+    const b1 = el('button', null, 'YouTube'), b2 = el('button', null, 'Spotify'), vai = (a) => { aba = a; b1.classList.toggle('on', a === 'yt'); b2.classList.toggle('on', a === 'sp'); yt.hidden = a !== 'yt'; sp.hidden = a !== 'sp'; }; b1.type = b2.type = 'button'; b1.onclick = () => vai('yt'); b2.onclick = () => vai('sp'); abas.append(b1, b2);
+    const si = el('input', 'rd-busca'), sl = el('div', 'rd-linha'), sg = el('div', 'rd-lista'), poeSp = (v) => { J.spDeNovo(); muda(m, { l: [], p: null, sp: v, por: S.me().name }); J.fechar(); S.toast('O tocador do Spotify apareceu no canto da tela: aperte ▶ nele.', 6000); }; si.placeholder = 'Cole o link do Spotify'; si.maxLength = 200; si.autocomplete = 'off';
+    const vaiSp = () => { const v = J.linkSpotify(si.value); if (!v) { S.toast('Cole um link do Spotify: abra a música ou playlist, toque em Compartilhar e em Copiar link.', 6000); return; } poeSp(v); }; si.addEventListener('keydown', (e) => { if (e.key === 'Enter') vaiSp(); }); sl.append(si, bt('Colocar', 'ouro', vaiSp));
+    J.SUGESTOES.forEach(([n, v]) => { const b = el('button'), t = el('div'); b.type = 'button'; t.append(el('b', null, n), el('span', null, 'Playlist do Spotify')); b.append(el('i', null, '▶'), t); b.onclick = () => poeSp(v); sg.append(b); });
+    sp.append(sl, el('p', 'rd-nota', 'A mesma playlist aparece para todo mundo daqui, mas cada pessoa aperta ▶ na conta dela: o Spotify não deixa outro site tocar no mesmo segundo para todos. Para isso, use o YouTube.'), sg); vai(aba);
+  } else sp.hidden = true;
+  const pinta = () => {
+    const a = lista(m), q = a[0], st = m.st, z = p && S.areaOf(p.tx, p.ty); ag.textContent = ''; ac.textContent = ''; fila.textContent = ''; ag.className = 'rd-toca' + (q && st.p == null ? '' : ' mudo'); const eq = el('div', 'eq'), t = el('div'), n = el('b', null, q ? nomeV(q) : st.sp ? 'Seleção do Spotify' : 'Nada tocando'); eq.append(el('s'), el('s'), el('s'), el('s')); if (q) n.setAttribute('translate', 'no');
+    t.append(n, el('span', null, q ? (st.p != null ? 'Pausado para todos' : 'Tocando para todos daqui') : st.sp ? 'Cada um dá o play no tocador do canto' : 'Cole um link para começar')); ag.append(eq, t); add.textContent = q ? 'Pôr na fila' : 'Tocar'; vl.hidden = !!st.sp;
+    const presente = q && [...S.peers.values()].some((x) => x.name === q.por && p && ouve(p, x)), pode = !q || q.por === S.me().name || souChefe() || !presente;
+    if (q) { const x = (tx, cl, f) => { const b = bt(tx, cl, f); if (!pode) { b.disabled = true; b.title = 'Quem colocou o vídeo, o dono e os ADMs controlam'; } ac.append(b); };
+      x(st.p != null ? 'Continuar' : 'Pausar', '', () => { if (m.st.p != null) muda(m, { t: agora() - m.st.p * 1000, p: null }); else muda(m, { p: Math.max(0, Math.round((agora() - m.st.t) / 100) / 10) }); }); if (a.length > 1) x('Próximo', '', () => proxima(m, a[0].i)); x('Parar', 'verm', () => muda(m, { l: [], p: null }));
+      const rp = bt(st.r ? 'Repetindo a fila' : 'Repetir a fila', st.r ? 'ouro' : '', () => muda(m, { r: m.st.r ? 0 : 1 })); rp.setAttribute('aria-pressed', String(!!st.r)); ac.append(rp);
+    } else if (st.sp) ac.append(bt('Parar', 'verm', () => muda(m, { sp: '' })));
+    a.slice(1).forEach((y, k) => { const d = el('div', 'us-it'), w = el('div'), nn = el('b', null, nomeV(y)); nn.setAttribute('translate', 'no'); w.append(nn, el('span', null, 'por ' + String(y.por || 'alguém').slice(0, 18))); d.append(el('i', null, String(k + 1)), w); if (y.por === S.me().name || souChefe()) { const b = el('button', null, '✕'); b.type = 'button'; b.title = 'Tirar da fila'; b.setAttribute('aria-label', b.title); b.onclick = () => muda(m, { l: lista(m).filter((u) => u.i !== y.i) }); d.append(b); } fila.append(d); }); a.forEach((y) => buscaTit(y.v));
+  };
+  painel = pinta; pinta(); return { pinta, fecha() { painel = null; } };
+}
+const BASE_TV = { icone: '📺', largura: 500, novo: vazio, monta: montaTv, chegou(m) { if (!Array.isArray(m.st.l)) m.st = vazio(); repinta(); } };
+Object.keys(TELAS).concat(COSTAS).forEach((k) => { const tl = /^telao/.test(k); if (!TIPOS[k]) TIPOS[k] = Object.assign({}, BASE_TV, { nome: tl ? 'Telão' : 'TV', acao: tl ? 'Passar um vídeo' : 'Ligar no YouTube', sub: 'O vídeo aparece na tela para todo mundo que está perto.' }); });
+TIPOS.n_dj = Object.assign({}, BASE_TV, { icone: '🎧', nome: 'Cabine do DJ', acao: 'Escolher a música', sub: 'Todo mundo na pista ouve a mesma música ao mesmo tempo.', raio: 3, ronda: rondaTv });
 TIPOS.jukebox2 = Object.assign({}, TIPOS.juke, { nome: 'Música da sala', ronda: null });
 
 // ---------- clicar no objeto: vai até ele e abre ----------

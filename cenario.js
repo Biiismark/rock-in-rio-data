@@ -547,7 +547,7 @@ const NOVOS = {
     [3, 7, 11].forEach((x, i) => { E.put(i % 2 ? 'espre_b' : 'espre_a', x, 17, 1, 2, CHAIR, { nofg: 1 }); m.g[16][x] = FLOOR; }); E.put(  'gsol_b', 5, 16, 1, 1, FLOOR, { dy: 0.02, w: 2.3, sombra: 0.6 }); E.put('gsol_r', 9, 16, 1, 1, FLOOR, { dy: 0.02, w: 2.3, sombra: 0.6 });
     [1, 15].forEach((x) => E.put('palm_vaso', x, 8)); E.put('n_espada', 1, 17); E.put('n_espada', 15, 17);
     // DJ e pista de dança
-    E.floor('an_piso', 19, 10, 12, 7, { pista: 1 }); E.put('n_dj', 23, 9, 4, 1, CABINET, { w: 3.7 }); E.put('caixa_som', 21, 9); E.put('caixa_som', 28, 9); E.put('n_espada', 20, 8); E.put('n_espada', 29, 8);
+    E.floor('an_piso', 19, 10, 12, 7, { pista: 1 }); E.put('n_dj', 23, 9, 4, 1, CABINET, { w: 3.7 }); E.put('caixa_som', 21, 9); E.put('caixa_som', 28, 9); E.put('n_espada', 20, 8); E.put('telao_tripe_F', 29, 9, 2, 1, CABINET, { w: 3.1, x: 30.4 });
     E.glow(25, 9, 3.4, '#ffd98a'); E.glow(21, 13.4, 2.4, '#ff5fd2'); E.glow(29, 13.4, 2.4, '#59e0ff');
     // bar
     E.chao('madeira', 33, 7, 16, 9, { cor: '#8a5a3c' }); E.put('bar_balcao', 36, 11, 8, 1, COUNTER, { w: 8 }); E.put('adega', 36, 8); E.put('geladeira_r', 37, 8); E.put('balc_cafe', 39, 8, 2); E.put('adega', 42, 8); E.put('prat_lanche', 43, 8, 2);
@@ -1643,6 +1643,7 @@ function encosto(c, p, fx, fy) {
 }
 window.SALINHA_CENA = { ready, render, px, over, animate, seat, portasDe, placas, censura, encosto, encostoAntes, on: () => ok,
   edicao: { alvoTam, alvoVira, lista: (id) => ((ED[id] && ED[id].d) || []).slice(), versao: (id) => (ED[id] && ED[id].v) || 0, remonta: (m, lista) => remonta(m, lista), acha, guarda: (id, d, v) => { ED[id] = { d, v }; try { localStorage.setItem('salinha.mapaEd', JSON.stringify(ED)); } catch (e) {} },
+    onde: (o) => { const q = rect(o); return q && { l: q.l, t: q.t, w: q.w, h: q.h }; },
     peca: (c, k, x, b, w, espelha) => { const r = AT && AT[k]; if (!r) return false; const im = IM(r); if (!im) { pedePg(r[4]); return false; } const h = w * r[3] / r[2]; if (espelha) { c.save(); c.translate(x, 0); c.scale(-1, 1); c.drawImage(im, r[0], r[1], r[2], r[3], -w / 2, b - h, w, h); c.restore(); } else c.drawImage(im, r[0], r[1], r[2], r[3], x - w / 2, b - h, w, h); return h; },
     cidade: (w, h, T) => { const cv = document.createElement('canvas'); cv.width = w * T; cv.height = h * T; pintaChao(cv, { w, h, g: [], cena: { fora: 1, chao: [{ k: 'cidade', x: 0, y: 0, w, h }] } }); return cv; },
     AT: () => AT, img: () => img, imDe: (r) => (r ? IM(r) : null), pedeKit: (fim) => { let n = PG.filter((p) => !p.img).length; if (!n) return false; PG.forEach((p, i) => { if (!p.img) pedePg(i, () => { if (--n === 0 && fim) fim(); }); }); return true; }, tapKit, D: () => D, objs: (m) => scene(m).objs, seatDe: (m, x, y, t) => seat(m, x, y, t), medidas: (m) => { const sc = scene(m); return sc.objs.map((o) => { const q = rect(o); return q && { k: o.spr || o.k, x: o.x, y: o.y, w: +q.w.toFixed(2), h: +q.h.toFixed(2), prop: !!o.prop, fixo: o.w != null }; }).filter(Boolean).concat((sc.walls || []).map((o) => { const q = rect(o); return q && { k: o.k, x: o.x, y: o.y, w: +q.w.toFixed(2), h: +q.h.toFixed(2), parede: 1, fixo: o.w != null }; }).filter(Boolean)); }, TIPO: Object.keys(TIPO), T: { FLOOR, WALL, CHAIR, TABLE, SOFA, RUG, PLANT, CABINET } } };

@@ -271,7 +271,8 @@ function final(box, info, comSom) {
   if (comSom) toca(info.venceu ? [[784, 0, 0.14], [988, 0.13, 0.14], [1175, 0.26, 0.14], [1568, 0.4, 0.6]] : info.perdeu ? [[523, 0, 0.2], [440, 0.18, 0.2], [349, 0.36, 0.5]] : [[660, 0, 0.18], [660, 0.22, 0.4]]);
 }
 
-window.SALINHA_JOGOS = { TIPOS, mesa, publica, manda, abrir, fechar, vivo, lugar, quem, faixa, bt, sentar, rosto, toca, efeito, vezTxt, anuncia, final, pontos, guarda: guardaMesas, aberto: () => aberto };
+const SUGESTOES = [['Lo-fi para trabalhar', 'playlist/37i9dQZF1DWWQRwui0ExPn'], ['Top 50 Brasil', 'playlist/37i9dQZEVXbMXbN3EUUhlg'], ['Hits do momento', 'playlist/37i9dQZF1DXcBWIGoYBM5M'], ['Piano tranquilo', 'playlist/37i9dQZF1DX4sWSpwq3LiO']];
+window.SALINHA_JOGOS = { TIPOS, mesa, publica, manda, abrir, fechar, vivo, lugar, quem, faixa, bt, sentar, rosto, toca, efeito, vezTxt, anuncia, final, pontos, guarda: guardaMesas, aberto: () => aberto, linkSpotify, SUGESTOES, spDeNovo: () => { spFechado = ''; chamarDoca = true; } };
 
 // =====================================================================================================
 // XADREZ — regras pela biblioteca chess.js (BSD), peças Chessnut (Apache 2.0), tabuleiro e adversário de computador feitos aqui
@@ -442,7 +443,6 @@ TIPOS.chess = {
 // MÚSICA DO LOUNGE — rádios do catálogo aberto Radio Browser ou um link do Spotify; vale para quem está na sala da jukebox
 // =====================================================================================================
 const ESTILOS = [['Lo-fi', 'lofi', ''], ['MPB', 'mpb', 'BR'], ['Sertanejo', 'sertanejo', 'BR'], ['Pagode e samba', 'samba', 'BR'], ['Pop', 'pop', 'BR'], ['Rock', 'rock', 'BR'], ['Funk', 'funk', 'BR'], ['Gospel', 'gospel', 'BR'], ['Eletrônica', 'electronic', ''], ['Jazz', 'jazz', ''], ['Clássica', 'classical', ''], ['Relax', 'chillout', '']];
-const SUGESTOES = [['Lo-fi para trabalhar', 'playlist/37i9dQZF1DWWQRwui0ExPn'], ['Top 50 Brasil', 'playlist/37i9dQZEVXbMXbN3EUUhlg'], ['Hits do momento', 'playlist/37i9dQZF1DXcBWIGoYBM5M'], ['Piano tranquilo', 'playlist/37i9dQZF1DX4sWSpwq3LiO']];
 const som = new Audio(); som.preload = 'none';
 let srvs = null, vol = Math.min(1, Math.max(0, Number(store.get('radioVol', 0.4)) || 0)), tocando = '', travado = false, chip = null, falhou = '', situacao = '', tentou = 0, vigia = 0, painelRd = null, spAtual = '', spFechado = '', doca = null, chamarDoca = false;
 const cacheRd = new Map(); let filaRd = [], filaDe = null, alvoId = '';      // rádios seguintes da lista: se a escolhida não responde, tenta a próxima sozinho
@@ -496,14 +496,14 @@ function linkSpotify(t) {
   const s = String(t || '').trim(), a = s.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]{10,40})/) || s.match(/^spotify:(track|album|playlist|artist|episode|show):([A-Za-z0-9]{10,40})$/) || s.match(/^(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]{10,40})$/);
   return a ? a[1] + '/' + a[2] : '';
 }
-const naSala = (p, me) => { const z = S.zoneOf(p.tx, p.ty), mz = S.zoneOf(me.x, me.y); return z ? z === mz : Math.hypot(p.x - me.rx, p.y - me.ry) < 7; };
+const naSala = (p, me) => { if (p.k === 'n_dj') { const a = S.areaOf(p.tx, p.ty); return !!a && a === S.areaOf(me.x, me.y); } const z = S.zoneOf(p.tx, p.ty), mz = S.zoneOf(me.x, me.y); return z ? z === mz : Math.hypot(p.x - me.rx, p.y - me.ry) < 7; };
 TIPOS.juke = {
   nome: 'Música do lounge', icone: '♫', acao: 'Escolher a música', sub: 'O que você escolher vale para todo mundo que estiver na sala.', largura: 480,
   novo: () => ({ u: '', n: '', por: '', sp: '' }),
   chegou(m) { const marca = m.st.u || m.st.sp; if (marca && m.de !== (eu() && eu().id) && m.avisei !== marca) { m.avisei = marca; const p = pontos().find((q) => q.id === m.id); if (p && eu() && naSala(p, eu())) S.toast('♫ ' + (m.st.por || 'Alguém') + ' colocou ' + (m.st.sp ? 'uma seleção do Spotify' : m.st.n), 4500); } },
   // liga e desliga o som conforme a pessoa entra e sai da sala
   ronda(me) {
-    let alvo = null; for (const p of pontos()) if (p.k === 'juke' || p.k === 'jukebox2') { const m = mesas.get(p.id); if (m && (m.st.sp || (m.st.u && /^https:\/\//.test(m.st.u))) && naSala(p, me)) alvo = m; }
+    let alvo = null; for (const p of pontos()) if (p.k === 'juke' || p.k === 'jukebox2' || p.k === 'n_dj') { const m = mesas.get(p.id); if (m && (m.st.sp || (m.st.u && /^https:\/\//.test(m.st.u))) && naSala(p, me)) alvo = m; }
     alvoId = alvo ? alvo.id : ''; const u = alvo && !alvo.st.sp ? alvo.st.u : '', sp = alvo && alvo.st.sp ? linkSpotify(alvo.st.sp) : '';
     if (u !== tocando) { if (u) liga(u); else desliga(); }
     if (u && som.volume !== vol) som.volume = vol;
@@ -522,7 +522,7 @@ TIPOS.juke = {
     if (sp && !doca && game && spFechado !== sp) {
       doca = el('div'); doca.id = 'spDoca'; const topo = el('div'), x = el('button', null, '✕'), f = document.createElement('iframe');
       x.type = 'button'; x.title = 'Esconder'; x.onclick = () => { spFechado = sp; doca.remove(); doca = null; };
-      topo.append(el('b', null, '♫ Spotify do lounge'), el('span', null, alvo.st.por ? 'por ' + alvo.st.por : ''), x);
+      topo.append(el('b', null, alvo.k === 'n_dj' ? '♫ Spotify do DJ' : '♫ Spotify do lounge'), el('span', null, alvo.st.por ? 'por ' + alvo.st.por : ''), x);
       f.src = 'https://open.spotify.com/embed/' + sp + '?utm_source=generator&theme=0'; f.loading = 'lazy'; f.title = 'Spotify do lounge'; f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
       doca.append(topo, f); game.append(doca);
       if (chamarDoca) destacaDoca();

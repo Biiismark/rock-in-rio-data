@@ -68,22 +68,30 @@ async function salva(foto, jwt) {
 }
 const recarrega = () => { try { if (window.SALINHA_FOTO_RECARREGA) window.SALINHA_FOTO_RECARREGA(); } catch (e) {} };
 
-function abre() {
+// foto obrigatória: sem botão de fechar. Só aparece uma saída se o envio falhar, para ninguém ficar preso na tela.
+const minhaPronta = () => { const v = store.get('fotoPronta', null); return typeof v === 'string' && PRONTAS.some((p) => p.arq === v) ? v : null; };
+function abreVisitante(cx, fecha, tem) {
+  const grade = el('div', 'gr'), pr = el('div', 'pr'), usa = el('button', 'vai', 'Usar esta'), a = el('a', 'b', 'Usar uma foto minha (precisa de conta)'), bt = el('div', 'bt'); let sel = minhaPronta(); usa.type = 'button'; usa.disabled = !sel;
+  PRONTAS.forEach((p) => { const b = el('button'), im = el('i'); b.type = 'button'; b.title = p.nome; b.setAttribute('aria-label', 'Foto pronta: ' + p.nome); const on = p.arq === sel; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); im.style.backgroundPosition = (p.i % 5) * 25 + '% ' + Math.floor(p.i / 5) * (100 / 3) + '%'; b.append(im); b.onclick = () => { sel = p.arq; usa.disabled = false; [...grade.children].forEach((x) => { const o = x === b; x.classList.toggle('on', o); x.setAttribute('aria-pressed', o ? 'true' : 'false'); }); }; grade.append(b); });
+  usa.onclick = () => { store.set('fotoPronta', sel); S.meta.foto = sel; S.retrack(); fecha(); S.toast('Pronto, essa é a sua foto.', 3000); };
+  a.href = '/conta?voltar=' + encodeURIComponent(location.pathname + location.search); pr.append(grade); bt.append(usa, a); if (tem) { const n = el('button', null, 'Cancelar'); n.type = 'button'; n.onclick = fecha; bt.append(n); }
+  cx.append(el('h3', null, tem ? 'Trocar a foto' : 'Escolha a sua foto'), el('p', null, 'É ela que aparece no mapa, na chamada e no seu cartão.'), pr, bt);
+}
+function abre(obrig) {
+  obrig = obrig === true; let falhas = 0;
   if ($('#fjTela')) return; if (S.closePops) try { S.closePops(); } catch (e) {}
   const tela = el('div'), cx = el('div', 'cx'); tela.id = 'fjTela'; tela.setAttribute('role', 'dialog'); tela.setAttribute('aria-modal', 'true'); tela.setAttribute('aria-label', 'Foto do perfil'); tela.append(cx); document.body.append(tela);
-  const fecha = () => { tela.remove(); removeEventListener('keydown', tecla, true); }, tecla = (e) => { if (e.key === 'Escape') { e.stopPropagation(); fecha(); } };
-  addEventListener('keydown', tecla, true); tela.addEventListener('pointerdown', (e) => { if (e.target === tela) fecha(); });
+  const fecha = () => { tela.remove(); removeEventListener('keydown', tecla, true); }, tecla = (e) => { if (e.key === 'Escape') { e.stopPropagation(); if (!obrig) fecha(); } else if (obrig && !tela.contains(e.target)) { e.stopPropagation(); if (e.key !== 'Tab') e.preventDefault(); } };
+  addEventListener('keydown', tecla, true); tela.addEventListener('pointerdown', (e) => { if (e.target === tela && !obrig) fecha(); });
   const C = conta();
   if (!C || !URL0) {
-    const a = el('a', 'b vai', 'Entrar ou criar conta'), n = el('button', null, 'Agora não'); n.type = 'button'; n.onclick = fecha; a.href = '/conta?voltar=' + encodeURIComponent(location.pathname + location.search);
-    const bt = el('div', 'bt'); bt.append(a, n);
-    cx.append(el('h3', null, 'Foto do perfil'), el('p', null, 'A foto fica guardada na sua conta e aparece no seu cartão em todos os prédios. Com a conta você envia uma foto sua e escolhe a cor da borda. É grátis e leva um minuto.'), bt); a.focus(); return;
+    abreVisitante(cx, fecha, !obrig); const f1 = cx.querySelector('button'); if (f1) f1.focus(); return;
   }
   const rd = el('div', 'rd vazio'), cv = el('canvas'), zoom = el('input'), arq = el('input'), bt = el('div', 'bt'), usa = el('button', 'vai', 'Usar esta foto'), escolhe = el('button', null, 'Escolher uma foto'), tira = el('button', 'tira', 'Tirar a foto atual'), sai = el('button', null, 'Cancelar'), dica = el('p', null, 'Carregando…');
   cv.width = cv.height = 512; zoom.type = 'range'; zoom.min = '1'; zoom.max = '3'; zoom.step = '0.01'; zoom.value = '1'; zoom.hidden = true; zoom.setAttribute('aria-label', 'Aproximar a foto');
   arq.type = 'file'; arq.accept = 'image/*'; arq.hidden = true; usa.type = escolhe.type = tira.type = sai.type = 'button'; usa.hidden = true; tira.hidden = true; rd.innerHTML = CAM; rd.setAttribute('role', 'button'); rd.tabIndex = 0; rd.setAttribute('aria-label', 'Escolher uma foto');
   const prBox = el('div', 'pr'), grade = el('div', 'gr'), bdBox = el('div', 'pr'), bds = el('div', 'bd'); prBox.append(el('b', null, 'Fotos prontas'), grade); prBox.hidden = !PRONTAS.length; bdBox.append(el('b', null, 'Borda da foto'), bds);
-  bt.append(usa, escolhe, sai, tira); cx.append(el('h3', null, 'Foto do perfil'), dica, rd, zoom, arq, bdBox, prBox, bt); sai.onclick = fecha;
+  bt.append(usa, escolhe, sai, tira); cx.append(el('h3', null, 'Foto do perfil'), dica, rd, zoom, arq, bdBox, prBox, bt); sai.onclick = fecha; if (obrig) { sai.hidden = true; cx.querySelector('h3').textContent = 'Escolha a sua foto'; }
   let img = null, z = 1, px = 0, py = 0;
   let borda = store.get('fotoBorda', 'sem'), soBorda = false; if (!BORDAS.some((b) => b.id === borda)) borda = 'sem';
   const tinta = (c, b) => { if (b.c) return b.c; let g; if (c.createConicGradient) g = c.createConicGradient(-Math.PI / 2, 256, 256); else g = c.createLinearGradient(0, 0, 512, 512); b.g.forEach((cor, k) => g.addColorStop(k / (b.g.length - 1), cor)); return g; };
@@ -137,7 +145,7 @@ function abre() {
   const sobe = (nome, b, jwt) => fetch(URL0 + '/storage/v1/object/salinha-fotos/' + C.uid + '/' + nome, { method: 'POST', headers: { apikey: KEY, authorization: 'Bearer ' + jwt, 'content-type': 'image/jpeg', 'cache-control': 'max-age=3600', 'x-upsert': 'true' }, body: b });
   usa.onclick = async () => {
     if (!img) return; usa.disabled = escolhe.disabled = true; usa.textContent = 'Enviando…';
-    const fim = (ok) => { usa.disabled = escolhe.disabled = false; usa.textContent = 'Usar esta foto'; pinta(); if (!ok) S.toast('Não consegui enviar a foto agora. Tente de novo.', 5000); };
+    const fim = (ok) => { usa.disabled = escolhe.disabled = false; usa.textContent = 'Usar esta foto'; pinta(); if (!ok) { S.toast('Não consegui enviar a foto agora. Tente de novo.', 5000); if (obrig && ++falhas > 0) { sai.hidden = false; sai.textContent = 'Continuar sem foto por enquanto'; } } };
     try {
       const jwt = await C.token(); if (!jwt) return fim(false);
       // a foto limpa vai junto (menos quando só a borda mudou: aí ela já está lá); se ela falhar, a foto com borda segue valendo
@@ -145,13 +153,13 @@ function abre() {
       const b = await blob(true); if (!b) return fim(false);
       const r = await sobe('foto', b, jwt); if (!r.ok) return fim(false);
       const foto = PREF + C.uid + '/foto?v=' + Date.now(), s = await salva(foto, jwt); if (!s || s.ok === false) return fim(false);
-      if (perfil) perfil.foto = foto; fecha(); S.toast('Foto de perfil atualizada!', 3500); recarrega(); const d = $('#fjDica'); if (d) d.remove();
+      if (perfil) perfil.foto = foto; fecha(); S.toast('Foto de perfil atualizada!', 3500); recarrega(); 
     } catch (e) { fim(false); }
   };
   tira.onclick = async () => { tira.disabled = true; try { const jwt = await C.token(), s = await salva(null, jwt); if (s && s.ok !== false) { if (perfil) perfil.foto = null; fecha(); S.toast('Foto removida.'); recarrega(); return; } } catch (e) {} tira.disabled = false; S.toast('Não consegui remover agora.'); };
   meuPerfil().then(() => {
-    if (!tela.isConnected || img) return; dica.textContent = temFoto() ? 'Esta é a sua foto de agora. Para mudar só a borda, toque numa cor.' : (PRONTAS.length ? 'Envie uma foto do seu aparelho ou escolha uma das prontas.' : 'Escolha uma foto do seu aparelho.') + ' Ela aparece no seu cartão em todos os prédios.';
-    if (temFoto()) { const f = el('img'); f.alt = 'Sua foto de agora'; f.referrerPolicy = 'no-referrer'; f.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block'; f.src = perfil.foto; rd.classList.remove('vazio'); rd.textContent = ''; rd.append(f); rd.style.cursor = 'pointer'; escolhe.textContent = 'Trocar a foto'; tira.hidden = false; }
+    if (!tela.isConnected || img) return; dica.textContent = temFoto() ? 'Esta é a sua foto de agora. Para mudar só a borda, toque numa cor.' : (PRONTAS.length ? 'Envie uma foto do seu aparelho ou escolha uma das prontas.' : 'Escolha uma foto do seu aparelho.') + (obrig ? ' É ela que aparece no mapa, na chamada e no seu cartão.' : ' Ela aparece no seu cartão em todos os prédios.');
+    if (temFoto()) { const f = el('img'); f.alt = 'Sua foto de agora'; f.referrerPolicy = 'no-referrer'; f.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block'; f.src = perfil.foto; rd.classList.remove('vazio'); rd.textContent = ''; rd.append(f); rd.style.cursor = 'pointer'; escolhe.textContent = 'Trocar a foto';  }
     escolhe.classList.add('vai'); escolhe.focus();
   });
 }
@@ -163,14 +171,15 @@ function noQuadrado() {
   const b = el('button', 'fj'); b.type = 'button'; b.title = 'Foto do perfil'; b.setAttribute('aria-label', 'Foto do perfil'); b.innerHTML = CAM; b.onclick = (e) => { e.stopPropagation(); abre(); }; bar.prepend(b);
 }
 // 2) no cartão da própria pessoa: o botão que o foto.js já põe lá abre esta tela (window.SALINHA_FOTOJA.abre)
-// 3) um lembrete, uma vez por semana, para quem tem conta e ainda está sem foto
-function lembra() {
-  if ($('#fjDica') || $('#fjTela') || !conta() || temFoto() || Date.now() - (store.get('fotoDica', 0) || 0) < 7 * 864e5) return;
-  const d = el('div'), s = el('span', null, 'Seu perfil ainda está sem foto.'), sim = el('button', 'vai', 'Pôr foto'), nao = el('button', null, 'Depois'); d.id = 'fjDica'; d.setAttribute('role', 'status'); sim.type = nao.type = 'button';
-  const some = () => { store.set('fotoDica', Date.now()); d.remove(); }; sim.onclick = () => { some(); abre(); }; nao.onclick = some; d.append(s, sim, nao); document.body.append(d); setTimeout(() => { if (d.isConnected) some(); }, 25000);
+// 3) todo mundo tem foto: quem entra sem (com ou sem conta) escolhe uma antes de continuar; espera o tutorial acabar
+let pedindoFoto = 0;
+async function exige() {
+  if (pedindoFoto || (S.ghost && S.ghost())) return; const C = conta();
+  if (C && URL0) { if (!perfil) await meuPerfil(); if (!perfil || temFoto()) return; } else if (minhaPronta()) return;      // sem resposta do servidor, não prende ninguém
+  pedindoFoto = setInterval(() => { const g = $('#game'); if (!g || g.hidden || $('#ttCaixa') || $('#fjTela') || document.hidden) return; clearInterval(pedindoFoto); pedindoFoto = 0; if (C ? temFoto() : minhaPronta()) return; abre(true); }, 800);
 }
 S.on('enter', () => {
   setInterval(noQuadrado, 1500); setTimeout(noQuadrado, 900);
-  setTimeout(async () => { await meuPerfil(); lembra(); }, 14000);
+  setTimeout(exige, 3500);
 });
 })();

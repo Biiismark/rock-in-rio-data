@@ -10,8 +10,10 @@ const css = el('style'); css.textContent = `
 .us-q{position:relative;background:#fbfaf6;border-radius:10px;border:8px solid #b9c0cc;box-shadow:inset 0 0 0 1px #8d95a5}.us-q canvas{display:block;width:100%;aspect-ratio:16/10;touch-action:none;cursor:crosshair;border-radius:3px}
 .us-barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.us-barra .c{width:32px;height:32px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}.us-barra .c.on{border-color:#f2b84b;box-shadow:0 0 0 2px #171a26 inset}
 .us-barra .p{min-width:44px;height:36px;border:0;border-radius:10px;background:#2b3048;color:#f3f1ea;font:800 13px Nunito,system-ui,sans-serif;cursor:pointer;padding:0 11px}.us-barra .p.on{background:#f2b84b;color:#231a05}
-#usTv{position:absolute;left:12px;top:112px;z-index:16;width:min(380px,calc(100vw - 24px));border-radius:12px;overflow:hidden;background:#0d0f16;border:3px solid #3a3f52;box-shadow:0 14px 34px rgba(0,0,0,.5)}#usTv>div{display:flex;gap:8px;align-items:center;padding:7px 8px 7px 12px;color:#f3f1ea;font:800 12.5px Nunito,system-ui,sans-serif}
-#usTv>div span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#usTv button{border:0;border-radius:8px;min-width:28px;height:28px;background:rgba(255,255,255,.12);color:#f3f1ea;font-weight:800;cursor:pointer}#usTv iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+#usTv{position:absolute;left:0;top:0;z-index:8;box-sizing:border-box;border-radius:12px;overflow:hidden;background:#0d0f16;border:2px solid #3a3f52;box-shadow:0 10px 26px rgba(0,0,0,.5)}#usTv.solta{transition:left .18s,top .18s}#usTv.leva{border-color:#f2b84b;opacity:.92}
+#usTv>.tb{display:flex;gap:5px;align-items:center;height:42px;box-sizing:border-box;padding:0 5px 0 8px;color:#f3f1ea;font:800 13px Nunito,system-ui,sans-serif;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}#usTv.leva>.tb{cursor:grabbing}#usTv>.tb:focus-visible{outline:2px solid #f2b84b;outline-offset:-2px}
+#usTv>.tb>svg{flex:none;width:12px;height:18px;fill:#8b91aa}#usTv>.tb span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#usTv button{flex:none;display:grid;place-items:center;border:0;border-radius:9px;width:34px;height:34px;padding:0;background:rgba(255,255,255,.1);color:#f3f1ea;font:900 13px Nunito,system-ui,sans-serif;cursor:pointer}#usTv button:hover{background:rgba(255,255,255,.2)}#usTv button:focus-visible{outline:2px solid #f2b84b}#usTv button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#usTv .vd{overflow:hidden}#usTv.leva .vd{pointer-events:none}#usTv iframe{display:block;border:0}#usTv.min .tam{display:none}@media (prefers-reduced-motion:reduce){#usTv.solta{transition:none}}
 .us-lk{display:flex;gap:8px;flex-wrap:wrap}.us-lk input{flex:1;min-width:200px;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:11px 13px;background:rgba(0,0,0,.3);color:#f3f1ea;font:700 15px Nunito,system-ui,sans-serif}.us-nota{margin:10px 0 0;color:#aab0c8;font:700 13px/1.45 Nunito,system-ui,sans-serif}`;
 document.head.append(css);
 const nome = (n) => { try { return (window.SALINHA_NOME_SALA && window.SALINHA_NOME_SALA(n)) || n; } catch (e) { return n; } };
@@ -68,17 +70,63 @@ TIPOS.flip2 = {
 // ---------- TV ----------
 const ytId = (t) => { const s = String(t || '').trim(), a = s.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/); return a ? a[1] : ''; };
 let tv = null, tvDe = '', tvFora = '';
+// Janela da TV: pequena, média ou grande, minimizada (o som continua) e em qualquer lugar da tela. A escolha fica neste aparelho.
+// O lugar escolhido é guardado; se um botão, um quadradinho ou o mapa estiver ali, a janela vai para o ponto livre mais perto.
+const NTAM = { p: 'pequeno', m: 'médio', g: 'grande' }, sv = (d) => "<svg viewBox='0 0 24 24' aria-hidden='true'>" + d + '</svg>';
+const tvCfg = () => { const c = S.store.get('tv', null) || {}; return { t: NTAM[c.t] ? c.t : innerWidth < 761 ? 'p' : 'm', min: !!c.min, x: c.x >= 0 && c.x <= 1 ? c.x : 0, y: c.y >= 0 && c.y <= 1 ? c.y : 0 }; };
+const tvSalva = (o) => S.store.set('tv', Object.assign(tvCfg(), o));
+let tvLeva = null;
+function tvMede() {
+  const W = innerWidth, H = innerHeight, vis = (e) => e && !e.hidden && e.offsetParent !== null, R = (e) => e.getBoundingClientRect(), g = R($('#game')), obst = [];
+  document.querySelectorAll('#tiles .tile:not(.big),#canto,#stBt,#zone,#joy,#rdChip,#cvLig,#gtOuve,#jgPerto,#spDoca,#cvMudo').forEach((e) => { if (vis(e)) { const r = R(e); if (r.width > 4 && r.height > 4) obst.push([r.left - g.left, r.top - g.top, r.right - g.left, r.bottom - g.top]); } });
+  const m = S.map(); if (m && m.w > 40) { const w = W < 760 ? 112 : 180, h = w * m.h / m.w, y = W < 760 ? H - h - 84 : 12; obst.push([W - w - 15, y - 3, W - 9, y + h + 3]); }
+  const bar = $('#bar'), b = vis(bar) ? R(bar).top - g.top : H; let t = 8; document.querySelectorAll('#tiles .tile:not(.big)').forEach((e) => { if (vis(e)) t = Math.max(t, R(e).bottom - g.top + 8); });
+  return { W, H, x0: 8, x1: W - 8, y0: t, y1: b - 8, obst };
+}
+function tvPoe() {
+  if (!tv || tvLeva) return; const c = tvCfg(), a = tvMede(), cel = a.W < 761 || a.H < 501, util = a.x1 - a.x0, L = cel ? { p: 200, m: 280, g: 900 } : { p: 260, m: 380, g: 640 };
+  const ls = (n, m) => { const l = []; for (let i = n; i < m; i += 8) l.push(i); l.push(Math.max(n, m)); return l; };
+  // se não couber no tamanho pedido sem tapar nada, encolhe um pouco até caber
+  let w = Math.round(Math.min(L[c.t], util, Math.max(170, (a.y1 - a.y0 - 46) * 16 / 9))), lw, lh, vh, mx, my, bd;
+  for (;; w -= 12) {
+    vh = Math.round((w - 4) * 9 / 16); lw = c.min ? 206 : w; lh = 46 + (c.min ? 3 : vh); bd = 1e9; const mxx = Math.max(a.x0, a.x1 - lw), myy = Math.max(a.y0, a.y1 - lh), px = a.x0 + c.x * (mxx - a.x0), py = a.y0 + c.y * (myy - a.y0);
+    const tapa = (x, y) => a.obst.reduce((n, o) => { const i = Math.min(x + lw, o[2] + 4) - Math.max(x, o[0] - 4), j = Math.min(y + lh, o[3] + 4) - Math.max(y, o[1] - 4); return n + (i > 0 && j > 0 ? 40 + i * j / 60 : 0); }, 0);
+    mx = px; my = py; const t0 = tapa(px, py); let livre = !t0;
+    if (t0) for (const y of ls(a.y0, myy)) for (const x of ls(a.x0, mxx)) { const t = tapa(x, y), d = Math.hypot(x - px, y - py) + t * 1e4; if (d < bd) { bd = d; mx = x; my = y; livre = !t; } }
+    if (livre || c.min || w <= 172) break;
+  }
+  const f = tv.querySelector('iframe'), vd = tv.querySelector('.vd'); if (!c.min || !f.style.width) if (f.style.width !== w - 4 + 'px') { f.style.width = w - 4 + 'px'; f.style.height = vh + 'px'; }
+  vd.style.height = (c.min ? 3 : vh) + 'px'; tv.classList.toggle('min', c.min); tv.style.width = lw + 'px';
+  tv.style.left = Math.round(mx) + 'px'; tv.style.top = Math.round(my) + 'px'; tvBotoes(c);
+}
+function tvBotoes(c) {
+  const t = tv.querySelector('.tam'), m = tv.querySelector('.mi'), k = c.t + c.min; if (tv.dataset.k === k) return; tv.dataset.k = k;
+  t.textContent = c.t.toUpperCase(); t.title = 'Tamanho ' + NTAM[c.t] + '. Toque para mudar'; t.setAttribute('aria-label', t.title);
+  m.innerHTML = c.min ? sv("<path d='M6 15l6-6 6 6'/>") : sv("<path d='M6 18h12'/>"); m.title = c.min ? 'Mostrar o vídeo' : 'Minimizar (o som continua)'; m.setAttribute('aria-label', m.title);
+}
+function tvBarra(nome, some) {
+  const b = el('div', 'tb'), bt2 = (cl, f) => { const q = el('button', cl); q.type = 'button'; q.onclick = f; b.append(q); return q; }; b.innerHTML = "<svg viewBox='0 0 12 18' aria-hidden='true'><circle cx='3' cy='3' r='1.700'/><circle cx='9' cy='3' r='1.700'/><circle cx='3' cy='9' r='1.700'/><circle cx='9' cy='9' r='1.700'/><circle cx='3' cy='15' r='1.700'/><circle cx='9' cy='15' r='1.700'/></svg>";
+  b.append(el('span', null, nome)); b.tabIndex = 0; b.setAttribute('role', 'group'); b.setAttribute('aria-label', nome + '. Arraste ou use as setas para mudar de lugar'); b.title = 'Arraste para mudar de lugar';
+  bt2('tam', () => { const o = ['p', 'm', 'g']; tvSalva({ t: o[(o.indexOf(tvCfg().t) + 1) % 3] }); tvPoe(); }); bt2('mi', () => { tvSalva({ min: !tvCfg().min }); tvPoe(); });
+  const x = bt2('x', some); x.innerHTML = sv("<path d='M6 6l12 12M18 6L6 18'/>"); x.title = 'Fechar só para mim'; x.setAttribute('aria-label', x.title);
+  const guarda = (l, t) => { const a = tvMede(), fx = a.x1 - a.x0 - tv.offsetWidth, fy = a.y1 - a.y0 - tv.offsetHeight; tvSalva({ x: fx > 0 ? Math.max(0, Math.min(1, (l - a.x0) / fx)) : 0, y: fy > 0 ? Math.max(0, Math.min(1, (t - a.y0) / fy)) : 0 }); };
+  b.onpointerdown = (e) => { if (e.button || e.target.closest('button')) return; tvLeva = { x: e.clientX - tv.offsetLeft, y: e.clientY - tv.offsetTop, id: e.pointerId }; try { b.setPointerCapture(e.pointerId); } catch (z) {} tv.classList.remove('solta'); tv.classList.add('leva'); };
+  b.onpointermove = (e) => { if (!tvLeva || e.pointerId !== tvLeva.id) return; const a = tvMede(); tv.style.left = Math.max(0, Math.min(a.W - tv.offsetWidth, e.clientX - tvLeva.x)) + 'px'; tv.style.top = Math.max(0, Math.min(a.y1 - tv.offsetHeight, e.clientY - tvLeva.y)) + 'px'; };
+  const solta = () => { if (!tvLeva) return; tvLeva = null; tv.classList.remove('leva'); tv.classList.add('solta'); guarda(tv.offsetLeft, tv.offsetTop); tvPoe(); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = solta;
+  b.onkeydown = (e) => { const d = { ArrowLeft: [-48, 0], ArrowRight: [48, 0], ArrowUp: [0, -48], ArrowDown: [0, 48] }[e.key]; if (!d || e.target !== b) return; e.preventDefault(); e.stopPropagation(); guarda(tv.offsetLeft + d[0], tv.offsetTop + d[1]); tvPoe(); };
+  return b;
+}
+addEventListener('resize', () => setTimeout(tvPoe, 60)); setInterval(() => { if (tv) tvPoe(); }, 800);
 const salaTv = (id) => { const q = /@([\d.]+),(\d+)/.exec(id); return q ? S.areaOf(Math.floor(+q[1]), +q[2]) : null; };
 TIPOS.tv_F = {
   nome: 'TV da sala', icone: '📺', acao: 'Ligar a TV', sub: 'Cole um link do YouTube: quem estiver na sala assiste junto.', largura: 500, novo: () => ({ v: '', t: 0, por: '' }),
   ronda(me) {
     const z = S.areaOf(me.x, me.y); let m = null; if (z) (S.map().cena.extra || []).forEach((o) => { if (o.k !== 'tv_F') return; const id = 'tv_F@' + o.x + ',' + o.y; if (salaTv(id) !== z) return; const q = J.mesa(id); if (q && /^[A-Za-z0-9_-]{11}$/.test(q.st.v || '')) m = q; });
     const k = m ? m.id + m.st.v + m.st.t : ''; if (k === tvDe) return; tvDe = k; if (tv) { tv.remove(); tv = null; } if (!m || tvFora === k) return;
-    tv = el('div'); tv.id = 'usTv'; const topo = el('div'), x = el('button', null, '✕'), f = document.createElement('iframe'), s = Math.max(0, Math.min(86400, Math.floor((Date.now() - Number(m.st.t || 0)) / 1000)));
-    x.type = 'button'; x.title = 'Esconder só para mim'; x.setAttribute('aria-label', x.title); x.onclick = () => { tvFora = k; tv.remove(); tv = null; };
-    topo.append(el('span', null, '📺 TV da sala' + (m.st.por ? ' · por ' + String(m.st.por).slice(0, 18) : '')), x);
+    tvLeva = null; tv = el('div', 'solta'); tv.id = 'usTv'; const vd = el('div', 'vd'), f = document.createElement('iframe'), s = Math.max(0, Math.min(86400, Math.floor((Date.now() - Number(m.st.t || 0)) / 1000)));
+    const topo = tvBarra('TV' + (m.st.por ? ', por ' + String(m.st.por).slice(0, 18) : ''), () => { tvFora = k; tvLeva = null; tv.remove(); tv = null; S.toast('Para ver de novo, abra a TV da sala.', 4000); });
     f.src = 'https://www.youtube-nocookie.com/embed/' + m.st.v + '?autoplay=1&playsinline=1&rel=0' + (s > 4 ? '&start=' + s : ''); f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.title = 'TV da sala';
-    tv.append(topo, f); $('#game').append(tv);
+    vd.append(f); tv.append(topo, vd); $('#game').append(tv); tvPoe();
   },
   monta(corpo, m) {
     const i = el('input'), l = el('div', 'us-lk'), ac = el('div', 'jg-acoes'), nota = el('p', 'us-nota'); i.placeholder = 'Link do YouTube'; i.setAttribute('aria-label', 'Link do YouTube'); i.maxLength = 200;

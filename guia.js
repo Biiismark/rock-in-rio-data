@@ -62,10 +62,11 @@ function cartao() {
 }
 S.on('enter', () => {
   if (!(S.dono && S.dono())) { fim(); return; }       // só o dono do prédio recém-criado vê o passo 3
-  let n = 0; const t = setInterval(() => {
+  let n = 0, livre = 0; const t = setInterval(() => {
     n++; if (n > 400 || !ativo()) { clearInterval(t); return; }                                  // espera o passeio do tutorial terminar (até ~10 min)
-    const T = window.SALINHA_TUTORIAL, noPasseio = $('#ttCaixa') || (T && T.passo && T.passo() >= 0);
-    if (n < 3 || noPasseio || $('#ptEspera') || (!store.get('tutorial', 0) && n < 6)) return;    // o passeio abre sozinho ~2 s depois de entrar; se não abrir, segue
+    const T = window.SALINHA_TUTORIAL, noPasseio = $('#ttCaixa') || $('#fjTela') || (T && T.passo && T.passo() >= 0);
+    if (noPasseio) livre = 0; else livre++;
+    if (n < 3 || livre < 14 || $('#ptEspera') || (!store.get('tutorial', 0) && n < 20)) return;    // ~20 s de folga depois do passeio e da foto, para não emendar uma tela na outra
     clearInterval(t); cartao();
   }, 1500);
 });

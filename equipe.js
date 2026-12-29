@@ -142,14 +142,14 @@ button.eq-cargo{cursor:pointer}button.eq-cargo:focus-visible{outline:2px solid #
 document.head.append(css);
 
 // ---------- minha placa (fica guardada neste aparelho, por prédio) ----------
-const vazia = () => ({ c: '', t: '', d: 0, f: false, tarefas: [] });
+const vazia = () => ({ c: '', t: '', d: 0, f: false, fa: 0, tarefas: [] });
 let pl = vazia(), lib = [], devolv = 0, ultimaPub = '', demo = null;   // demo: a placa de mentira que o tutorial mostra no boneco
 const chave = () => 'placa:' + pid();
 function carrega() { const v = store.get(chave(), null); pl = Object.assign(vazia(), v && typeof v === 'object' ? v : {}); if (!Array.isArray(pl.tarefas)) pl.tarefas = []; lib = []; }
 const abertas = () => pl.tarefas.filter((t) => !t.ok).length;
 function publica() {
   store.set(chave(), pl);
-  const n = Math.min(99, abertas() + devolv), m = { c: pl.c.slice(0, 30), t: pl.t.slice(0, 40), d: pl.d || 0, f: pl.f ? 1 : 0, n, v: devolv, lib: pl.f ? lib.slice(0, 8) : [] };
+  const n = Math.min(99, abertas() + devolv), m = { c: pl.c.slice(0, 30), t: pl.t.slice(0, 40), d: pl.d || 0, f: pl.f ? 1 : 0, fa: pl.f && pl.fa ? pl.fa : undefined, n, v: devolv, lib: pl.f ? lib.slice(0, 8) : [] };
   const vazio = !m.c && !m.t && !m.f && !m.n && !m.v;
   S.meta.pl = vazio ? undefined : m; S.meta.cid = minhaConta() || undefined; const k = JSON.stringify([S.meta.pl || null, S.meta.cid || '']); if (k === ultimaPub) return; ultimaPub = k;
   try { S.retrack(); } catch (e) {} marcaBotao();
@@ -164,6 +164,14 @@ S.podeFalar = (p) => {
   return true;
 };
 
+// foco com hora para acabar: 0 = até a pessoa desligar
+const horaDe = (t) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+S.foco = {
+  on: () => !!pl.f, ate: () => (pl.f && pl.fa) || 0, livre: (id) => lib.includes(id),
+  liga: (min) => { pl.f = true; pl.fa = min ? Date.now() + min * 60000 : 0; lib = []; publica(); S.toast('🔒 Foco ligado' + (pl.fa ? ' até ' + horaDe(pl.fa) : '') + '. Quem chegar perto vai bater na porta.', 4500); },
+  desliga: () => { pl.f = false; pl.fa = 0; lib = []; publica(); S.toast('Foco desligado. Já podem chamar você.'); },
+};
+
 // ---------- sons pequenos ----------
 let ctxSom = null;
 function som(notas) { try { const A = window.AudioContext || window.webkitAudioContext, a = ctxSom || (ctxSom = new A()); if (a.state === 'suspended') a.resume(); notas.forEach(([f, t, d, v, tipo]) => { const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + t; o.type = tipo || 'sine'; o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(f * 0.6, t0 + d); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v || 0.2, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + d + 0.03); }); } catch (e) {} }
@@ -176,6 +184,7 @@ function festa(p, tipo, txt) {
   for (let i = 0; i < 90; i++) pts.push({ x: (Math.random() - 0.5) * 0.6, y: -1.5 - Math.random() * 0.3, vx: (Math.random() - 0.5) * 2.6, vy: -1.4 - Math.random() * 1.8, r: Math.random() * 6.3, vr: (Math.random() - 0.5) * 12, c: CORES[i % CORES.length], w: 0.08 + Math.random() * 0.07, d: Math.random() * 0.25 });
   p._festa = { t0: performance.now(), tipo, txt: txt || '', pts };
 }
+S.festa = festa;
 function venda(lista) {
   const gente = [eu(), ...S.peers.values()].filter((p) => p && !p.bot && (p === eu() || p.known));
   lista.forEach((v, i) => { if (!v.vendedor) return; const p = gente.find((q) => norm(q.name) === norm(v.vendedor)) || gente.find((q) => mesmo(q.name, v.vendedor)); if (p) setTimeout(() => festa(p, 'venda', '+' + v.txt), i * 700); });
@@ -216,7 +225,7 @@ function cabine(c, fx, fy, s, t) {
 }
 function placa(c, d, cx, base, dpr, s, t, dim) {
   const pequeno = s / dpr < 34; let txt = (d.c ? d.c : '') + (d.c && d.t ? ' · ' : '') + (d.t || '');
-  if (!txt && d.f) txt = 'Em foco'; if (!txt) return 0; if (d.f) txt = '🔒 ' + txt; const tempo = d.d && (d.c || d.t) ? ' · ' + dur(d.d) : '';
+  if (!txt && d.f) txt = 'Em foco' + (d.fa ? ' até ' + horaDe(d.fa) : ''); if (!txt) return 0; if (d.f) txt = '🔒 ' + txt; const tempo = d.d && (d.c || d.t) ? ' · ' + dur(d.d) : '';
   if (pequeno) return 0;
   c.font = '800 ' + Math.round(10.5 * dpr) + 'px Nunito, system-ui, sans-serif'; const max = 210 * dpr - c.measureText(tempo).width;   // o tempo nunca é cortado
   if (c.measureText(txt).width > max) { while (txt.length > 4 && c.measureText(txt + '…').width > max) txt = txt.slice(0, -1); txt = txt.trimEnd() + '…'; }
@@ -283,6 +292,7 @@ gancho(); setTimeout(gancho, 1800);
 let botaoBater = null, alvoBater = null, ultimaBatida = {}, cartaoPorta = null;
 function ronda() {
   const me = eu(), game = $('#game'); if (!me || !game || game.hidden) { if (botaoBater) { botaoBater.remove(); botaoBater = null; } return; }
+  if (pl.f && pl.fa && Date.now() >= pl.fa) { S.foco.desliga(); if (painelEq) painelEq.recarrega('Minha placa'); }
   // quem saiu do prédio sai da lista de liberados
   const vivos = new Set([...S.peers.keys()]); const antes = lib.length; lib = lib.filter((id) => vivos.has(id)); if (lib.length !== antes) publica();
   let alvo = null, bd = 2.4;
@@ -375,7 +385,8 @@ TIPOS.equipe = {
           bt('Limpar placa', '', () => { pl.c = ''; pl.t = ''; pl.d = 0; publica(); abre('Minha placa'); }));
         const fo = el('div', 'eq-foco' + (pl.f ? ' on' : '')), ft = el('div');
         ft.append(el('b', null, pl.f ? '🔒 Você está em foco' : '🔓 Modo foco'), el('small', null, pl.f ? 'Você está numa cabine de vidro. Quem chegar perto bate na porta e você escolhe se deixa entrar. A voz só liga com quem você liberar.' : 'Entra numa cabine de vidro no mapa: ninguém puxa conversa por voz sem bater na porta antes.'));
-        fo.append(ft, bt(pl.f ? 'Sair do foco' : 'Entrar em foco', pl.f ? '' : 'ouro', () => { pl.f = !pl.f; lib = []; publica(); S.toast(pl.f ? '🔒 Foco ligado. Quem chegar perto vai bater na porta.' : 'Foco desligado.'); abre('Minha placa'); }));
+        if (pl.f && pl.fa) ft.firstChild.textContent = '🔒 Você está em foco até ' + horaDe(pl.fa);
+        fo.append(ft); if (pl.f) fo.append(bt('Sair do foco', '', () => { S.foco.desliga(); abre('Minha placa'); })); else { const op = el('div', 'jg-acoes'); op.style.flex = 'none'; [['30 min', 30], ['1 hora', 60], ['2 horas', 120], ['Sem fim', 0]].forEach(([t, m]) => op.append(bt(t, m === 60 ? 'ouro' : '', () => { S.foco.liga(m); abre('Minha placa'); }))); fo.style.flexWrap = 'wrap'; fo.append(op); }
         const lista = el('div', 'eq-tarefas'), add = el('div', 'eq-add'), nova = el('input'); nova.type = 'text'; nova.maxLength = 80; nova.placeholder = 'Nova tarefa';
         const poe = () => { const v = nova.value.trim(); if (!v) return; if (pl.tarefas.length >= 60) { S.toast('Muitas tarefas. Conclua ou apague algumas.'); return; } pl.tarefas.push({ id: Date.now().toString(36), t: v.slice(0, 80), ok: false }); nova.value = ''; publica(); abre('Minha placa'); setTimeout(() => { const i = pag.querySelector('.eq-add input'); if (i) i.focus(); }, 0); };
         nova.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); poe(); } }; add.append(nova, bt('Adicionar', '', poe));

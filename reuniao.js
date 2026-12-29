@@ -47,6 +47,7 @@ css.textContent = `
 document.head.append(css);
 
 let tx = null, gv = null, fora = false, rec = null, querOuvir = false, parcial = '', painel = null, aviso = null, bTrans = null, bRec = null, semFala = false;
+S.gravando = () => !!gv;
 const outros = new Map();          // quem mais está transcrevendo ou gravando: id -> { n, tx, rec } (horário do último aviso)
 
 // ---------- reconhecimento de fala (só a minha voz) ----------
@@ -62,7 +63,7 @@ function ligaRec() {
 }
 function desligaRec() { const r = rec; rec = null; parcial = ''; if (r) { try { r.onend = null; r.stop(); } catch (e) {} } }
 function fala(txt) {
-  if (!micLigado()) return; const me = eu(); if (!me) return;
+  if (!micLigado() || (S.emPrivado && S.emPrivado())) return; const me = eu(); if (!me) return;      // o que se fala numa ligação privada não vai para a transcrição de ninguém
   if (tx && tx.ativa) linha(me.name, txt);
   const para = [...outros.entries()].filter(([id, o]) => o.tx && junto(S.peers.get(id))).map(([id]) => id);
   if (para.length && !fora) S.send({ k: 'ru', t: 'fala', to: para, x: txt.slice(0, 700) });
@@ -219,6 +220,7 @@ function cliqueTrans() {
 async function gravar() {
   if (gv) { pararGravacao(); return; }
   if (!noPlano('O gravador de tela')) return;
+  if (S.emPrivado && S.emPrivado()) { S.toast('Termine a ligação privada antes de gravar.', 4500); return; }
   const md = navigator.mediaDevices; if (!md || !md.getDisplayMedia || !window.MediaRecorder) { S.toast('Este aparelho não grava a tela pelo navegador. Use Chrome ou Edge no computador.', 6000); return; }
   let tela; try { tela = await md.getDisplayMedia({ video: { frameRate: 30 }, audio: true, preferCurrentTab: true, selfBrowserSurface: 'include', systemAudio: 'include' }); } catch (e) { S.toast(e && e.name === 'NotAllowedError' ? 'A gravação não começou: nenhuma tela foi escolhida ou o navegador bloqueou. Toque no botão de gravar para tentar de novo.' : 'Não consegui gravar a tela neste navegador. No computador, use o Chrome ou o Edge.', 6500); return; }
   const g = { ini: Date.now(), tela, partes: [], fontes: new Map(), mic: null, tm: 0 };

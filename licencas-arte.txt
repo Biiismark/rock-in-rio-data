@@ -80,3 +80,5 @@ SOFTWARE.
      For a list of contributors to the Freedoom project, see the file
      CREDITS.
      (A lista de contribuidores do Freedoom está em freedoom-creditos.txt.)
+
+Gestos (gestos.png): a Canequinha, mascote desenhada do zero para a Salinha, por código próprio.

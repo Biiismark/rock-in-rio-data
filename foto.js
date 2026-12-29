@@ -5,7 +5,8 @@ const S = window.SALINHA, CFG = window.SALINHA_CONFIG || {}; if (!S || !S.on || 
 const { el } = S;
 const PREF = (CFG.supabaseUrl || '') + '/storage/v1/object/public/salinha-fotos/';
 // só aceita foto guardada no nosso armazenamento (o que cada um manda pela rede não é confiável)
-const fotoOk = (u) => typeof u === 'string' && !!CFG.supabaseUrl && u.indexOf(PREF) === 0 && u.length < 320 && !/["'<>\s\\]/.test(u);
+const PRONTA = /^\/perfil-[a-z]{2,16}\.webp$/;      // quem entra sem conta usa uma das fotos da casa
+const fotoOk = (u) => PRONTA.test(u) || typeof u === 'string' && !!CFG.supabaseUrl && u.indexOf(PREF) === 0 && u.length < 320 && !/["'<>\s\\]/.test(u);
 const corOk = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : null);
 // a capa pode ser uma cor ou uma imagem que a própria pessoa enviou para a conta dela (mesmo lugar da foto)
 const capaOk = (c) => corOk(c) || (fotoOk(c) && /\/capa(\?v=\d+)?$/.test(c) ? c : null);
@@ -58,6 +59,7 @@ setInterval(confere, 2500);
 
 // minha foto e capa vêm da conta (se a pessoa entrou com uma)
 let meu = null;
+try { const v = JSON.parse(localStorage.getItem('salinha.fotoPronta') || 'null'); if (!localStorage.getItem('salinha-conta') && PRONTA.test(v)) S.meta.foto = v; } catch (e) {}
 // a última foto conhecida entra na hora; a do servidor confirma depois (sem alternar entre a foto e a inicial)
 try { const C0 = JSON.parse(localStorage.getItem('salinha-conta') || 'null'), g = JSON.parse(localStorage.getItem('salinha.fotoVista') || 'null'); if (g && C0 && C0.user && g.u === C0.user.id && fotoOk(g.f)) S.meta.foto = g.f; } catch (e) {}
 async function carrega() {
@@ -98,7 +100,7 @@ S.on('person', (p) => {
   if (ehAdm(p)) { const nm = pop.querySelector('.ph2 strong'); if (nm) nm.append(el('span', 'fp-adm', '👑 ADM')); }
   if (recado && !foto) { const r = el('p', 'bio', '💬 ' + recado); const head = pop.querySelector('.ph2'); if (head) head.after(r); }
   if (eu) {
-    const C = window.SALINHA_CONTA, b = el('button', 'ghost fp-edita', C ? (foto ? 'Trocar a foto do perfil' : 'Colocar foto de perfil') : 'Entre com sua conta para ter foto de perfil');
+    const C = window.SALINHA_CONTA, b = el('button', 'ghost fp-edita', foto ? 'Trocar a foto do perfil' : 'Colocar foto de perfil');
     b.onclick = () => { if (window.SALINHA_FOTOJA) { pop.hidden = true; window.SALINHA_FOTOJA.abre(); } else window.open(C ? '/painel#perfil' : '/conta?entrar=1', '_blank', 'noopener'); };
     const fecha = [...pop.querySelectorAll('button.ghost')].pop(); if (fecha) fecha.before(b); else pop.append(b);
   }
@@ -189,7 +191,7 @@ function fotoNoQuadro(t, foto) {
 }
 function fotosNaChamada() {
   const tiles = document.querySelectorAll('#tiles .tile'); if (!tiles.length) return;
-  tiles.forEach((t) => { const nm = t.querySelector('.nm'); if (nm && (nm.textContent.trim() === 'Você' || nm.textContent.trim() === SALINHA_T('Você'))) fotoNoQuadro(t, S.meta && S.meta.foto); });
+  tiles.forEach((t) => { const nm = t.querySelector('.nm'); if (nm && (nm.textContent.trim() === 'Você' || nm.textContent.trim() === (window.SALINHA_T || ((s) => s))('Você'))) fotoNoQuadro(t, S.meta && S.meta.foto); });
   for (const p of S.peers.values()) if (p.tile && p.tile.t) fotoNoQuadro(p.tile.t, p.meta && p.meta.foto);
 }
 setInterval(fotosNaChamada, 1500);

@@ -1,10 +1,13 @@
-// Tutorial do primeiro acesso: um passeio guiado pelo que a Salinha faz, com destaque nos botões e passos que avançam
-// sozinhos quando a pessoa faz o que foi pedido. Dá para pular a qualquer momento e rever depois pelo botão "?" no canto.
+// Tutorial do primeiro acesso: quatro passos curtos que avançam sozinhos quando a pessoa faz o que foi pedido, com "Pular"
+// sempre à vista. Todo o resto (o que dá para fazer, ferramentas da equipe) só abre quando a pessoa pede, no botão "?".
 // Tem também o passeio das ferramentas da Equipe (placa, foco, mesa pesada, mural, sino de venda, daily): ele mostra
 // cada coisa acontecendo no próprio boneco da pessoa, e o dono vê os passos a mais de quem lidera o time.
 (() => {
 const S = window.SALINHA; if (!S || window.SALINHA_TUTORIAL) return;
 const { $, el, store } = S, toque = matchMedia('(pointer: coarse)').matches;
+// primeira visita: os outros convites e dicas (escaninho, escritórios, afiliados, reunião) esperam a próxima vez que a pessoa entrar
+const novato = !store.get('tutorial', 0) && !navigator.webdriver; window.SALINHA_NOVATO = novato;
+if (novato) { store.set('dicaMover', 1); store.set('dicaReuniao', 1); }      // o passeio já ensina a andar; a reunião está no "?"
 let passo = -1, caixa = null, foco = null, tm = 0, base = null, lista = null, menu = null;
 
 const css = el('style');
@@ -29,6 +32,8 @@ css.textContent = `
 #ttCaixa .pe button{border-radius:12px;padding:10px 14px;font:900 14px Nunito,system-ui,sans-serif;background:rgba(255,255,255,.08);color:#f3f1ea}
 #ttCaixa .pe button.vai{background:linear-gradient(160deg,#ffd066,#f2a23c);color:#231a05;box-shadow:0 4px 0 #b97f1c}#ttCaixa .pe button.vai:active{transform:translateY(3px);box-shadow:0 1px 0 #b97f1c}
 #ttCaixa .pular{background:none!important;color:#9aa0b8!important;padding:10px 6px!important;font-size:13px!important}
+#ttCaixa.curto{width:min(360px,calc(100vw - 24px));padding:15px 15px 13px;border-radius:18px;background:#1b1f30}#ttCaixa.curto .topo i svg{width:25px;height:25px;fill:none;stroke:#231a05;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#ttCaixa.curto h3{font-size:18px}#ttCaixa.curto p{margin-top:10px}#ttCaixa.curto .pe .pular{padding:10px 14px!important;background:rgba(255,255,255,.1)!important;color:#f3f1ea!important;font-size:14px!important}
 #canto #bAjuda{font:900 19px "Bricolage Grotesque",Nunito,system-ui,sans-serif}
 #ttCaixa .pe button.extra{background:rgba(95,211,156,.16);color:#b9f5d8;border:1px solid rgba(95,211,156,.45)}
 #ttMenu{position:fixed;z-index:72;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:18px;background:rgba(20,22,31,.97);border:1.5px solid rgba(255,208,102,.5);box-shadow:0 18px 44px rgba(0,0,0,.55);font-family:Nunito,system-ui,sans-serif;animation:ttEntra2 .22s ease both}
@@ -43,8 +48,24 @@ document.head.append(css);
 
 const K = (t) => '<kbd>' + t + '</kbd>';
 // cada passo: ícone, título, texto (HTML fixo, escrito aqui), alvo a destacar, e uma tarefa opcional que avança sozinha
-const GERAL = [
-  { i: '👋', t: () => 'Bem-vindo à Salinha, ' + (S.me() ? S.me().name : '') + '!', x: 'Este é o escritório do seu time. Em <b>um minuto</b> você aprende a andar, conversar, mostrar a tela e usar tudo o que tem por aqui.' },
+// o passeio de quem chega: quatro passos curtos, quase todos avançam sozinhos quando a pessoa faz o que está escrito
+const ic = (d) => "<svg viewBox='0 0 24 24' aria-hidden='true'>" + d + '</svg>';
+const alguem = () => { const me = S.me(); let q = null, bd = 1e9; if (me) S.peers.forEach((p) => { if (!p.known) return; const d = Math.hypot(p.x - me.x, p.y - me.y); if (d < bd) { bd = d; q = p; } }); return q && { p: q, d: bd }; };
+const rapido = () => {
+  const outro = alguem(), dono = !!(S.dono && S.dono()), dica = toque ? 'Toque' : 'Clique';
+  return [
+    { curto: 1, alto: toque, i: ic("<path d='M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3'/>"), t: () => 'Oi, ' + (S.me() ? S.me().name : '') + '! Dê uma volta', x: toque ? 'Toque no chão ou use o controle da esquerda.' : 'Clique no chão ou use as setas do teclado.',
+      tarefa: 'Dê alguns passos', ini: () => { const m = S.me(); base = m ? [m.x, m.y] : null; }, ok: () => { const m = S.me(); return !!(m && base && Math.abs(m.x - base[0]) + Math.abs(m.y - base[1]) >= 2); } },
+    { curto: 1, alvo: ['#bMic'], i: ic("<rect x='9' y='3' width='6' height='11' rx='3'/><path d='M5 11a7 7 0 0 0 14 0M12 18v3'/>"), t: () => 'Chegou perto, a voz liga', x: 'Quem está dentro do círculo do seu boneco ouve você. Este botão liga e desliga o seu microfone.',
+      tarefa: outro ? 'Chegue perto de ' + outro.p.name : null, ok: () => { const q = alguem(); return !!q && q.d <= 3; }, botao: outro ? { t: 'Me leva', f: () => { const q = alguem(); if (q) S.goTo(q.p.x, q.p.y); } } : null },
+    { curto: 1, alvo: ['#bPpl'], i: ic("<circle cx='9' cy='8' r='3.500'/><path d='M3 20c0-4 2.500-6 6-6s6 2 6 6M16 5a3.500 3.500 0 0 1 0 6.500M17.500 14.500c2.300.6 3.500 2.500 3.500 5.500'/>"), t: () => 'Ache qualquer pessoa', x: 'Aqui você vê quem está no prédio e vai até a pessoa.',
+      tarefa: dica + ' em Pessoas', ok: () => { const p = $('#people'); return !!p && !p.hidden; }, sai: () => { if (S.closePops) S.closePops(); } },
+    { curto: 1, alvo: dono ? ['#bLink'] : ['#bAjuda'], i: ic("<path d='M5 12.500l4.500 4.500L19 7.500'/>"), t: () => 'Pronto, é só isso', x: (dono ? 'Quando quiser, chame o time em <b>Convidar</b>. ' : '') + 'O resto você descobre andando. Se tiver dúvida, ' + (innerWidth < 761 ? 'toque no <b>+</b> da direita e depois no <b>?</b>.' : 'use o botão <b>?</b> no canto direito.') }
+  ];
+};
+
+// o conteúdo completo: só abre quando a pessoa pede, no botão "?"
+const TUDO = [
   { i: '🕹️', t: () => 'Ande pelo prédio', x: toque ? 'Use o <b>controle</b> no canto da tela para andar, ou toque em qualquer lugar do chão que o boneco vai até lá. Empurre o controle até a borda para <b>correr</b>.' : 'Ande com ' + K('W') + K('A') + K('S') + K('D') + ' ou as setas, ou <b>clique no chão</b> que o boneco vai até lá. Segure ' + K('Shift') + ' para correr e aperte ' + K('Espaço') + ' para pular.',
     tarefa: 'Dê alguns passos para continuar', ini: () => { const m = S.me(); base = m ? [m.x, m.y] : null; }, ok: () => { const m = S.me(); return !!(m && base && Math.abs(m.x - base[0]) + Math.abs(m.y - base[1]) >= 2); } },
   { i: '🗣️', t: () => 'Chegou perto, a voz liga', x: 'O <b>círculo</b> em volta do seu boneco é o alcance da sua voz. Quem entra nele ouve você, e quem sai deixa de ouvir, como num escritório de verdade. Não precisa ligar para ninguém.' },
@@ -55,9 +76,7 @@ const GERAL = [
   { i: '📝', t: () => 'Reunião com ata automática', alvo: ['#bTrans', '#bRec'], alto: true, x: 'O botão de <b>folha</b> transcreve a conversa e, se você quiser, gera um <b>resumo por IA</b> no final. O botão <b>redondo</b> grava a tela com o som da conversa. Todo mundo é avisado.' },
   { i: '🔍', t: () => 'Zoom e tela cheia', alvo: ['#bZin', '#bZout', '#bFull'], alto: true, x: 'Aproxime, afaste ou coloque em <b>tela cheia</b>. ' + (toque ? 'Com dois dedos você dá zoom e, arrastando, olha em volta.' : 'A rodinha do mouse também dá zoom, e arrastando o mapa você olha em volta.') },
   { i: '🎱', t: () => 'Hora do intervalo', x: 'Na <b>sala de jogos</b> tem sinuca, totó e xadrez. No <b>lounge</b> a jukebox toca rádio ou Spotify. No <b>auditório</b> o telão mostra as vendas ao vivo. Chegue perto de cada um e aperte ' + (toque ? 'o botão amarelo' : K('E')) + '.' },
-  { i: '🔗', t: () => 'Chame o time', alvo: ['#bLink'], x: 'Toque em <b>Convidar</b> para copiar o link do prédio e mandar para quem você quiser. A pessoa escolhe um boneco e pede para entrar; o dono do prédio aceita no aviso que aparece no alto da tela, e nas próximas vezes ela entra direto.' },
-  { i: '🎉', t: () => 'Pronto, é com você!', x: 'Você já sabe o essencial. Para rever este passeio é só tocar no <b>?</b> no canto direito. Bom trabalho por aí!',
-    botao: { t: 'Ver as ferramentas da equipe', f: () => { store.set('tutorial', 1); mostraLista(equipe(), 'tutorialEquipe'); } } }
+  { i: '🔗', t: () => 'Chame o time', alvo: ['#bLink'], x: 'Toque em <b>Convidar</b> para copiar o link do prédio e mandar para quem você quiser. A pessoa escolhe um boneco e pede para entrar; o dono do prédio aceita no aviso que aparece no alto da tela, e nas próximas vezes ela entra direto.' }
 ];
 
 // ---------- passeio das ferramentas da Equipe ----------
@@ -111,36 +130,38 @@ function mostra(n) {
   demo(p.demo ? Object.assign({ c: '', t: '', d: 0, f: 0, n: 0, v: 0 }, p.demo) : null);
   if (p.venda) setTimeout(() => { const e = E(); if (passo === n && e && e.festa) e.festa(S.me(), 'venda', '+R$ 197,90'); }, 500);
   caixa = el('div'); caixa.id = 'ttCaixa'; caixa.setAttribute('role', 'dialog'); caixa.setAttribute('aria-label', 'Tutorial da Salinha');
+  if (p.curto) caixa.classList.add('curto');
   const topo = el('div', 'topo'), tit = el('div'), x = el('button', 'x', '✕'), txt = el('p'), pe = el('div', 'pe'), pontos = el('div', 'pontos');
-  x.type = 'button'; x.title = 'Fechar o tutorial'; x.onclick = fecha; tit.append(el('h3', null, p.t()), el('small', null, 'Passo ' + (n + 1) + ' de ' + lista.length)); topo.append(el('i', null, p.i), tit, x);
+  x.type = 'button'; x.title = 'Fechar o tutorial'; x.onclick = fecha; tit.append(el('h3', null, p.t())); if (!p.curto) tit.append(el('small', null, 'Passo ' + (n + 1) + ' de ' + lista.length)); const ico = el('i'); if (p.curto) ico.innerHTML = p.i; else ico.textContent = p.i; topo.append(ico, tit); if (!p.curto) topo.append(x);
   txt.innerHTML = p.x; caixa.append(topo, txt);
   let tar = null; if (p.tarefa) { tar = el('div', 'tarefa'); tar.append(el('s', null, ''), p.tarefa); caixa.append(tar); }
   lista.forEach((_, k) => pontos.append(el('s', k === n ? 'on' : '')));
   const b = (t, c, f) => { const e = el('button', c, t); e.type = 'button'; e.onclick = f; return e; };
-  pe.append(pontos); if (!ultimo) pe.append(b('Pular', 'pular', fecha)); if (n > 0) pe.append(b('Voltar', '', () => mostra(n - 1))); if (p.botao) pe.append(b(p.botao.t, 'extra', p.botao.f)); pe.append(b(ultimo ? (p.botao ? 'Fechar' : 'Começar a usar') : 'Próximo', 'vai', () => (ultimo ? fecha() : mostra(n + 1))));
+  pe.append(pontos); if (!ultimo) pe.append(b('Pular', 'pular', fecha)); if (n > 0 && !p.curto) pe.append(b('Voltar', '', () => mostra(n - 1))); if (p.botao) pe.append(b(p.botao.t, 'extra', p.botao.f)); pe.append(b(ultimo ? (p.botao ? 'Fechar' : 'Começar a usar') : 'Próximo', 'vai', () => (ultimo ? fecha() : segue(n))));
   caixa.append(pe); document.body.append(caixa); ajusta();
   clearInterval(tm); tm = setInterval(() => {
     if (passo !== n) return; ajusta(); const game = $('#game'); if (!game || game.hidden) { fecha(true); return; }
-    if (tar && !tar.classList.contains('feito') && p.ok && p.ok()) { tar.classList.add('feito'); tar.firstChild.textContent = '✓'; tar.lastChild.textContent = 'Isso! Vamos para o próximo.'; setTimeout(() => { if (passo === n) mostra(n + 1); }, 900); }
+    if (tar && !tar.classList.contains('feito') && p.ok && p.ok()) { tar.classList.add('feito'); tar.firstChild.textContent = '✓'; tar.lastChild.textContent = p.curto ? 'Isso!' : 'Isso! Vamos para o próximo.'; setTimeout(() => { if (passo === n) segue(n); }, p.curto && p.sai ? 1600 : 900); }
   }, 250);
 }
-function fecha(semGuardar) { clearInterval(tm); passo = -1; demo(null); if (caixa) { caixa.remove(); caixa = null; } if (foco) { foco.remove(); foco = null; } if (semGuardar !== true) store.set(marca, 1); }
+const segue = (n) => { const p = lista[n]; if (p.sai) p.sai(); mostra(n + 1); };
+function fecha(semGuardar) { if (passo >= 0 && lista[passo].sai) lista[passo].sai(); clearInterval(tm); passo = -1; demo(null); if (caixa) { caixa.remove(); caixa = null; } if (foco) { foco.remove(); foco = null; } if (semGuardar !== true) store.set(marca, 1); }
 function mostraLista(l, chave) { if (caixa) { caixa.remove(); caixa = null; } passo = -1; lista = l; marca = chave; mostra(0); }
 function abre(qual) {
   if (passo >= 0) return; const game = $('#game'); if (!game || game.hidden || !S.me()) return; if (S.closePops) S.closePops();
   const J = window.SALINHA_JOGOS; if (J && J.fechar) J.fechar(); fechaMenu();
-  if (qual === 'equipe') mostraLista(equipe(), 'tutorialEquipe'); else mostraLista(GERAL, 'tutorial');
+  if (qual === 'equipe') mostraLista(equipe(), 'tutorialEquipe'); else if (qual === 'tudo') mostraLista(TUDO, 'tutorialTudo'); else mostraLista(rapido(), 'tutorial');
 }
 function fechaMenu() { if (menu) { menu.remove(); menu = null; } }
 function escolhe(b) {
   if (menu) { fechaMenu(); return; } const r = b.getBoundingClientRect(); menu = el('div'); menu.id = 'ttMenu';
   const op = (i, t, sub, f, cls) => { const x = el('button', cls || ''); x.type = 'button'; const d = el('span'); d.append(t, el('small', null, sub)); x.append(el('i', null, i), d); x.onclick = f; return x; };
-  menu.append(op('🏢', 'Passeio pela Salinha', 'Andar, conversar, salas e botões', () => abre()), op('🧭', 'Ferramentas da equipe', 'Placa, foco, mural, sino de venda e daily', () => abre('equipe'), store.get('tutorialEquipe', 0) ? '' : 'novo'));
+  menu.append(op('🏢', 'Passeio rápido', 'O básico, em quatro passos', () => abre()), op('📖', 'Tudo que dá para fazer', 'Salas, reunião, chat, mapa e jogos', () => abre('tudo')), op('🧭', 'Ferramentas da equipe', 'Placa, foco, mural, sino de venda e daily', () => abre('equipe'), store.get('tutorialEquipe', 0) ? '' : 'novo'));
   document.body.append(menu); const m = menu.getBoundingClientRect();
   menu.style.left = Math.max(8, r.left - m.width - 10) + 'px'; menu.style.top = Math.min(innerHeight - m.height - 8, Math.max(8, r.top + r.height / 2 - m.height / 2)) + 'px';
   setTimeout(() => addEventListener('pointerdown', function f(e) { if (menu && !menu.contains(e.target) && e.target !== b) { fechaMenu(); removeEventListener('pointerdown', f, true); } else if (!menu) removeEventListener('pointerdown', f, true); }, true), 0);
 }
-addEventListener('keydown', (e) => { if (e.key === 'Escape') fechaMenu(); if (passo < 0) return; if (e.key === 'Escape') fecha(); else if (e.key === 'Enter' && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) { e.preventDefault(); if (passo === lista.length - 1) fecha(); else mostra(passo + 1); } });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') fechaMenu(); if (passo < 0) return; if (e.key === 'Escape') fecha(); else if (e.key === 'Enter' && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) { e.preventDefault(); if (passo === lista.length - 1) fecha(); else segue(passo); } });
 addEventListener('resize', ajusta);
 
 function botao() {
@@ -149,8 +170,8 @@ function botao() {
 }
 S.on('enter', () => {
   setTimeout(botao, 700); if (navigator.webdriver) return;          // navegador de teste automático não abre sozinho
-  if (!store.get('tutorial', 0)) setTimeout(abre, 1800);
-  else if (!store.get('tutorialEquipe', 0)) { let n = 0; const t = setInterval(() => { n++; if (n > 60) { clearInterval(t); return; } if (n < 4 || $('#eqDaily') || $('#portaria') || $('#jogo') || passo >= 0) return; clearInterval(t); abre('equipe'); }, 1000);}   // quem já conhece a Salinha vê as novidades uma vez
+  if (store.get('tutorial', 0)) return;                             // quem já viu não vê de novo; as ferramentas da equipe ficam no "?"
+  let n = 0; const t = setInterval(() => { if (++n > 240 || passo >= 0) { clearInterval(t); return; } if ($('#eqDaily') || $('#portaria') || $('#jogo') || $('#fjTela') || document.hidden) return; clearInterval(t); abre(); }, 900);
 });
 window.SALINHA_TUTORIAL = { abre, fecha, passo: () => passo };
 })();

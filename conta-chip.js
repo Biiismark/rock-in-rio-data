@@ -195,7 +195,7 @@ function afiliadoNoJogo(sb) {
   btn.append(ic, tx, tag, x); btn.onclick = abreCard; document.body.append(btn);
   // aparece no jogo, fora do tutorial; desce se o convite para instalar o app estiver no mesmo canto
   setInterval(() => {
-    const T = window.SALINHA_TUTORIAL, tut = !!(T && T.passo && T.passo() >= 0) || !!document.querySelector('#guiaCartao');
+    const T = window.SALINHA_TUTORIAL, tut = !!(T && T.passo && T.passo() >= 0) || !!window.SALINHA_NOVATO || !!document.querySelector('#guiaCartao');      // na primeira visita não aparece
     btn.hidden = fechado || !noJogo() || tut;
     // procura um lugar livre na coluna da esquerda: não fica em cima de vídeo, botão, chat, aviso nem do joystick
     let topo = -1;
@@ -251,7 +251,7 @@ sb.auth.getSession().then(({ data }) => {
     b.id = 'seuPredio'; t.append(el('b', 'Quer um prédio só seu? '), 'Com a sua conta você também pode criar o seu e convidar o seu time.');
     a1.href = '/app'; a2.href = '/#planos'; a1.target = a2.target = '_blank'; a1.rel = a2.rel = 'noopener';
     b.append(t, a1, a2); b.hidden = noJogo(); lobby.append(b);
-    if (S && S.on && S.toast) S.on('enter', () => setTimeout(() => { if (!(S.dono && S.dono())) S.toast('Dica: com a sua conta você também pode criar o seu prédio.'); }, 5000));
+    if (S && S.on && S.toast) S.on('enter', () => setTimeout(() => { if (!window.SALINHA_NOVATO && !(S.dono && S.dono())) S.toast('Dica: com a sua conta você também pode criar o seu prédio.'); }, 5000));
   }
 }).catch(() => {});
 })();

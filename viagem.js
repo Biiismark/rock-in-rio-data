@@ -210,10 +210,13 @@ function chegada() {
 chegada();
 
 /* ---------- o botão do dono ---------- */
+const souAdm = () => !!window.SALINHA_EU_ADM || !!(window.SALINHA_MODERACAO && window.SALINHA_MODERACAO.souAdm && window.SALINHA_MODERACAO.souAdm());      // só mostra o botão; quem confere é o servidor
+const posso = () => !!(S.dono && S.dono()) || souAdm();
 async function pede(destino) {
   if (!online) { try { const v = S.store.get('viagemDemo', {}) || {}; if (destino) v[pid()] = destino; else delete v[pid()]; S.store.set('viagemDemo', v); } catch (e) {} return { ok: true }; }
   const token = (S.store.get('donos', {}) || {})[pid()] || null;
-  const r = await fetch(CFG.supabaseUrl + '/rest/v1/rpc/salinha_viagem', { method: 'POST', headers: { apikey: CFG.supabaseKey, authorization: 'Bearer ' + CFG.supabaseKey, 'content-type': 'application/json' }, body: JSON.stringify({ p_id: pid(), p_token: token, p_destino: destino || null }) });
+  let jwt = null; if (souAdm()) try { jwt = window.SALINHA_CONTA && (await window.SALINHA_CONTA.token()); } catch (e) {}
+  const r = await fetch(CFG.supabaseUrl + '/rest/v1/rpc/salinha_viagem', { method: 'POST', headers: { apikey: CFG.supabaseKey, authorization: 'Bearer ' + (jwt || CFG.supabaseKey), 'content-type': 'application/json' }, body: JSON.stringify({ p_id: pid(), p_token: token, p_destino: destino || null }) });
   if (!r.ok) throw new Error('rpc ' + r.status); return r.json();
 }
 let ocupado = false;
@@ -233,7 +236,7 @@ function miniatura(id) {
   return c;
 }
 function botao() {
-  if (!S.dono || !S.dono() || $('#bViagem') || !$('#bar')) return;
+  if (!posso() || $('#bViagem') || !$('#bar')) return;
   if (!destinos().length && !emViagem()) return;
   const b = el('button'); b.id = 'bViagem'; b.type = 'button'; b.title = 'Levar todo mundo para outro lugar'; b.setAttribute('aria-label', 'Viagem do prédio');
   b.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 8h16v11H4zM9 8V5h6v3M9 12v3M15 12v3'/></svg>";      // mala de viagem, no traço dos outros botões
@@ -255,9 +258,10 @@ function botao() {
   b.onclick = () => { const era = pp.hidden; S.closePops(); if (era) { lista(); pp.hidden = false; } };
   const ref = $('#bLink'); if (ref && ref.parentNode === $('#bar')) $('#bar').insertBefore(b, ref); else $('#bar').append(b);
 }
+document.addEventListener('salinha-adm', () => { const g = $('#game'); if (g && !g.hidden) botao(); });
 S.on('msg', (m, p) => { if (m && m.k === 'viagem' && DEST[m.d]) partida(m.d, p && p.name ? String(p.name).slice(0, 18) : 'O dono'); });
 S.on('enter', () => {
-  setTimeout(botao, 600); setTimeout(botao, 3000);
-  const v = emViagem(); if (v && DEST[v]) setTimeout(() => { try { S.sys('O prédio está em viagem: ' + DEST[v].nome + '. ' + (S.dono() ? 'Use o botão Voltar para trazer todo mundo de volta.' : 'O dono traz todo mundo de volta quando quiser.')); } catch (e) {} }, 1600);
+  setTimeout(botao, 600); setTimeout(botao, 3000); setTimeout(botao, 8000);
+  const v = emViagem(); if (v && DEST[v]) setTimeout(() => { try { S.sys('O prédio está em viagem: ' + DEST[v].nome + '. ' + (posso() ? 'Use o botão Voltar para trazer todo mundo de volta.' : 'O dono traz todo mundo de volta quando quiser.')); } catch (e) {} }, 1600);
 });
 })();

@@ -58,7 +58,7 @@ S.on('enter', () => {
   mesas = new Map(); meus = []; buscou = false;
   setTimeout(async () => {
     await buscaMesas(); if (!O.conta()) return; await avisaNovos(false);
-    if (!minhaMesa() && !S.store.get('escaninhoDica', 0)) { S.store.set('escaninhoDica', 1); setTimeout(() => O.aviso('📬 Novo: escolha a sua mesa. Chegue perto de uma mesa, toque em Escaninho e em "Esta é a minha mesa". Aí o time pode deixar recados para você.', [], 16000, '#5aa9e6'), 4000); }
+    if (!window.SALINHA_NOVATO && !minhaMesa() && !S.store.get('escaninhoDica', 0)) { S.store.set('escaninhoDica', 1); setTimeout(() => O.aviso('📬 Novo: escolha a sua mesa. Chegue perto de uma mesa, toque em Escaninho e em "Esta é a minha mesa". Aí o time pode deixar recados para você.', [], 16000, '#5aa9e6'), 4000); }
   }, 3200);
 });
 S.on('msg', (d) => {

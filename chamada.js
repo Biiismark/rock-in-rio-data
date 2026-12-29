@@ -108,6 +108,7 @@ function aplica(p) {
 }
 setInterval(() => { nos.forEach((n, id) => { const p = S.peers.get(id); if (!p || !p.tile || !p.tile.a || p.tile.a.srcObject !== n.st) desfaz(id); }); }, 3000);
 
+S.som = { iphone: IOS, le: conf, muda: (p, c) => { guarda(p, c); aplica(p); } };      // o cartão da pessoa usa o mesmo volume
 let pop = null, popDe = null;
 const fechaPop = () => { if (pop) pop.remove(); pop = null; popDe = null; };
 function abrePop(p, t, bt) {

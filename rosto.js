@@ -16,7 +16,7 @@ function estado(p) {
   const s = stDe(p); return [STATUS[s][0], STATUS[s][1], s ? 1 : 0];
 }
 S.estadoDe = estado;
-S.etiqueta = (p) => { if (S.mudoTodos && S.mudoTodos(p)) return ['Sem microfone', MUDO, '#fff']; const e = estado(p); return e[2] ? [e[0], e[1], e[1] === PRIV || e[1] === STATUS[2][1] ? '#fff' : '#14161f'] : null; };
+// (o texto do status saiu de cima do boneco: ali fica só a bolinha colorida; o nome do status está no cartão, na lista e no minimapa)
 
 // ---------- emoji do chat em cima da cabeça ----------
 // mensagem só de emoji: aparece grande, saltando, sem balão. Texto com emoji: o balão continua e o emoji sobe em cima dele.
@@ -64,7 +64,8 @@ function nome(c, t, x, y, mm, dpr) {
   const cx = Math.max(6 * dpr + w / 2, Math.min(c.canvas.width - 6 * dpr - w / 2, x)), cy = y; c.fillStyle = 'rgba(15,17,26,.95)'; c.beginPath(); if (c.roundRect) c.roundRect(cx - w / 2, cy - h / 2, w, h, 6 * dpr); else c.rect(cx - w / 2, cy - h / 2, w, h); c.fill(); c.fillStyle = '#fff'; c.fillText(t, cx, cy + 0.5 * dpr);
 }
 S.miniMapa = (c, mm, lista, me, map, dpr, now) => {
-  const r = (mm.w / dpr < 140 ? 6.5 : 8.5) * dpr, lw = 1.8 * dpr, pr = r + 2 * dpr, pos = lista.filter((p) => p && !p.ghost || p === me).map((p) => ({ p, x: Math.max(mm.x + pr, Math.min(mm.x + mm.w - pr, mm.x + (p.rx + 0.5) / map.w * mm.w)), y: Math.max(mm.y + pr, Math.min(mm.y + mm.h - pr, mm.y + p.ry / map.h * mm.h)) }));
+  const r = (mm.w / dpr < 140 ? 6.5 : mm.w / dpr > 300 ? 11 : 8.5) * dpr, lw = 1.8 * dpr, pr = r + 2 * dpr, pos = lista.filter((p) => p && !p.ghost || p === me).map((p) => ({ p, x: Math.max(mm.x + pr, Math.min(mm.x + mm.w - pr, mm.x + (p.rx + 0.5) / map.w * mm.w)), y: Math.max(mm.y + pr, Math.min(mm.y + mm.h - pr, mm.y + p.ry / map.h * mm.h)) }));
+  botoes(mm, dpr);
   c.save(); const gs = grupos(pos, me, r), eu = pos.find((q) => q.p === me); marcas = [];
   // grupo escondido atrás de você: sai para o lado
   if (eu) gs.forEach((g) => { const d = Math.hypot(g.x - eu.x, g.y - eu.y), q = r * 2.1; if (d < q) { const a = d > 1 ? Math.atan2(g.y - eu.y, g.x - eu.x) : 0; g.x = eu.x + Math.cos(a) * q; g.y = eu.y + Math.sin(a) * q; if (g.x > mm.x + mm.w - pr) g.x = eu.x - q; if (g.x < mm.x + pr) g.x = eu.x + q; if (g.y > mm.y + mm.h - pr) g.y = eu.y - q; if (g.y < mm.y + pr) g.y = eu.y + q; } });
@@ -76,6 +77,25 @@ S.miniMapa = (c, mm, lista, me, map, dpr, now) => {
   const x = rato && rato.x * dpr, y = rato && rato.y * dpr; if (rato && x >= mm.x - pr && x <= mm.x + mm.w + pr && y >= mm.y - pr && y <= mm.y + mm.h + pr) { const m = marcas.map((q) => [Math.hypot(q.x - x, q.y - y), q]).filter(([d, q]) => d < q.r + 3 * dpr).sort((a, b) => a[0] - b[0])[0]; if (m) nome(c, m[1].t, m[1].x, m[1].y + r + 15 * dpr, mm, dpr); }
   c.restore();
 };
+// três tamanhos: um toque no pequeno aumenta; no aumentado, o toque leva você até o lugar. Os botões − e + trocam quando quiser.
+const TAM = [[180, 112], [320, 210], [480, 330]]; let nivel = Math.max(0, Math.min(2, (S.store && S.store.get('miniTam', 0)) | 0)), nitido = null;
+const mudaTam = (n) => { nivel = Math.max(0, Math.min(2, n)); if (S.store) S.store.set('miniTam', nivel); };
+S.miniLarg = (cel, map) => { const alt = innerHeight * (cel ? 0.42 : 0.56), l = TAM[nivel][cel ? 1 : 0]; return Math.round(Math.max(cel ? 112 : 180, Math.min(l, innerWidth - (cel ? 24 : 90), nivel ? alt * map.w / map.h : l))); };
+S.miniImg = (map, w) => {      // aumentado: o desenho é refeito mais fino, uma vez por mapa
+  if (!nivel || w <= map.thumb.width * 1.15) return null; if (nitido && nitido.m === map) return nitido.cv; if (!nitido || nitido.m !== map) { nitido = { m: map, cv: null }; setTimeout(() => { try { nitido.cv = S.renderMap(map, Math.min(20, Math.ceil(480 * Math.min(2, devicePixelRatio || 1) / map.w))); } catch (e) {} }, 60); } return null;
+};
+S.miniPos = (mm, dpr, cel) => {      // aumentado: sai de cima dos botões da direita e das câmeras
+  if (!nivel) return; if (cel) { mm.y -= 214 * dpr; return; } mm.x -= 60 * dpr;
+  document.querySelectorAll('#tiles .tile').forEach((t) => { const r = t.getBoundingClientRect(), a = mm.x / dpr - 8, y = mm.y / dpr; if (r.width && r.right > a && r.left < a + mm.w / dpr + 16 && r.bottom + 10 > y && r.top < innerHeight * 0.4 && r.bottom < innerHeight * 0.45) mm.y = (r.bottom + 10) * dpr; });
+};
+S.miniToque = () => { if (nivel) return false; mudaTam(1); return true; };
+let bts = null;
+function botoes(mm, dpr) {
+  const G = $('#game'); if (!G) return;
+  if (!bts) { bts = el('div'); bts.id = 'mmBt'; [['Diminuir o minimapa', 'M5 12h14', -1], ['Aumentar o minimapa', 'M12 5v14M5 12h14', 1]].forEach(([t, d, q]) => { const b = el('button'); b.type = 'button'; b.title = t; b.setAttribute('aria-label', t); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; b.onclick = (e) => { e.stopPropagation(); mudaTam(nivel + q); b.blur(); }; bts.append(b); }); G.append(bts); }
+  const k = [mm.x / dpr, (mm.y + mm.h) / dpr, nivel].map(Math.round).join(); if (bts.dataset.k === k) return; bts.dataset.k = k;
+  bts.style.left = Math.round(mm.x / dpr + 5) + 'px'; bts.style.top = Math.round((mm.y + mm.h) / dpr - 33) + 'px'; bts.children[0].disabled = nivel === 0; bts.children[1].disabled = nivel === 2;
+}
 addEventListener('pointermove', (e) => { const cv = $('#cv'); if (e.pointerType === 'touch' || !cv || e.target !== cv) { rato = null; return; } const b = cv.getBoundingClientRect(); rato = { x: e.clientX - b.left, y: e.clientY - b.top }; }, { passive: true });
 
 // ---------- botão de status ----------
@@ -86,6 +106,7 @@ const css = el('style'); css.textContent = `
 #stMenu button{border:0;color:inherit;font:800 14.5px Nunito,system-ui,sans-serif;cursor:pointer}#stMenu .op{display:flex;align-items:center;gap:11px;width:100%;min-height:42px;padding:0 11px;border-radius:10px;background:transparent;text-align:left}#stMenu .op:hover{background:rgba(255,255,255,.07)}#stMenu .op.on{background:rgba(255,255,255,.1)}#stMenu .op i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}#stMenu .op.on::after{content:"";margin-left:auto;width:6px;height:11px;border:solid #f2b84b;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px)}
 #stMenu .nc{margin-top:6px;padding:10px 11px 8px;border-top:1px solid rgba(255,255,255,.1)}#stMenu .nc b{display:block;font-size:14px;font-weight:800}#stMenu .nc small{display:block;margin:2px 0 8px;color:#aab0c8;font-size:12.5px;font-weight:700;line-height:1.35}#stMenu .nc div{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#stMenu .nc button{min-height:36px;border-radius:9px;background:#2b3048;font-size:12.5px;padding:0 4px}#stMenu .nc button:hover{background:#5aa9e6;color:#0d1a26}#stMenu .nc.on div{grid-template-columns:1fr}
 #game:has(#pcard:not([hidden])) #stBt{visibility:hidden}
+#mmBt{position:absolute;z-index:8;display:flex;gap:4px}#mmBt button{width:28px;height:28px;padding:0;border:0;border-radius:8px;display:grid;place-items:center;background:rgba(15,17,26,.86);color:#fff;cursor:pointer}#mmBt button:hover{background:#39415f}#mmBt button:disabled{display:none}#mmBt svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}#game:has(.pop:not([hidden])) #mmBt{visibility:hidden}
 @media (max-width:760px){#stBt svg{display:none}#zone{left:auto!important;right:10px;transform:none!important;max-width:calc(100vw - 170px);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#stBt{left:10px;bottom:auto;top:96px;min-height:36px;font-size:13px}#stMenu{left:10px;bottom:auto;top:138px}#game:has(.pop:not([hidden])) #stBt{visibility:hidden}}
 @media (pointer:coarse) and (min-width:761px){#stBt{bottom:214px}#stMenu{bottom:262px}}`; document.head.append(css);
 const fecha = () => { const m = $('#stMenu'); if (m) m.remove(); };

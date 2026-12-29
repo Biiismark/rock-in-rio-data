@@ -62,7 +62,7 @@ S.on('person', (p) => {
   }
   const x = el('button', 'ghost', 'Fechar'); x.onclick = () => pop.remove(); pop.append(x);
   $('#game').append(pop);
-  setTimeout(() => { if (pop.isConnected) (eu ? arrumaMeu : arrumaOutro)(pop, p); }, 0);      // os outros módulos já puseram as partes deles
+  setTimeout(() => { if (!pop.isConnected) return; try { if (S.cartaoBoneco) S.cartaoBoneco(p); } catch (e) {} (eu ? arrumaMeu : arrumaOutro)(pop, p); }, 0);      // os outros módulos já puseram as partes deles
   return true;
 });
 function arrumaMeu(pop) {

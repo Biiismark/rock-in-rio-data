@@ -97,7 +97,7 @@ function conversa() {
     if (i.value.trim() === x) { i.value = ''; i.style.height = '44px'; delete rasc[c.conta]; } (c.lista = c.lista || []).push({ id: r.id, minha: true, texto: x, em: new Date().toISOString() }); if (com === c) balões(m, c); avisaOutro(c.conta, 'm'); jaBusca(); i.focus();
   };
   i.addEventListener('keydown', (k) => { k.stopPropagation(); if (k.key === 'Enter' && !k.shiftKey && !k.isComposing) { k.preventDefault(); manda(); } else if (k.key === 'Escape') { com = null; pinta(true); } }); i.addEventListener('keyup', (k) => k.stopPropagation());
-  e.append(i, bt('Enviar', 's', manda)); n.append(t, m, e); balões(m, c); if (!matchMedia('(pointer:coarse)').matches) i.focus();
+  const ev = bt('', 's ic', manda); ev.innerHTML = svg("<path d='M21 3 3 10.5l7 3 3 7z'/><path d='M21 3 10 13.5'/>"); ev.title = 'Enviar'; ev.setAttribute('aria-label', 'Enviar'); e.append(i, ev); n.append(t, m, e); balões(m, c); if (!matchMedia('(pointer:coarse)').matches) i.focus();
 }
 function balões(m, c) {
   m.textContent = ''; if (!c.lista) { m.append(el('p', null, 'Carregando…')); return; } if (!c.lista.length) m.append(el('p', null, 'Só você e ' + c.nome + ' veem esta conversa.')); let dia = '';
@@ -146,11 +146,11 @@ function recebe(d, p) {
 }
 
 // ---------- silenciar para todos ----------
-const sess = (id) => String(id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64); let mudos = new Set(), tmMudo = 0, clicouMic = 0;
+const sess = (id) => String(id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64); let mudos = new Set(), clicouMic = 0;
 S.mudoTodos = (p) => !!p && mudos.has(sess(p.id));
 const possoMudo = () => (S.dono && S.dono()) || (window.SALINHA_MODERACAO && window.SALINHA_MODERACAO.souAdm && window.SALINHA_MODERACAO.souAdm());
 async function buscaMudos() { if (!jogando() || !pid() || !S.online) return; const r = await rpc('salinha_silenciados', { p_id: pid() }); if (Array.isArray(r)) { mudos = new Set(r.map(String)); aplicaMudos(); } }
-const jaMudos = (ms) => { clearTimeout(tmMudo); tmMudo = setTimeout(buscaMudos, ms || 300); };
+const qdMudo = new Set(), jaMudos = (ms) => { const q = Date.now() + (ms || 300); for (const x of qdMudo) if (Math.abs(x - q) < 700) return; qdMudo.add(q); setTimeout(() => { qdMudo.delete(q); buscaMudos(); }, ms || 300); };      // cada aviso tem a sua hora: gente entrando não adia a conferência de ninguém
 function aplicaMudos() {
   if (!jogando()) return; S.peers.forEach((p) => { const a = p.tile && p.tile.a, st = a && a.srcObject; if (st && st.getAudioTracks) { const on = !S.mudoTodos(p); st.getAudioTracks().forEach((t) => { if (t.enabled !== on) t.enabled = on; }); } if (p.tile && p.tile.t) p.tile.t.classList.toggle('cv-mudo', S.mudoTodos(p)); });
   const eum = S.mudoTodos(eu()), b = $('#bMic'); let f = $('#cvMudo'); if (eum && b && !b.classList.contains('off')) { b.click(); if (Date.now() - clicouMic > 5000) { clicouMic = Date.now(); som('peca'); } } if (eum && !f) { f = el('div', null, 'O dono do prédio desligou o seu microfone para todos. Você ainda ouve e usa o chat.'); f.id = 'cvMudo'; f.setAttribute('role', 'status'); $('#game').append(f); } else if (!eum && f) { f.remove(); S.toast('Seu microfone foi liberado. Ligue quando quiser falar.', 5000); }
@@ -178,9 +178,9 @@ S.on('msg', (d, p) => {
   if (d.k === 'mudo') { jaMudos(400 + Math.random() * 600); return; } if (d.to !== eu().id) return;
   if (d.k === 'lpr') recebe(d, p); else if (d.k === 'pm') { if (Date.now() - (ult[p.id] || 0) < 400) return jaBusca(); ult[p.id] = Date.now(); jaBusca(); if (com && com.conta === cidDe(p) && aberto()) le(); }
 });
-S.on('enter', () => { D = vazio(); carregou = false; com = null; acaba(); setTimeout(monta, 500); setTimeout(busca, 4000); jaMudos(3500); });
+S.on('enter', () => { D = vazio(); carregou = false; com = null; acaba(); setTimeout(monta, 500); setTimeout(busca, 4000); jaMudos(1500); jaMudos(4500); });
 let nP = 0, nG = 0; setInterval(() => {
-  if (!jogando()) return; aplicaMudos(); if (S.peers.size !== nG) { if (S.peers.size > nG) { jaMudos(5000 + Math.random() * 2000); } nG = S.peers.size; }
+  if (!jogando()) return; aplicaMudos(); if (S.peers.size !== nG) { if (S.peers.size > nG) { jaMudos(1500 + Math.random() * 800); jaMudos(3500 + Math.random() * 800); jaMudos(6500 + Math.random() * 1500); } nG = S.peers.size; }
   if (lig) { if (!S.peers.has(lig.id)) acaba(lig.nome + ' saiu do prédio.'); else if (lig.fase !== 'ativa' && Date.now() - lig.t > 30000) { if (lig.fase === 'chamando') manda(lig.id, 'fim'); acaba(lig.fase === 'chamando' ? lig.nome + ' não atendeu.' : lig.nome + ' ligou e você não atendeu.'); } else barra(); }
   if (++nP % 45 === 0 && !document.hidden) { busca(); buscaMudos(); if (com && aberto()) le(); }
 }, 1000);

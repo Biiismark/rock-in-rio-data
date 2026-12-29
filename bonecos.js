@@ -15,13 +15,13 @@ function piscando(L, t) { const e = estado(L), q = (t + e.desloc) % (e.pisca * 2
 window.SALINHA_ANIM = { estado };
 // ---------- personagens novos (folhas de 24 poses) ----------
 // Cada personagem vem num arquivo só dele (pessoa-<id>.webp), baixado quando alguém usa esse personagem; a escolha
-// mostra a primeira pose de todos numa folha pequena (pessoas-mini.webp). Antes era um arquivo único de 4,8 MB.
+// mostra a primeira pose de todos numa folha pequena (pessoas-mini2.webp, em grade). Antes era um arquivo único de 4,8 MB.
 const P = { img: null, mini: null, M: null, idx: {}, vem: null, tiras: new Map() }; window.SALINHA_PESSOAS = P;
 function carregaPessoas() {
-  if (!P.vem) P.vem = fetch('pessoas.json').then((r) => r.json()).then((j) => new Promise((res) => {
+  if (!P.vem) P.vem = fetch('pessoas2.json').then((r) => r.json()).then((j) => new Promise((res) => {
     const im = new Image();
     im.onload = () => { P.M = j; j.ids.forEach((id, n) => { P.idx[id] = n; }); P.mini = im; P.img = true; res(true); try { if (S.look && S.look()) S.look(S.look()); } catch (e) {} };
-    im.onerror = () => res(false); im.src = 'pessoas-mini.webp';
+    im.onerror = () => res(false); im.src = j.mini;
   })).catch(() => false);
   return P.vem;
 }
@@ -51,15 +51,32 @@ function assento(x, y, dir) {
 // enquanto o arquivo do personagem chega: a primeira pose, parada
 function pessoaParada(c, x, y, id) {
   const Mp = P.M, n = P.idx[id], k = TALL / Mp.body, w = Mp.cw * k, h = Mp.ch * k;
-  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(P.mini, n * Mp.cw, 0, Mp.cw, Mp.ch, x - w / 2, y + 0.03 - h, w, h);
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(P.mini, n % Mp.col * Mp.cw, Math.floor(n / Mp.col) * Mp.ch, Mp.cw, Mp.ch, x - w / 2, y + 0.03 - h, w, h);
 }
 // ---------- personagens exclusivos: só aparecem na escolha da conta dona (a conta é conferida por um resumo do id) ----------
-const EXCL = { pmuse: { arq: 'pessoa-muse.webp', nome: 'Muse', dono: 'b68934117de55926d04d5845', img: null, vem: null } };
+const EXCL = { pmuse: { arq: 'pessoa-muse.webp', nome: 'Muse', dono: 'b68934117de55926d04d5845', fixo: true, img: null, vem: null } };
 const MX = { cw: 160, ch: 160, body: 147, pe: 158 };
 function exclImg(id) {
   const e = EXCL[id]; if (!e.vem) e.vem = new Promise((res) => { const i = new Image(); i.onload = () => { e.img = i; res(i); try { if (S.look && S.look() && S.look().pre === id) S.look(S.look()); } catch (x) {} }; i.onerror = () => { e.vem = null; res(null); }; i.src = e.arq; });
   return e;
 }
+// personagem fixo: a conta dona usa sempre este e não troca (entrada, cartão e montador ficam sem as opções de boneco)
+let fixoId = '', fixoDe = null;
+const cssFixo = el('style'); cssFixo.textContent = 'body.bn-fixo #lobby .tabs,body.bn-fixo #lobby .opts,body.bn-fixo #rnd,body.bn-fixo #pcard .meuBoneco .prontos,body.bn-fixo #pcard .meuBoneco .swl,body.bn-fixo #pcard .meuBoneco .m2bt,body.bn-fixo #pcard .meuBoneco .m2bt+button.ghost,body.bn-fixo #pcard .meuBoneco .bn-filtro{display:none!important}.bn-nota{margin:0;padding:11px 13px;border-radius:12px;background:rgba(255,255,255,.06);color:#c3c8da;font:700 13.5px/1.45 Nunito,system-ui,sans-serif}body:not(.bn-fixo) .bn-nota{display:none}';
+document.head.append(cssFixo);
+const notaFixo = () => el('p', 'bn-nota', 'Este personagem é exclusivo desta conta e fica sempre com ela.');
+async function travaFixo() {
+  try {
+    const u = (window.SALINHA_CONTA && window.SALINHA_CONTA.uid) || '';
+    if (u !== fixoDe) { fixoDe = u; fixoId = ''; if (u) for (const id of Object.keys(EXCL)) if (EXCL[id].fixo && await souDono(id)) { fixoId = id; break; } document.body.classList.toggle('bn-fixo', !!fixoId); }
+    if (!fixoId) return; exclImg(fixoId);
+    const me = S.me && S.me(), L = me ? me.look : S.look && S.look();
+    if (L && L.pre !== fixoId) { const N = Object.assign({}, L, { pre: fixoId }); if (me) me.look = N; if (S.look) S.look(N); S.store.set('look', N); if (me && S.retrack) S.retrack(); }
+    const op = document.querySelector('#lobby .opts'); if (op && !document.querySelector('#lobby .bn-nota')) op.after(notaFixo());
+  } catch (e) {}
+}
+setInterval(travaFixo, 1000); setTimeout(travaFixo, 300);
+window.SALINHA_BONECO_FIXO = () => fixoId;
 // prova no servidor: só a conta dona consegue; quem não tiver prova conferida aparece para os outros com um boneco comum
 const CFGb = window.SALINHA_CONFIG || {}; let donoCache = {};
 async function rpcB(nome, args, comConta) {
@@ -121,14 +138,17 @@ function pessoa(c, x, y, L, dir, t, moving, sit, fonte, linha, Mf) {
     alt = h * (1 + 0.016 * r); larg = w * (1 - 0.007 * r); topo = y + 0.03 - alt;
   }
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  if (sit && dir === 'up') { const f = 0.84; c.drawImage(src, col * Mp.cw, n * Mp.ch, Mp.cw, Mp.ch * f, x - larg / 2, topo, larg, alt * f); return; }      // de costas: os pés não passam por baixo do encosto
   if (espelha) { c.save(); c.translate(x, 0); c.scale(-1, 1); c.drawImage(src, col * Mp.cw, n * Mp.ch, Mp.cw, Mp.ch, -larg / 2, topo, larg, alt); c.restore(); }
   else c.drawImage(src, col * Mp.cw, n * Mp.ch, Mp.cw, Mp.ch, x - larg / 2, topo, larg, alt);
 }
+// o adm tem o desenho dele nas mesmas 24 poses (foto.js chama aqui); enquanto o arquivo não chega, devolve false e vale o adm.webp
+P.adm = (c, x, y, L, dir, t, moving, sit, v) => { const src = tiraPessoa('adm' + v); if (!src) return false; pessoa(c, x, y, L, dir, t, moving, sit, src, 0, MX); return true; };
 // miniatura para a escolha de personagem (mesmo tamanho das antigas, pés no mesmo lugar)
 function miniatura(id) {
   const cv = el('canvas'); cv.width = M ? M.cw : 144; cv.height = M ? M.ch : 186; const g = cv.getContext('2d');
   if (EXCL[id]) { const e = exclImg(id), pinta = () => g.drawImage(e.img, 0, 0, MX.cw, MX.ch, (cv.width - MX.cw) / 2, cv.height * (1 - 2 / 124) - MX.pe, MX.cw, MX.ch); if (e.img) pinta(); else e.vem.then((i) => { if (i) pinta(); }); }
-  else if (/^p/.test(id) && P.mini) { const n = P.idx[id], Mp = P.M; g.drawImage(P.mini, n * Mp.cw, 0, Mp.cw, Mp.ch, (cv.width - Mp.cw) / 2, cv.height * (1 - 2 / 124) - Mp.pe, Mp.cw, Mp.ch); }
+  else if (/^p/.test(id) && P.mini) { const n = P.idx[id], Mp = P.M; g.drawImage(P.mini, n % Mp.col * Mp.cw, Math.floor(n / Mp.col) * Mp.ch, Mp.cw, Mp.ch, (cv.width - Mp.cw) / 2, cv.height * (1 - 2 / 124) - Mp.pe, Mp.cw, Mp.ch); }
   else if (img && idx[id] != null) g.drawImage(img, 0, idx[id] * M.ch, M.cw, M.ch, 0, 0, M.cw, M.ch);
   return cv;
 }
@@ -204,15 +224,60 @@ const ready = fetch('bonecos.json').then((r) => r.json()).then((j) => new Promis
 // Personagens reservados: têm o mesmo rosto dos bonecos de adm, então saíram da escolha de todo mundo.
 // Quem já usava um deles aparece (e fica) com o substituto.
 const RESERVADO = { b0: 'b10', c1: 'c5' };
+// Fora da escolha (o desenho continua existindo: quem já usa um destes segue com ele até trocar).
+// a*, b*: primeira versão, traço antigo. n*, pn*: Natal. p35, p36, p38, p40: sobravam cadeirantes; ficam uma mulher (p39) e um homem (p34).
+const SAIU = (id) => /^(a\d|b\d|n\d|pn\d)/.test(id) || /^p(35|36|38|40)$/.test(id);
+// Grupo de cada personagem, só para o filtro da escolha. Quem não estiver aqui aparece nos dois.
+const GRUPO = {}; 'p02 p03 p04 p07 p11 p12 p14 p15 p19 p20 p22 p23 p32 p34 p37 c3 c5 c7'.split(' ').forEach((k) => { GRUPO[k] = 'm'; });
+'p01 p05 p06 p08 p09 p10 p13 p16 p17 p18 p21 p24 p25 p26 p27 p28 p29 p30 p31 p33 p39 p45 p46 p47 p48 c0 c2 c4 c6 c8 d0'.split(' ').forEach((k) => { GRUPO[k] = 'f'; });
+const GRUPOS = [['m', 'Masculinos'], ['f', 'Femininos'], ['x', 'Bichos e fantasia'], ['todos', 'Ver todos']], grupo = () => { const g = S.store.get('generoBoneco', null); return GRUPOS.some((q) => q[0] === g) ? g : null; };
+const grupoDe = (id) => GRUPO[id] || (P.M && P.M.grupos && P.M.grupos[id]);
+const noGrupo = (id, g) => { const q = grupoDe(id); return !g || g === 'todos' || (q ? q === g : g !== 'x'); };
 function ordem() {
-  const d = new Date(), natal = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
-  const eNatal = (id) => id[0] === 'n' || /^pn/.test(id);
   const novos = P.M ? P.M.ids.slice() : [], velhos = M ? M.ids.filter((id) => !RESERVADO[id]) : [];
-  const fila = novos.concat(velhos).map((id, n) => [id, n]);
-  return fila.sort((a, b) => (natal ? eNatal(b[0]) - eNatal(a[0]) : eNatal(a[0]) - eNatal(b[0])) || a[1] - b[1]);
+  return novos.concat(velhos).filter((id) => !SAIU(id)).map((id, n) => [id, n]);
 }
+// três botões que filtram uma grade de personagens; a escolha fica guardada e dá para trocar quando quiser
+function filtro(g) {
+  const f = el('div', 'gbF'); f.setAttribute('role', 'group'); f.setAttribute('aria-label', 'Quais personagens mostrar');
+  const pinta = () => { const v = grupo() || 'todos'; [...f.children].forEach((q) => { const on = q.dataset.g === v; q.classList.toggle('on', on); q.setAttribute('aria-pressed', on ? 'true' : 'false'); }); [...g.querySelectorAll('.pb')].forEach((q) => { q.hidden = !noGrupo(q.dataset.id, v); }); };
+  GRUPOS.forEach(([k, n]) => { const q = el('button', null, n); q.type = 'button'; q.dataset.g = k; q.onclick = () => { S.store.set('generoBoneco', k); document.dispatchEvent(new Event('salinha-grupo')); }; f.append(q); });
+  const ouve = () => { if (!f.isConnected && f._visto) { document.removeEventListener('salinha-grupo', ouve); return; } f._visto = f.isConnected; pinta(); }; document.addEventListener('salinha-grupo', ouve); setTimeout(ouve, 0);
+  new MutationObserver(pinta).observe(g, { childList: true }); pinta(); return f;
+}
+const veste = (id) => { const me = S.me && S.me(), L = Object.assign({}, (me && me.look) || S.look(), { pre: id }); if (me) me.look = L; if (S.look) S.look(L); S.store.set('look', L); if (me && S.retrack) S.retrack(); };
+// Uma vez só, depois de entrar: que personagens a pessoa quer ver. Ninguém precisa dizer o próprio gênero: "Ver todos" vale igual.
+function telaGrupo() {
+  if ($('#gbTela') || grupo() || !P.M || !P.mini) return; const me = S.me && S.me(); if (!me) return;
+  const T = el('div'), cx = el('div', 'cx'), h = el('h3', null, 'Escolha seu personagem'), tx = el('p', null, 'Que personagens você quer ver primeiro? Dá para trocar depois clicando no seu boneco.'), ops = el('div', 'ops'); T.id = 'gbTela'; T.setAttribute('role', 'dialog'); T.setAttribute('aria-modal', 'true'); T.setAttribute('aria-labelledby', 'gbT'); h.id = 'gbT';
+  const fecha = () => { T.remove(); removeEventListener('keydown', tecla, true); }, tecla = (e) => { if (e.key === 'Escape') { if (!grupo()) S.store.set('generoBoneco', 'todos'); fecha(); } if (e.key !== 'Tab') e.stopPropagation(); };
+  const AMOSTRA = { m: ['p62', 'p07', 'p55'], f: ['p58', 'p13', 'p66'], x: ['p103', 'p107', 'p96'], todos: ['p78', 'p101', 'p60'] };
+  GRUPOS.forEach(([k, n]) => {
+    const b = el('button', 'op'), fila = el('div', 'fila'); b.type = 'button'; AMOSTRA[k].forEach((id) => fila.append(miniatura(id))); b.append(fila, el('b', null, n));
+    b.onclick = () => {
+      S.store.set('generoBoneco', k); document.dispatchEvent(new Event('salinha-grupo')); ops.remove(); T.classList.add('dois'); tx.textContent = 'Toque em um para usar, ou continue com o seu.';
+      const g = el('div', 'prontos'), pe = el('div', 'pe'), ok = el('button', 'ok', 'Continuar com o meu'); ok.type = 'button'; ok.onclick = fecha;
+      const marca = () => [...g.children].forEach((q) => q.classList.toggle('on', q.dataset.id === (S.me().look && S.me().look.pre)));
+      ordem().forEach(([id]) => { const q = el('button', 'pb'); q.type = 'button'; q.dataset.id = id; q.title = (P.M.nomes && P.idx[id] != null && P.M.nomes[P.idx[id]]) || 'Usar este personagem'; q.setAttribute('aria-label', q.title); q.append(miniatura(id)); q.onclick = () => { veste(id); marca(); ok.textContent = 'Pronto'; }; g.append(q); });
+      pe.append(ok); cx.append(filtro(g), g, pe); marca(); ok.focus();
+    }; ops.append(b);
+  });
+  cx.append(h, tx, ops); T.append(cx); document.body.append(T); addEventListener('keydown', tecla, true); ops.querySelector('button').focus();
+}
+// espera a foto obrigatória, o tutorial e qualquer outra tela por cima sumirem de vez antes de aparecer
+S.on('enter', () => {
+  if (grupo()) return; let calmo = 0; const t0 = Date.now(), iv = setInterval(() => {
+    if (grupo() || $('#gbTela') || Date.now() - t0 > 36e5) { clearInterval(iv); return; } if (Date.now() - t0 < 7000) return;
+    const G = $('#game'), ocupado = !G || G.hidden || document.hidden || $('#fjTela, #ttCaixa, #eqDaily, #pcard:not([hidden]), #mapa, .pop:not([hidden])') || (window.SALINHA_JOGOS && window.SALINHA_JOGOS.aberto && window.SALINHA_JOGOS.aberto());
+    calmo = ocupado ? 0 : calmo + 1; if (calmo >= 4) telaGrupo();
+  }, 1000);
+});
 const css = el('style');
-css.textContent = '.prontos{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}.prontos[hidden]{display:none}.prontos p{grid-column:1/-1;margin:0 0 2px;color:var(--mute);font-size:13px}'
+css.textContent = '.pb[hidden]{display:none}.gbF{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;grid-column:1/-1}.gbF button{flex:1 1 auto;white-space:nowrap;min-height:38px;border:0;border-radius:11px;background:rgba(255,255,255,.08);color:inherit;font:800 13.5px Nunito,system-ui,sans-serif;cursor:pointer;padding:0 8px}.gbF button:hover{background:rgba(255,255,255,.15)}.gbF button.on{background:#f2b84b;color:#231a05}'
+  + '#gbTela{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:14px;background:rgba(8,9,14,.78);font-family:Nunito,system-ui,sans-serif;color:#f3f1ea}#gbTela .cx{width:min(620px,100%);max-height:calc(100dvh - 28px);display:flex;flex-direction:column;box-sizing:border-box;padding:22px;border-radius:22px;background:#1b2036;border:1px solid rgba(255,255,255,.14);box-shadow:0 26px 60px rgba(0,0,0,.6)}#gbTela h3{margin:0;font:800 24px/1.15 "Bricolage Grotesque",Nunito,system-ui,sans-serif;text-transform:none}#gbTela p{margin:6px 0 16px;color:#cfd3e4;font-weight:700;font-size:15px;line-height:1.4}'
+  + '#gbTela .ops{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}#gbTela .op{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px 14px;border:2px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(255,255,255,.05);color:inherit;cursor:pointer}#gbTela .op:hover,#gbTela .op:focus-visible{border-color:#f2b84b;background:rgba(242,184,75,.14);outline:0}#gbTela .op b{font:900 16px Nunito,system-ui,sans-serif}#gbTela .fila{display:flex;justify-content:center;width:100%}#gbTela .fila canvas{width:46%;height:auto;margin:0 -9%}'
+  + '#gbTela .prontos{overflow-y:auto;min-height:0;padding:3px;grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}#gbTela .pe{padding-top:14px}#gbTela .ok{width:100%;height:48px;border:0;border-radius:13px;background:#f2b84b;color:#231a05;font:900 16px Nunito,system-ui,sans-serif;cursor:pointer}@media (max-width:520px){#gbTela .cx{padding:16px}#gbTela .ops{grid-template-columns:1fr}#gbTela .op{flex-direction:row;padding:6px 12px;gap:12px}#gbTela .fila{width:138px}}'
+  + '.prontos{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}.prontos[hidden]{display:none}.prontos p{grid-column:1/-1;margin:0 0 2px;color:var(--mute);font-size:13px}'
   + '.pb{background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:14px;padding:4px 2px 2px;cursor:pointer;transition:transform .15s,border-color .15s,background .2s}.pb:hover{transform:translateY(-2px);background:rgba(255,255,255,.1)}'
   + '#lobby .stage #avPrev{image-rendering:auto}'
   + '.prontos.mini{grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px;max-height:150px;overflow-y:auto;padding:3px;margin:6px 0 14px}.meuBoneco .swl{margin-top:2px}'
@@ -235,7 +300,6 @@ S.on('lobby', () => setTimeout(async () => {
   const mark = () => { const p = S.look().pre; [...g.querySelectorAll('.pb')].forEach((q) => q.classList.toggle('on', q.dataset.id === p)); };
   b.onclick = show;
   g.append(el('p', null, 'Escolha um boneco pronto, ou monte o seu nas outras abas.'));
-  // na época de Natal os personagens natalinos aparecem primeiro
   ordem().forEach(([id, n]) => {
     const t = el('button', 'pb'), cv = miniatura(id); t.type = 'button'; t.dataset.id = id; t.title = (P.M && P.M.nomes && P.idx[id] != null ? P.M.nomes[P.idx[id]] : 'Usar este boneco');
     t.append(cv); t.onclick = () => { const L = Object.assign({}, S.look(), { pre: id }); S.look(L); S.store.set('look', L); mark(); }; g.append(t);
@@ -245,19 +309,20 @@ S.on('lobby', () => setTimeout(async () => {
   opts.addEventListener('click', (e) => { if (e.target.closest('.sw')) off(e); }, true);
   opts.addEventListener('input', off, true);
   const rnd = $('#rnd'); if (rnd) rnd.addEventListener('click', () => setTimeout(mark, 0));
-  tabs.append(b); opts.append(g); mark(); show();
+  g.firstElementChild.after(filtro(g)); tabs.append(b); opts.append(g); mark(); show();
   Object.keys(EXCL).forEach((id) => souDono(id).then((ok) => {
     if (!ok || g.querySelector('.pb[data-id="' + id + '"]')) return;
     const t = el('button', 'pb'), cv = miniatura(id); t.type = 'button'; t.dataset.id = id; t.title = EXCL[id].nome + ' (só seu)';
-    t.append(cv); t.onclick = () => { const L = Object.assign({}, S.look(), { pre: id }); S.look(L); S.store.set('look', L); mark(); }; g.firstElementChild.after(t);
+    t.append(cv); t.onclick = () => { const L = Object.assign({}, S.look(), { pre: id }); S.look(L); S.store.set('look', L); mark(); }; (g.querySelector('.gbF') || g.firstElementChild).after(t);
     if (!S.store.get('excl_' + id, 0)) { S.store.set('excl_' + id, 1); const L = Object.assign({}, S.look(), { pre: id }); S.look(L); S.store.set('look', L); }
     mark();
   }));
 }, 40));
 
 // Dentro do mapa: clicar no próprio boneco deixa trocar o nome e o personagem; no cartão dos outros entra o soquinho.
-S.on('person', (p) => {
-  const pop = $('#pcard'), head = pop && pop.querySelector('.ph2'); if (!head) return;
+// (os arquivos chegam em qualquer ordem: se este rodar antes de o cartão existir, o perfil.js chama S.cartaoBoneco depois)
+const noCartao = (p) => {
+  const pop = $('#pcard'), head = pop && pop.querySelector('.ph2'); if (!head || pop.dataset.bn) return; pop.dataset.bn = 1;
   const me = S.me();
   if (p !== me) {
     if (!S.punch) return;
@@ -268,7 +333,7 @@ S.on('person', (p) => {
     };
     pop.insertBefore(b, pop.lastElementChild); return;
   }
-  const box = el('div', 'meuBoneco'), lab = el('label', 'f', 'Nome'), inp = el('input'); let espera = 0;
+  const box = el('div', 'meuBoneco'), lab = el('label', 'f', 'Nome'), inp = el('input'); let espera = 0; box.append(notaFixo());
   inp.maxLength = 18; inp.value = me.name; inp.autocomplete = 'off'; lab.style.marginBottom = '12px'; lab.append(inp); box.append(lab);
   inp.oninput = () => {
     const v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 18); if (!v) return;
@@ -286,7 +351,7 @@ S.on('person', (p) => {
       t.onclick = () => { const L = Object.assign({}, me.look, { pre: id }); me.look = L; if (S.look) S.look(L); S.store.set('look', L); pinta(); S.retrack(); };
       g.append(t);
     });
-    box.append(el('div', 'swl', 'Personagem'), g); pinta();
+    box.append(el('div', 'swl', 'Personagem'), filtro(g), g); pinta();
     Object.keys(EXCL).forEach((id) => souDono(id).then((ok) => {
       if (!ok) return; const t = el('button', 'pb'), cv = miniatura(id); t.type = 'button'; t.dataset.id = id; t.title = EXCL[id].nome + ' (só seu)'; t.append(cv);
       t.onclick = () => { const L = Object.assign({}, me.look, { pre: id }); me.look = L; if (S.look) S.look(L); S.store.set('look', L); pinta(); S.retrack(); };
@@ -294,7 +359,8 @@ S.on('person', (p) => {
     }));
   }
   head.after(box);
-});
+};
+S.on('person', (p) => { noCartao(p); }); S.cartaoBoneco = noCartao;
 
 // Aviso do dono do prédio: chega com som de sino e um clarão no topo da tela.
 function sino() {

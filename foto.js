@@ -42,7 +42,7 @@ function aplicaPoderes() {
 }
 const visualDe = (p) => (!p || p.bot ? null : p === S.me() ? (meuAdm && PODER.get('coroa') ? meuVisual || 'claro' : null) : conferidos.get(p.id + ':' + (p.meta && p.meta.adm)) || null);
 const ehAdm = (p) => !!visualDe(p);
-S.ehAdm = ehAdm;
+S.ehAdm = ehAdm; S.visualAdm = visualDe;
 // conversa por proximidade: com um adm no meio, o alcance da voz fica 2,5 vezes maior (dos dois lados)
 S.raioExtra = (p) => ((meuAdm && PODER.get('coroa') && PODER.get('alcance')) || (p && ehAdm(p) && !(p.meta && p.meta.admCurto)) ? 2 : 1);      // o alcance comum subiu para 4,6 e 6: com 2x o do adm fica onde estava (9 e 12)
 async function confere() {
@@ -120,6 +120,7 @@ function embrulha() {
   const antigo = AV.draw;
   AV.draw = (c, x, y, L, dir, t, moving, sit) => {
     const v = proximo; proximo = null; const i = v && atlas ? atlasIdx[v] : undefined;
+    const PS = window.SALINHA_PESSOAS; if (v && PS && PS.adm && PS.adm(c, x, y, L || {}, dir, t, moving, sit, v)) return;
     if (i === undefined) return antigo(c, x, y, L, dir, t, moving, sit);
     const M = atlasM, k = 1.45 / M.body, w = M.cw * k, h = M.ch * k, fr = moving ? [1, 0, 2, 0][Math.floor(t / 150) % 4] : 0, sx = ((COL[dir] || 0) + fr) * M.cw, sy = i * M.ch;
     c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
@@ -171,13 +172,14 @@ S.placa = (c, p, lb, sx, sy, dpr, now, bd) => {
   c.font = '900 ' + Math.round(12 * dpr) + 'px Nunito, system-ui, sans-serif'; c.fillText(lb, x + pad + cw + tw / 2, y + h / 2 + 0.5 * dpr);
   const ax = x + w - pad - aw, ay = y + 4 * dpr, ah = h - 8 * dpr; c.fillStyle = '#3a2500'; c.beginPath(); c.moveTo(ax + ah / 2, ay); c.arcTo(ax + aw, ay, ax + aw, ay + ah, ah / 2); c.arcTo(ax + aw, ay + ah, ax, ay + ah, ah / 2); c.arcTo(ax, ay + ah, ax, ay, ah / 2); c.arcTo(ax, ay, ax + aw, ay, ah / 2); c.closePath(); c.fill();
   c.fillStyle = '#ffd066'; c.font = '900 ' + Math.round(9 * dpr) + 'px Nunito, system-ui, sans-serif'; c.fillText('ADM', ax + aw / 2, ay + ah / 2 + 0.5 * dpr);
-  if (bd) { c.fillStyle = bd; c.strokeStyle = '#1b1f2e'; c.lineWidth = 2 * dpr; c.beginPath(); c.arc(x + 2 * dpr, y + 2 * dpr, 4.5 * dpr, 0, 7); c.fill(); c.stroke(); }
+  if (bd) { c.fillStyle = bd; c.strokeStyle = '#1b1f2e'; c.lineWidth = 2 * dpr; c.beginPath(); c.arc(x - 3 * dpr, y + h / 2, 7 * dpr, 0, 7); c.fill(); c.stroke(); }
   c.font = fonte; return true;
 };
 
 // foto de perfil no quadradinho da chamada: com a câmera desligada aparece a foto no lugar da inicial
 const cssCh = el('style');
-cssCh.textContent = '#tiles .ph.comfoto{background-size:cover!important;background-position:center!important;color:transparent!important;box-shadow:0 0 0 3px rgba(255,255,255,.18)}' +
+cssCh.textContent = '#tiles .tile.adm::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;padding:3px;background:linear-gradient(135deg,#fff1b8,#f6c552 30%,#c4851a 55%,#ffe08a 80%,#c98a1b);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}#tiles .tile.adm{box-shadow:0 0 16px rgba(255,200,80,.5)}#tiles .tile.adm .nm{background:linear-gradient(135deg,#ffe08a,#f2b84b)!important;color:#3a2500!important;font-weight:900}' +
+  '#tiles .ph.comfoto{background-size:cover!important;background-position:center!important;color:transparent!important;box-shadow:0 0 0 3px rgba(255,255,255,.18)}' +
   '#tiles .tile.big .ph.comfoto,#tiles .tile.tam-m .ph.comfoto,#tiles .tile.tam-g .ph.comfoto{width:clamp(64px,24%,150px);height:auto;aspect-ratio:1/1}' +
   '#tiles .tile.tam-p .ph.comfoto{width:clamp(56px,26%,96px);height:auto;aspect-ratio:1/1}';
 document.head.append(cssCh);
@@ -191,8 +193,8 @@ function fotoNoQuadro(t, foto) {
 }
 function fotosNaChamada() {
   const tiles = document.querySelectorAll('#tiles .tile'); if (!tiles.length) return;
-  tiles.forEach((t) => { const nm = t.querySelector('.nm'); if (nm && (nm.textContent.trim() === 'Você' || nm.textContent.trim() === (window.SALINHA_T || ((s) => s))('Você'))) fotoNoQuadro(t, S.meta && S.meta.foto); });
-  for (const p of S.peers.values()) if (p.tile && p.tile.t) fotoNoQuadro(p.tile.t, p.meta && p.meta.foto);
+  tiles.forEach((t) => { const nm = t.querySelector('.nm'); if (nm && (nm.textContent.trim() === 'Você' || nm.textContent.trim() === (window.SALINHA_T || ((s) => s))('Você'))) { fotoNoQuadro(t, S.meta && S.meta.foto); t.classList.toggle('adm', ehAdm(S.me())); } });
+  for (const p of S.peers.values()) if (p.tile && p.tile.t) { fotoNoQuadro(p.tile.t, p.meta && p.meta.foto); p.tile.t.classList.toggle('adm', ehAdm(p)); }
 }
 setInterval(fotosNaChamada, 1500);
 })();

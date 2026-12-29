@@ -125,5 +125,21 @@ window.SALINHA_CONFIG = {
       b.set(15, 19, T.FLOOR); b.set(16, 19, T.FLOOR); b.fill(15, 18, 2, 1, T.MAT);
       b.spawn(15, 17);
     }
+  }, {
+    id: "cobertura", name: "Cobertura", desc: "Festa no alto do prédio: pista com DJ, piscina, bar, palco e lounges com a cidade acesa atrás",
+    w: 50, h: 32,
+    theme: { floorA: "#6d7391", floorB: "#676d8a", zoneA: "#6d7391", zoneB: "#676d8a", wallTop: "#23244a", wallFace: "#3a3868", rug: "#3a3f6b", sofa: "#e9e0cc", chair: "#9a2f4f" },
+    build: function (b) {
+      b.zone("Piscina", 1, 7, 16, 11); b.zone("Pista", 19, 8, 12, 9); b.zone("Bar", 33, 7, 16, 9); b.zone("Lounge", 33, 18, 9, 8); b.zone("Lounge rosa", 42, 19, 7, 6); b.zone("Fotos", 36, 26, 11, 4); b.zone("Palco", 1, 20, 16, 11);
+      b.spawn(24, 28);
+    }
+  }, {
+    id: "parque", name: "Parque", desc: "Gramado com lago e ponte, fonte, coreto, piquenique, jardim e café ao ar livre",
+    w: 56, h: 38,
+    theme: { floorA: "#7cc06a", floorB: "#76b964", zoneA: "#7cc06a", zoneB: "#76b964", wallTop: "#3f7a3f", wallFace: "#5a9a50", rug: "#d9c19a", sofa: "#a8643a", chair: "#a8643a" },
+    build: function (b) {
+      b.zone("Fonte", 23, 14, 10, 9); b.zone("Coreto", 4, 3, 18, 12); b.zone("Café do parque", 41, 3, 13, 11); b.zone("Piquenique", 3, 24, 11, 12); b.zone("Jardim", 15, 25, 9, 9); b.zone("Lago", 34, 22, 19, 13);
+      b.spawn(27, 25);
+    }
   }]
 };

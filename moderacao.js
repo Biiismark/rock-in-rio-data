@@ -24,13 +24,10 @@ const css = el('style');
 css.textContent = '#modAviso{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:90;width:min(560px,calc(100vw - 20px));display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:#1b2036;color:#f3f1ea;border:2px solid #6aa9ff;box-shadow:0 18px 50px rgba(0,0,0,.5);font:700 15px/1.4 Nunito,system-ui,sans-serif}'
   + '#modAviso b{display:block;color:#9cc7ff;font-size:12.5px;margin-bottom:2px}#modAviso div{flex:1}#modAviso button{border:0;background:rgba(255,255,255,.1);color:inherit;border-radius:10px;padding:6px 10px;font:800 13px Nunito,sans-serif;cursor:pointer}'
   + '.modRemovido{margin:0 0 14px;padding:14px 16px;border-radius:14px;background:rgba(239,123,123,.12);border:1px solid rgba(239,123,123,.5);color:#ffd1d1;font:700 14.5px/1.45 Nunito,system-ui,sans-serif}.modRemovido b{display:block;color:#fff;margin-bottom:2px}'
-  + '#supChamada{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#1d4ed8;color:#fff;font:800 13.5px Nunito,system-ui,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.35);pointer-events:none}'
-  + '#supChamada::before{content:"";width:9px;height:9px;border-radius:50%;background:#7dd3fc;box-shadow:0 0 0 4px rgba(125,211,252,.25)}'
-  + '.tile .supTag{position:absolute;left:6px;top:6px;z-index:4;padding:3px 8px;border-radius:999px;background:#1d4ed8;color:#fff;font:800 11px Nunito,system-ui,sans-serif;pointer-events:none}'
+  + '.tile .supTag{position:absolute;right:7px;bottom:7px;z-index:4;display:flex;align-items:center;gap:4px;padding:3px 7px;border-radius:999px;background:rgba(15,17,26,.72);color:#9cc4ff;font:800 11px Nunito,system-ui,sans-serif;pointer-events:none}.tile .supTag svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.tile:has(.supTag) .nm{max-width:calc(100% - 88px)}@media (max-width:760px){.tile .supTag{right:5px;bottom:5px;padding:4px}.tile .supTag span{display:none}.tile:has(.supTag) .nm{max-width:calc(100% - 36px)}}'
   + '.modBox{margin:10px 0 4px;padding:10px;border-radius:12px;background:rgba(106,169,255,.08);border:1px solid rgba(106,169,255,.3)}.modBox b{display:block;font:800 12.5px Nunito,sans-serif;color:#9cc7ff;margin-bottom:8px}'
   + '.modBox .bts{display:flex;flex-wrap:wrap;gap:6px}.modBox button{border:0;border-radius:9px;padding:7px 10px;font:800 12.5px Nunito,sans-serif;cursor:pointer;background:rgba(255,255,255,.1);color:#f3f1ea}.modBox button.perigo{background:#b91c1c;color:#fff}'
-  + '.supCard{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;background:#1d4ed8;color:#fff;font:800 11px Nunito,sans-serif;vertical-align:middle}'
-  + '@media (pointer:coarse){#supChamada{bottom:150px}}';
+  + '.supCard{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;background:#1d4ed8;color:#fff;font:800 11px Nunito,sans-serif;vertical-align:middle}';
 document.head.append(css);
 
 // ---------- recados da equipe ----------
@@ -117,14 +114,14 @@ async function confere() {
   if (!itens.length) return; conferindo = true;
   try { const r = await rpc('salinha_adm_confere', { p_itens: itens.slice(0, 40) }); const bons = new Set((Array.isArray(r) ? r : []).map((x) => String(x.pid))); itens.slice(0, 40).forEach((i) => conferidos.set(i.pid + ':' + i.prova, bons.has(i.pid))); } catch (e) {} finally { conferindo = false; }
 }
+const avisados = new Set();      // quem é da equipe continua identificado: aviso curto quando entra na conversa e a marquinha no quadro dela
 const ehSuporte = (p) => !!(p && p.meta && p.meta.suporte && conferidos.get(p.id + ':' + p.meta.suporte));
 setInterval(() => {
-  confere(); let naChamada = false;
+  confere();
   if (S.peers) for (const p of S.peers.values()) {
     const t = p.tile && p.tile.t, s = ehSuporte(p);
-    if (t) { const tag = t.querySelector('.supTag'); if (s && !tag) t.append(el('span', 'supTag', 'Suporte Salinha')); else if (!s && tag) tag.remove(); if (s) naChamada = true; }
+    if (t) { const tag = t.querySelector('.supTag'); if (s && !tag) { const g = el('span', 'supTag'); g.title = 'Suporte Salinha'; g.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H5a1 1 0 0 1-1-1zM20 14h-3v5h2a1 1 0 0 0 1-1zM17 19a4 4 0 0 1-4 2"/></svg>'; g.append(el('span', null, 'Suporte')); t.append(g); if (!avisados.has(p.id)) { avisados.add(p.id); S.toast(p.name + ', do Suporte Salinha, está na conversa.', 4500); } } else if (!s && tag) tag.remove(); }
   }
-  const b = $('#supChamada'); if (naChamada && !b) { const n = el('div', null, 'Suporte Salinha na chamada'); n.id = 'supChamada'; n.setAttribute('role', 'status'); document.body.append(n); } else if (!naChamada && b) b.remove();
 }, 2000);
 
 S.on('person', (p) => {

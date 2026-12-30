@@ -161,15 +161,21 @@ S.puxa = (p) => {
   const me = S.me(); if (!me) return; if (me.ghost) return S.toast('Você está invisível. Fique visível para trazer as pessoas.', 4500); if (!souAdm()) return; const t = Date.now(); if (t - ultPux < 1500) return; ultPux = t; const n = [...S.peers.values()].filter((q) => q.known && !q.bot && !q.ghost).length; if (!p && !n) return S.toast('Não tem mais ninguém aqui agora.', 3500);
   S.send({ k: 'pux', to: p ? p.id : 'todos', x: me.x, y: me.y }); S.toast(p ? 'Você trouxe ' + p.name + ' até aqui.' : 'Você trouxe todo mundo até aqui. Quem está em foco ou em ligação privada fica onde está.', 4000); S.closePops();
 };
-function vemPara(x, y) {      // lugar livre mais perto, na mesma sala do ADM
-  const m = S.map(), z = S.areaOf(x, y), g = new Set([...S.peers.values()].map((p) => p.x + ',' + p.y)), l = []; for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) { const a = x + i, b = y + j, v = (m.g[b] || [])[a]; if ((v !== 0 && v !== 7) || (!i && !j) || g.has(a + ',' + b) || S.areaOf(a, b) !== z) continue; l.push([Math.hypot(i, j * 1.15) + Math.random() * 1.1, a, b]); }
-  l.sort((a, b) => a[0] - b[0]); return l.some(([, a, b]) => S.poeEm(a, b)) || S.poeEm(x, y);
+function vemPara(x, y, todos, adm) {      // lugar livre mais perto, na mesma sala do ADM
+  const m = S.map(), z = S.areaOf(x, y), g = new Set([...S.peers.values()].map((p) => p.x + ',' + p.y)), l = []; for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) { const a = x + i, b = y + j, v = (m.g[b] || [])[a]; if ((v !== 0 && v !== 7) || (!i && !j) || (!todos && g.has(a + ',' + b)) || S.areaOf(a, b) !== z) continue; l.push([Math.hypot(i, j * 1.15) + (todos ? 0 : Math.random() * 1.1), a, b]); }
+  l.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+  // todos ao mesmo tempo: cada um pega o lugar da sua vez na fila (a mesma em todas as telas); se mesmo assim dois caírem juntos, um deles dá um passo
+  if (todos) {
+    const me = S.me(), fila = [...S.peers.values()].filter((p) => p.id !== adm && !p.bot).map((p) => String(p.id)).concat(String(me.id)).sort(), k = fila.indexOf(String(me.id)), q = l.splice(k, 1)[0]; if (q) l.unshift(q);
+    [900, 2200].forEach((t) => setTimeout(() => { const e = S.me(); if (!e || e.path && e.path.length || Math.hypot(e.x - x, e.y - y) > 8) return; const J = [...S.peers.values()].filter((p) => !p.ghost && p.x === e.x && p.y === e.y); if (J.some((p) => p.id === adm || p.bot || String(p.id) < String(e.id))) vemPara(x, y); }, t));
+  }
+  return l.some(([, a, b]) => S.poeEm(a, b)) || S.poeEm(x, y);
 }
 S.on('msg', (d, p) => {
   if (!d || !p) return; const me = S.me(); if (!me) return;
   if (d.k === 'pux') {
     if ((d.to !== me.id && d.to !== 'todos') || !(S.ehAdm && S.ehAdm(p)) || !Number.isInteger(d.x) || !Number.isInteger(d.y) || Date.now() - (ultCh['x' + p.id] || 0) < 1000) return; if (d.to === 'todos' && (me.ghost || souAdm() || S.meta.priv || (S.foco && S.foco.on()))) return; ultCh['x' + p.id] = Date.now();
-    const J = window.SALINHA_JOGOS; if (J && J.aberto && J.aberto()) J.fechar(); if (vemPara(d.x, d.y)) { if (J && J.efeito) J.efeito('porta'); const z = S.areaOf(d.x, d.y); S.toast(p.name + ' (ADM) trouxe você até ' + (z ? sala(z) : 'aqui') + '.', 5000); } return;
+    const J = window.SALINHA_JOGOS; if (J && J.aberto && J.aberto()) J.fechar(); if (vemPara(d.x, d.y, d.to === 'todos', p.id)) { if (J && J.efeito) J.efeito('porta'); const z = S.areaOf(d.x, d.y); S.toast(p.name + ' (ADM) trouxe você até ' + (z ? sala(z) : 'aqui') + '.', 5000); } return;
   }
   if (d.k === 'gst') { if (d.e === 'para') { if (p._gesto && ehDanca(p._gesto.e)) p._gesto = null; return; } if (temGesto(d.e) && (!p._gesto || performance.now() - p._gesto.t > (ehDanca(d.e) ? 250 : 900))) mostra(p, d.e); return; }
   if (d.k === 'chmr' && d.to === me.id) { S.toast(d.r === 'vou' ? p.name + ' está indo até você.' : d.r === 'foco' ? p.name + ' está em foco e pediu para ninguém chamar agora.' : p.name + ' não pode agora.', 5000); return; }

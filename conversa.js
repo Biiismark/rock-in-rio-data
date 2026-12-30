@@ -165,6 +165,7 @@ S.acoesDe = (p, g, pop) => {
   if (!p || p.bot || !p.known) return; const c = cidDe(p), fora = () => pop.remove(); const b = (ic, t, f, cl) => { const q = el('button', cl || ''); q.type = 'button'; q.innerHTML = ic; q.append(el('span', null, t)); q.onclick = () => f(q); g.append(q); return q; };
   b(I.msg, 'Mensagem', () => { if (!minha()) return semConta(); if (!c) return S.toast(p.name + ' entrou sem conta. Dá para ligar ou usar o chat do prédio.', 5000); fora(); abreCom({ conta: c, nome: p.name, foto: p.meta.foto }); });
   b(I.tel, 'Ligação privada', () => { fora(); liga(p); }); if (S.chama) b(I.chama, 'Chamar até mim', () => { fora(); S.chama(p); });
+  if (S.puxa && S.ehAdm && S.ehAdm(eu())) b(I.chama, 'Trazer até mim (ADM)', () => { fora(); S.puxa(p); }, 'feito');
   const am = c && ehAmigo(c), pd = c && D.pedidos.some((q) => q.conta === c), ev = c && D.enviados.includes(c), ba = b(am ? I.ok : I.mais, am ? 'Amigos' : pd ? 'Aceitar amizade' : ev ? 'Pedido enviado' : 'Adicionar amigo', async (q) => {
     if (!minha()) return semConta(); if (!c) return S.toast(p.name + ' entrou sem conta, então não dá para adicionar ainda.', 5000);
     if (am) { if (!q.dataset.sim) { q.dataset.sim = 1; q.lastChild.textContent = 'Desfazer amizade?'; return; } if (await amizade(c, 'remover', 'Amizade desfeita.')) fora(); return; } if (await amizade(c, pd ? 'aceitar' : 'pedir', pd ? 'Agora vocês são amigos.' : 'Pedido de amizade enviado para ' + p.name + '.')) fora(); }, am ? 'feito' : ''); ba.disabled = !!ev && !am;

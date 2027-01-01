@@ -222,27 +222,36 @@ async function gravar() {
   if (!noPlano('O gravador de tela')) return;
   if (S.emPrivado && S.emPrivado()) { S.toast('Termine a ligação privada antes de gravar.', 4500); return; }
   const md = navigator.mediaDevices; if (!md || !md.getDisplayMedia || !window.MediaRecorder) { S.toast('Este aparelho não grava a tela pelo navegador. Use Chrome ou Edge no computador.', 6000); return; }
-  let tela; try { tela = await md.getDisplayMedia({ video: { frameRate: 30 }, audio: true, preferCurrentTab: true, selfBrowserSurface: 'include', systemAudio: 'include' }); } catch (e) { S.toast(e && e.name === 'NotAllowedError' ? 'A gravação não começou: nenhuma tela foi escolhida ou o navegador bloqueou. Toque no botão de gravar para tentar de novo.' : 'Não consegui gravar a tela neste navegador. No computador, use o Chrome ou o Edge.', 6500); return; }
+  // a tela inteira vem primeiro na janela do navegador: assim a gravação continua mostrando tudo quando a pessoa sai para um jogo ou outro programa
+  S.toast('Escolha "Tela inteira" e ligue o som do sistema para gravar também o som do jogo.', 9000);
+  try { if (md.setCaptureHandleConfig) md.setCaptureHandleConfig({ handle: 'salinha', permittedOrigins: [location.origin] }); } catch (e) {}
+  let tela; const som = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+  try { tela = await md.getDisplayMedia({ video: { displaySurface: 'monitor', frameRate: { ideal: 30, max: 30 }, width: { max: 1920 }, height: { max: 1080 } }, audio: som, systemAudio: 'include', monitorTypeSurfaces: 'include', selfBrowserSurface: 'include', surfaceSwitching: 'include' }); }
+  catch (e) { if (e && e.name === 'TypeError') try { tela = await md.getDisplayMedia({ video: true, audio: true }); } catch (e2) { e = e2; } if (!tela) { S.toast(e && e.name === 'NotAllowedError' ? 'A gravação não começou: nenhuma tela foi escolhida ou o navegador bloqueou. Toque no botão de gravar para tentar de novo.' : 'Não consegui gravar a tela neste navegador. No computador, use o Chrome ou o Edge.', 6500); return; } }
   const g = { ini: Date.now(), tela, partes: [], fontes: new Map(), mic: null, tm: 0 };
   try {
-    const A = window.AudioContext || window.webkitAudioContext, ac = g.ac = new A(), dest = ac.createMediaStreamDestination(), somTela = tela.getAudioTracks().length > 0;
+    const A = window.AudioContext || window.webkitAudioContext, ac = g.ac = new A(), dest = ac.createMediaStreamDestination(), somTela = tela.getAudioTracks().length > 0, vt = tela.getVideoTracks()[0];
+    // que = monitor (tela inteira), window ou browser (uma aba). O som da tela inteira e o da aba da Salinha já trazem os colegas; o de outra aba ou janela, não.
+    const que = () => (vt.getSettings && vt.getSettings().displaySurface) || 'monitor', daSalinha = () => { try { const h = vt.getCaptureHandle && vt.getCaptureHandle(); return !!(h && h.handle === 'salinha'); } catch (e) { return false; } }, jaTem = () => somTela && (que() === 'monitor' || daSalinha());
     if (somTela) ac.createMediaStreamSource(new MediaStream(tela.getAudioTracks())).connect(dest);
     try { g.mic = await md.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); g.micG = ac.createGain(); ac.createMediaStreamSource(g.mic).connect(g.micG); g.micG.connect(dest); } catch (e) {}
-    // sem o som da aba, junta direto as vozes dos colegas que estão sendo ouvidas
+    // quando o som escolhido não traz os colegas, junta direto as vozes que estão sendo ouvidas
     g.mistura = () => {
-      if (g.micG) g.micG.gain.value = micLigado() ? 1 : 0; if (somTela) return;
-      for (const p of S.peers.values()) { const a = p.tile && p.tile.a, st = a && a.srcObject; if (!st || !st.getAudioTracks().length) continue; let f = g.fontes.get(p.id); if (!f || f.st !== st) { if (f) { try { f.no.disconnect(); } catch (e) {} } const no = ac.createMediaStreamSource(st), gn = ac.createGain(); no.connect(gn); gn.connect(dest); f = { st, no, gn }; g.fontes.set(p.id, f); } f.gn.gain.value = a.muted ? 0 : a.volume; }
+      if (g.micG) g.micG.gain.value = micLigado() ? 1 : 0; const tem = jaTem(); if (tem && !g.fontes.size) return;
+      for (const p of S.peers.values()) { const a = p.tile && p.tile.a, st = a && a.srcObject; if (!st || !st.getAudioTracks().length) continue; let f = g.fontes.get(p.id); if (!f || f.st !== st) { if (f) { try { f.no.disconnect(); } catch (e) {} } const no = ac.createMediaStreamSource(st), gn = ac.createGain(); no.connect(gn); gn.connect(dest); f = { st, no, gn }; g.fontes.set(p.id, f); } f.gn.gain.value = tem || a.muted ? 0 : a.volume; }
     };
     g.mistura(); g.tm = setInterval(g.mistura, 700);
     const fluxo = new MediaStream([...tela.getVideoTracks(), ...dest.stream.getAudioTracks()]);
-    const tipo = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t)) || '';
+    const tipo = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t)) || '';
     g.ext = tipo.startsWith('video/mp4') ? 'mp4' : 'webm';
-    g.rec = new MediaRecorder(fluxo, tipo ? { mimeType: tipo, videoBitsPerSecond: 3500000 } : undefined);
+    g.rec = new MediaRecorder(fluxo, tipo ? { mimeType: tipo, videoBitsPerSecond: 5000000 } : undefined);
     g.rec.ondataavailable = (e) => { if (e.data && e.data.size) g.partes.push(e.data); };
     g.rec.onstop = () => { const blob = new Blob(g.partes, { type: g.rec.mimeType || 'video/webm' }); if (blob.size) { baixa(blob, 'salinha-gravacao-' + carimbo() + '.' + g.ext); S.toast('Gravação salva na pasta de downloads (' + dura(Date.now() - g.ini) + ').', 6000); } else S.toast('A gravação saiu vazia.', 4000); };
     tela.getVideoTracks()[0].addEventListener('ended', () => { if (gv === g) pararGravacao(); });
     g.rec.start(1000); gv = g; pulso(); botoes();
-    S.toast('Gravando a tela' + (somTela ? ' com o som da aba' : ' com a sua voz e a dos colegas') + '. Quem está na conversa vê um aviso. Toque no botão vermelho para parar.', 7000);
+    const q = que();
+    S.toast(q === 'monitor' ? (somTela ? 'Gravando a tela inteira, com o som do computador. Pode abrir jogos e outros programas. Para parar, volte aqui e toque no botão vermelho.' : 'Gravando a tela inteira, com a sua voz e a dos colegas, mas sem o som do jogo. Para ter esse som, pare e ligue o som do sistema na hora de escolher a tela.')
+      : q === 'window' ? 'Atenção: você escolheu só uma janela. Se abrir outro programa, ele não aparece. Para gravar tudo, pare e escolha "Tela inteira".' : 'Atenção: você escolheu só uma aba. Se sair dela, o resto não aparece. Para gravar tudo, pare e escolha "Tela inteira".', q === 'monitor' ? 8000 : 11000);
   } catch (e) { tela.getTracks().forEach((t) => t.stop()); if (g.mic) g.mic.getTracks().forEach((t) => t.stop()); S.toast('Não consegui começar a gravação.', 4500); }
 }
 function pararGravacao() {

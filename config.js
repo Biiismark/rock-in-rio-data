@@ -152,3 +152,24 @@ window.SALINHA_CONFIG = {
     [].forEach.call(c.children, function (q) { if (!q.textContent) return; q.style.padding = "8px 20px"; q.style.borderRadius = "14px"; q.style.background = "rgba(18,15,44,.82)"; q.style.opacity = "1"; });
   } catch (e) {}
 })();
+// Segurança: todo pedido ao servidor da Salinha leva a sessão de quem está logado. O servidor confere quem é e se a pessoa entrou no prédio.
+(function salinhaSessao() {
+  var C = window.SALINHA_CONFIG, vai = window.fetch; if (!C || !C.supabaseUrl || !C.supabaseKey || !vai) return;
+  var base = C.supabaseUrl, chave = 'Bearer ' + C.supabaseKey, fn = /^\/functions\/v1\/salinha-(resumo|turn|campanhas|mural|arquivo|meta\/sincronizar)(?:[?\/]|$)/;
+  var espera = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  async function sessao() {
+    var s = null; try { s = JSON.parse(localStorage.getItem('salinha-conta') || 'null'); } catch (e) {}
+    if (!s || !s.access_token) return null;
+    if (!s.expires_at || s.expires_at * 1000 > Date.now() + 30000) return s.access_token;
+    for (var i = 0; i < 20 && !window.SALINHA_CONTA; i++) await espera(100);      // venceu: o menu da conta renova
+    try { return window.SALINHA_CONTA ? await Promise.race([window.SALINHA_CONTA.token(), espera(3000).then(function () { return null; })]) : null; } catch (e) { return null; }
+  }
+  window.fetch = async function (u, o) {
+    var url = typeof u === 'string' ? u : (u && (u.url || u.href)) || '', resto = url.indexOf(base) === 0 ? url.slice(base.length) : '';
+    if (!resto || typeof u !== 'string' || !(resto.indexOf('/rest/v1/rpc/salinha_') === 0 || fn.test(resto))) return vai.apply(window, arguments);
+    var h = new Headers((o && o.headers) || {}), a = h.get('authorization'); if (a && a !== chave) return vai.apply(window, arguments);
+    var t = await sessao(); if (!t) return vai.call(window, u, o);
+    h.set('authorization', 'Bearer ' + t); var r = await vai.call(window, u, Object.assign({}, o, { headers: h }));
+    return r.status === 401 ? vai.call(window, u, o) : r;
+  };
+})();

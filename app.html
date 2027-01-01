@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script src="/idioma.js" data-app></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Salinha · escritório virtual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14161f;--panel:#1e2231;--panel2:#272c40;--line:#343a55;--ink:#f3f1ea;--mute:#9aa0b8;--acc:#f2b84b;--ok:#5fd39c;--bad:#ef5b5b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-weight:500;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+[hidden]{display:none!important}
+#lobby{max-width:940px;margin:0 auto;padding:28px 18px 40px}
+#lobby header{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.logo{width:46px;height:46px;border-radius:14px;background:var(--acc);display:grid;place-items:center;flex:none}
+.logo i{width:18px;height:18px;border-radius:5px;background:var(--bg);box-shadow:8px -8px 0 -4px var(--bg)}
+h1{font-size:30px;font-weight:900;margin:0;letter-spacing:-.5px}
+header p{margin:2px 0 0;color:var(--mute)}
+.cols{display:grid;grid-template-columns:330px 1fr;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}
+h2{font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 14px;font-weight:700}
+.av{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+#avPrev{width:96px;height:120px;background:var(--panel2);border-radius:16px;flex:none}
+label.f{display:block;font-size:13px;color:var(--mute);font-weight:700}
+label.f input{display:block;width:100%;margin-top:6px;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px;font-weight:700;outline:0}
+label.f input:focus{border-color:var(--acc)}
+.sw{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 12px}
+.sw b{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.sw b.on{border-color:var(--ink)}
+.sw b.txt{width:auto;padding:0 10px;border-radius:13px;background:var(--panel2);font-size:12px;line-height:22px;box-shadow:none}
+.swl{font-size:12px;color:var(--mute);font-weight:700}
+.ghost{background:var(--panel2);border-radius:12px;padding:9px 14px;font-weight:700;font-size:14px}
+#offices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.off{background:var(--panel2);border:2px solid transparent;border-radius:16px;padding:8px;text-align:left}
+.off.on{border-color:var(--acc)}
+.off canvas{width:100%;aspect-ratio:3/2;border-radius:10px;display:block;background:#0d0f16}
+.off strong{display:block;margin:8px 2px 0;font-weight:900}
+.off span{display:block;margin:0 2px 2px;font-size:12px;color:var(--mute);line-height:1.3}
+.hint{font-size:12px;color:var(--mute);margin:8px 0 0}
+.cta{display:block;width:100%;margin-top:16px;padding:16px;border-radius:16px;background:var(--acc);color:#231a05;font-weight:900;font-size:18px}
+.cta:disabled{opacity:.6}
+#demoNote{margin-top:12px;font-size:13px;color:var(--acc);text-align:center}
+#game{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#tiles{position:absolute;top:10px;left:0;right:0;display:flex;gap:8px;justify-content:center;padding:0 10px;pointer-events:none;z-index:5}
+.tile{pointer-events:auto;position:relative;width:148px;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--panel);flex:none;border:2px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
+.tile.spk{border-color:var(--ok)}
+.tile video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.tile.mirror video{transform:scaleX(-1)}
+.tile.camoff video{display:none}
+.tile .ph{position:absolute;inset:0;margin:auto;width:46px;height:46px;border-radius:50%;display:none;place-items:center;font-weight:900;font-size:20px;color:#fff}
+.tile.camoff .ph{display:grid}
+.tile .nm{position:absolute;left:6px;bottom:6px;max-width:calc(100% - 12px);background:rgba(15,17,26,.75);border-radius:8px;padding:2px 7px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.muted .nm::after{content:" · mudo";color:var(--bad)}
+.tile.wait .nm::after{content:" · conectando";color:var(--acc)}
+.tile.big{position:fixed;inset:16px 16px 92px;width:auto;aspect-ratio:auto;z-index:30}
+.tile.big video{object-fit:contain}
+#zone{position:absolute;left:50%;top:132px;transform:translateX(-50%);background:rgba(15,17,26,.85);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;z-index:4;white-space:nowrap}
+#zone b{color:var(--acc)}
+#bar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;background:rgba(30,34,49,.92);border:1px solid var(--line);padding:8px;border-radius:999px;z-index:10}
+#bar button{position:relative;width:46px;height:46px;border-radius:50%;background:var(--panel2);display:grid;place-items:center}
+#bar button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#bar button.off{background:var(--bad)}
+#bar button.off::after{content:"";position:absolute;width:26px;height:2.5px;background:#fff;transform:rotate(-45deg);border-radius:2px}
+#bar button.act{background:var(--acc);color:#231a05}
+#bar button.leave{background:transparent;color:var(--bad)}
+#bar .n{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;border-radius:10px;background:var(--acc);color:#231a05;font-size:11px;font-weight:900;line-height:19px;text-align:center;padding:0 4px}
+#bar .n.dot{background:var(--bad);color:#fff}
+.pop{position:absolute;right:12px;bottom:86px;width:300px;max-width:calc(100vw - 24px);background:var(--panel);border:1px solid var(--line);border-radius:18px;z-index:12;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.pop h3{margin:0;padding:12px 14px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line)}
+#chat{height:min(400px,48vh)}
+#msgs{flex:1;overflow-y:auto;padding:10px 14px;font-size:14px;line-height:1.35;user-select:text;-webkit-user-select:text}
+#msgs p{margin:0 0 8px;overflow-wrap:anywhere}
+#msgs p b{font-weight:900;color:var(--acc)}
+#msgs p.me b{color:var(--ok)}
+#msgs p.sys{color:var(--mute);font-size:12px}
+#chat form{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
+#chat input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px;outline:0}
+#chat form button{padding:0 14px;border-radius:12px;background:var(--acc);color:#231a05;font-weight:900}
+#plist{max-height:44vh;overflow-y:auto;padding:8px 14px 12px}
+#plist div{display:flex;align-items:center;gap:8px;padding:5px 0;font-weight:700;font-size:14px}
+#plist i{width:12px;height:12px;border-radius:50%;flex:none}
+#plist small{color:var(--mute);font-weight:500;margin-left:auto}
+#joy{position:absolute;left:18px;bottom:88px;width:112px;height:112px;border-radius:50%;background:rgba(30,34,49,.55);border:1px solid var(--line);z-index:9;display:none;touch-action:none}
+#joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(243,241,234,.85)}
+@media (pointer:coarse){#joy{display:block}}
+#unlock{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;padding:14px 20px;border-radius:14px;background:var(--acc);color:#231a05;font-weight:900}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
+#toast div{background:rgba(15,17,26,.92);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:14px;font-weight:700;text-align:center}
+#banner{position:absolute;left:10px;bottom:16px;z-index:8;font-size:12px;color:var(--acc);background:rgba(15,17,26,.8);padding:5px 10px;border-radius:10px;max-width:220px}
+@media (max-width:760px){
+  .cols{grid-template-columns:1fr}
+  #offices{grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .off span{display:none}
+  .tile{width:100px;border-radius:12px}
+  #tiles{justify-content:flex-start;overflow-x:auto}
+  #zone{top:98px}
+  #bar{gap:5px;padding:6px}
+  #bar button{width:42px;height:42px}
+  #banner{bottom:210px}
+}
+</style>
+<style>
+/* Tela de espera: cobre a página desde o primeiro quadro, até a tela certa estar pronta (o formulário cru nunca aparece) */
+#abrindo{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:#14161f;color:#f3f1ea;font:800 17px Nunito,system-ui,sans-serif;transition:opacity .22s;animation:abFim .3s 30s forwards}
+#abrindo div{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;text-align:center}
+#abrindo i{width:34px;height:34px;border-radius:50%;border:4px solid rgba(242,184,75,.25);border-top-color:#f2b84b;animation:abGira .8s linear infinite}
+#abrindo.some{opacity:0;pointer-events:none}
+@keyframes abGira{to{transform:rotate(360deg)}}
+@keyframes abFim{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#abrindo i{animation-duration:2.4s}}
+</style>
+<meta name="theme-color" content="#14161f"><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icone-192.png"><link rel="apple-touch-icon" href="/icone-180.png">
+</head>
+<body>
+<div id="abrindo" role="status"><div><i></i><span>Abrindo a Salinha…</span></div></div>
+<script>
+(function () {
+  var d = document, ab = d.getElementById('abrindo'), tx = ab.getElementsByTagName('span')[0], t0 = Date.now(), seg = 0, visto = 0, pinta = 0, acabou = 0, iv = 0, temP = /[?&]p=/.test(location.search);
+  function tira(ja) { if (acabou) return; acabou = 1; clearInterval(iv); if (ja) { if (ab.parentNode) ab.parentNode.removeChild(ab); return; } ab.className = 'some'; setTimeout(function () { if (ab.parentNode) ab.parentNode.removeChild(ab); }, 240); }
+  window.SALINHA_ABRINDO = { segura: function (t) { if (acabou) return false; seg = 1; if (t) tx.textContent = String(t).slice(0, 60); return true; }, solta: function () { seg = 0; tira(); }, ativo: function () { return !acabou; } };
+  try {      // chegada de viagem: a capa colorida já nasce aqui, sem nada aparecer antes dela
+    var v = JSON.parse(sessionStorage.getItem('salinha.viagem') || 'null');
+    if (v && Date.now() - v.t < 45000 && v.p && v.p === new URLSearchParams(location.search).get('p')) {
+      var c = d.createElement('div'), a = d.createElement('div'), b = d.createElement('div'); c.id = 'viagemCapa';
+      c.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;color:#fff;font:800 clamp(22px,4.4vw,40px) Nunito,system-ui,sans-serif;background:' + (/^#[0-9a-f]{6}$/i.test(v.cor) ? v.cor : '#1c2030');
+      a.textContent = String(v.txt || 'Viajando').slice(0, 60); b.textContent = String(v.sub || '').slice(0, 80); b.style.cssText = 'font-size:.42em;font-weight:700;opacity:.85';
+      c.appendChild(a); c.appendChild(b); d.body.appendChild(c); tira(1); return;
+    }
+  } catch (e) {}
+  try { var q = JSON.parse(sessionStorage.getItem('salinha.abrindo') || 'null'); sessionStorage.removeItem('salinha.abrindo'); if (q && q.txt && Date.now() - q.t < 20000) tx.textContent = String(q.txt).slice(0, 60); } catch (e) {}
+  iv = setInterval(function () {
+    var g = d.getElementById('game'), agora = Date.now();
+    if (g && !g.hidden) return tira();
+    if (agora - t0 > (seg ? 26000 : 12000)) return tira();
+    if (seg) return;                                             // alguém está entrando sozinho (atualização, troca de prédio): espera
+    var w = d.querySelector('#lobby .wiz'); if (!w) return; if (!visto) visto = agora;
+    var css = d.querySelector('link[href="entrada.css"]'); if (!(css && css.sheet) && agora - visto < 1500) return;
+    var alvo = temP ? d.getElementById('cvPane') : d.querySelector('#lobby .wiz > .pane:not([hidden])');
+    if (temP && !alvo && agora - visto < 7000) return;                            // link de prédio: espera a tela da porta
+    if (alvo) { if (!pinta) pinta = agora; if (agora - pinta < 1500 && !(+getComputedStyle(alvo).opacity > 0.9)) return; }      // e só sai com ela já desenhada
+    tira();
+  }, 40);
+})();
+</script>
+<main id="lobby">
+  <header>
+    <div class="logo"><i></i></div>
+    <div><h1>Salinha</h1><p>Seu escritório virtual. Chegue perto de alguém para conversar.</p></div>
+  </header>
+  <div class="cols">
+    <section class="card">
+      <h2>Seu personagem</h2>
+      <div class="av">
+        <canvas id="avPrev" width="192" height="240"></canvas>
+        <div style="flex:1;min-width:0">
+          <label class="f">Nome<input id="name" maxlength="18" placeholder="Como te chamam?" autocomplete="off"></label>
+        </div>
+      </div>
+      <div class="swl">Pele</div><div class="sw" data-k="s"></div>
+      <div class="swl">Cabelo</div><div class="sw" data-k="h"></div>
+      <div class="swl">Corte</div><div class="sw" data-k="y"></div>
+      <div class="swl">Roupa</div><div class="sw" data-k="c"></div>
+      <button id="rnd" class="ghost" type="button">Sortear visual</button>
+    </section>
+    <section class="card">
+      <h2>Escolha o escritório</h2>
+      <div id="offices"></div>
+      <label class="f">Código da sala<input id="room" maxlength="24" placeholder="principal" autocomplete="off" autocapitalize="off"></label>
+      <p class="hint">Quem escolher o mesmo escritório e o mesmo código cai na mesma sala. Use um código só do seu time para ter um espaço privado.</p>
+    </section>
+  </div>
+  <button id="enter" class="cta" type="button">Entrar no escritório</button>
+  <p id="demoNote" hidden>Modo demonstração: o servidor de tempo real ainda não foi configurado, então você só encontra outras abas deste mesmo navegador.</p>
+</main>
+
+<div id="game" hidden>
+  <canvas id="cv"></canvas>
+  <div id="tiles"></div>
+  <div id="zone" hidden></div>
+  <div id="banner" hidden>Modo demonstração</div>
+  <div id="joy"><i></i></div>
+  <div id="people" class="pop" hidden><h3>Na sala</h3><div id="plist"></div></div>
+  <div id="chat" class="pop" hidden>
+    <h3>Chat da sala</h3>
+    <div id="msgs"></div>
+    <form id="chatForm"><input id="chatIn" maxlength="300" placeholder="Escreva uma mensagem" autocomplete="off"><button>Enviar</button></form>
+  </div>
+  <div id="bar">
+    <button id="bMic" title="Microfone" aria-label="Microfone"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button id="bCam" class="off" title="Câmera" aria-label="Câmera"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3z"/></svg></button>
+    <button id="bScr" title="Compartilhar tela" aria-label="Compartilhar tela"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+    <button id="bChat" title="Chat" aria-label="Chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-6 4z"/></svg><span class="n dot" id="nChat" hidden></span></button>
+    <button id="bPpl" title="Pessoas" aria-label="Pessoas"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/></svg><span class="n" id="nPpl">1</span></button>
+    <button id="bLink" title="Copiar convite" aria-label="Copiar convite"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg></button>
+    <button id="bOut" class="leave" title="Sair" aria-label="Sair"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button>
+  </div>
+  <button id="unlock" hidden>Toque para ativar o som</button>
+</div>
+<div id="toast"></div>
+<script src="/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="conta-chip.js" defer></script>
+</body>
+</html>

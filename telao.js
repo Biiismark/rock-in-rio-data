@@ -245,7 +245,7 @@ TIPOS.screen = {
       if (!chave) {
         const b = bt(ligando ? 'Conectando…' : dados && dados.ligado ? 'Ver endereços de conexão' : 'Conectar minhas vendas', 'ouro', async () => {
           if (ligando) return; ligando = true; conexao();
-          try { const r = await rpc('salinha_telao_chave', { p_id: pid(), p_token: (S.store.get('donos', {}) || {})[pid()] || '' }); if (r && r.ok) { chave = r.chave; busca(); } else S.toast('Só o dono do prédio pode conectar as vendas (neste aparelho).'); } catch (e) { S.toast('Não consegui conectar agora. Tente de novo.'); }
+          try { const r = await rpc('salinha_telao_chave', { p_id: pid(), p_token: (S.store.get('donos', {}) || {})[pid()] || '' }); if (r && r.ok) { chave = r.chave; busca(); } else S.toast(r && r.erro === 'plano' ? 'O telão de vendas faz parte do plano Supremo.' : 'Só o dono do prédio pode conectar as vendas (neste aparelho).'); } catch (e) { S.toast('Não consegui conectar agora. Tente de novo.'); }
           ligando = false; if (vivoUI) conexao();
         });
         const box = el('div', 'jg-acoes'); box.append(b); liga.append(box); return;

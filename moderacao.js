@@ -41,6 +41,7 @@ const MOTIVO = {
   banido: (r) => 'A equipe da Salinha tirou você deste prédio' + (r.ate ? ' até ' + new Date(r.ate).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '') + '.' + (r.motivo ? ' Motivo: ' + r.motivo : ''),
   expulso: (r) => 'A equipe da Salinha tirou você deste prédio. Você pode entrar de novo.' + (r.motivo ? ' Motivo: ' + r.motivo : ''),
   trancado: () => 'Este prédio foi fechado pela equipe da Salinha por enquanto. Se você é o dono, responda o nosso e-mail ou fale com o suporte.',
+  sem_acesso: () => 'O dono do prédio retirou a sua entrada. Para voltar, peça para ele liberar de novo.',
   outra_janela: () => 'Você entrou na Salinha em outra janela ou aparelho, então esta saiu do prédio para não aparecer dois de você.'
 };
 function sai(tipo, r) {
@@ -62,6 +63,7 @@ async function ping() {
     const z = S.zoneOf ? (S.areaOf || S.zoneOf)(me.x, me.y) : null;
     const r = await rpc('salinha_online_ping', { p_id: p, p_sess: sessDe(me.id), p_disp: disp, p_nome: me.name, p_sala: z ? z.name : 'Corredor', p_invisivel: !!(S.ghost && S.ghost()) });
     if (!r || !r.ok) return;
+    if (!r.sair && S.trocaSala) S.trocaSala(r.canal, r.tirados);      // alguém foi banido: a sala mudou de endereço
     (r.acoes || []).forEach((a) => {
       if (a.tipo === 'silenciar') { mudoAte = Math.max(mudoAte, new Date(a.ate).getTime() || Date.now() + 6e5); avisa('Equipe da Salinha', 'Seu microfone fica desligado até ' + new Date(mudoAte).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '.' + (a.texto ? ' Motivo: ' + a.texto : '')); }
       else if (a.tipo === 'aviso') avisa('Aviso da equipe da Salinha', a.texto || '');

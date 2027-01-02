@@ -458,6 +458,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
 <div id="aviso" role="status" hidden></div>
 
 <script src="/supabase.js"></script>
+<script src="/senha-segura.js"></script>
 <script src="/config.js"></script>
 <script src="/aparelho.js"></script>
 <script>
@@ -934,7 +935,9 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
   };
   $('#fSenha').onsubmit = function (e) {
     e.preventDefault(); var s = $('#iSenha').value; if (s.length < 6) { aviso('La contraseña debe tener al menos 6 caracteres.', true); return; }
+    senhaVazou(s).then(function (vazou) { if (vazou) { aviso('Esa contraseña ya se filtró en otros sitios y es fácil de adivinar. Elige otra.', true); $('#iSenha').focus(); return; }
     sb.auth.updateUser({ password: s }).then(function (r) { if (r.error) { aviso('No se pudo cambiar la contraseña: ' + (r.error.message || ''), true); return; } $('#iSenha').value = ''; aviso('Contraseña cambiada.'); });
+    });
   };
   // apagar a conta (pedido das lojas de aplicativo): confirma duas vezes e chama a função do servidor
   var apagando = false;

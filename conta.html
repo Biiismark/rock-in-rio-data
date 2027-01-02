@@ -160,6 +160,7 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
 </div>
 <div class="calcada" id="calcada" aria-hidden="true"></div>
 <script src="/supabase.js"></script>
+<script src="/senha-segura.js"></script>
 <script src="/config.js"></script>
 <script src="/aparelho.js"></script>
 <script>
@@ -353,13 +354,16 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
       });
     } else if (criar) {
       var depoisDeConfirmar = location.origin + '/conta?confirmado=1' + (voltar ? '&voltar=' + encodeURIComponent(voltar) : '');
+      senhaVazou(senha).then(function (vazou) {
+      if (vazou) { fim(); msg('Essa senha já vazou em outros sites e é fácil de descobrir. Escolha outra.'); $('#senha').focus(); return; }
       sb.auth.signUp({ email: email, password: senha, options: { data: comIndicacao(convite ? { nome: nome, origem: 'convite', convite: String(convite).replace(/[^a-z0-9]/gi, '').slice(0, 32) } : { nome: nome, origem: 'site' }), emailRedirectTo: depoisDeConfirmar } }).then(function (r) {
         fim(); if (r.error) return msg(traduz(r.error));
         var u = r.data && r.data.user;
         if (r.data && r.data.session) { seguir(); return; }
         if (u && u.identities && u.identities.length === 0) { criar = false; pinta(); return msg('Este e-mail já tem conta. Entre com ele.'); }
         msg('Enviamos um link de confirmação para ' + email + '. Abra o e-mail para ativar a conta.', true);
-      });
+      });      });
+
     } else {
       sb.auth.signInWithPassword({ email: email, password: senha }).then(function (r) {
         fim(); if (r.error) return msg(traduz(r.error));
@@ -372,11 +376,14 @@ if(q||s||sessionStorage.getItem('salinha.app')==='1'){sessionStorage.setItem('sa
     e.preventDefault(); msg('');
     var s = $('#senhaNova').value;
     if (s.length < 6) { msg('A senha precisa ter pelo menos 6 caracteres.'); return; }
+    senhaVazou(s).then(function (vazou) {
+    if (vazou) { msg('Essa senha já vazou em outros sites e é fácil de descobrir. Escolha outra.'); $('#senhaNova').focus(); return; }
     sb.auth.updateUser({ password: s }).then(function (r) {
       if (r.error) return msg(traduz(r.error));
       recuperando = false; msg('Senha salva.', true);
       sb.auth.getUser().then(function (g) { if (g.data && g.data.user) dentro(g.data.user); });
-    });
+    });    });
+
   };
 
   $('#btSair').onclick = function () { sb.auth.signOut().then(function () { msg(''); ver('vForm'); }); };
